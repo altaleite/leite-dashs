@@ -63,11 +63,41 @@
     window.HUB_CRIA_MSG = ' · cadastro ao vivo do Hub' + (novos ? ' (' + novos + ' novo' + (novos > 1 ? 's' : '') + ')' : '') + (sai ? ', ' + sai + ' saída' + (sai > 1 ? 's' : '') : '');
   }
 
+  // Roda DENTRO do dash: quando alguém marca ou tira a estrela de VIP, grava no Hub.
+  // Se não conseguir gravar, desfaz a marcação e avisa, para os dois nunca ficarem diferentes.
+  function ligarVipHub() {
+    if (typeof window.ciToggleVip !== 'function' || window.ciToggleVip._hub) return;
+    var orig0 = window.ciToggleVip;
+    var orig = function (c) { try { orig0(c); } catch (e) { console.warn('VIP', e); } };
+    var noHub = {};
+    ((window.HUB_CRIA && window.HUB_CRIA.clientes) || []).forEach(function (h) { noHub[String(h.id || '').trim()] = 1; });
+    var f = function (c) {
+      var H = window.HUB_CRIA;
+      if (!H || H.status !== 'ok') {
+        alert('Para marcar VIP, o dash precisa estar ligado ao Alta CRIA Hub. Entre no Hub neste navegador e abra o dash de novo:\n' + window.HUB_CRIA_URL);
+        return;
+      }
+      var id = String(c && c.codigo || '').trim();
+      if (!noHub[id]) { alert('Este cliente ainda não está no Alta CRIA Hub. Cadastre ou aprove pelo Hub primeiro:\n' + window.HUB_CRIA_URL); return; }
+      orig(c);
+      var s = null; try { s = JSON.parse(localStorage.getItem('altaCriaHub.session') || 'null'); } catch (e) {}
+      function desfaz(msg) { orig(c); alert(msg + ' Desfiz a marcação de VIP para o dash e o Hub continuarem iguais.'); }
+      if (!s || !s.token) return desfaz('Sua sessão do Hub acabou.');
+      fetch(window.HUB_CRIA_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'save_cliente', token: s.token, cliente: { id: id, vip: c.vip } }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (!d.ok) desfaz('Não consegui salvar no Hub (' + (d.message || d.error) + ').'); })
+        .catch(function () { desfaz('Sem conexão com o Hub.'); });
+    };
+    f._hub = 1; window.ciToggleVip = f;
+  }
+
   // Encaixa o cadastro do Hub no HTML do dash antes de abrir.
   function aplicar(html, hub) {
     if (html.indexOf(GANCHO) < 0) { console.warn('Hub: gancho não encontrado no dash; abrindo sem o cadastro do Hub.'); return html; }
     var dados = JSON.stringify(hub).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-    var bloco = '<script>window.HUB_CRIA=' + dados + ';window.HUB_CRIA_URL=' + JSON.stringify(HUB_URL) + ';' + aplicarHub.toString() + '<\/script>';
+    var bloco = '<script>window.HUB_CRIA=' + dados + ';window.HUB_CRIA_URL=' + JSON.stringify(HUB_URL) + ';window.HUB_CRIA_API=' + JSON.stringify(HUB_API) + ';' + aplicarHub.toString() + ligarVipHub.toString() +
+      "document.addEventListener('DOMContentLoaded',ligarVipHub);" + '<\/script>';
     var i = html.indexOf('<head>');
     html = i >= 0 ? html.slice(0, i + 6) + bloco + html.slice(i + 6) : bloco + html;
     html = html.replace(GANCHO, '  try{aplicarHub(clients,state.saidas);}catch(e){console.warn("Hub",e);}\n' + GANCHO);
@@ -75,5 +105,5 @@
     return html;
   }
 
-  g.HubCria = { buscar: buscar, aplicar: aplicar, _aplicarHub: aplicarHub };
+  g.HubCria = { buscar: buscar, aplicar: aplicar, _aplicarHub: aplicarHub, _ligarVipHub: ligarVipHub };
 })(window);
