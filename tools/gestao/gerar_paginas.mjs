@@ -25,7 +25,7 @@ function injeta(html, scripts) {
   const i = html.indexOf('<meta charset="utf-8">');
   if (i < 0) throw new Error('sem <meta charset>');
   const j = i + '<meta charset="utf-8">'.length;
-  html = html.slice(0, j) + '<link rel="icon" type="image/png" href="../icons/icon-32.png">' + scripts + html.slice(j);
+  html = html.slice(0, j) + '<link rel="icon" type="image/png" href="../icons/icon-32.png"><link rel="stylesheet" href="../padrao-alta.css">' + scripts + html.slice(j);
   if (!/noindex/.test(html)) html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">');
   return html;
 }
