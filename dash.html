@@ -7,6 +7,8 @@
 <script>LeiteAuth.guard({ hubUrl: location.href.replace(/dash\.html.*$/, '') });</script>
 <script src="dashs.js"></script>
 <script src="hub-cria.js"></script>
+<script src="padrao-alta.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
   html,body{margin:0;height:100%;background:#0d1e3d;font:500 14px/1.4 Lato,system-ui,sans-serif;color:#dbe6f5}
   #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}
@@ -14,14 +16,19 @@
   .bar i{display:block;height:100%;width:0;background:#6fd8ff;transition:width .15s}
   #err{color:#ffb4a8;max-width:440px}
   #err a{color:#6fd8ff}
-  #topo{position:fixed;top:0;left:0;right:0;height:40px;z-index:10;display:flex;align-items:center;gap:12px;padding:0 12px;background:#0d1e3d;border-bottom:1px solid rgba(111,216,255,.25)}
-  #topo a{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:6px 12px;border-radius:8px;background:rgba(111,216,255,.15);border:1px solid rgba(111,216,255,.4)}
-  #topo a:hover{background:rgba(111,216,255,.3)}
-  #topo span{color:#9fb3d1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  iframe{position:fixed;top:40px;left:0;width:100%;height:calc(100% - 40px);border:0;background:#fff;display:none}
+  #topo{position:fixed;top:0;left:0;right:0;height:44px;z-index:10;display:flex;align-items:center;gap:14px;padding:0 14px;background:#153D88;border-bottom:3px solid var(--c,#6fd8ff);box-sizing:border-box}
+  #topo img{height:18px;display:block}
+  #topo .sep{width:1px;height:20px;background:rgba(255,255,255,.3)}
+  #topo .onde{color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+  #topo .onde b{font-weight:900}
+  #topo .onde small{color:rgba(255,255,255,.7);font-size:13px}
+  #topo a{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);white-space:nowrap}
+  #topo a:hover{background:rgba(255,255,255,.22)}
+  @media (max-width:560px){#topo .onde small,#topo .sep{display:none}#topo img{height:16px}}
+  iframe{position:fixed;top:44px;left:0;width:100%;height:calc(100% - 44px);border:0;background:#fff;display:none}
   #pa-back{display:none !important}
 </style></head><body>
-<div id="topo"><a href="./">← Voltar aos dashs</a><span id="topoNome"></span></div>
+<div id="topo"><a href="./" title="Voltar para a tela inicial">← Início</a><img src="logo-alta-branca.png" alt="Alta"><span class="sep"></span><span class="onde"><small>Dashs Leite · </small><b id="topoNome"></b></span></div>
 <div id="load"><div id="msg">Abrindo…</div><div class="bar"><i id="pb"></i></div><div id="err"></div></div>
 <iframe id="fr" title="Dash"></iframe>
 <script>
@@ -33,6 +40,7 @@
   if (!info) return falha('Dash desconhecido.');
   document.title = info.nome + ' · Dashs Leite Alta';
   document.getElementById('topoNome').textContent = info.nome;
+  document.getElementById('topo').style.setProperty('--c', info.cor);
   msg.textContent = 'Verificando sua liberação para ' + info.nome + '…';
   // CRIA: busca o cadastro do Hub em paralelo com a liberação e o download.
   var hub = id === 'cria' && window.HubCria ? HubCria.buscar() : null;
@@ -56,6 +64,7 @@
         return HubCria.aplicar(html, h); } catch (x) { console.warn('Hub', x); return html; } });
     }).then(function(html){
       msg.textContent = 'Montando o dash…';
+      try { if (window.PadraoAlta) html = PadraoAlta.aplicar(html, id); } catch (x) { console.warn('Padrão Alta', x); }
       var fr = document.getElementById('fr');
       fr.src = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
       fr.onload = function(){ document.getElementById('load').style.display = 'none'; fr.style.display = 'block'; };
