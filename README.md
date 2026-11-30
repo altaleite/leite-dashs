@@ -4,3 +4,5 @@ Hub com login (código por e-mail, lista própria em planilha Google) para os da
 Os dados ficam em `data/*.bin`, criptografados (AES-256-GCM). As chaves NÃO estão neste repositório: ficam nas Propriedades do Apps Script (`tools/Codigo.gs`) e só são entregues, por dash, a quem está liberado na planilha.
 
 Atualização mensal: `python3 tools/criptografar.py <pasta_htmls> . <chaves.json>` e publicar.
+
+Cadastro ao vivo (dash CRIA): ao abrir, `hub-cria.js` busca os clientes no Alta CRIA Hub com a sessão do Hub do navegador e aplica sobre a base embutida (novos, editados e saídas). Nada do Hub fica neste repositório. O HTML do CRIA precisa manter a linha `const salesRaw=lsGet(LS.sales)||baseSales();`, que é onde o cadastro entra.

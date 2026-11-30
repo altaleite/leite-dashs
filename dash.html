@@ -6,6 +6,7 @@
 <script src="auth.js"></script>
 <script>LeiteAuth.guard({ hubUrl: location.href.replace(/dash\.html.*$/, '') });</script>
 <script src="dashs.js"></script>
+<script src="hub-cria.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0d1e3d;font:500 14px/1.4 Lato,system-ui,sans-serif;color:#dbe6f5}
   #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}
@@ -27,6 +28,8 @@
   if (!info) return falha('Dash desconhecido.');
   document.title = info.nome + ' · Dashs Leite Alta';
   msg.textContent = 'Verificando sua liberação para ' + info.nome + '…';
+  // CRIA: busca o cadastro do Hub em paralelo com a liberação e o download.
+  var hub = id === 'cria' && window.HubCria ? HubCria.buscar() : null;
   LeiteDashs.getKeys(function(e, d){
     if (e) return falha(e);
     var key = d.dashs && d.dashs[id];
@@ -34,6 +37,10 @@
     msg.textContent = 'Baixando ' + info.nome + '…';
     LeiteDashs.decrypt(id, key, function(got, tot){
       if (tot) pb.style.width = Math.round(100 * got / tot) + '%';
+    }).then(function(html){
+      if (!hub) return html;
+      msg.textContent = 'Juntando o cadastro do Alta CRIA Hub…';
+      return hub.then(function(h){ try { return HubCria.aplicar(html, h); } catch (x) { console.warn('Hub', x); return html; } });
     }).then(function(html){
       msg.textContent = 'Montando o dash…';
       var fr = document.getElementById('fr');
