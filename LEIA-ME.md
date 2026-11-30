@@ -39,3 +39,13 @@ email | nome | perfil | dashs | ativo | carteira — todas com lista suspensa (f
 `python3 tools/gerar.py <pasta_htmls> <repo> _segredo_nao_publicar/chaves.json` e publicar. As chaves se mantêm; só muda o Apps Script se surgir técnico ou distrital novo.
 Arquivos de entrada: Leite_Alta_{Painel,CRIA,Integra,Cashback,Colostro,AltaLYTE,Neonatos,MarketShare}_*.html. Dash sem arquivo novo na pasta mantém a versão publicada.
 As chaves dos 4 dashs novos estão em chaves_novos.json (fora do GitHub); junte ao chaves.json antes da próxima atualização.
+
+## Gestão do Leite (ferramentas que vieram do GPT, 30/11/2026)
+Equipe Leite, Planejamento 2027, Balanço 2026 e Viagem México 2027. Regra do Fael: **só gestor** lê e edita; técnico e distrital não veem.
+Os dois formulários são públicos só para enviar resposta: `formularios/balanco-2026.html` e `formularios/mexico-2027.html`.
+- Telas: `gestao/*.html` + `formularios/*.html`, geradas por `node tools/gestao/gerar_paginas.mjs <zip>/modulos .` a partir dos Workers do GPT (mesmo visual). Não levam nenhum dado; o gerador falha se achar e-mail ou telefone no HTML.
+- `gestao/ponte.js`: as telas chamam `fetch('/api/...')` como no GPT; a ponte manda para o Apps Script do login (POST) com a sessão do portal.
+- Servidor: `tools/gestao/Gestao.gs` = arquivo "Gestao" no mesmo Apps Script do login (usa sessaoValida_, registrar_, json_). Confere perfil Gestor/Gerente a cada pedido.
+- Dados: planilha "Alta Leite · Gestão (dados) — não compartilhar", criada por `configurarGestao()`, uma aba por ferramenta (chave | valor JSON | atualizado). Nunca no GitHub.
+- Importação do backup do GPT: `node tools/gestao/gerar_importacao.mjs <zip> importar.gs` (sai com dados pessoais: fica fora do GitHub). Rodar `importarDadosGPT` uma vez; pode rodar de novo com backup mais novo (atualiza pelo ID, não duplica). Conferido em 30/11: 19 profissionais, 53 propostas (46 ativas, 7 excluídas), 23 respostas de balanço, 0 da viagem.
+- Cada tela tem "Baixar backup JSON" (mesmo formato do GPT).
