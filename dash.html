@@ -14,9 +14,14 @@
   .bar i{display:block;height:100%;width:0;background:#6fd8ff;transition:width .15s}
   #err{color:#ffb4a8;max-width:440px}
   #err a{color:#6fd8ff}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
-  #pa-back{z-index:2147483000}
+  #topo{position:fixed;top:0;left:0;right:0;height:40px;z-index:10;display:flex;align-items:center;gap:12px;padding:0 12px;background:#0d1e3d;border-bottom:1px solid rgba(111,216,255,.25)}
+  #topo a{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:6px 12px;border-radius:8px;background:rgba(111,216,255,.15);border:1px solid rgba(111,216,255,.4)}
+  #topo a:hover{background:rgba(111,216,255,.3)}
+  #topo span{color:#9fb3d1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  iframe{position:fixed;top:40px;left:0;width:100%;height:calc(100% - 40px);border:0;background:#fff;display:none}
+  #pa-back{display:none !important}
 </style></head><body>
+<div id="topo"><a href="./">← Voltar aos dashs</a><span id="topoNome"></span></div>
 <div id="load"><div id="msg">Abrindo…</div><div class="bar"><i id="pb"></i></div><div id="err"></div></div>
 <iframe id="fr" title="Dash"></iframe>
 <script>
@@ -27,6 +32,7 @@
   function falha(t){ msg.textContent = 'Não foi possível abrir'; err.innerHTML = t + '<br><br><a href="./">Voltar ao início</a>'; }
   if (!info) return falha('Dash desconhecido.');
   document.title = info.nome + ' · Dashs Leite Alta';
+  document.getElementById('topoNome').textContent = info.nome;
   msg.textContent = 'Verificando sua liberação para ' + info.nome + '…';
   // CRIA: busca o cadastro do Hub em paralelo com a liberação e o download.
   var hub = id === 'cria' && window.HubCria ? HubCria.buscar() : null;
