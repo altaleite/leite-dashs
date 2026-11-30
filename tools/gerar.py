@@ -24,7 +24,7 @@ DASHS = {
     'cria':     ('Leite_Alta_CRIA_*.html', ('distrital', 'tecnico')),
     'integra':  ('Leite_Alta_Integra_*.html', ('distrital', 'tecnico')),
     'cashback': ('Leite_Alta_Cashback_*.html', ('distrital',)),
-    # Ações comerciais (regra proposta em 30/11/2026, a confirmar com o Fael):
+    # Ações comerciais (regra confirmada pelo Fael em 30/11/2026):
     #   Colostro e AltaLYTE: gestor tudo; distrital só os clientes dele; técnico não vê.
     #   Neonatos e Market Share (mercado por estado, sem nome de cliente): todos veem completo.
     'colostro': ('Leite_Alta_Colostro_*.html', ('distrital_vendas',)),

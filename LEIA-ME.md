@@ -10,7 +10,7 @@ Planilha de acessos: https://docs.google.com/spreadsheets/d/1uIO67lMCcfhDR80BF-7
 | Técnico | não | só os clientes dele | só os clientes dele | todos |
 | Distrital | não | só os clientes dele | só os clientes dele | só os clientes dele |
 
-Ações comerciais novas (30/11/2026, regra proposta; confirmar com o Fael):
+Ações comerciais novas (regra confirmada pelo Fael em 30/11/2026):
 | Perfil | Colostro | AltaLYTE | Mercado Neonatos | Market Share |
 |---|---|---|---|---|
 | Gestor | tudo | tudo | tudo | tudo |
