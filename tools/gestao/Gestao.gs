@@ -137,6 +137,17 @@ function centralRota_(rota, met, x) {
     kvPut_('central', 'team/' + id, rec);
     return R_({ ok: true });
   });
+  // Foto: JPEG/PNG pequeno em base64, já reduzido pela tela (igual ao Hub). Vazio remove.
+  if (rota === '/api/team/foto' && met === 'POST') return comTrava_(function () {
+    var id = limpa_(x.id, 80), foto = String(x.foto || '');
+    var p = centralEquipe_().filter(function (m) { return m.id === id; })[0];
+    if (!p) return R_({ error: 'Profissional não encontrado.' }, 404);
+    if (foto && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(foto) || foto.length > 45000)) return R_({ error: 'Foto inválida ou grande demais.' }, 400);
+    var rec = {}; Object.keys(p).forEach(function (k) { rec[k] = p[k]; });
+    if (foto) rec.foto = foto; else delete rec.foto;
+    kvPut_('central', 'team/' + id, rec);
+    return R_({ ok: true });
+  });
   if (rota !== '/api/team') return R_({ error: 'Não encontrado.' }, 404);
   if (met === 'GET') return R_(centralEquipe_());
   return comTrava_(function () {
@@ -154,6 +165,8 @@ function centralRota_(rota, met, x) {
       atual = chefe ? chefe.managerId || '' : '';
     }
     var rec = { id: id, name: name, email: email, phone: phone, role: limpa_(x.role, 160), area: limpa_(x.area, 160), city: limpa_(x.city, 160), managerId: managerId, status: x.status };
+    var antes = members.filter(function (p) { return p.id === id; })[0];
+    if (antes && antes.foto) rec.foto = antes.foto; // editar o cadastro não apaga a foto
     kvPut_('central', 'team/' + id, rec);
     return R_(rec);
   });
