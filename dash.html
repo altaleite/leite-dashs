@@ -40,7 +40,14 @@
     }).then(function(html){
       if (!hub) return html;
       msg.textContent = 'Juntando o cadastro do Alta CRIA Hub…';
-      return hub.then(function(h){ try { return HubCria.aplicar(html, h); } catch (x) { console.warn('Hub', x); return html; } });
+      return hub.then(function(h){ try {
+        // Versão de carteira (técnico/distrital): do Hub só entram atualizações
+        // dos clientes que já são da carteira; clientes de fora não entram.
+        if (key.carteira && h && h.status === 'ok') {
+          var meus = {}; (html.match(/"codigo":"[^"]*"/g) || []).forEach(function(m){ meus[m.slice(10, -1)] = 1; });
+          h = { status: 'ok', em: h.em, clientes: (h.clientes || []).filter(function(c){ return meus[String(c.id || '').trim()]; }) };
+        }
+        return HubCria.aplicar(html, h); } catch (x) { console.warn('Hub', x); return html; } });
     }).then(function(html){
       msg.textContent = 'Montando o dash…';
       var fr = document.getElementById('fr');
