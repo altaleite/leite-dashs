@@ -6,7 +6,11 @@
     painel:   { nome: 'Painel Executivo', desc: 'Faturamento, budget e forecast do Leite por produto e regional.', cor: '#153D88' },
     cria:     { nome: 'Alta CRIA',        desc: 'Clientes, produtos e penetração do programa CRIA.',            cor: '#E8892B' },
     integra:  { nome: 'Alta Integra',     desc: 'Clientes, produtos e municípios do programa Integra.',         cor: '#3AA6DD' },
-    cashback: { nome: 'Cashback 2026',    desc: 'Saldo de cash por cliente e quem ligar hoje.',                 cor: '#C9A227' }
+    cashback: { nome: 'Cashback 2026',    desc: 'Saldo de cash por cliente e quem ligar hoje.',                 cor: '#C9A227' },
+    colostro: { nome: 'Colostro',         desc: 'Vendas de Colostro (pacote, balde e SOS Beef) por cliente, distrital e região.', cor: '#2E7D32' },
+    altalyte: { nome: 'AltaLYTE',         desc: 'Vendas de AltaLYTE por cliente, distrital e região.',          cor: '#E8740C' },
+    neonatos: { nome: 'Mercado Neonatos', desc: 'Potencial de Colostro e AltaLYTE por estado, a partir da ASBIA.', cor: '#7B4FA0' },
+    share:    { nome: 'Market Share Leite', desc: 'Doses Alta ÷ mercado ASBIA, estado a estado, por raça e tipo de sêmen.', cor: '#0F7C8C' }
   };
   var CACHE_KEY = 'leiteDashs.chaves.v2';
 

@@ -58,7 +58,7 @@ a.dash .st{display:block;margin-top:12px;font:700 12px Lato,sans-serif;color:#9a
 <div id="app">
   <header><div class="top"><div><img src="logo-alta-branca.png" alt="Alta"><h2>Dashs Leite</h2></div>
     <div class="user"><span id="userEmail"></span><span id="perfil"></span><button id="logoutBtn" type="button">Sair</button></div></div></header>
-  <main><h3>Ações comerciais</h3><p class="sub" id="subt">Dados fechados de jan a out/2026. Clique para abrir.</p>
+  <main><h3>Ações comerciais</h3><p class="sub" id="subt">Clique para abrir. O período de cada dash aparece no topo dele.</p>
     <div class="grid" id="grid"></div>
     <section class="sec" id="secCria" hidden><h3>Programa Alta CRIA <small>acesso da equipe</small></h3>
       <p class="sub">Gestão do programa: cadastro e fila de novos clientes, fichas, equipe e financeiro no Hub, e os resultados no dash.</p>
@@ -85,7 +85,7 @@ a.dash .st{display:block;margin-top:12px;font:700 12px Lato,sans-serif;color:#9a
     LeiteDashs.getKeys(function(e, d){
       if (e) { grid.innerHTML = '<div class="empty">' + e + '</div>'; return; }
       if (d.perfil) document.getElementById('perfil').textContent = '· ' + d.perfil + (d.carteira ? ' · carteira ' + d.carteira : '');
-      if (d.carteira) document.getElementById('subt').textContent = 'Dados fechados de jan a out/2026, só com os clientes da sua carteira. Os totais de mercado continuam completos.';
+      if (d.carteira) document.getElementById('subt').textContent = 'Clique para abrir. Nos dashs de clientes você vê só a sua carteira; os totais de mercado continuam completos.';
       var card = function(k){ var c = LeiteDashs.CATALOGO[k];
         return '<a class="dash" style="--c:' + c.cor + '" href="dash.html?d=' + k + '"><b>' + c.nome + '</b><span>' + c.desc + '</span></a>'; };
       var ids = Object.keys(LeiteDashs.CATALOGO).filter(function(k){ return d.dashs && d.dashs[k] && k !== 'cria'; });
