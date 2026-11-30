@@ -123,8 +123,20 @@ function sha256Hex_(t) {
 }
 
 /* ================= Central / Equipe Leite ================= */
-function centralEquipe_() { return kvLista_('central', 'team/').sort(porNome_); }
+// Pessoas excluídas ficam guardadas (deletedAt) na planilha de dados, mas somem da tela.
+function centralEquipe_() { return kvLista_('central', 'team/').filter(function (p) { return !p.deletedAt; }).sort(porNome_); }
 function centralRota_(rota, met, x) {
+  if (rota === '/api/team/delete' && met === 'POST') return comTrava_(function () {
+    var members = centralEquipe_(), id = limpa_(x.id, 80);
+    var p = members.filter(function (m) { return m.id === id; })[0];
+    if (!p) return R_({ error: 'Profissional não encontrado.' }, 404);
+    var lidera = members.filter(function (m) { return m.managerId === id; });
+    if (lidera.length) return R_({ error: lidera.length + ' pessoa(s) respondem a ' + p.name + ' (' + lidera.map(function (m) { return m.name; }).join(', ') + '). Mude a liderança delas antes de excluir.' }, 400);
+    var rec = {}; Object.keys(p).forEach(function (k) { rec[k] = p[k]; });
+    rec.deletedAt = agoraIso_();
+    kvPut_('central', 'team/' + id, rec);
+    return R_({ ok: true });
+  });
   if (rota !== '/api/team') return R_({ error: 'Não encontrado.' }, 404);
   if (met === 'GET') return R_(centralEquipe_());
   return comTrava_(function () {
@@ -373,7 +385,8 @@ function configurarGestao() {
 function conferirGestao() {
   KV_CACHE_ = {};
   var ev = kvLista_('planejamento', 'events/'), del = ev.filter(function (e) { return e.deletedAt; }).length;
-  Logger.log('Equipe: ' + kvLista_('central', 'team/').length + ' profissionais');
+  var eq = kvLista_('central', 'team/');
+  Logger.log('Equipe: ' + eq.filter(function (p) { return !p.deletedAt; }).length + ' profissionais (' + eq.filter(function (p) { return p.deletedAt; }).length + ' excluídos)');
   Logger.log('Planejamento: ' + ev.length + ' propostas (' + (ev.length - del) + ' ativas, ' + del + ' excluídas)');
   Logger.log('Balanço 2026: ' + kvLista_('balanco', 'responses/').length + ' respostas');
   Logger.log('Viagem México: ' + kvLista_('viagem', VG_PREFIXO).length + ' respostas');

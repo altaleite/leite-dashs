@@ -16,7 +16,8 @@ const e = await carregar(M + '/eventos/worker/index.js', ['publicPage', 'adminPa
 
 const protegida = (mod, titulo) =>
   `<script src="../auth.js"></script><script>LeiteAuth.guard({ hubUrl: '../' });</script>` +
-  `<script>window.PONTE_MODULO='${mod}';</script><script src="ponte.js"></script>`;
+  `<script>window.PONTE_MODULO='${mod}';</script><script src="ponte.js"></script><script src="navegacao.js"></script>` +
+  (mod === 'central' ? '<script src="equipe-extra.js"></script>' : '');
 const publica = mod =>
   `<script src="../auth.js"></script><script>window.PONTE_MODULO='${mod}';</script><script src="../gestao/ponte.js"></script>`;
 
@@ -37,7 +38,12 @@ const FORM_MEXICO = 'formularios/mexico-2027.html', FORM_BALANCO = 'formularios/
 
 const paginas = {};
 let h = injeta(await txt(c.teamPage()), protegida('central'));
-h = troca(h, '<a class="btn secondary" href="/">← Voltar à central</a>', '<a class="btn secondary" href="../">← Voltar ao portal</a>', 'equipe');
+h = troca(h, '<a class="btn secondary" href="/">← Voltar à central</a>', '<span></span>', 'equipe'); // a barra do topo (navegacao.js) já tem o "Voltar ao início"
+// Extras do portal (gestao/equipe-extra.js): excluir pessoa e organograma visual.
+h = troca(h, 'function open(p){editing=p||null;', 'function open(p){editing=p||null;window.glEditando=editing;', 'equipe');
+h = troca(h, `'<p class="muted">Nenhum vínculo cadastrado.</p>'}`, `'<p class="muted">Nenhum vínculo cadastrado.</p>';window.glAposRender&&glAposRender(data,{open:open,load:load,api:api})}`, 'equipe');
+h = troca(h, '<button class="btn secondary" type="button" id="cancel">Cancelar</button>', '<button class="btn secondary" type="button" id="cancel">Cancelar</button><button class="btn gl-excluir" type="button" id="glExcluir" style="display:none">Excluir pessoa</button>', 'equipe');
+h = troca(h, '<h2>Hierarquia de reporte</h2><p class="muted">Defina a liderança direta no cadastro de cada profissional. Os vínculos ainda não informados permanecem pendentes.</p>', '<h2>Organograma do Leite</h2><p class="muted">Clique numa pessoa para abrir o cadastro. Para montar a estrutura, defina a quem cada um responde.</p>', 'equipe');
 paginas['gestao/equipe.html'] = h;
 
 h = injeta(await txt(await p.default.fetch(new Request('https://x/'), {})), protegida('planejamento'));
