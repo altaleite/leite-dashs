@@ -20,6 +20,9 @@ var DIAS_SESSAO = 7;          // depois disso, pede código de novo
 var MIN_CODIGO = 10;          // validade do código enviado por e-mail
 var MAX_TENTATIVAS = 5;       // erros de código antes de bloquear por 15 min
 
+// Rode esta função uma vez no editor (botão Executar) para autorizar o e-mail e a planilha.
+function autorizar() { abaAcessos_(); MailApp.getRemainingDailyQuota(); }
+
 function doGet(e) {
   var p = (e && e.parameter) || {};
   try {
@@ -39,7 +42,7 @@ function doGet(e) {
 function pessoa_(email) {
   email = norm_(email);
   if (!email) return null;
-  var linhas = SpreadsheetApp.getActive().getSheetByName('Acessos').getDataRange().getValues();
+  var linhas = abaAcessos_().getDataRange().getValues();
   for (var i = 1; i < linhas.length; i++) {
     var r = linhas[i];
     if (norm_(r[0]) === email) {
@@ -127,6 +130,12 @@ function registrar_(email, oque) {
     var aba = ss.getSheetByName('Registro') || ss.insertSheet('Registro');
     aba.appendRow([new Date(), email, oque]);
   } catch (e) {}
+}
+
+// Aba "Acessos" ou, se não existir, a primeira aba da planilha.
+function abaAcessos_() {
+  var ss = SpreadsheetApp.getActive();
+  return ss.getSheetByName('Acessos') || ss.getSheets()[0];
 }
 
 function norm_(s) { return String(s || '').trim().toLowerCase(); }
