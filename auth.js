@@ -6,7 +6,7 @@
  */
 (function (global) {
   var STORAGE_KEY = 'leiteDashs.session';
-  var APPS_SCRIPT_URL = 'COLE_AQUI_A_URL_DO_APPS_SCRIPT';
+  var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz3AFkhkV-6zqH6Z9mn8LjglCoDiAxBHgOdRBYc5-hhJyJYOVJD4wC2QI8bn-JHgwgF/exec';
 
   function getSession() {
     try {
