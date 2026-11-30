@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Dashs Leite Alta</title>
+<link rel="icon" type="image/png" href="icons/icon-32.png">
+<script src="auth.js"></script>
+<script>LeiteAuth.guard({ hubUrl: location.href.replace(/dash\.html.*$/, '') });</script>
+<script src="dashs.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0d1e3d;font:500 14px/1.4 Lato,system-ui,sans-serif;color:#dbe6f5}
+  #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}
+  .bar{width:min(320px,80vw);height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:#6fd8ff;transition:width .15s}
+  #err{color:#ffb4a8;max-width:440px}
+  #err a{color:#6fd8ff}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;display:none}
+  #pa-back{z-index:2147483000}
+</style></head><body>
+<div id="load"><div id="msg">Abrindo…</div><div class="bar"><i id="pb"></i></div><div id="err"></div></div>
+<iframe id="fr" title="Dash"></iframe>
+<script>
+(function(){
+  var id = new URLSearchParams(location.search).get('d');
+  var info = LeiteDashs.CATALOGO[id];
+  var msg = document.getElementById('msg'), pb = document.getElementById('pb'), err = document.getElementById('err');
+  function falha(t){ msg.textContent = 'Não foi possível abrir'; err.innerHTML = t + '<br><br><a href="./">Voltar ao início</a>'; }
+  if (!info) return falha('Dash desconhecido.');
+  document.title = info.nome + ' · Dashs Leite Alta';
+  msg.textContent = 'Verificando sua liberação para ' + info.nome + '…';
+  LeiteDashs.getKeys(function(e, d){
+    if (e) return falha(e);
+    var key = d.dashs && d.dashs[id];
+    if (!key) return falha('Seu usuário não tem acesso a ' + info.nome + '. Fale com o Rafael.');
+    msg.textContent = 'Baixando ' + info.nome + '…';
+    LeiteDashs.decrypt(id, key, function(got, tot){
+      if (tot) pb.style.width = Math.round(100 * got / tot) + '%';
+    }).then(function(html){
+      msg.textContent = 'Montando o dash…';
+      var fr = document.getElementById('fr');
+      fr.src = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      fr.onload = function(){ document.getElementById('load').style.display = 'none'; fr.style.display = 'block'; };
+    }).catch(function(x){ falha('Falha ao abrir os dados (' + (x && x.message || x) + ').'); });
+  });
+})();
+</script>
+</body></html>
