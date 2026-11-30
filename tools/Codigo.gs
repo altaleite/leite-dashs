@@ -114,12 +114,12 @@ function sessaoValida_(email, token, expires) {
 function escopo_(u, dash) {
   var p = u.perfil.toLowerCase();
   if (p.indexOf('gestor') === 0 || p.indexOf('gerente') === 0) return 'todos';
-  if (!u.carteira) return null;
   if (p.indexOf('t') === 0) {            // Técnico
     if (dash === 'painel') return null;
-    if (dash === 'cashback') return 'todos';
-    return 'T:' + u.carteira;
+    if (dash === 'cashback') return 'todos';   // Cashback completo, mesmo sem carteira
+    return u.carteira ? 'T:' + u.carteira : null;
   }
+  if (!u.carteira) return null;
   if (p.indexOf('distrital') === 0) {
     if (dash === 'painel') return null;
     return u.carteira;
@@ -215,4 +215,21 @@ function norm_(s) { return String(s || '').trim().toLowerCase(); }
 
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+/* ---------- conferência: rode e veja o registro (Ver > Registros) ---------- */
+function conferir() {
+  var ch = chaves_();
+  Logger.log('Chaves: ' + Object.keys(ch).map(function (d) { return d + ' (' + Object.keys(ch[d]).length + ' versões)'; }).join(', '));
+  var linhas = abaAcessos_().getDataRange().getValues().slice(1);
+  linhas.forEach(function (r) {
+    if (!r[0]) return;
+    var u = pessoa_(r[0]);
+    var ids = u.dashs === 'todos' ? Object.keys(ch) : u.dashs.split(',');
+    var vê = ids.map(function (id) { var e = escopo_(u, id); return e && ch[id] && ch[id][e] ? id + (e === 'todos' ? '' : '*') : null; })
+      .filter(String);
+    Logger.log((u.ativo ? 'ATIVO   ' : 'BLOQUEADO') + ' ' + u.email + ' | ' + u.perfil + ' | ' + (u.carteira || '-') + ' -> ' + (vê.join(', ') || 'NADA'));
+  });
+  Logger.log('* = só a carteira');
 }
