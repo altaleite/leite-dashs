@@ -35,6 +35,10 @@ a.dash:hover{box-shadow:0 10px 26px rgba(16,43,88,.12);transform:translateY(-2px
 a.dash b{font-size:17px;display:block;margin-bottom:6px}a.dash span{color:var(--muted);font-size:14px}
 .empty{color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:14px;padding:20px}
 .ver{color:var(--muted);font-size:12px;margin-top:28px}
+.sec{margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
+.sec h3 small{display:inline-block;margin-left:8px;font:700 11px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9a5a12;background:#fdf1e3;border:1px solid #f3d3ae;border-radius:99px;padding:3px 9px;vertical-align:middle}
+a.dash.hub{background:linear-gradient(135deg,#fff 60%,#fdf4ea)}
+a.dash .st{display:block;margin-top:12px;font:700 12px Lato,sans-serif;color:#9a5a12}
 </style></head><body>
 <div id="gate"><div class="card">
   <img src="logo-alta-branca.png" alt="Alta">
@@ -54,8 +58,12 @@ a.dash b{font-size:17px;display:block;margin-bottom:6px}a.dash span{color:var(--
 <div id="app">
   <header><div class="top"><div><img src="logo-alta-branca.png" alt="Alta"><h2>Dashs Leite</h2></div>
     <div class="user"><span id="userEmail"></span><span id="perfil"></span><button id="logoutBtn" type="button">Sair</button></div></div></header>
-  <main><h3>Seus dashs</h3><p class="sub" id="subt">Dados fechados de jan a out/2026. Clique para abrir.</p>
-    <div class="grid" id="grid"></div><p class="ver" id="ver"></p></main>
+  <main><h3>Ações comerciais</h3><p class="sub" id="subt">Dados fechados de jan a out/2026. Clique para abrir.</p>
+    <div class="grid" id="grid"></div>
+    <section class="sec" id="secCria" hidden><h3>Programa Alta CRIA <small>acesso da equipe</small></h3>
+      <p class="sub">Gestão do programa: cadastro e fila de novos clientes, fichas, equipe e financeiro no Hub, e os resultados no dash.</p>
+      <div class="grid" id="gridCria"></div></section>
+    <p class="ver" id="ver"></p></main>
 </div>
 <script src="auth.js"></script>
 <script src="dashs.js"></script>
@@ -63,6 +71,8 @@ a.dash b{font-size:17px;display:block;margin-bottom:6px}a.dash span{color:var(--
 (function(){
   var A = LeiteAuth;
   function msg(t, ok){ var e = document.getElementById('gateMsg'); e.textContent = t; e.className = ok ? 'ok' : ''; }
+  var HUB_URL = 'https://altaleite.github.io/cadastro-alta-cria/hub/';
+  function hubSessao(){ try { var s = JSON.parse(localStorage.getItem('altaCriaHub.session') || 'null'); return s && s.expires > Date.now() && s.email ? s.email : ''; } catch (x) { return ''; } }
   function show(id){ ['stepChecking','stepEmail','stepCode'].forEach(function(s){ document.getElementById(s).style.display = s === id ? 'flex' : 'none'; }); }
   function showApp(email){
     document.getElementById('gate').classList.add('hidden');
@@ -76,10 +86,21 @@ a.dash b{font-size:17px;display:block;margin-bottom:6px}a.dash span{color:var(--
       if (e) { grid.innerHTML = '<div class="empty">' + e + '</div>'; return; }
       if (d.perfil) document.getElementById('perfil').textContent = '· ' + d.perfil + (d.carteira ? ' · carteira ' + d.carteira : '');
       if (d.carteira) document.getElementById('subt').textContent = 'Dados fechados de jan a out/2026, só com os clientes da sua carteira. Os totais de mercado continuam completos.';
-      var ids = Object.keys(LeiteDashs.CATALOGO).filter(function(k){ return d.dashs && d.dashs[k]; });
-      if (!ids.length) { grid.innerHTML = '<div class="empty">Seu e-mail ainda não tem dashs liberados. Fale com o Rafael.</div>'; return; }
-      grid.innerHTML = ids.map(function(k){ var c = LeiteDashs.CATALOGO[k];
-        return '<a class="dash" style="--c:' + c.cor + '" href="dash.html?d=' + k + '"><b>' + c.nome + '</b><span>' + c.desc + '</span></a>'; }).join('');
+      var card = function(k){ var c = LeiteDashs.CATALOGO[k];
+        return '<a class="dash" style="--c:' + c.cor + '" href="dash.html?d=' + k + '"><b>' + c.nome + '</b><span>' + c.desc + '</span></a>'; };
+      var ids = Object.keys(LeiteDashs.CATALOGO).filter(function(k){ return d.dashs && d.dashs[k] && k !== 'cria'; });
+      var temCria = !!(d.dashs && d.dashs.cria), hub = hubSessao();
+      grid.innerHTML = ids.length ? ids.map(card).join('') : '<div class="empty">' + (temCria || hub ? 'Nenhuma ação comercial liberada para o seu e-mail.' : 'Seu e-mail ainda não tem dashs liberados. Fale com o Rafael.') + '</div>';
+      // Programa Alta CRIA: aparece para quem tem o dash CRIA liberado ou já entrou no Hub.
+      // O Hub confere a própria lista da equipe; este card só leva até lá.
+      if (temCria || hub) {
+        try { localStorage.setItem('altaCriaHub.emailHint', email); } catch (x) {}
+        document.getElementById('gridCria').innerHTML =
+          '<a class="dash hub" style="--c:#E8892B" href="' + HUB_URL + '"><b>Alta CRIA Hub</b><span>Novos clientes, fichas, técnicos, VIP e financeiro do programa.</span>' +
+          '<span class="st">' + (hub ? '● Você já está conectado' : 'Entrar com o código do Hub (vale 30 dias)') + ' →</span></a>' +
+          (temCria ? card('cria') : '');
+        document.getElementById('secCria').hidden = false;
+      }
     });
     fetch('data/versao.json', { cache: 'no-cache' }).then(function(r){ return r.json(); }).then(function(v){
       document.getElementById('ver').textContent = 'Publicado em ' + new Date(v.gerado_em).toLocaleString('pt-BR');
