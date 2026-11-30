@@ -228,7 +228,7 @@ function conferir() {
     var u = pessoa_(r[0]);
     var ids = u.dashs === 'todos' ? Object.keys(ch) : u.dashs.split(',');
     var vê = ids.map(function (id) { var e = escopo_(u, id); return e && ch[id] && ch[id][e] ? id + (e === 'todos' ? '' : '*') : null; })
-      .filter(String);
+      .filter(Boolean);
     Logger.log((u.ativo ? 'ATIVO   ' : 'BLOQUEADO') + ' ' + u.email + ' | ' + u.perfil + ' | ' + (u.carteira || '-') + ' -> ' + (vê.join(', ') || 'NADA'));
   });
   Logger.log('* = só a carteira');
