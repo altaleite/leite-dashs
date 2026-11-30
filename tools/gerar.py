@@ -13,6 +13,7 @@ import os, sys, json, glob, gzip, base64, datetime, secrets, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import recortar as R
+import recortar_vendas as RV
 
 # dash: (arquivo, recortes)  — regras do Fael (30/11/2026):
 #   Gerente vê tudo; técnico e distrital não veem o Painel;
@@ -23,7 +24,21 @@ DASHS = {
     'cria':     ('Leite_Alta_CRIA_*.html', ('distrital', 'tecnico')),
     'integra':  ('Leite_Alta_Integra_*.html', ('distrital', 'tecnico')),
     'cashback': ('Leite_Alta_Cashback_*.html', ('distrital',)),
+    # Ações comerciais (regra confirmada pelo Fael em 30/11/2026):
+    #   Colostro e AltaLYTE: gestor tudo; distrital só os clientes dele; técnico não vê.
+    #   Neonatos e Market Share (mercado por estado, sem nome de cliente): todos veem completo.
+    'colostro': ('Leite_Alta_Colostro_*.html', ('distrital_vendas',)),
+    'altalyte': ('Leite_Alta_AltaLYTE_*.html', ('distrital_vendas',)),
+    'neonatos': ('Leite_Alta_Neonatos_*.html', ('completo_para_todos',)),
+    'share':    ('Leite_Alta_MarketShare_*.html', ('completo_para_todos',)),
 }
+
+
+def lista_gs(nome):
+    """Lê TECNICOS / DISTRITAIS do tools/Codigo.gs (os mesmos nomes da coluna carteira)."""
+    t = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Codigo.gs'), encoding='utf8').read()
+    m = re.search(r'var ' + nome + r'\s*=\s*\[(.*?)\];', t, re.S)
+    return [a or b for a, b in re.findall(r"'([^']*)'|\"([^\"]*)\"", m.group(1))]
 
 
 def cifrar(did, html, ent, site):
@@ -48,12 +63,37 @@ def main(src, site, keyfile):
     chaves = json.load(open(keyfile)) if os.path.exists(keyfile) else {}
     manifest = {'gerado_em': datetime.datetime.now().isoformat(timespec='minutes'), 'dashs': {}}
     usados = set()
+    feitos = []
     for did, (pat, recorta) in DASHS.items():
-        f = sorted(glob.glob(os.path.join(src, pat)))[-1]
+        fs = sorted(glob.glob(os.path.join(src, pat)))
+        if not fs:
+            print(did, 'sem arquivo novo: mantém a versão publicada', flush=True)
+            continue
+        f = fs[-1]
+        feitos.append(did)
         t = open(f, encoding='utf8').read()
         info = {'arquivo': os.path.basename(f), 'versoes': {}}
         e = entrada(chaves, did, 'todos'); usados.add(e['f'])
         info['versoes']['todos'] = cifrar(did, t, e, site)
+        if 'completo_para_todos' in recorta:
+            # mesma chave e arquivo para qualquer carteira (o Apps Script entrega
+            # por escopo; assim não precisa mudar o código de lá)
+            for nome in lista_gs('DISTRITAIS'):
+                chaves[did][nome] = e
+            for nome in lista_gs('TECNICOS'):
+                chaves[did]['T:' + nome] = e
+            manifest['dashs'][did] = info
+            continue
+        if 'distrital_vendas' in recorta:
+            for nome in lista_gs('DISTRITAIS'):
+                h, rel = RV.recortar(t, nome, lista_gs('DISTRITAIS') + lista_gs('TECNICOS'))
+                if rel['vazamentos']:
+                    raise SystemExit(f'{did} {nome}: nomes de fora no arquivo: {rel["vazamentos"][:5]}')
+                e = entrada(chaves, did, nome); usados.add(e['f'])
+                info['versoes'][nome] = cifrar(did, h, e, site)
+                print(did, nome, rel['linhas'], flush=True)
+            manifest['dashs'][did] = info
+            continue
         alvos = []
         G = R._find_literal(t, 'GEO')[2] if recorta else None
         if 'distrital' in recorta:
@@ -69,13 +109,16 @@ def main(src, site, keyfile):
             info['versoes'][escopo] = cifrar(did, h, e, site)
             print(did, escopo, rel['BASE_CLIENTS'], rel['SALES'].split(' (')[0], flush=True)
         manifest['dashs'][did] = info
-    # remove .bin antigos que não pertencem a nenhuma versão atual
-    for p in glob.glob(os.path.join(site, 'data', '*', '*.bin')) + glob.glob(os.path.join(site, 'data', '*.bin')):
-        if os.path.splitext(os.path.basename(p))[0] not in usados:
-            os.remove(p)
+    # remove .bin antigos que não pertencem a nenhuma versão atual (só dos dashs refeitos)
+    for did in feitos:
+        for p in glob.glob(os.path.join(site, 'data', did, '*.bin')):
+            if os.path.splitext(os.path.basename(p))[0] not in usados:
+                os.remove(p)
     json.dump(chaves, open(keyfile, 'w'), indent=1, ensure_ascii=False)
-    manifest_pub = {'gerado_em': manifest['gerado_em'],
-                    'dashs': {d: {'arquivo': v['arquivo'], 'versoes': len(v['versoes'])} for d, v in manifest['dashs'].items()}}
+    vp = os.path.join(site, 'data', 'versao.json')
+    antigo = json.load(open(vp)).get('dashs', {}) if os.path.exists(vp) else {}
+    antigo.update({d: {'arquivo': v['arquivo'], 'versoes': len(v['versoes'])} for d, v in manifest['dashs'].items()})
+    manifest_pub = {'gerado_em': manifest['gerado_em'], 'dashs': antigo}
     json.dump(manifest_pub, open(os.path.join(site, 'data', 'versao.json'), 'w'), ensure_ascii=False, indent=1)
     print('DASH_KEYS:', len(json.dumps(chaves, ensure_ascii=False)), 'caracteres')
 

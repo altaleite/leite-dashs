@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-11-30T17:38",
+ "gerado_em": "2026-11-30T19:31",
  "dashs": {
   "painel": {
    "arquivo": "Leite_Alta_Painel_20261130.html",
@@ -16,6 +16,22 @@
   "cashback": {
    "arquivo": "Leite_Alta_Cashback_20261130.html",
    "versoes": 18
+  },
+  "colostro": {
+   "arquivo": "Leite_Alta_Colostro_2026-11.html",
+   "versoes": 19
+  },
+  "altalyte": {
+   "arquivo": "Leite_Alta_AltaLYTE_2026-10.html",
+   "versoes": 19
+  },
+  "neonatos": {
+   "arquivo": "Leite_Alta_Neonatos_2026-10.html",
+   "versoes": 1
+  },
+  "share": {
+   "arquivo": "Leite_Alta_MarketShare_2026-10.html",
+   "versoes": 1
   }
  }
 }

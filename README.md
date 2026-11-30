@@ -1,6 +1,6 @@
 # Dashs Leite Alta
 
-Hub com login (código por e-mail, lista própria em planilha Google) para os dashs do Leite: Painel, CRIA, Integra e Cashback.
+Hub com login (código por e-mail, lista própria em planilha Google) para os dashs do Leite: Painel, CRIA, Integra, Cashback, Colostro, AltaLYTE, Mercado Neonatos e Market Share.
 Os dados ficam em `data/<dash>/*.bin` (uma versão completa e uma por técnico/distrital, ver LEIA-ME.md), criptografados (AES-256-GCM). As chaves NÃO estão neste repositório: ficam nas Propriedades do Apps Script (`tools/Codigo.gs`) e só são entregues, por dash, a quem está liberado na planilha.
 
 Atualização mensal: `python3 tools/gerar.py <pasta_htmls> . <chaves.json>` e publicar.
