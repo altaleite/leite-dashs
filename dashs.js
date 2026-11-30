@@ -8,7 +8,7 @@
     integra:  { nome: 'Alta Integra',     desc: 'Clientes, produtos e municípios do programa Integra.',         cor: '#3AA6DD' },
     cashback: { nome: 'Cashback 2026',    desc: 'Saldo de cash por cliente e quem ligar hoje.',                 cor: '#C9A227' }
   };
-  var CACHE_KEY = 'leiteDashs.chaves';
+  var CACHE_KEY = 'leiteDashs.chaves.v2';
 
   function b64ToBytes(b64) {
     var s = atob(b64), a = new Uint8Array(s.length);
@@ -35,8 +35,10 @@
     }).catch(function () { cb('falha de rede ao buscar a liberação'); });
   }
 
-  function decrypt(id, keyB64, onProgress) {
-    return fetch('data/' + id + '.bin', { cache: 'no-cache' }).then(function (r) {
+  // ent = { k: chave base64, f: id do arquivo } entregue pelo Apps Script
+  function decrypt(id, ent, onProgress) {
+    var keyB64 = ent.k;
+    return fetch('data/' + id + '/' + ent.f + '.bin', { cache: 'no-cache' }).then(function (r) {
       if (!r.ok) throw new Error('arquivo não encontrado');
       var total = +r.headers.get('content-length') || 0, got = 0, chunks = [], rd = r.body.getReader();
       function pump() {

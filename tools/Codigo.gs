@@ -3,12 +3,18 @@
  *
  * Fica "dentro" da planilha "Acessos Dashs Leite" (Extensões > Apps Script).
  * Aba "Acessos", linha 1 = cabeçalho, uma pessoa por linha:
- *   A: email | B: nome | C: perfil (Gestor / Técnico) | D: dashs | E: ativo
- *   D aceita "todos" ou a lista separada por vírgula: painel, cria, integra, cashback
+ *   A: email | B: nome | C: perfil | D: dashs | E: ativo | F: carteira
+ *   C: Gestor  -> vê tudo.
+ *      Técnico -> sem Painel; CRIA e Integra só os clientes dele (F); Cashback completo.
+ *      Distrital -> sem Painel; CRIA, Integra e Cashback só os clientes dele (F).
+ *   D: "todos" ou a lista separada por vírgula: painel, cria, integra, cashback
+ *      (restringe ainda mais; nunca libera além do perfil).
  *   E: SIM libera; qualquer outra coisa bloqueia na hora (mesmo quem já entrou).
+ *   F: carteira: nome do técnico ou do distrital (lista suspensa). Gestor deixa vazio.
+ *   As listas suspensas são criadas pela função configurarPlanilha (rodar uma vez).
  *
  * Propriedades do script (Configurações do projeto > Propriedades do script):
- *   DASH_KEYS = conteúdo do arquivo chaves.json (enviado pelo Claude, nunca vai ao GitHub)
+ *   DASH_KEYS_<dash> = chaves de cada dash (gravadas pela função configurarChaves, enviada à parte)
  *   SEGREDO   = gerado sozinho na primeira execução (não mexer)
  *
  * Implantar: Implantar > Nova implantação > App da Web
@@ -51,7 +57,8 @@ function pessoa_(email) {
         nome: String(r[1] || ''),
         perfil: String(r[2] || ''),
         dashs: String(r[3] || '').toLowerCase().replace(/\s/g, ''),
-        ativo: String(r[4] || '').trim().toUpperCase() === 'SIM'
+        ativo: String(r[4] || '').trim().toUpperCase() === 'SIM',
+        carteira: String(r[5] || '').trim()
       };
     }
   }
@@ -103,15 +110,81 @@ function sessaoValida_(email, token, expires) {
   return u;
 }
 
+// Qual versão de cada dash a pessoa recebe (null = não recebe).
+function escopo_(u, dash) {
+  var p = u.perfil.toLowerCase();
+  if (p.indexOf('gestor') === 0 || p.indexOf('gerente') === 0) return 'todos';
+  if (!u.carteira) return null;
+  if (p.indexOf('t') === 0) {            // Técnico
+    if (dash === 'painel') return null;
+    if (dash === 'cashback') return 'todos';
+    return 'T:' + u.carteira;
+  }
+  if (p.indexOf('distrital') === 0) {
+    if (dash === 'painel') return null;
+    return u.carteira;
+  }
+  return null;
+}
+
 function chavesDashs_(email, token, expires) {
   var u = sessaoValida_(email, token, expires);
   if (!u) return { ok: false, error: 'Sessão inválida. Entre novamente.' };
-  var todas = JSON.parse(PropertiesService.getScriptProperties().getProperty('DASH_KEYS') || '{}');
+  var todas = chaves_();
   var ids = u.dashs === 'todos' ? Object.keys(todas) : u.dashs.split(',');
-  var dashs = {};
-  ids.forEach(function (id) { if (todas[id]) dashs[id] = todas[id]; });
-  registrar_(u.email, 'abriu: ' + Object.keys(dashs).join(','));
-  return { ok: true, perfil: u.perfil, nome: u.nome, dashs: dashs };
+  var dashs = {}, recorte = false;
+  ids.forEach(function (id) {
+    var esc = escopo_(u, id);
+    var e = esc && todas[id] && todas[id][esc];
+    if (e) { dashs[id] = { k: e.k, f: e.f, carteira: esc !== 'todos' }; if (esc !== 'todos') recorte = true; }
+  });
+  registrar_(u.email, 'abriu: ' + Object.keys(dashs).join(',') + (recorte ? ' [' + u.carteira + ']' : ''));
+  return { ok: true, perfil: u.perfil, carteira: recorte ? u.carteira : '', nome: u.nome, dashs: dashs };
+}
+
+// Chaves guardadas uma propriedade por dash (DASH_KEYS_painel, DASH_KEYS_cria...).
+function chaves_() {
+  var props = PropertiesService.getScriptProperties().getProperties(), out = {};
+  Object.keys(props).forEach(function (k) {
+    if (k.indexOf('DASH_KEYS_') === 0) out[k.slice(10)] = JSON.parse(props[k]);
+  });
+  return out;
+}
+
+/* ---------- planilha padronizada (rodar uma vez, e de novo se a lista mudar) ---------- */
+var PERFIS = ['Gestor', 'Técnico', 'Distrital'];
+var TECNICOS = ['Alexandre Scarpa', 'Alice Nasser Arantes', 'Ana Luiza Resende', 'Bianca Ribeiro de Souza', 'Fábio Nogueira Fogaça', 'Gustavo Sousa Gonçalves', 'Itamar Aguiar', 'Paula Marques Tiveron', 'Rafael Azevedo', 'Rayce Aparecida Ferreira', 'Ricardo Bertola Barra', 'Timótheo Silveira'];
+var OPCOES_DASHS = ['todos', 'cria,integra,cashback', 'cria,integra', 'cria', 'integra', 'cashback',
+  'painel'];
+var DISTRITAIS = ['ANDRE NAVARRO LOBATO', 'CLEONIR PROVENCI', "DARCI ANTONIO D'ANUNCIO", 'FRANCISCO HERMANO QUEIROZ CAVALCANTI', 'GLAUCO BARREIROS FREIRE', 'JORGE CARLOS DA SILVA DUARTE', 'JUSSARA FERNANDA MARTINS', 'LUIZ HENRIQUE LOPES COUTO', 'MARCO ANTONIO LOPES DE OLIVEIRA', 'MARCOS FLORIANO LONGAS', 'RODRIGO DA CUNHA RODRIGUES', 'RODRIGO DE PAULA LONGO DA CUNHA', 'RODRIGO GIRARDI FRIGONI', 'RODRIGO TAVEIRA PEIXOTO', 'SUSIANDRA KLOSTER MUNHOZ', 'TIAGO MOREIRA CARRARA', 'TIMOTHEO SOUZA SILVEIRA', 'WESLEY BEZERRA BANDEIRA'];
+
+function configurarPlanilha() {
+  var aba = abaAcessos_();
+  aba.setName('Acessos');
+  var cab = ['email', 'nome', 'perfil', 'dashs', 'ativo', 'carteira'];
+  aba.getRange(1, 1, 1, cab.length).setValues([cab]).setFontWeight('bold')
+    .setBackground('#153D88').setFontColor('#ffffff');
+  aba.setFrozenRows(1);
+  var n = Math.max(aba.getMaxRows() - 1, 300);
+  if (aba.getMaxRows() < n + 1) aba.insertRowsAfter(aba.getMaxRows(), n + 1 - aba.getMaxRows());
+  function lista(col, valores, ajuda) {
+    var regra = SpreadsheetApp.newDataValidation().requireValueInList(valores, true)
+      .setAllowInvalid(false).setHelpText(ajuda).build();
+    aba.getRange(2, col, n, 1).setDataValidation(regra);
+  }
+  lista(3, PERFIS, 'Gestor vê tudo. Técnico e Distrital: sem Painel e só a própria carteira (técnico vê o Cashback completo).');
+  lista(4, OPCOES_DASHS, 'Quais dashs a pessoa vê.');
+  lista(5, ['SIM', 'NÃO'], 'SIM libera o acesso; NÃO bloqueia na hora.');
+  lista(6, TECNICOS.concat(DISTRITAIS), 'Técnico: escolha o nome do técnico. Distrital: o nome do distrital. Gestor: deixe vazio.');
+  // destaca linha de Distrital sem carteira
+  var faixa = aba.getRange(2, 1, n, 6);
+  var regras = [];
+  regras.push(SpreadsheetApp.newConditionalFormatRule()
+    .whenFormulaSatisfied('=AND(OR($C2="Distrital",$C2="Técnico"),$F2="")').setBackground('#FDE2E1').setRanges([faixa]).build());
+  regras.push(SpreadsheetApp.newConditionalFormatRule()
+    .whenFormulaSatisfied('=$E2="NÃO"').setFontColor('#9AA3B2').setRanges([faixa]).build());
+  aba.setConditionalFormatRules(regras);
+  aba.autoResizeColumns(1, 6);
 }
 
 /* ---------- utilidades ---------- */

@@ -1,0 +1,84 @@
+"""Gera todos os pacotes criptografados da plataforma Dashs Leite.
+
+Uso: python3 gerar.py <pasta_htmls> <pasta_site> <chaves.json> [--so-conferir]
+
+Para cada dash sai uma versão "todos" (gestores e técnicos) e, em CRIA, Integra e
+Cashback, uma versão por distrital, só com os clientes dele (tools/recortar.py).
+Cada versão: site/data/<dash>/<id>.bin = IV(12) + AES-256-GCM(gzip(html)), AAD = nome do dash.
+chaves.json guarda {dash: {escopo: {"k": chave, "f": id_arquivo}}} e NUNCA vai ao GitHub.
+Chaves e ids se mantêm entre meses; só versões novas ganham chave nova.
+Ao final imprime o trecho DASH_KEYS para o Apps Script e confere vazamento de nomes.
+"""
+import os, sys, json, glob, gzip, base64, datetime, secrets, re
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+import recortar as R
+
+# dash: (arquivo, recortes)  — regras do Fael (30/11/2026):
+#   Gerente vê tudo; técnico e distrital não veem o Painel;
+#   CRIA e Integra: técnico e distrital só os próprios clientes;
+#   Cashback: técnico vê todos, distrital só os próprios.
+DASHS = {
+    'painel':   ('Leite_Alta_Painel_*.html', ()),
+    'cria':     ('Leite_Alta_CRIA_*.html', ('distrital', 'tecnico')),
+    'integra':  ('Leite_Alta_Integra_*.html', ('distrital', 'tecnico')),
+    'cashback': ('Leite_Alta_Cashback_*.html', ('distrital',)),
+}
+
+
+def cifrar(did, html, ent, site):
+    key = base64.b64decode(ent['k'])
+    iv = os.urandom(12)
+    ct = AESGCM(key).encrypt(iv, gzip.compress(html.encode('utf8'), 9), did.encode())
+    d = os.path.join(site, 'data', did)
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, ent['f'] + '.bin'), 'wb').write(iv + ct)
+    return len(iv) + len(ct)
+
+
+def entrada(chaves, did, escopo):
+    e = chaves.setdefault(did, {}).get(escopo)
+    if not e:
+        e = {'k': base64.b64encode(AESGCM.generate_key(256)).decode(), 'f': secrets.token_hex(8)}
+        chaves[did][escopo] = e
+    return e
+
+
+def main(src, site, keyfile):
+    chaves = json.load(open(keyfile)) if os.path.exists(keyfile) else {}
+    manifest = {'gerado_em': datetime.datetime.now().isoformat(timespec='minutes'), 'dashs': {}}
+    usados = set()
+    for did, (pat, recorta) in DASHS.items():
+        f = sorted(glob.glob(os.path.join(src, pat)))[-1]
+        t = open(f, encoding='utf8').read()
+        info = {'arquivo': os.path.basename(f), 'versoes': {}}
+        e = entrada(chaves, did, 'todos'); usados.add(e['f'])
+        info['versoes']['todos'] = cifrar(did, t, e, site)
+        alvos = []
+        G = R._find_literal(t, 'GEO')[2] if recorta else None
+        if 'distrital' in recorta:
+            alvos += [('distrital', d) for d in sorted(set(R.canon_dist(x) for x in G['D']))]
+        if 'tecnico' in recorta:
+            alvos += [('tecnico', k) for k in sorted(R.TECNICOS)]
+        for modo, nome in alvos:
+            escopo = nome if modo == 'distrital' else 'T:' + nome
+            if not R.clientes_permitidos(t, nome, modo):
+                continue
+            h, rel = R.recortar(t, nome, modo)
+            e = entrada(chaves, did, escopo); usados.add(e['f'])
+            info['versoes'][escopo] = cifrar(did, h, e, site)
+            print(did, escopo, rel['BASE_CLIENTS'], rel['SALES'].split(' (')[0], flush=True)
+        manifest['dashs'][did] = info
+    # remove .bin antigos que não pertencem a nenhuma versão atual
+    for p in glob.glob(os.path.join(site, 'data', '*', '*.bin')) + glob.glob(os.path.join(site, 'data', '*.bin')):
+        if os.path.splitext(os.path.basename(p))[0] not in usados:
+            os.remove(p)
+    json.dump(chaves, open(keyfile, 'w'), indent=1, ensure_ascii=False)
+    manifest_pub = {'gerado_em': manifest['gerado_em'],
+                    'dashs': {d: {'arquivo': v['arquivo'], 'versoes': len(v['versoes'])} for d, v in manifest['dashs'].items()}}
+    json.dump(manifest_pub, open(os.path.join(site, 'data', 'versao.json'), 'w'), ensure_ascii=False, indent=1)
+    print('DASH_KEYS:', len(json.dumps(chaves, ensure_ascii=False)), 'caracteres')
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:4])

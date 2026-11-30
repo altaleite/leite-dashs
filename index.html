@@ -54,7 +54,7 @@ a.dash b{font-size:17px;display:block;margin-bottom:6px}a.dash span{color:var(--
 <div id="app">
   <header><div class="top"><div><img src="logo-alta-branca.png" alt="Alta"><h2>Dashs Leite</h2></div>
     <div class="user"><span id="userEmail"></span><span id="perfil"></span><button id="logoutBtn" type="button">Sair</button></div></div></header>
-  <main><h3>Seus dashs</h3><p class="sub">Dados fechados de jan a out/2026. Clique para abrir.</p>
+  <main><h3>Seus dashs</h3><p class="sub" id="subt">Dados fechados de jan a out/2026. Clique para abrir.</p>
     <div class="grid" id="grid"></div><p class="ver" id="ver"></p></main>
 </div>
 <script src="auth.js"></script>
@@ -74,7 +74,8 @@ a.dash b{font-size:17px;display:block;margin-bottom:6px}a.dash span{color:var(--
     grid.innerHTML = '<div class="empty">Carregando sua liberação…</div>';
     LeiteDashs.getKeys(function(e, d){
       if (e) { grid.innerHTML = '<div class="empty">' + e + '</div>'; return; }
-      if (d.perfil) document.getElementById('perfil').textContent = '· ' + d.perfil;
+      if (d.perfil) document.getElementById('perfil').textContent = '· ' + d.perfil + (d.carteira ? ' · carteira ' + d.carteira : '');
+      if (d.carteira) document.getElementById('subt').textContent = 'Dados fechados de jan a out/2026, só com os clientes da sua carteira. Os totais de mercado continuam completos.';
       var ids = Object.keys(LeiteDashs.CATALOGO).filter(function(k){ return d.dashs && d.dashs[k]; });
       if (!ids.length) { grid.innerHTML = '<div class="empty">Seu e-mail ainda não tem dashs liberados. Fale com o Rafael.</div>'; return; }
       grid.innerHTML = ids.map(function(k){ var c = LeiteDashs.CATALOGO[k];
