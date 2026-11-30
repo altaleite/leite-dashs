@@ -97,7 +97,9 @@
     if (html.indexOf(GANCHO) < 0) { console.warn('Hub: gancho não encontrado no dash; abrindo sem o cadastro do Hub.'); return html; }
     var dados = JSON.stringify(hub).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     var bloco = '<script>window.HUB_CRIA=' + dados + ';window.HUB_CRIA_URL=' + JSON.stringify(HUB_URL) + ';window.HUB_CRIA_API=' + JSON.stringify(HUB_API) + ';' + aplicarHub.toString() + ligarVipHub.toString() +
-      "document.addEventListener('DOMContentLoaded',ligarVipHub);" + '<\/script>';
+      "document.addEventListener('DOMContentLoaded',ligarVipHub);" + '<\/script>' +
+      // Com o Hub ativo, o aviso antigo "Cadastro alterado... gere o arquivo" não vale mais: o cadastro já fica salvo no Hub.
+      (hub && hub.status === 'ok' ? '<style>#clDirty{display:none!important}</style>' : '');
     var i = html.indexOf('<head>');
     html = i >= 0 ? html.slice(0, i + 6) + bloco + html.slice(i + 6) : bloco + html;
     html = html.replace(GANCHO, '  try{aplicarHub(clients,state.saidas);}catch(e){console.warn("Hub",e);}\n' + GANCHO);
