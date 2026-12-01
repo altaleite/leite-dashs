@@ -4,6 +4,8 @@
  *     está sem liderança, com um seletor para definir na hora.
  *  3) Foto de cada pessoa (no cadastro), nos cartões e no organograma, e o botão
  *     "Trazer fotos do Hub", que copia as fotos já salvas no Alta CRIA Hub.
+ *     Ao escolher ou ajustar a foto, abre um recorte para arrastar e dar zoom.
+ *  4) Local = Estado e depois Cidade (todas do Brasil, gestao/municipios.json, IBGE).
  * A tela original chama window.glAposRender(data, ctx) ao fim de cada render. */
 (function (g) {
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -14,7 +16,7 @@
   css.textContent =
     '.gl-excluir{background:#fff !important;color:#b0413e !important;border:1px solid #e7b9b7 !important;margin-left:auto}' +
     '.gl-excluir.gl-confirma{background:#b0413e !important;color:#fff !important;border-color:#b0413e !important}' +
-    '.gl-og{overflow-x:auto;padding:8px 0 18px}' +
+    '.gl-og{overflow-x:auto;padding:8px 0 18px}.gl-og>ul{width:max-content;margin:0 auto}' +
     '.gl-og ul{display:flex;justify-content:center;margin:0;padding:22px 0 0;position:relative;list-style:none}' +
     '.gl-og>ul{padding-top:0}' +
     '.gl-og li{position:relative;padding:22px 7px 0;text-align:center;flex:0 0 auto}' +
@@ -30,7 +32,39 @@
     '.gl-card{display:inline-flex;flex-direction:column;align-items:center;gap:4px;width:150px;padding:12px 10px;background:#fff;border:1px solid #dce6ef;border-top:4px solid #0875b7;border-radius:12px;cursor:pointer;font:inherit;color:#17334f;box-shadow:0 2px 8px rgba(16,61,112,.06)}' +
     '.gl-card:hover{box-shadow:0 8px 20px rgba(16,61,112,.14)}' +
     '.gl-card .gl-av{width:38px;height:38px;border-radius:50%;background:#e5f0f9;color:#0869a8;display:grid;place-items:center;font-weight:700;font-size:14px}' +
-    '.gl-card b{font-size:13px;line-height:1.25}.gl-card span{font-size:11.5px;color:#61778d;line-height:1.25}' +
+    '.gl-card .gl-tx{display:flex;flex-direction:column;gap:2px;min-width:0}' +
+    '.gl-card b{font-size:13px;line-height:1.25}.gl-card .gl-tx span{font-size:11.5px;color:#61778d;line-height:1.25}' +
+    /* Quem não tem equipe abaixo fica empilhado (coluna), para o organograma caber na largura da tela. */
+    '.gl-og ul.gl-pilha{flex-direction:column;align-items:center}' +
+    '.gl-og ul.gl-pilha>li{padding:8px 0 0}' +
+    '.gl-og ul.gl-pilha>li::before{display:block;top:0;left:50%;right:auto;width:0;height:8px;border:0;border-left:2px solid #c9dceb;border-radius:0}' +
+    '.gl-og ul.gl-pilha>li::after{display:none}' +
+    '.gl-og ul.gl-pilha.gl-2col{display:grid;grid-template-columns:repeat(2,auto);column-gap:8px;justify-content:center}' +
+    '.gl-og ul.gl-pilha.gl-2col>li{padding-top:8px}.gl-og ul.gl-pilha.gl-2col>li::before{display:none}' +
+    '.gl-og li.gl-grupo>ul.gl-pilha{padding-top:0}.gl-og li.gl-grupo>ul.gl-pilha::before{display:none}' +
+    '.gl-og .gl-pilha .gl-card{flex-direction:row;text-align:left;width:196px;padding:8px 10px;gap:9px;border-top-width:1px;border-left:4px solid #3aa6dd}' +
+    '.gl-og .gl-pilha .gl-card .gl-av{width:32px;height:32px;font-size:12px;flex:0 0 auto}' +
+    '.gl-og .gl-pilha .gl-card.gl-n0,.gl-og .gl-pilha .gl-card.gl-n1{border-left-color:#0875b7}' +
+    /* Tela estreita (celular): o organograma vira uma lista em árvore, de cima para baixo. */
+    '.gl-og.gl-vert>ul{width:auto;padding-left:0}' +
+    '.gl-og.gl-vert ul,.gl-og.gl-vert ul.gl-pilha.gl-2col{display:block;padding:0 0 0 24px;margin:0}' +
+    '.gl-og.gl-vert ul ul::before,.gl-og.gl-vert ul li::after{display:none}' +
+    '.gl-og.gl-vert ul li{padding:8px 0 0;text-align:left}' +
+    '.gl-og.gl-vert ul li::before{display:block;top:0;left:-14px;right:auto;width:12px;height:30px;border:0;border-left:2px solid #c9dceb;border-bottom:2px solid #c9dceb;border-radius:0 0 0 7px}' +
+    '.gl-og.gl-vert ul li:not(:last-child)::after{display:block;content:"";position:absolute;top:0;bottom:0;left:-14px;right:auto;width:0;height:auto;border:0;border-left:2px solid #c9dceb;border-radius:0}' +
+    '.gl-og.gl-vert>ul>li::before,.gl-og.gl-vert>ul>li::after{display:none}' +
+    '.gl-og.gl-vert ul li.gl-grupo{padding:0}.gl-og.gl-vert ul li.gl-grupo::before{display:none}.gl-og.gl-vert li.gl-grupo>ul{padding-left:0}' +
+    '.gl-og.gl-vert .gl-card{flex-direction:row;text-align:left;width:auto;min-width:0;max-width:100%;padding:8px 10px;gap:9px}' +
+    '.gl-og.gl-vert .gl-card .gl-av{width:32px;height:32px;font-size:12px;flex:0 0 auto}' +
+    /* Recorte da foto */
+    '.gl-corte{position:fixed;inset:0;z-index:9999;background:#15354fcc;display:flex;align-items:center;justify-content:center;padding:16px}' +
+    '.gl-corte>div{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}' +
+    '.gl-corte h3{margin:0 0 4px;font-size:17px;color:#17334f}.gl-corte p{margin:0 0 12px;font-size:13px;color:#61778d}' +
+    '.gl-corte .gl-vis{position:relative;width:260px;height:260px;margin:0 auto;touch-action:none;cursor:grab;border-radius:12px;overflow:hidden;background:#fff}' +
+    '.gl-corte .gl-vis:active{cursor:grabbing}.gl-corte canvas{display:block}' +
+    '.gl-corte .gl-mask{position:absolute;inset:0;pointer-events:none;border-radius:12px;box-shadow:inset 0 0 0 999px rgba(21,53,79,.45);-webkit-mask:radial-gradient(circle at center,transparent 129px,#000 130px);mask:radial-gradient(circle at center,transparent 129px,#000 130px)}' +
+    '.gl-corte .gl-zoom{display:flex;align-items:center;gap:10px;margin:14px 4px 4px;color:#61778d;font-weight:700}.gl-corte input[type=range]{flex:1;accent-color:#0875b7}' +
+    '.gl-corte .gl-bts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}' +
     '.gl-card.gl-n0{border-top-color:#103d70}.gl-card.gl-n1{border-top-color:#0875b7}.gl-card.gl-n2{border-top-color:#3aa6dd}' +
     '.gl-pend{margin-top:22px;border-top:1px solid #dce6ef;padding-top:18px}' +
     '.gl-pend h3{margin:0 0 4px;font-size:16px}' +
@@ -52,12 +86,24 @@
     var raizes = ativos.filter(function (p) { return !p.managerId || !porId[p.managerId]; });
     var comEquipe = raizes.filter(function (p) { return filhos(p.id).length; });
     var soltos = raizes.filter(function (p) { return !filhos(p.id).length; });
+    var temEquipe = function (p) { return filhos(p.id).length > 0; };
+    function cartao(p, nivel) {
+      return '<button type="button" class="gl-card gl-n' + Math.min(nivel, 2) + '" data-gl-abrir="' + esc(p.id) + '"><span class="gl-av">' + av(p) + '</span><span class="gl-tx"><b>' + esc(p.name) + '</b><span>' + esc(p.role || 'Cargo a definir') + '</span></span></button>';
+    }
+    function pilha(lista, nivel, vistos) {
+      lista.forEach(function (c) { vistos[c.id] = 1; });
+      return '<ul class="gl-pilha' + (lista.length > 5 ? ' gl-2col' : '') + '">' + lista.map(function (c) { return '<li>' + cartao(c, nivel) + '</li>'; }).join('') + '</ul>';
+    }
     function no(p, nivel, vistos) {
       if (vistos[p.id]) return '';
       vistos[p.id] = 1;
-      var f = filhos(p.id);
-      return '<li><button type="button" class="gl-card gl-n' + Math.min(nivel, 2) + '" data-gl-abrir="' + esc(p.id) + '"><span class="gl-av">' + av(p) + '</span><b>' + esc(p.name) + '</b><span>' + esc(p.role || p.area || 'Cargo a definir') + '</span></button>' +
-        (f.length ? '<ul>' + f.map(function (c) { return no(c, nivel + 1, vistos); }).join('') + '</ul>' : '') + '</li>';
+      var f = filhos(p.id).filter(function (c) { return !vistos[c.id]; });
+      if (!f.length) return '<li>' + cartao(p, nivel) + '</li>';
+      var folhas = f.filter(function (c) { return !temEquipe(c); }), ramos = f.filter(temEquipe);
+      if (!ramos.length) return '<li>' + cartao(p, nivel) + pilha(folhas, nivel + 1, vistos) + '</li>';
+      var itens = (folhas.length ? '<li class="gl-grupo">' + pilha(folhas, nivel + 1, vistos) + '</li>' : '') +
+        ramos.map(function (c) { return no(c, nivel + 1, vistos); }).join('');
+      return '<li>' + cartao(p, nivel) + '<ul>' + itens + '</ul></li>';
     }
     var arvore = comEquipe.length
       ? '<div class="gl-og"><ul>' + comEquipe.map(function (p) { return no(p, 0, {}); }).join('') + '</ul></div>'
@@ -71,6 +117,7 @@
         soltos.map(function (p) { return '<div class="gl-linha"><b>' + esc(p.name) + '</b><select data-gl-lider="' + esc(p.id) + '">' + opcoes(p) + '</select></div>'; }).join('') + '</div></div>'
       : '';
     el.innerHTML = arvore + pend;
+    caber();
     Array.prototype.forEach.call(el.querySelectorAll('[data-gl-abrir]'), function (b) {
       b.onclick = function () { ctx.open(dados.filter(function (x) { return x.id === b.getAttribute('data-gl-abrir'); })[0]); };
     });
@@ -85,20 +132,67 @@
       };
     });
   }
+  // Encolhe o organograma até caber na largura da tela (sem rolar para o lado).
+  function caber() {
+    var og = document.querySelector('#orgChart .gl-og'); if (!og) return;
+    var arv = og.firstChild; og.classList.remove('gl-vert'); arv.style.zoom = '';
+    var cabe = og.clientWidth, usa = arv.offsetWidth;
+    if (!cabe || usa <= cabe) return;
+    var z = (cabe - 2) / usa;
+    if (z >= 0.72) arv.style.zoom = z.toFixed(3); else og.classList.add('gl-vert'); // muito apertado: vira lista
+  }
+  g.addEventListener('resize', caber);
   function av(p) { return p && p.foto ? '<img src="' + esc(p.foto) + '" alt="">' : esc(iniciais(p && p.name)); }
 
-  // Mesmo tratamento do Hub: recorte quadrado no centro, 160px, JPEG.
-  function reduzFoto(file) {
+  // Recorte: a pessoa arrasta a foto e dá zoom; sai um JPEG quadrado de 200px.
+  function lerImagem(src) {
     return new Promise(function (ok, no) {
-      var img = new Image(), u = URL.createObjectURL(file);
-      img.onload = function () {
-        var n = 160, c = document.createElement('canvas'), m = Math.min(img.width, img.height);
-        c.width = c.height = n;
-        c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, n, n);
-        URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.82));
-      };
+      var img = new Image();
+      img.onload = function () { ok(img); };
       img.onerror = function () { no(new Error('Não consegui ler esta imagem.')); };
-      img.src = u;
+      img.src = src;
+    });
+  }
+  function recortar(img, nome) {
+    return new Promise(function (ok) {
+      var V = 260, N = 200, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      var cobre = Math.max(V / w, V / h), cabe = Math.min(V / w, V / h);
+      var min = Math.min(cabe, cobre), max = cobre * 5, s = cobre, x = (V - w * s) / 2, y = (V - h * s) / 2;
+      var box = document.createElement('div'); box.className = 'gl-corte'; box.id = 'glCorte';
+      box.innerHTML = '<div role="dialog" aria-label="Enquadrar foto"><h3>Enquadrar foto</h3><p>' + esc(nome ? 'Foto de ' + nome + '. ' : '') + 'Arraste para posicionar e use o zoom.</p>' +
+        '<div class="gl-vis"><canvas width="' + V + '" height="' + V + '"></canvas><div class="gl-mask"></div></div>' +
+        '<label class="gl-zoom"><span>−</span><input type="range" min="0" max="1000" step="1" aria-label="Zoom"><span>+</span></label>' +
+        '<div class="gl-bts"><button type="button" class="btn secondary" data-a="nao">Cancelar</button><button type="button" class="btn" data-a="sim">Salvar foto</button></div></div>';
+      document.body.appendChild(box);
+      var cv = box.querySelector('canvas'), c2 = cv.getContext('2d'), rg = box.querySelector('input'), vis = box.querySelector('.gl-vis');
+      var deS = function (v) { return min * Math.pow(max / min, v / 1000); }, paraS = function (z) { return Math.round(1000 * Math.log(z / min) / Math.log(max / min)); };
+      function prende() {
+        var lw = w * s, lh = h * s;
+        x = lw >= V ? Math.min(0, Math.max(V - lw, x)) : (V - lw) / 2;
+        y = lh >= V ? Math.min(0, Math.max(V - lh, y)) : (V - lh) / 2;
+      }
+      function desenha(ctx2, k) { ctx2.fillStyle = '#fff'; ctx2.fillRect(0, 0, V * k, V * k); ctx2.imageSmoothingQuality = 'high'; ctx2.drawImage(img, x * k, y * k, w * s * k, h * s * k); }
+      function zoom(nova, cx, cy) {
+        nova = Math.max(min, Math.min(max, nova)); cx = cx == null ? V / 2 : cx; cy = cy == null ? V / 2 : cy;
+        x = cx - (cx - x) * nova / s; y = cy - (cy - y) * nova / s; s = nova; prende(); desenha(c2, 1); rg.value = paraS(s);
+      }
+      rg.value = paraS(s); prende(); desenha(c2, 1);
+      rg.oninput = function () { zoom(deS(+rg.value)); };
+      vis.addEventListener('wheel', function (e) { e.preventDefault(); var r = vis.getBoundingClientRect(); zoom(s * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+      var arr = null;
+      vis.onpointerdown = function (e) { arr = { px: e.clientX, py: e.clientY, x: x, y: y }; vis.setPointerCapture(e.pointerId); };
+      vis.onpointermove = function (e) { if (!arr) return; x = arr.x + e.clientX - arr.px; y = arr.y + e.clientY - arr.py; prende(); desenha(c2, 1); };
+      vis.onpointerup = vis.onpointercancel = function () { arr = null; };
+      var fecha = function (v) { box.remove(); document.removeEventListener('keydown', tecla, true); ok(v); };
+      var tecla = function (e) { if (e.key === 'Escape') { e.stopPropagation(); fecha(null); } };
+      document.addEventListener('keydown', tecla, true);
+      box.querySelector('[data-a=nao]').onclick = function () { fecha(null); };
+      box.querySelector('[data-a=sim]').onclick = function () {
+        var out = document.createElement('canvas'); out.width = out.height = N; desenha(out.getContext('2d'), N / V);
+        var q = 0.85, d = out.toDataURL('image/jpeg', q);
+        while (d.length > 44000 && q > 0.4) { q -= 0.1; d = out.toDataURL('image/jpeg', q); }
+        fecha(d);
+      };
     });
   }
   function salvarFoto(id, foto) {
@@ -114,18 +208,25 @@
     if (!p) { el.style.display = 'none'; return; }
     el.style.display = '';
     el.innerHTML = '<div class="gl-fav">' + av(p) + '</div><div><div class="gl-fbt"><button type="button" class="btn secondary" id="glFotoTrocar">' + (p.foto ? 'Trocar foto' : 'Adicionar foto') + '</button>' +
-      (p.foto ? '<button type="button" class="btn secondary" id="glFotoTirar">Remover</button>' : '') + '</div><small>A foto aparece nos cartões e no organograma.</small></div>';
+      (p.foto ? '<button type="button" class="btn secondary" id="glFotoAjustar">Ajustar enquadramento</button><button type="button" class="btn secondary" id="glFotoTirar">Remover</button>' : '') + '</div><small>A foto aparece nos cartões e no organograma.</small></div>';
     var fim = function (msg) { return ctx.load().then(function () { g.glEditando = dados.filter(function (x) { return x.id === p.id; })[0] || p; blocoFoto(); aviso(msg); }); };
     var erro = function (e) { document.getElementById('error').textContent = e.message; };
     document.getElementById('glFotoTrocar').onclick = function () {
       var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
       inp.onchange = function () {
         var f = inp.files[0]; if (!f) return;
-        document.getElementById('glFotoTrocar').textContent = 'Enviando…';
-        reduzFoto(f).then(function (d) { return salvarFoto(p.id, d); }).then(function () { return fim('Foto de ' + p.name + ' salva.'); }).catch(function (e) { blocoFoto(); erro(e); });
+        var u = URL.createObjectURL(f);
+        lerImagem(u).then(function (img) { URL.revokeObjectURL(u); return recortar(img, p.name); }).then(enviar).catch(function (e) { blocoFoto(); erro(e); });
       };
       inp.click();
     };
+    var enviar = function (d) {
+      if (!d) return;
+      document.getElementById('glFotoTrocar').textContent = 'Enviando…';
+      return salvarFoto(p.id, d).then(function () { return fim('Foto de ' + p.name + ' salva.'); });
+    };
+    var aj = document.getElementById('glFotoAjustar');
+    if (aj) aj.onclick = function () { lerImagem(p.foto).then(function (img) { return recortar(img, p.name); }).then(enviar).catch(function (e) { blocoFoto(); erro(e); }); };
     var t = document.getElementById('glFotoTirar');
     if (t) t.onclick = function () { salvarFoto(p.id, '').then(function () { return fim('Foto de ' + p.name + ' removida.'); }).catch(erro); };
   }
@@ -164,6 +265,35 @@
     };
   }
 
+  // Local: Estado primeiro, depois a Cidade (todas do Brasil). Grava em "city" como "Cidade - UF".
+  var MUN = null, munP = null;
+  function municipios() {
+    if (!munP) munP = fetch('municipios.json').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (j) { MUN = j; return j; });
+    return munP;
+  }
+  function opcao(v, t, sel) { return '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(t) + '</option>'; }
+  function prepararLocal() {
+    var uf = document.getElementById('glUF'), cid = document.getElementById('glCidade'), city = document.getElementById('city');
+    if (!uf || !cid || !city) return;
+    var atual = city.value || '', m = /^(.*\S)\s+[-\/]\s+([A-Z]{2})$/.exec(atual);
+    var ufAt = m ? m[2] : '', cidAt = m ? m[1] : '';
+    var cidades = function (sigla, escolhida, extra) {
+      var lista = sigla && MUN && MUN[sigla] ? MUN[sigla].c : [];
+      cid.disabled = !sigla;
+      cid.innerHTML = (sigla ? opcao('', 'Escolha a cidade') : opcao('', 'Escolha o estado primeiro')) +
+        (extra ? opcao(extra, extra + ' (atual)', true) : '') +
+        lista.map(function (n) { return opcao(n, n, n === escolhida); }).join('');
+    };
+    municipios().then(function (M) {
+      if (ufAt && !M[ufAt]) { ufAt = ''; }
+      uf.innerHTML = opcao('', 'Escolha o estado') + Object.keys(M).map(function (k) { return opcao(k, M[k].nome + ' (' + k + ')', k === ufAt); }).join('');
+      var conhecida = ufAt && M[ufAt].c.indexOf(cidAt) >= 0;
+      cidades(ufAt, cidAt, atual && !conhecida ? atual : '');
+    }, function () { uf.innerHTML = opcao('', 'Não consegui carregar os estados'); });
+    uf.onchange = function () { city.value = ''; cidades(uf.value, ''); };
+    cid.onchange = function () { city.value = cid.value ? (/ \(atual\)$/.test(cid.options[cid.selectedIndex].text) ? cid.value : cid.value + ' - ' + uf.value) : ''; };
+  }
+
   function aviso(t) { var f = document.getElementById('feedback'); if (f) f.textContent = t; }
 
   // Botão Excluir no cadastro individual (2 cliques, sem caixa de diálogo do navegador).
@@ -172,7 +302,10 @@
     var normal = function () { b.classList.remove('gl-confirma'); b.textContent = 'Excluir pessoa'; b.disabled = false; };
     var obs = new MutationObserver(function () {
       var ed = document.getElementById('editor');
-      if (!ed.classList.contains('hidden')) { b.style.display = g.glEditando ? '' : 'none'; normal(); blocoFoto(); }
+      if (!ed.classList.contains('hidden')) {
+        if (!g.glEditando) { document.getElementById('city').value = ''; document.getElementById('area').value = ''; document.getElementById('status').value = 'Ativo'; }
+        b.style.display = g.glEditando ? '' : 'none'; normal(); blocoFoto(); prepararLocal();
+      }
     });
     obs.observe(document.getElementById('editor'), { attributes: true, attributeFilter: ['class'] });
     b.onclick = function () {
@@ -198,5 +331,6 @@
     botaoHub();
     var el = document.getElementById('orgChart'); if (el) organograma(el);
   };
+  document.addEventListener('click', function (e) { if (e.target && e.target.id === 'orgTab') setTimeout(caber, 0); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', prepararExcluir); else prepararExcluir();
 })(window);
