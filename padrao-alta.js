@@ -17,9 +17,10 @@
     'html body, html body *:not(code):not(pre):not(kbd):not(samp):not(.mono){font-family:' + FONTE + ' !important}' +
     'html body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}';
 
-  function logo() {
-    try { return new URL('logo-alta-branca.png', location.href).href; } catch (e) { return 'logo-alta-branca.png'; }
+  function url(arq) {
+    try { return new URL(arq, location.href).href; } catch (e) { return arq; }
   }
+  function logo() { return url('logo-alta-branca.png'); }
 
   // Cabeçalho dos dashs de Colostro e AltaLYTE (mesma base): troca o texto
   // "▲ Alta Genetics Brasil" pela logo e o fundo laranja/azul pelo azul Alta.
@@ -47,7 +48,18 @@
 
   var AJUSTES = {
     colostro: cabecalhoVendas('Colostro', '#2E7D32'),
-    altalyte: cabecalhoVendas('AltaLYTE', '#E8740C')
+    altalyte: cabecalhoVendas('AltaLYTE', '#E8740C'),
+    // Alta Integra: logo aprovada (colorida) num selo branco ao lado da logo Alta,
+    // no lugar do texto "Alta Integra".
+    integra: {
+      css:
+        '.brand-mark .integra-selo{display:flex;align-items:center;background:#fff;border-radius:9px;padding:6px 12px;box-shadow:0 1px 4px rgba(0,0,0,.18)}' +
+        '.brand-mark .integra-selo img{height:24px;width:auto;display:block}',
+      html: function (h) {
+        return h.replace(/<div class="txt">\s*<div class="t1"><b>Alta<\/b> Integra<\/div>\s*<\/div>/,
+          '<span class="integra-selo"><img src="' + url('logos/alta-integra.png') + '" alt="Alta INTEGRA"></span>');
+      }
+    }
   };
 
   // Gráficos (Chart.js): a fonte padrão é definida no instante em que a
