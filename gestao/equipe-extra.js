@@ -38,6 +38,15 @@
     '.gl-lst li::before{content:"";position:absolute;left:-13px;top:0;width:11px;height:52px;border-left:2px solid #c9dceb;border-bottom:2px solid #c9dceb;border-radius:0 0 0 8px}' +
     '.gl-lst li:not(:last-child)::after{content:"";position:absolute;left:-13px;top:0;bottom:0;border-left:2px solid #c9dceb}' +
     '.gl-og.gl-vert .gl-arv{width:auto;max-width:100%}' +
+    /* Equipe grande (mais de 4): bloco largo abaixo da linha, com a liderança (ex.: coordenação) separada. */
+    '.gl-cols{align-items:stretch}.gl-col{padding-bottom:16px}.gl-desce{display:flex;flex-direction:column}.gl-desce .gl-fio{flex:1;min-height:22px;margin-left:105px;border-left:2px solid #c9dceb}' +
+    '.gl-bloco{margin:0 auto;box-sizing:border-box;border:1px solid #dce6ef;border-radius:14px;background:#f7fafd;padding:14px 16px 18px}' +
+    '.gl-bloco+.gl-bloco{margin-top:16px}' +
+    '.gl-bh{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;color:#17334f;margin-bottom:12px}' +
+    '.gl-bh .gl-av{width:28px;height:28px;border-radius:50%;background:#e5f0f9;color:#0869a8;display:grid;place-items:center;font-weight:700;font-size:11px;overflow:hidden}' +
+    '.gl-rot{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#61778d;text-align:center;margin:4px 0 8px}' +
+    '.gl-gr+.gl-gr{margin-top:14px;padding-top:12px;border-top:1px dashed #c9dceb}' +
+    '.gl-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.gl-grid>div{display:flex;flex-direction:column}' +
     /* Recorte da foto */
     '.gl-corte{position:fixed;inset:0;z-index:9999;background:#15354fcc;display:flex;align-items:center;justify-content:center;padding:16px}' +
     '.gl-corte>div{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}' +
@@ -63,7 +72,8 @@
   function organograma(el) {
     var ativos = dados.filter(function (p) { return p.status === 'Ativo'; });
     var porId = {}; ativos.forEach(function (p) { porId[p.id] = p; });
-    var filhos = function (id) { return ativos.filter(function (p) { return p.managerId === id; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'pt-BR'); }); };
+    var lider = function (p) { return /coorden|gerente|supervis|l[ií]der|head/i.test(p.role || ''); };
+    var filhos = function (id) { return ativos.filter(function (p) { return p.managerId === id; }).sort(function (a, b) { return (lider(b) - lider(a)) || a.name.localeCompare(b.name, 'pt-BR'); }); };
     var raizes = ativos.filter(function (p) { return !p.managerId || !porId[p.managerId]; });
     var comEquipe = raizes.filter(function (p) { return filhos(p.id).length; });
     var soltos = raizes.filter(function (p) { return !filhos(p.id).length; });
@@ -78,12 +88,29 @@
       return cartao(p, nivel) + (f.length ? '<ul class="gl-lst">' + f.map(function (c) { delete vistos[c.id]; return '<li>' + lista(c, nivel + 1, vistos) + '</li>'; }).join('') + '</ul>' : '');
     }
     var cols = 0;
+    var GRANDE = 4;
     var grade = comEquipe.map(function (r) {
       var vistos = {}; vistos[r.id] = 1;
       var f = filhos(r.id); cols = Math.max(cols, f.length);
       f.forEach(function (c) { vistos[c.id] = 1; });
-      return '<div class="gl-arv"><div class="gl-topo">' + cartao(r, 0) + '</div><div class="gl-cols">' +
-        f.map(function (c) { delete vistos[c.id]; return '<div class="gl-col">' + lista(c, 1, vistos) + '</div>'; }).join('') + '</div></div>';
+      var blocos = [], largura = f.length * 254 - 16;
+      var colunas = f.map(function (c) {
+        delete vistos[c.id];
+        var eq = filhos(c.id).filter(function (x) { return !vistos[x.id]; });
+        if (eq.length <= GRANDE) return '<div class="gl-col">' + lista(c, 1, vistos) + '</div>';
+        // Equipe grande: vai para um bloco largo abaixo, ligado por um fio; liderança separada do resto.
+        vistos[c.id] = 1; eq.forEach(function (x) { vistos[x.id] = 1; });
+        var lid = eq.filter(lider), resto = eq.filter(function (x) { return !lider(x); });
+        var grupo = function (rot, gente) {
+          return gente.length ? '<div class="gl-gr"><div class="gl-rot">' + rot + '</div><div class="gl-grid">' +
+            gente.map(function (x) { delete vistos[x.id]; return '<div>' + lista(x, 2, vistos) + '</div>'; }).join('') + '</div></div>' : '';
+        };
+        var rotLid = lid.every(function (x) { return /coorden/i.test(x.role); }) ? 'Coordenação' : 'Liderança';
+        blocos.push('<div class="gl-bloco" style="width:' + largura + 'px"><div class="gl-bh"><span class="gl-av">' + av(c) + '</span><span>Equipe de <b>' + esc(c.name) + '</b></span></div>' +
+          grupo(rotLid, lid) + grupo(lid.length ? 'Equipe' : '', resto) + '</div>');
+        return '<div class="gl-col' + (blocos.length === 1 ? ' gl-desce' : '') + '">' + cartao(c, 1) + (blocos.length === 1 ? '<div class="gl-fio"></div>' : '') + '</div>';
+      });
+      return '<div class="gl-arv"><div class="gl-topo">' + cartao(r, 0) + '</div><div class="gl-cols">' + colunas.join('') + '</div>' + blocos.join('') + '</div>';
     }).join('');
     var emLista = comEquipe.map(function (r) { return '<div class="gl-arv">' + lista(r, 0, {}) + '</div>'; }).join('');
     formas = { grade: grade, lista: emLista, larg: cols * 254 };
