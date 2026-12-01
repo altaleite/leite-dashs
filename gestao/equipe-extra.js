@@ -16,46 +16,28 @@
   css.textContent =
     '.gl-excluir{background:#fff !important;color:#b0413e !important;border:1px solid #e7b9b7 !important;margin-left:auto}' +
     '.gl-excluir.gl-confirma{background:#b0413e !important;color:#fff !important;border-color:#b0413e !important}' +
-    '.gl-og{overflow-x:auto;padding:8px 0 18px}.gl-og>ul{width:max-content;margin:0 auto}' +
-    '.gl-og ul{display:flex;justify-content:center;margin:0;padding:22px 0 0;position:relative;list-style:none}' +
-    '.gl-og>ul{padding-top:0}' +
-    '.gl-og li{position:relative;padding:22px 7px 0;text-align:center;flex:0 0 auto}' +
-    '.gl-og>ul>li{padding-top:0}' +
-    '.gl-og li::before,.gl-og li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:22px;border-top:2px solid #c9dceb}' +
-    '.gl-og li::after{right:auto;left:50%;border-left:2px solid #c9dceb}' +
-    '.gl-og li:only-child::before,.gl-og li:only-child::after{display:none}.gl-og li:only-child{padding-top:22px}' +
-    '.gl-og>ul>li:only-child{padding-top:0}' +
-    '.gl-og li:first-child::before,.gl-og li:last-child::after{border:0 none}' +
-    '.gl-og li:last-child::before{border-right:2px solid #c9dceb;border-radius:0 8px 0 0}' +
-    '.gl-og li:first-child::after{border-radius:8px 0 0 0}' +
-    '.gl-og ul ul::before{content:"";position:absolute;top:0;left:50%;height:22px;border-left:2px solid #c9dceb}' +
-    '.gl-card{display:inline-flex;flex-direction:column;align-items:center;gap:4px;width:150px;padding:12px 10px;background:#fff;border:1px solid #dce6ef;border-top:4px solid #0875b7;border-radius:12px;cursor:pointer;font:inherit;color:#17334f;box-shadow:0 2px 8px rgba(16,61,112,.06)}' +
-    '.gl-card:hover{box-shadow:0 8px 20px rgba(16,61,112,.14)}' +
-    '.gl-card .gl-av{width:38px;height:38px;border-radius:50%;background:#e5f0f9;color:#0869a8;display:grid;place-items:center;font-weight:700;font-size:14px}' +
-    '.gl-card .gl-tx{display:flex;flex-direction:column;gap:2px;min-width:0}' +
-    '.gl-card b{font-size:13px;line-height:1.25}.gl-card .gl-tx span{font-size:11.5px;color:#61778d;line-height:1.25}' +
-    /* Quem não tem equipe abaixo fica empilhado (coluna), para o organograma caber na largura da tela. */
-    /* Quem responde ao mesmo líder e não tem equipe fica numa caixa (irmãos), nunca em fila (não parece cadeia). */
-    '.gl-og ul.gl-pilha{flex-direction:column;align-items:stretch;gap:6px;margin-top:22px;padding:8px;background:#f5f8fb;border:1px dashed #b9cfe2;border-radius:12px}' +
-    '.gl-og ul.gl-pilha::before{top:-23px}' +
-    '.gl-og ul.gl-pilha>li{padding:0}' +
-    '.gl-og ul.gl-pilha>li::before,.gl-og ul.gl-pilha>li::after{display:none}' +
-    '.gl-og ul.gl-pilha.gl-2col{display:grid;grid-template-columns:repeat(2,auto);gap:6px}' +
-    '.gl-og li.gl-grupo>ul.gl-pilha{margin-top:0}.gl-og li.gl-grupo>ul.gl-pilha::before{display:none}' +
-    '.gl-og .gl-pilha .gl-card{flex-direction:row;text-align:left;width:196px;padding:8px 10px;gap:9px;border-top-width:1px;border-left:4px solid #3aa6dd}' +
-    '.gl-og .gl-pilha .gl-card .gl-av{width:32px;height:32px;font-size:12px;flex:0 0 auto}' +
-    '.gl-og .gl-pilha .gl-card.gl-n0,.gl-og .gl-pilha .gl-card.gl-n1{border-left-color:#0875b7}' +
-    /* Tela estreita (celular): o organograma vira uma lista em árvore, de cima para baixo. */
-    '.gl-og.gl-vert>ul{width:auto;padding-left:0}' +
-    '.gl-og.gl-vert ul,.gl-og.gl-vert ul.gl-pilha,.gl-og.gl-vert ul.gl-pilha.gl-2col{display:block;padding:0 0 0 24px;margin:0;background:none;border:0;border-radius:0}' +
-    '.gl-og.gl-vert ul ul::before,.gl-og.gl-vert ul li::after{display:none}' +
-    '.gl-og.gl-vert ul li{padding:8px 0 0;text-align:left}' +
-    '.gl-og.gl-vert ul li::before{display:block;top:0;left:-14px;right:auto;width:12px;height:30px;border:0;border-left:2px solid #c9dceb;border-bottom:2px solid #c9dceb;border-radius:0 0 0 7px}' +
-    '.gl-og.gl-vert ul li:not(:last-child)::after{display:block;content:"";position:absolute;top:0;bottom:0;left:-14px;right:auto;width:0;height:auto;border:0;border-left:2px solid #c9dceb;border-radius:0}' +
-    '.gl-og.gl-vert>ul>li::before,.gl-og.gl-vert>ul>li::after{display:none}' +
-    '.gl-og.gl-vert ul li.gl-grupo{padding:0}.gl-og.gl-vert ul li.gl-grupo::before{display:none}.gl-og.gl-vert li.gl-grupo>ul{padding-left:0}' +
-    '.gl-og.gl-vert .gl-card{flex-direction:row;text-align:left;width:auto;min-width:0;max-width:100%;padding:8px 10px;gap:9px}' +
-    '.gl-og.gl-vert .gl-card .gl-av{width:32px;height:32px;font-size:12px;flex:0 0 auto}' +
+    /* Organograma: todos os cartões do mesmo tamanho. Topo -> quem responde direto ao topo, lado a lado ->
+       abaixo de cada um, a sua equipe em lista com trilho à esquerda. Em tela estreita, tudo vira lista. */
+    '.gl-og{padding:8px 0 18px;overflow:hidden}.gl-og .gl-arv{width:max-content;margin:0 auto}.gl-og .gl-arv+.gl-arv{margin-top:34px}' +
+    '.gl-card{display:flex;align-items:center;gap:10px;width:212px;height:84px;box-sizing:border-box;padding:10px 12px;background:#fff;border:1px solid #dce6ef;border-left:4px solid #3aa6dd;border-radius:12px;cursor:pointer;font:inherit;color:#17334f;text-align:left;box-shadow:0 2px 8px rgba(16,61,112,.06)}' +
+    '.gl-card:hover{box-shadow:0 8px 20px rgba(16,61,112,.14);border-color:#b9cfe2}' +
+    '.gl-card .gl-av{width:44px;height:44px;flex:0 0 auto;border-radius:50%;background:#e5f0f9;color:#0869a8;display:grid;place-items:center;font-weight:700;font-size:15px;overflow:hidden}' +
+    '.gl-card .gl-tx{display:flex;flex-direction:column;gap:3px;min-width:0}' +
+    '.gl-card b,.gl-card .gl-tx span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+    '.gl-card b{font-size:13px;line-height:1.2}.gl-card .gl-tx span{font-size:11.5px;color:#61778d;line-height:1.2}' +
+    '.gl-card.gl-n0{border-left-color:#103d70;background:#f3f7fc}.gl-card.gl-n1{border-left-color:#0875b7}' +
+    '.gl-topo{position:relative;width:238px;margin:0 auto;padding-bottom:22px}' +
+    '.gl-topo::after{content:"";position:absolute;bottom:0;left:106px;height:22px;border-left:2px solid #c9dceb}' +
+    '.gl-cols{display:grid;grid-auto-flow:column;grid-auto-columns:254px;justify-content:center}' +
+    '.gl-col{position:relative;padding:22px 8px 0}' +
+    '.gl-col::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px solid #c9dceb}' +
+    '.gl-col:first-child::before{left:114px}.gl-col:last-child::before{right:140px}.gl-col:only-child::before{display:none}' +
+    '.gl-col::after{content:"";position:absolute;top:0;left:114px;height:22px;border-left:2px solid #c9dceb}' +
+    '.gl-lst{list-style:none;margin:0;padding:0 0 0 26px}' +
+    '.gl-lst li{position:relative;padding-top:10px}' +
+    '.gl-lst li::before{content:"";position:absolute;left:-13px;top:0;width:11px;height:52px;border-left:2px solid #c9dceb;border-bottom:2px solid #c9dceb;border-radius:0 0 0 8px}' +
+    '.gl-lst li:not(:last-child)::after{content:"";position:absolute;left:-13px;top:0;bottom:0;border-left:2px solid #c9dceb}' +
+    '.gl-og.gl-vert .gl-arv{width:auto;max-width:100%}' +
     /* Recorte da foto */
     '.gl-corte{position:fixed;inset:0;z-index:9999;background:#15354fcc;display:flex;align-items:center;justify-content:center;padding:16px}' +
     '.gl-corte>div{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}' +
@@ -65,7 +47,6 @@
     '.gl-corte .gl-mask{position:absolute;inset:0;pointer-events:none;border-radius:12px;box-shadow:inset 0 0 0 999px rgba(21,53,79,.45);-webkit-mask:radial-gradient(circle at center,transparent 129px,#000 130px);mask:radial-gradient(circle at center,transparent 129px,#000 130px)}' +
     '.gl-corte .gl-zoom{display:flex;align-items:center;gap:10px;margin:14px 4px 4px;color:#61778d;font-weight:700}.gl-corte input[type=range]{flex:1;accent-color:#0875b7}' +
     '.gl-corte .gl-bts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}' +
-    '.gl-card.gl-n0{border-top-color:#103d70}.gl-card.gl-n1{border-top-color:#0875b7}.gl-card.gl-n2{border-top-color:#3aa6dd}' +
     '.gl-pend{margin-top:22px;border-top:1px solid #dce6ef;padding-top:18px}' +
     '.gl-pend h3{margin:0 0 4px;font-size:16px}' +
     '.gl-linhas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}' +
@@ -86,27 +67,28 @@
     var raizes = ativos.filter(function (p) { return !p.managerId || !porId[p.managerId]; });
     var comEquipe = raizes.filter(function (p) { return filhos(p.id).length; });
     var soltos = raizes.filter(function (p) { return !filhos(p.id).length; });
-    var temEquipe = function (p) { return filhos(p.id).length > 0; };
     function cartao(p, nivel) {
-      return '<button type="button" class="gl-card gl-n' + Math.min(nivel, 2) + '" data-gl-abrir="' + esc(p.id) + '"><span class="gl-av">' + av(p) + '</span><span class="gl-tx"><b>' + esc(p.name) + '</b><span>' + esc(p.role || 'Cargo a definir') + '</span></span></button>';
+      return '<button type="button" class="gl-card gl-n' + Math.min(nivel, 2) + '" data-gl-abrir="' + esc(p.id) + '" title="' + esc(p.name + (p.role ? ' · ' + p.role : '')) + '"><span class="gl-av">' + av(p) + '</span><span class="gl-tx"><b>' + esc(p.name) + '</b><span>' + esc(p.role || 'Cargo a definir') + '</span></span></button>';
     }
-    function pilha(lista, nivel, vistos) {
-      lista.forEach(function (c) { vistos[c.id] = 1; });
-      return '<ul class="gl-pilha' + (lista.length > 5 ? ' gl-2col' : '') + '">' + lista.map(function (c) { return '<li>' + cartao(c, nivel) + '</li>'; }).join('') + '</ul>';
-    }
-    function no(p, nivel, vistos) {
-      if (vistos[p.id]) return '';
+    // Cartão e, embaixo, a equipe em lista (recursivo).
+    function lista(p, nivel, vistos) {
       vistos[p.id] = 1;
       var f = filhos(p.id).filter(function (c) { return !vistos[c.id]; });
-      if (!f.length) return '<li>' + cartao(p, nivel) + '</li>';
-      var folhas = f.filter(function (c) { return !temEquipe(c); }), ramos = f.filter(temEquipe);
-      if (!ramos.length) return '<li>' + cartao(p, nivel) + pilha(folhas, nivel + 1, vistos) + '</li>';
-      var itens = (folhas.length ? '<li class="gl-grupo">' + pilha(folhas, nivel + 1, vistos) + '</li>' : '') +
-        ramos.map(function (c) { return no(c, nivel + 1, vistos); }).join('');
-      return '<li>' + cartao(p, nivel) + '<ul>' + itens + '</ul></li>';
+      f.forEach(function (c) { vistos[c.id] = 1; });
+      return cartao(p, nivel) + (f.length ? '<ul class="gl-lst">' + f.map(function (c) { delete vistos[c.id]; return '<li>' + lista(c, nivel + 1, vistos) + '</li>'; }).join('') + '</ul>' : '');
     }
+    var cols = 0;
+    var grade = comEquipe.map(function (r) {
+      var vistos = {}; vistos[r.id] = 1;
+      var f = filhos(r.id); cols = Math.max(cols, f.length);
+      f.forEach(function (c) { vistos[c.id] = 1; });
+      return '<div class="gl-arv"><div class="gl-topo">' + cartao(r, 0) + '</div><div class="gl-cols">' +
+        f.map(function (c) { delete vistos[c.id]; return '<div class="gl-col">' + lista(c, 1, vistos) + '</div>'; }).join('') + '</div></div>';
+    }).join('');
+    var emLista = comEquipe.map(function (r) { return '<div class="gl-arv">' + lista(r, 0, {}) + '</div>'; }).join('');
+    formas = { grade: grade, lista: emLista, larg: cols * 254 };
     var arvore = comEquipe.length
-      ? '<div class="gl-og"><ul>' + comEquipe.map(function (p) { return no(p, 0, {}); }).join('') + '</ul></div>'
+      ? '<div class="gl-og"></div>'
       : '<p class="gl-vazio">O organograma aparece aqui assim que você definir quem responde a quem. Use a lista abaixo.</p>';
     var opcoes = function (p) {
       return '<option value="">Responde a… (a definir)</option>' + ativos.filter(function (x) { return x.id !== p.id; })
@@ -133,13 +115,23 @@
     });
   }
   // Encolhe o organograma até caber na largura da tela (sem rolar para o lado).
+  var formas = null;
   function caber() {
-    var og = document.querySelector('#orgChart .gl-og'); if (!og) return;
-    var arv = og.firstChild; og.classList.remove('gl-vert'); arv.style.zoom = '';
-    var cabe = og.clientWidth, usa = arv.offsetWidth;
-    if (!cabe || usa <= cabe) return;
-    var z = (cabe - 2) / usa;
-    if (z >= 0.72) arv.style.zoom = z.toFixed(3); else og.classList.add('gl-vert'); // muito apertado: vira lista
+    var og = document.querySelector('#orgChart .gl-og'); if (!og || !formas) return;
+    var cabe = og.clientWidth;
+    if (!cabe) return; // aba escondida: desenha ao abrir
+    var usar = cabe >= formas.larg * 0.7 ? 'grade' : 'lista';
+    if (og.getAttribute('data-forma') !== usar) {
+      og.innerHTML = formas[usar]; og.setAttribute('data-forma', usar); og.classList.toggle('gl-vert', usar === 'lista');
+      Array.prototype.forEach.call(og.querySelectorAll('[data-gl-abrir]'), function (b) {
+        b.onclick = function () { ctx.open(dados.filter(function (x) { return x.id === b.getAttribute('data-gl-abrir'); })[0]); };
+      });
+    }
+    var arvs = og.querySelectorAll('.gl-arv');
+    Array.prototype.forEach.call(arvs, function (a) {
+      a.style.zoom = '';
+      if (usar === 'grade' && a.offsetWidth > cabe) a.style.zoom = ((cabe - 2) / a.offsetWidth).toFixed(3);
+    });
   }
   g.addEventListener('resize', caber);
   function av(p) { return p && p.foto ? '<img src="' + esc(p.foto) + '" alt="">' : esc(iniciais(p && p.name)); }
