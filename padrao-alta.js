@@ -49,6 +49,16 @@
   var AJUSTES = {
     colostro: cabecalhoVendas('Colostro', '#2E7D32'),
     altalyte: cabecalhoVendas('AltaLYTE', '#E8740C'),
+    // Alta CRIA: logo colorida no mesmo selo branco, no lugar do texto "Alta CRIA".
+    cria: {
+      css:
+        '.brand-mark .cria-selo{display:flex;align-items:center;background:#fff;border-radius:9px;padding:4px 10px;box-shadow:0 1px 4px rgba(0,0,0,.18)}' +
+        '.brand-mark .cria-selo img{height:30px;width:auto;display:block}',
+      html: function (h) {
+        return h.replace(/<div class="txt">\s*<div class="t1"><b>Alta<\/b> CRIA<\/div>\s*<\/div>/,
+          '<span class="cria-selo"><img src="' + url('logos/alta-cria.png') + '" alt="Alta CRIA"></span>');
+      }
+    },
     // Alta Integra: logo aprovada (colorida) num selo branco ao lado da logo Alta,
     // no lugar do texto "Alta Integra".
     integra: {
