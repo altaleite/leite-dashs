@@ -35,19 +35,19 @@
     '.gl-card .gl-tx{display:flex;flex-direction:column;gap:2px;min-width:0}' +
     '.gl-card b{font-size:13px;line-height:1.25}.gl-card .gl-tx span{font-size:11.5px;color:#61778d;line-height:1.25}' +
     /* Quem não tem equipe abaixo fica empilhado (coluna), para o organograma caber na largura da tela. */
-    '.gl-og ul.gl-pilha{flex-direction:column;align-items:center}' +
-    '.gl-og ul.gl-pilha>li{padding:8px 0 0}' +
-    '.gl-og ul.gl-pilha>li::before{display:block;top:0;left:50%;right:auto;width:0;height:8px;border:0;border-left:2px solid #c9dceb;border-radius:0}' +
-    '.gl-og ul.gl-pilha>li::after{display:none}' +
-    '.gl-og ul.gl-pilha.gl-2col{display:grid;grid-template-columns:repeat(2,auto);column-gap:8px;justify-content:center}' +
-    '.gl-og ul.gl-pilha.gl-2col>li{padding-top:8px}.gl-og ul.gl-pilha.gl-2col>li::before{display:none}' +
-    '.gl-og li.gl-grupo>ul.gl-pilha{padding-top:0}.gl-og li.gl-grupo>ul.gl-pilha::before{display:none}' +
+    /* Quem responde ao mesmo líder e não tem equipe fica numa caixa (irmãos), nunca em fila (não parece cadeia). */
+    '.gl-og ul.gl-pilha{flex-direction:column;align-items:stretch;gap:6px;margin-top:22px;padding:8px;background:#f5f8fb;border:1px dashed #b9cfe2;border-radius:12px}' +
+    '.gl-og ul.gl-pilha::before{top:-23px}' +
+    '.gl-og ul.gl-pilha>li{padding:0}' +
+    '.gl-og ul.gl-pilha>li::before,.gl-og ul.gl-pilha>li::after{display:none}' +
+    '.gl-og ul.gl-pilha.gl-2col{display:grid;grid-template-columns:repeat(2,auto);gap:6px}' +
+    '.gl-og li.gl-grupo>ul.gl-pilha{margin-top:0}.gl-og li.gl-grupo>ul.gl-pilha::before{display:none}' +
     '.gl-og .gl-pilha .gl-card{flex-direction:row;text-align:left;width:196px;padding:8px 10px;gap:9px;border-top-width:1px;border-left:4px solid #3aa6dd}' +
     '.gl-og .gl-pilha .gl-card .gl-av{width:32px;height:32px;font-size:12px;flex:0 0 auto}' +
     '.gl-og .gl-pilha .gl-card.gl-n0,.gl-og .gl-pilha .gl-card.gl-n1{border-left-color:#0875b7}' +
     /* Tela estreita (celular): o organograma vira uma lista em árvore, de cima para baixo. */
     '.gl-og.gl-vert>ul{width:auto;padding-left:0}' +
-    '.gl-og.gl-vert ul,.gl-og.gl-vert ul.gl-pilha.gl-2col{display:block;padding:0 0 0 24px;margin:0}' +
+    '.gl-og.gl-vert ul,.gl-og.gl-vert ul.gl-pilha,.gl-og.gl-vert ul.gl-pilha.gl-2col{display:block;padding:0 0 0 24px;margin:0;background:none;border:0;border-radius:0}' +
     '.gl-og.gl-vert ul ul::before,.gl-og.gl-vert ul li::after{display:none}' +
     '.gl-og.gl-vert ul li{padding:8px 0 0;text-align:left}' +
     '.gl-og.gl-vert ul li::before{display:block;top:0;left:-14px;right:auto;width:12px;height:30px;border:0;border-left:2px solid #c9dceb;border-bottom:2px solid #c9dceb;border-radius:0 0 0 7px}' +
