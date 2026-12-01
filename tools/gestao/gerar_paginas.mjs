@@ -2,13 +2,18 @@
 // Uso: node tools/gestao/gerar_paginas.mjs <pasta modulos do zip> <pasta do site>
 // Só o HTML/JS das telas vem para o site. Dados (equipe, propostas, respostas) NÃO:
 // ficam na planilha privada do Apps Script (tools/gestao/Gestao.gs).
-import { writeFile } from 'node:fs/promises';
+import { writeFile, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { carregar } from './extrair.mjs';
 
 const [M, SITE] = process.argv.slice(2);
 if (!M || !SITE) { console.error('uso: node gerar_paginas.mjs <modulos> <site>'); process.exit(1); }
 
 const txt = r => r.text();
+// "?v=" com o hash do arquivo: quando o JS muda, o navegador baixa o novo junto com o HTML novo
+// (o GitHub Pages guarda cache de 10 min). Rode este gerador de novo depois de mexer nos .js.
+const v = async arq => createHash('sha1').update(await readFile(SITE + '/gestao/' + arq)).digest('hex').slice(0, 8);
+const V = { ponte: await v('ponte.js'), nav: await v('navegacao.js'), extra: await v('equipe-extra.js') };
 const c = await carregar(M + '/central/worker/index.js', ['teamPage']);
 const p = await carregar(M + '/planejamento/worker/index.js', ['CSS']);
 const b = await carregar(M + '/balanco/worker/index.js', ['publicPage', 'adminPage']);
@@ -16,10 +21,10 @@ const e = await carregar(M + '/eventos/worker/index.js', ['publicPage', 'adminPa
 
 const protegida = (mod, titulo) =>
   `<script src="../auth.js"></script><script>LeiteAuth.guard({ hubUrl: '../' });</script>` +
-  `<script>window.PONTE_MODULO='${mod}';</script><script src="ponte.js"></script><script src="navegacao.js"></script>` +
-  (mod === 'central' ? '<script src="equipe-extra.js"></script>' : '');
+  `<script>window.PONTE_MODULO='${mod}';</script><script src="ponte.js?v=${V.ponte}"></script><script src="navegacao.js?v=${V.nav}"></script>` +
+  (mod === 'central' ? '<script src="equipe-extra.js?v=' + V.extra + '"></script>' : '');
 const publica = mod =>
-  `<script src="../auth.js"></script><script>window.PONTE_MODULO='${mod}';</script><script src="../gestao/ponte.js"></script>`;
+  `<script src="../auth.js"></script><script>window.PONTE_MODULO='${mod}';</script><script src="../gestao/ponte.js?v=${V.ponte}"></script>`;
 
 function injeta(html, scripts) {
   const i = html.indexOf('<meta charset="utf-8">');
