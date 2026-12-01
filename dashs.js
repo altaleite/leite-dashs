@@ -4,7 +4,7 @@
 (function (g) {
   var CATALOGO = {
     painel:   { nome: 'Painel Executivo', desc: 'Faturamento, budget e forecast do Leite por produto e regional.', cor: '#153D88' },
-    cria:     { nome: 'Alta CRIA',        desc: 'Clientes, produtos e penetração do programa CRIA.',            cor: '#E8892B' },
+    cria:     { nome: 'Alta CRIA',        desc: 'Clientes, produtos e penetração do programa CRIA.',            cor: '#E8892B', logo: 'logos/alta-cria.png', logoAlt: 38 },
     integra:  { nome: 'Alta Integra',     desc: 'Clientes, produtos e municípios do programa Integra.',         cor: '#3AA6DD', logo: 'logos/alta-integra.png' },
     cashback: { nome: 'Cashback 2026',    desc: 'Saldo de cash por cliente e quem ligar hoje.',                 cor: '#C9A227' },
     colostro: { nome: 'Colostro',         desc: 'Vendas de Colostro (pacote, balde e SOS Beef) por cliente, distrital e região.', cor: '#2E7D32' },

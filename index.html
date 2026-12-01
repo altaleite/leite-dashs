@@ -33,7 +33,7 @@ main h3{margin:0 0 4px;font-size:22px}main .sub{color:var(--muted);margin:0 0 22
 .dash{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;text-decoration:none;color:inherit;border-top:5px solid var(--c);transition:box-shadow .15s,transform .15s}
 a.dash:hover{box-shadow:0 10px 26px rgba(16,43,88,.12);transform:translateY(-2px)}
 .dash b{font-size:17px;display:block;margin-bottom:6px}
-.dash img.marca{display:block;height:24px;width:auto;margin:0 0 9px}.dash span{color:var(--muted);font-size:14px}
+.dash img.marca{display:block;height:24px;width:auto;margin:0 0 9px}.dash .marca-hub{display:flex;align-items:center;gap:10px;margin:0 0 9px}.dash .marca-hub img.marca{margin:0}.dash .marca-hub b{margin:0;font-size:19px;color:#E8892B}.dash span{color:var(--muted);font-size:14px}
 .empty{color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:14px;padding:20px}
 .ver{color:var(--muted);font-size:12px;margin-top:28px}
 .sec{margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
@@ -92,7 +92,7 @@ a.dash.hub{background:linear-gradient(135deg,#fff 60%,#fdf4ea)}
       if (d.perfil) document.getElementById('perfil').textContent = '· ' + d.perfil + (d.carteira ? ' · carteira ' + d.carteira : '');
       if (d.carteira) document.getElementById('subt').textContent = 'Clique para abrir. Nos dashs de clientes você vê só a sua carteira; os totais de mercado continuam completos.';
       var card = function(k){ var c = LeiteDashs.CATALOGO[k];
-        return '<a class="dash" style="--c:' + c.cor + '" href="dash.html?d=' + k + '">' + (c.logo ? '<img class="marca" src="' + c.logo + '" alt="' + c.nome + '">' : '<b>' + c.nome + '</b>') + '<span>' + c.desc + '</span></a>'; };
+        return '<a class="dash" style="--c:' + c.cor + '" href="dash.html?d=' + k + '">' + (c.logo ? '<img class="marca" src="' + c.logo + '" alt="' + c.nome + '"' + (c.logoAlt ? ' style="height:' + c.logoAlt + 'px"' : '') + '>' : '<b>' + c.nome + '</b>') + '<span>' + c.desc + '</span></a>'; };
       var ids = Object.keys(LeiteDashs.CATALOGO).filter(function(k){ return d.dashs && d.dashs[k] && k !== 'cria'; });
       var temCria = !!(d.dashs && d.dashs.cria), hub = hubSessao();
       grid.innerHTML = ids.length ? ids.map(card).join('') : '<div class="empty">' + (temCria || hub ? 'Nenhuma ação comercial liberada para o seu e-mail.' : 'Seu e-mail ainda não tem dashs liberados. Fale com o Rafael.') + '</div>';
@@ -101,7 +101,7 @@ a.dash.hub{background:linear-gradient(135deg,#fff 60%,#fdf4ea)}
       if (temCria || hub) {
         try { localStorage.setItem('altaCriaHub.emailHint', email); } catch (x) {}
         document.getElementById('gridCria').innerHTML =
-          '<a class="dash hub" style="--c:#E8892B" href="' + HUB_URL + '"><b>Alta CRIA Hub</b><span>Novos clientes, fichas, técnicos, VIP e financeiro do programa.</span>' +
+          '<a class="dash hub" style="--c:#E8892B" href="' + HUB_URL + '"><span class="marca-hub"><img class="marca" src="logos/alta-cria.png" alt="Alta CRIA" style="height:38px"><b>Hub</b></span><span>Novos clientes, fichas, técnicos, VIP e financeiro do programa.</span>' +
           '<span class="st">' + (hub ? '● Você já está conectado' : 'Entrar com o código do Hub (vale 30 dias)') + ' →</span></a>' +
           (temCria ? card('cria') : '');
         document.getElementById('secCria').hidden = false;
