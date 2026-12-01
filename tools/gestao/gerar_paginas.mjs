@@ -44,6 +44,17 @@ h = troca(h, 'function open(p){editing=p||null;', 'function open(p){editing=p||n
 h = troca(h, `'<p class="muted">Nenhum vínculo cadastrado.</p>'}`, `'<p class="muted">Nenhum vínculo cadastrado.</p>';window.glAposRender&&glAposRender(data,{open:open,load:load,api:api})}`, 'equipe');
 h = troca(h, '<button class="btn secondary" type="button" id="cancel">Cancelar</button>', '<button class="btn secondary" type="button" id="cancel">Cancelar</button><button class="btn gl-excluir" type="button" id="glExcluir" style="display:none">Excluir pessoa</button>', 'equipe');
 h = troca(h, '<h2>Hierarquia de reporte</h2><p class="muted">Defina a liderança direta no cadastro de cada profissional. Os vínculos ainda não informados permanecem pendentes.</p>', '<h2>Organograma do Leite</h2><p class="muted">Clique numa pessoa para abrir o cadastro. Para montar a estrutura, defina a quem cada um responde.</p>', 'equipe');
+// Pedido do Fael (01/12): sem "Área de atuação"; local = Estado e depois Cidade (listas em equipe-extra.js).
+h = troca(h, '<div><label for="area">Área de atuação</label><input id="area" name="area" maxlength="160"></div><div><label for="city">Cidade / região</label><input id="city" name="city" maxlength="160"></div>',
+  '<input type="hidden" id="area" name="area"><input type="hidden" id="city" name="city"><div><label for="glUF">Estado</label><select id="glUF"><option value="">Carregando…</option></select></div><div><label for="glCidade">Cidade</label><select id="glCidade" disabled><option value="">Escolha o estado primeiro</option></select></div>', 'equipe');
+h = troca(h, `<p>'+esc(p.area||'Área a definir')+'</p>`, `<p>'+esc(p.city||'Cidade a definir')+'</p>`, 'equipe');
+h = troca(h, 'placeholder="Buscar nome, cargo ou área"', 'placeholder="Buscar nome, cargo ou cidade"', 'equipe');
+h = troca(h, 'norm([p.name,p.role,p.area,p.city,p.email]', 'norm([p.name,p.role,p.city,p.email]', 'equipe');
+// Pedido do Fael (01/12): sem "Situação" (ativo/inativo). O valor continua gravado (novo = Ativo).
+h = troca(h, '<div><label for="status">Situação</label><select id="status" name="status"><option>Ativo</option><option>Inativo</option></select></div>', '<input type="hidden" id="status" name="status" value="Ativo">', 'equipe');
+h = troca(h, `<p>'+esc(p.role||'Cargo a definir')+' · '+esc(p.status)+'</p>`, `<p>'+esc(p.role||'Cargo a definir')+'</p>`, 'equipe');
+h = troca(h, "['Ativos',active.length],", '', 'equipe');
+h = troca(h, '<div><label for="role">Cargo</label>', '<div class="full"><label for="role">Cargo</label>', 'equipe');
 paginas['gestao/equipe.html'] = h;
 
 h = injeta(await txt(await p.default.fetch(new Request('https://x/'), {})), protegida('planejamento'));
