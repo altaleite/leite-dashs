@@ -42,10 +42,12 @@
   document.getElementById('topoNome').textContent = info.nome;
   document.getElementById('topo').style.setProperty('--c', info.cor);
   msg.textContent = 'Verificando sua liberação para ' + info.nome + '…';
-  // CRIA: busca o cadastro do Hub em paralelo com a liberação e o download.
-  var hub = id === 'cria' && window.HubCria ? HubCria.buscar() : null;
+  // CRIA: busca o cadastro do Hub junto com o download.
+  // Distrital e Regional não usam o Alta CRIA Hub (Fael, 02/12/2026): abre só a base da carteira.
+  var hub = null;
   LeiteDashs.getKeys(function(e, d){
     if (e) return falha(e);
+    if (id === 'cria' && window.HubCria && !/^(distrital|regional)/i.test(d.perfil || '')) hub = HubCria.buscar();
     var key = d.dashs && d.dashs[id];
     if (!key) return falha('Seu usuário não tem acesso a ' + info.nome + '. Fale com o Rafael.');
     msg.textContent = 'Baixando ' + info.nome + '…';

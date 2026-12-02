@@ -17,6 +17,8 @@ import re, json, gzip, base64, unicodedata
 
 ALIAS = {'TIMOTHEO SILVEIRA': 'TIMOTHEO SOUZA SILVEIRA'}
 OUTROS = 'DEMAIS CLIENTES (fora da carteira)'
+FORA = 'FORA DA CARTEIRA'
+CASH_GANCHO = 'const k0=(r.clientRef&&r.clientRef.cliente)||r.cliente,'
 
 # Técnicos do Leite: nome oficial (igual à lista da planilha) <- grafias encontradas nas bases
 TECNICOS = {
@@ -139,6 +141,8 @@ def recortar(t, dist, modo='distrital'):
     # ---- vendas
     sn_r = _find_literal(t, 'SN')
     sn_s, sn_e, SN = sn_r
+    sc_r = _find_literal(t, 'SC')
+    SC = sc_r[2] if sc_r else []
     m = SALES_RE.search(t)
     sales = json.loads(gzip.decompress(base64.b64decode(m.group(2))))
     sm = SPLIT_RE.search(t)
@@ -159,6 +163,12 @@ def recortar(t, dist, modo='distrital'):
     else:              # Integra/Cashback: c,cod,cat,raca,qtd,valor,mes,ano,op
         iq, iv = 4, 5
 
+    # base Power BI: a linha agregada leva regional e distrital "FORA DA CARTEIRA"
+    sr_r = _find_literal(t, 'SR') if i_vend is not None else None
+    if sr_r:
+        SR2 = list(sr_r[2]) + [FORA]
+        fora_i = len(SR2) - 1
+
     new_sn, sn_idx = [], {}
     def idx(name):
         if name not in sn_idx:
@@ -171,8 +181,9 @@ def recortar(t, dist, modo='distrital'):
     for i, r in enumerate(sales):
         nm = split_nm if i in split_rows else SN[r[0]]
         x = extra[i] if extra is not None else None
-        # Genex fica com o nome (empresa, não pessoa): o dash precisa dele para a regra "Genex só sêmen"
-        if norm(nm) in ok or (i_vend is not None and 'GENEX' in norm(nm)):
+        # Genex de fora da carteira não aparece como cliente: o sêmen vai para o agregado
+        # e o resto (que o dash já exclui pela regra "Genex só sêmen") sai abaixo.
+        if norm(nm) in ok:
             r2 = list(r)
             if i in split_rows:
                 r2[0] = idx(SN[r[0]]) if norm(SN[r[0]]) in ok else outros_i
@@ -181,8 +192,14 @@ def recortar(t, dist, modo='distrital'):
                 r2[0] = idx(nm)
             out.append(r2); out_x.append(x); kept += 1
         else:
-            if i_vend is not None:   # vendedor de fora da carteira pode ser o próprio cliente: sai
+            if i_vend is not None:
+                # GENEX de fora da carteira: o que não é sêmen já fica fora de tudo no dash; sai
+                if 'GENEX' in norm(nm) and not str(SC[r[2]] if 0 <= r[2] < len(SC) else '').startswith(('LEITE ', 'CORTE ')):
+                    continue
+                # linha agregada sem município, regional, distrital, vendedor e UF: assim
+                # nenhum filtro mostra regional ou distrital de fora (Cashback, 02/12/2026)
                 r = list(r); r[i_vend] = ''
+                r[10] = -1; r[11] = fora_i; r[12] = FORA; r[15] = ''
             key = tuple(json.dumps(c) for j, c in enumerate(r) if j not in (0, iq, iv)) + ((json.dumps(x),) if x is not None else ())
             a = agg.get(key)
             if a is None:
@@ -210,6 +227,8 @@ def recortar(t, dist, modo='distrital'):
         if not new_split:
             edits.append((sm.start(2), sm.end(2), "''"))
     edits.append((sn_s, sn_e, _dump(new_sn)))
+    if sr_r:
+        edits.append((sr_r[0], sr_r[1], _dump(SR2)))
     g_s, g_e, G = _find_literal(t, 'GEO')
     nN = {k: v for k, v in G['N'].items() if norm(k) in ok}
     rel['GEO.N'] = f"{len(G['N'])} -> {len(nN)}"
@@ -236,6 +255,10 @@ def recortar(t, dist, modo='distrital'):
         boas = [l for l in linhas if norm((re.findall(r"'([^']*)'", l) + [''])[0]) in ok]
         t = t[:i] + 'const DEMO_REGISTRY=[' + ''.join(boas) + '\n' + t[j:]
         rel['DEMO_REGISTRY'] = f'{len(linhas)} -> {len(boas)}'
+    # Cashback: a linha agregada "DEMAIS CLIENTES" não é cliente e não tem cash
+    if CASH_GANCHO in t:
+        t = t.replace(CASH_GANCHO, 'if(r.cliente===' + json.dumps(OUTROS) + ')return;' + CASH_GANCHO, 1)
+        rel['cashback'] = 'DEMAIS CLIENTES fora do cash'
     proib = nomes_proibidos(t_orig, ok)
     if i_vend is not None:   # Genex é empresa (não pessoa) e fica com o nome
         proib = {n for n in proib if 'GENEX' not in n}
