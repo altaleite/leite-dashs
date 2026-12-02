@@ -10,7 +10,9 @@
  *  - Gestor (perfil começando com "Gestor" ou "Gerente", ativo = SIM): lê e edita tudo.
  *  - Qualquer pessoa: só ENVIA resposta nos 2 formulários públicos
  *    (Balanço 2026 e convite México 2027). Não lê nada.
- *  - Técnico e distrital: nada.
+ *  - Distrital (Fael, 02/12/2026): só LÊ a Equipe Leite (lista de pessoas e organograma).
+ *    Não edita, não exclui, não troca foto, não baixa backup e não vê as outras ferramentas.
+ *  - Técnico e Regional: nada.
  *
  * Dados: planilha própria "Alta Leite · Gestão (dados)", criada por configurarGestao(),
  * uma aba por ferramenta, colunas chave | valor (JSON) | atualizado.
@@ -46,8 +48,10 @@ function gestaoRotear_(x) {
   if (mod === 'balanco' && rota === '/api/response' && met === 'POST') return comTrava_(function () { return balancoEnviar_(corpo); });
   if (mod === 'viagem' && rota === '/api/interest' && met === 'POST') return comTrava_(function () { return viagemEnviar_(corpo); });
 
-  // Daqui para baixo, só gestor.
   var u = sessaoValida_(x.email, x.token, x.expires);
+  // Distrital: só a leitura da Equipe Leite.
+  if (u && ehDistrital_(u) && mod === 'central' && rota === '/api/team' && met === 'GET') return R_(centralEquipe_());
+  // Daqui para baixo, só gestor.
   if (!u || !ehGestor_(u)) return R_({ error: 'Acesso restrito à gestão. Entre no portal com um e-mail de gestor.' }, 401);
   if (met !== 'GET') registrar_(u.email, 'gestão ' + mod + ': ' + met + ' ' + rota);
 
@@ -59,6 +63,7 @@ function gestaoRotear_(x) {
   return R_({ error: 'Não encontrado.' }, 404);
 }
 
+function ehDistrital_(u) { return String(u.perfil || '').toLowerCase().indexOf('distrital') === 0; }
 function ehGestor_(u) {
   var p = String(u.perfil || '').toLowerCase();
   return p.indexOf('gestor') === 0 || p.indexOf('gerente') === 0;

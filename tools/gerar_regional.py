@@ -1,4 +1,4 @@
-"""Gera a versão de uma ou mais REGIONAIS (CRIA, Integra e Cashback) sem precisar
+"""Gera a versão de uma ou mais REGIONAIS (CRIA, Integra, Cashback, Colostro e AltaLYTE) sem precisar
 dos HTMLs de origem: parte da versão "todos" já publicada.
 
 Uso: python3 tools/gerar_regional.py <chaves.json> "RS IJUI" ["SC CONCORDIA" ...]
@@ -15,10 +15,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import recortar as R
 import gerar as Gn
+import recortar_vendas as RV
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(AQUI)
-DASHS = ('cria', 'integra', 'cashback')
+DASHS = ('cria', 'integra', 'cashback', 'colostro', 'altalyte')
+VENDAS = ('colostro', 'altalyte')   # dashs de vendas: recortar_vendas.py, modo 'regional'
 
 
 def todos(ch, d):
@@ -35,24 +37,30 @@ def vazamentos(t, h, ok):
 
 def main(keyfile, nomes):
     ch = json.load(open(keyfile))
-    regionais_validas = None
+    # nomes válidos de regional: os do GEO do CRIA (mesma grafia nos outros dashs)
+    regionais_validas = {R.norm(x): x for x in R._find_literal(todos(ch, 'cria'), 'GEO')[2]['R']}
     novos = {}
     for d in DASHS:
         t = todos(ch, d)
-        if regionais_validas is None:
-            regionais_validas = {R.norm(x): x for x in R._find_literal(t, 'GEO')[2]['R']}
         for nome in nomes:
             if R.norm(nome) not in regionais_validas:
                 raise SystemExit(f'Regional não encontrada na base: {nome}')
             nome = regionais_validas[R.norm(nome)]
-            h, rel = R.recortar(t, nome, 'regional')
-            vaz = vazamentos(t, h, R.clientes_permitidos(t, nome, 'regional'))
-            if vaz:
-                raise SystemExit(f'{d} {nome}: nomes de fora no arquivo: {vaz[:5]}')
+            if d in VENDAS:
+                h, rel = RV.recortar(t, nome, Gn.lista_gs('DISTRITAIS') + Gn.lista_gs('TECNICOS'), 'regional')
+                if rel['vazamentos']:
+                    raise SystemExit(f'{d} {nome}: nomes de fora no arquivo: {rel["vazamentos"][:5]}')
+                info = rel['linhas']
+            else:
+                h, rel = R.recortar(t, nome, 'regional')
+                vaz = vazamentos(t, h, R.clientes_permitidos(t, nome, 'regional'))
+                if vaz:
+                    raise SystemExit(f'{d} {nome}: nomes de fora no arquivo: {vaz[:5]}')
+                info = str(rel['clientes_permitidos']) + ' clientes'
             e = Gn.entrada(ch, d, nome)
             Gn.cifrar(d, h, e, SITE)
             novos.setdefault(nome, {})[d] = e
-            print(d, nome, rel['clientes_permitidos'], 'clientes', flush=True)
+            print(d, nome, info, flush=True)
     # regionais.txt
     p = os.path.join(AQUI, 'regionais.txt')
     atuais = [l.strip() for l in open(p, encoding='utf8') if l.strip()] if os.path.exists(p) else []
