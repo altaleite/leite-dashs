@@ -120,7 +120,7 @@ function escopo_(u, dash) {
     return u.carteira ? 'T:' + u.carteira : null;
   }
   if (!u.carteira) return null;
-  if (p.indexOf('distrital') === 0) {
+  if (p.indexOf('distrital') === 0 || p.indexOf('regional') === 0) {   // Regional = carteira da regional
     if (dash === 'painel') return null;
     return u.carteira;
   }
@@ -152,7 +152,7 @@ function chaves_() {
 }
 
 /* ---------- planilha padronizada (rodar uma vez, e de novo se a lista mudar) ---------- */
-var PERFIS = ['Gestor', 'Técnico', 'Distrital'];
+var PERFIS = ['Gestor', 'Técnico', 'Distrital', 'Regional'];
 var TECNICOS = ['Alexandre Scarpa', 'Alice Nasser Arantes', 'Ana Luiza Resende', 'Bianca Ribeiro de Souza', 'Fábio Nogueira Fogaça', 'Gustavo Sousa Gonçalves', 'Itamar Aguiar', 'Paula Marques Tiveron', 'Rafael Azevedo', 'Rayce Aparecida Ferreira', 'Ricardo Bertola Barra', 'Timótheo Silveira'];
 var OPCOES_DASHS = ['todos', 'cria,integra,cashback', 'cria,integra', 'cria', 'integra', 'cashback',
   'painel'];
