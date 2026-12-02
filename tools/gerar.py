@@ -19,7 +19,7 @@ import recortar_vendas as RV
 #   Gerente vê tudo; técnico e distrital não veem o Painel;
 #   CRIA e Integra: técnico e distrital só os próprios clientes;
 #   Cashback: técnico vê todos, distrital só os próprios.
-# Carteiras por regional (ex.: gerente regional). Na planilha: perfil Distrital e
+# Carteiras por regional (ex.: gerente regional). Na planilha: perfil Regional e
 # carteira = nome da regional exatamente como abaixo. Sai em CRIA, Integra e Cashback.
 REGIONAIS = ['RS TAPEJARA']
 
