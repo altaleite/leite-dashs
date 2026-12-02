@@ -115,10 +115,52 @@ def clientes_permitidos(t, alvo, modo='distrital'):
     return ok
 
 
+def _filtro_linhas(t, ok, modo, D):
+    """Devolve (linha_ok, ok_refinado). Só muda algo para Distrital/Regional na base Power BI
+    (19 colunas: regional em r[11] = índice em SR, distrital em r[12])."""
+    tudo = lambda r: True
+    if modo not in ('distrital', 'regional'):
+        return tudo, ok
+    m = SALES_RE.search(t)
+    sales = json.loads(gzip.decompress(base64.b64decode(m.group(2))))
+    if not sales or len(sales[0]) != 19:
+        return tudo, ok
+    if modo == 'distrital':
+        linha_ok = lambda r: canon_dist(r[12]) == D
+    else:
+        SR = (_find_literal(t, 'SR') or (0, 0, []))[2]
+        regs = {i for i, x in enumerate(SR) if norm(x) == D}
+        linha_ok = lambda r: r[11] in regs
+    SN = _find_literal(t, 'SN')[2]
+    sm = SPLIT_RE.search(t)
+    split_rows = set(int(x) for x in sm.group(1).replace(' ', '').split(',') if x) if sm else set()
+    split_nm = sm.group(2)[1:-1] if sm else ''
+    cad = set()
+    for nm in ('BASE_CLIENTS', 'BASE_SAIDAS', 'BASE_CAND'):
+        r = _find_literal(t, nm)
+        if r:
+            for c in r[2]:
+                if _do_escopo(c, modo, D):
+                    cad.add(norm(c.get('cliente')))
+    novo, com_venda = set(cad), set()
+    for i, r in enumerate(sales):
+        nms = [norm(x) for x in ([split_nm, SN[r[0]]] if i in split_rows else [SN[r[0]]])]
+        com_venda.update(nms)
+        if linha_ok(r):
+            novo.update(n for n in nms if n in ok)
+    # cliente de mercado da região sem nenhuma compra na base (prospecto) continua
+    novo.update(n for n in ok if n not in com_venda)
+    return linha_ok, novo
+
+
 def recortar(t, dist, modo='distrital'):
     t_orig = t
     D = canon_dist(dist) if modo == 'distrital' else (norm(dist) if modo == 'regional' else dist)
     ok = clientes_permitidos(t, dist, modo)
+    # Distrital e Regional (base Power BI): só as vendas feitas pelo próprio distrital/regional.
+    # Cliente da região que comprou com outro distrital não aparece (nem o nome, nem a venda);
+    # cliente cadastrado no CRIA da carteira continua, só com as vendas dele.
+    linha_ok, ok = _filtro_linhas(t, ok, modo, D)
     rel = {modo: D, 'clientes_permitidos': len(ok)}
 
     # ---- base de clientes cadastrados
@@ -183,7 +225,7 @@ def recortar(t, dist, modo='distrital'):
         x = extra[i] if extra is not None else None
         # Genex de fora da carteira não aparece como cliente: o sêmen vai para o agregado
         # e o resto (que o dash já exclui pela regra "Genex só sêmen") sai abaixo.
-        if norm(nm) in ok:
+        if norm(nm) in ok and linha_ok(r):
             r2 = list(r)
             if i in split_rows:
                 r2[0] = idx(SN[r[0]]) if norm(SN[r[0]]) in ok else outros_i
