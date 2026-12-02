@@ -208,6 +208,12 @@ function tipoPerfil_(perfil) {
   return '';
 }
 
+function regraTodos_(listas) {
+  return SpreadsheetApp.newDataValidation()
+    .requireValueInList(listas.tecnico.concat(listas.distrital, listas.regional), true)
+    .setAllowInvalid(false).setHelpText('Escolha primeiro o perfil; a lista se ajusta sozinha.').build();
+}
+
 function marcarSemVersao_(cel, sem) {
   if (sem) {
     cel.setBackground(AMARELO).setNote('Esta regional ainda não tem versão dos dashs. Peça ao Claude: "gerar a regional ' + cel.getValue() + '".');
@@ -220,14 +226,18 @@ function ajustarCarteira_(aba, linha, perfil, listas, naoApagar) {
   var cel = aba.getRange(linha, COL_CARTEIRA), tipo = tipoPerfil_(perfil);
   var atual = String(cel.getValue() || '').trim();
   if (tipo !== 'regional') marcarSemVersao_(cel, false);
-  if (tipo === 'gestor' || !tipo) {
-    cel.clearDataValidations();
+  if (!tipo) {   // perfil ainda vazio: lista com todos (técnicos, distritais e regionais)
+    validacao_(cel, regraTodos_(listas));
+    return '';
+  }
+  if (tipo === 'gestor') {
+    validacao_(cel, null);
     if (tipo === 'gestor' && atual && !naoApagar) cel.clearContent();
     return atual && tipo === 'gestor' ? 'Gestor com carteira preenchida: ' + atual : '';
   }
   var lista = listas[tipo];
-  if (!lista.length) { cel.clearDataValidations(); return ''; }
-  cel.setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(lista, true)
+  if (!lista.length) { validacao_(cel, null); return ''; }
+  validacao_(cel, SpreadsheetApp.newDataValidation().requireValueInList(lista, true)
     .setAllowInvalid(false)
     .setHelpText({ tecnico: 'Escolha o nome do técnico.', distrital: 'Escolha o distrital.', regional: 'Escolha a regional.' }[tipo])
     .build());
@@ -268,9 +278,11 @@ function aplicarListasCarteira() {
   var n = aba.getLastRow();
   if (n < 2) return;
   var listas = listasCarteira_();
-  aba.getRange(2, COL_PERFIL, Math.max(aba.getMaxRows() - 1, 1), 1).setDataValidation(
+  validacao_(aba.getRange(2, COL_PERFIL, Math.max(aba.getMaxRows() - 1, 1), 1),
     SpreadsheetApp.newDataValidation().requireValueInList(['Gestor', 'Técnico', 'Distrital', 'Regional'], true)
       .setAllowInvalid(false).setHelpText('Gestor vê tudo. Técnico, Distrital e Regional: sem Painel e só a própria carteira.').build());
+  // linhas novas (abaixo da última pessoa): lista com todos, mesmo sem o onEdit
+  if (aba.getMaxRows() > n) validacao_(aba.getRange(n + 1, COL_CARTEIRA, aba.getMaxRows() - n, 1), regraTodos_(listas));
   var v = aba.getRange(2, 1, n - 1, COL_CARTEIRA).getValues();
   for (var i = 0; i < v.length; i++) {
     if (!String(v[i][0]).trim()) continue;            // linha sem e-mail
@@ -281,4 +293,16 @@ function aplicarListasCarteira() {
   Logger.log('Distritais: ' + listas.distrital.join(', '));
   Logger.log('Regionais com versão gerada: ' + Object.keys(listas.regionalComVersao).join(', '));
   Logger.log('Regionais na lista: ' + listas.regional.length);
+}
+
+// Lista suspensa numa célula ou faixa. Se a aba Acessos virou tabela do Sheets (coluna com
+// tipo, ex.: "Menu suspenso"), o Google não deixa o script mudar a validação dessas colunas:
+// aí a lista da própria tabela vale e o script só registra o aviso, sem parar.
+// regra = null limpa a validação.
+function validacao_(rng, regra) {
+  try {
+    if (regra) rng.setDataValidation(regra); else rng.clearDataValidations();
+  } catch (e) {
+    Logger.log('Lista suspensa não aplicada em ' + rng.getA1Notation() + ' (coluna com tipo na tabela): ' + (e.message || e));
+  }
 }
