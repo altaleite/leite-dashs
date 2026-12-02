@@ -26,7 +26,7 @@ As vendas dos demais clientes entram somadas como "DEMAIS CLIENTES (fora da cart
 Distrital também vê os clientes de mercado da região dele (aba Oportunidade).
 
 Carteira por regional (02/12/2026): perfil Regional com a carteira = nome da regional (ex.: RS TAPEJARA, do Felipe Secco).
-Vê CRIA, Integra e Cashback só com os clientes daquela regional (coluna regional + clientes de mercado da regional). Lista em `REGIONAIS` no tools/gerar.py.
+Vê CRIA, Integra e Cashback só com os clientes daquela regional (coluna regional + clientes de mercado da regional). Lista em `tools/regionais.txt`. Regional nova: `python3 tools/gerar_regional.py <chaves.json> "RS IJUI"` (parte da versão publicada, sem os HTMLs de origem) e colar o adicionar_chaves_regionais.gs que sai ao lado do chaves.json.
 A lista da coluna carteira muda conforme o perfil (tools/Carteiras.gs, arquivo à parte no Apps Script: onEdit + aplicarListasCarteira).
 
 ## Planilha (aba Acessos)
