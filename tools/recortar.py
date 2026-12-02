@@ -134,8 +134,11 @@ def recortar(t, dist, modo='distrital'):
 
     # layout de colunas: CRIA tem raca em r[4]; demais em r[3]. Valor/qtd:
     n_cols = len(sales[0])
+    i_vend = None
     if n_cols == 12:   # CRIA: c,cod,cat,prod,raca,qtd,valor,mes,ano,op,mun,reg
         iq, iv = 5, 6
+    elif n_cols == 19:  # base Power BI (02/12/2026): ...,qtd(5),valor(6),...,dist(12),data(13),vendedor(14),uf,glclass,pasta,subraca
+        iq, iv, i_vend = 5, 6, 14
     else:              # Integra/Cashback: c,cod,cat,raca,qtd,valor,mes,ano,op
         iq, iv = 4, 5
 
@@ -151,7 +154,8 @@ def recortar(t, dist, modo='distrital'):
     for i, r in enumerate(sales):
         nm = split_nm if i in split_rows else SN[r[0]]
         x = extra[i] if extra is not None else None
-        if norm(nm) in ok:
+        # Genex fica com o nome (empresa, não pessoa): o dash precisa dele para a regra "Genex só sêmen"
+        if norm(nm) in ok or (i_vend is not None and 'GENEX' in norm(nm)):
             r2 = list(r)
             if i in split_rows:
                 r2[0] = idx(SN[r[0]]) if norm(SN[r[0]]) in ok else outros_i
@@ -160,6 +164,8 @@ def recortar(t, dist, modo='distrital'):
                 r2[0] = idx(nm)
             out.append(r2); out_x.append(x); kept += 1
         else:
+            if i_vend is not None:   # vendedor de fora da carteira pode ser o próprio cliente: sai
+                r = list(r); r[i_vend] = ''
             key = tuple(json.dumps(c) for j, c in enumerate(r) if j not in (0, iq, iv)) + ((json.dumps(x),) if x is not None else ())
             a = agg.get(key)
             if a is None:
@@ -214,6 +220,8 @@ def recortar(t, dist, modo='distrital'):
         t = t[:i] + 'const DEMO_REGISTRY=[' + ''.join(boas) + '\n' + t[j:]
         rel['DEMO_REGISTRY'] = f'{len(linhas)} -> {len(boas)}'
     proib = nomes_proibidos(t_orig, ok)
+    if i_vend is not None:   # Genex é empresa (não pessoa) e fica com o nome
+        proib = {n for n in proib if 'GENEX' not in n}
     t = esvaziar_html_estatico(t, proib)
     # nomes de clientes escritos à mão no código (correções pontuais): troca por vazio
     t = re.sub(r'"([A-Z0-9][^"\\]{13,90})"', lambda m: '""' if norm(m.group(1)) in proib else m.group(0), t)
