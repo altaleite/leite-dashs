@@ -25,6 +25,9 @@ Para valer, a coluna "dashs" da pessoa precisa ser "todos" (a lista suspensa ain
 As vendas dos demais clientes entram somadas como "DEMAIS CLIENTES (fora da carteira)", sem nome, para os totais de mercado ficarem certos.
 Distrital também vê os clientes de mercado da região dele (aba Oportunidade).
 
+Carteira por regional (02/12/2026): perfil Distrital com a carteira = nome da regional (ex.: RS TAPEJARA, do Felipe Secco).
+Vê CRIA, Integra e Cashback só com os clientes daquela regional (coluna regional + clientes de mercado da regional). Lista em `REGIONAIS` no tools/gerar.py.
+
 ## Planilha (aba Acessos)
 email | nome | perfil | dashs | ativo | carteira — todas com lista suspensa (função configurarPlanilha).
 - carteira: Técnico = nome do técnico; Distrital = nome do distrital; Gestor = vazio. Linha vermelha = falta carteira.

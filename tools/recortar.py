@@ -1,4 +1,5 @@
-"""Gera a versão de um dash (CRIA, Integra ou Cashback) só com os clientes de um distrital.
+"""Gera a versão de um dash (CRIA, Integra ou Cashback) só com os clientes de um distrital,
+de um técnico ou de uma regional (modo 'regional': coluna regional + clientes de mercado da regional).
 
 Uso como módulo: recortar(html_texto, distrital) -> (html_recortado, relatorio)
 
@@ -46,6 +47,8 @@ def canon_tec(s):
 def _do_escopo(c, modo, alvo):
     if modo == 'tecnico':
         return canon_tec(c.get('tecnico')) == alvo
+    if modo == 'regional':
+        return norm(c.get('regional')) == norm(alvo)
     return canon_dist(c.get('distrital')) == alvo
 
 
@@ -87,7 +90,7 @@ SPLIT_RE = re.compile(r'const SPLIT_ROWS=new Set\(\[([0-9,\s]*)\]\);const SPLIT_
 def clientes_permitidos(t, alvo, modo='distrital'):
     """Clientes da carteira: cadastrados com aquele técnico/distrital e, para
     distrital, também os clientes de mercado da região dele (GEO.N)."""
-    D = canon_dist(alvo) if modo == 'distrital' else alvo
+    D = canon_dist(alvo) if modo == 'distrital' else (norm(alvo) if modo == 'regional' else alvo)
     ok = set()
     for nm in ('BASE_CLIENTS', 'BASE_SAIDAS', 'BASE_CAND'):
         r = _find_literal(t, nm)
@@ -101,12 +104,18 @@ def clientes_permitidos(t, alvo, modo='distrital'):
         for k, v in g['N'].items():
             if isinstance(v, list) and v and isinstance(v[0], int) and v[0] >= 0 and di[v[0]] == D:
                 ok.add(norm(k))
+    if modo == 'regional':   # clientes de mercado da regional (GEO.N[k][1] = índice em GEO.R)
+        g = _find_literal(t, 'GEO')[2]
+        ri = [norm(x) for x in g['R']]
+        for k, v in g['N'].items():
+            if isinstance(v, list) and len(v) > 1 and isinstance(v[1], int) and 0 <= v[1] < len(ri) and ri[v[1]] == D:
+                ok.add(norm(k))
     return ok
 
 
 def recortar(t, dist, modo='distrital'):
     t_orig = t
-    D = canon_dist(dist) if modo == 'distrital' else dist
+    D = canon_dist(dist) if modo == 'distrital' else (norm(dist) if modo == 'regional' else dist)
     ok = clientes_permitidos(t, dist, modo)
     rel = {modo: D, 'clientes_permitidos': len(ok)}
 
@@ -118,6 +127,14 @@ def recortar(t, dist, modo='distrital'):
             v2 = [c for c in v if _do_escopo(c, modo, D)]
             rel[nm] = f'{len(v)} -> {len(v2)}'
             t = _replace(t, s, e, _dump(v2))
+
+    # ---- serviços por cliente (BI_VAS_MAP: "CLIENTE|ano|mes|...": software) — base Power BI
+    r = _find_literal(t, 'BI_VAS_MAP')
+    if r and isinstance(r[2], dict):
+        s, e, v = r
+        v2 = {k: x for k, x in v.items() if norm(k.split('|')[0]) in ok}
+        rel['BI_VAS_MAP'] = f'{len(v)} -> {len(v2)}'
+        t = _replace(t, s, e, _dump(v2))
 
     # ---- vendas
     sn_r = _find_literal(t, 'SN')
@@ -225,7 +242,16 @@ def recortar(t, dist, modo='distrital'):
     t = esvaziar_html_estatico(t, proib)
     # nomes de clientes escritos à mão no código (correções pontuais): troca por vazio
     t = re.sub(r'"([A-Z0-9][^"\\]{13,90})"', lambda m: '""' if norm(m.group(1)) in proib else m.group(0), t)
+    t = re.sub(r"'([A-Z0-9][^'\\\n]{13,90})'", lambda m: "''" if _sem_cidade(m.group(1)) in proib else m.group(0), t)
+    # célula pré-desenhada com lista de VIPs separados por vírgula: só os da carteira
+    t = re.sub(r'(<td class="vip-names">)(.*?)(</td>)',
+               lambda m: m.group(1) + ', '.join(x for x in m.group(2).split(', ') if norm(x) in ok) + m.group(3), t)
     return t, rel
+
+
+def _sem_cidade(s):
+    """'FULANO (CIDADE-UF)' -> 'FULANO' (rótulos escritos à mão no código)."""
+    return norm(re.sub(r'\s*\([^()]*\)\s*$', '', s))
 
 
 def _fim_do_elemento(t, ini, tag):

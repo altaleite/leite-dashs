@@ -19,6 +19,10 @@ import recortar_vendas as RV
 #   Gerente vê tudo; técnico e distrital não veem o Painel;
 #   CRIA e Integra: técnico e distrital só os próprios clientes;
 #   Cashback: técnico vê todos, distrital só os próprios.
+# Carteiras por regional (ex.: gerente regional). Na planilha: perfil Distrital e
+# carteira = nome da regional exatamente como abaixo. Sai em CRIA, Integra e Cashback.
+REGIONAIS = ['RS TAPEJARA']
+
 DASHS = {
     'painel':   ('Leite_Alta_Painel_*.html', ()),
     'cria':     ('Leite_Alta_CRIA_*.html', ('distrital', 'tecnico')),
@@ -100,8 +104,10 @@ def main(src, site, keyfile):
             alvos += [('distrital', d) for d in sorted(set(R.canon_dist(x) for x in G['D']))]
         if 'tecnico' in recorta:
             alvos += [('tecnico', k) for k in sorted(R.TECNICOS)]
+        if 'distrital' in recorta:
+            alvos += [('regional', r) for r in REGIONAIS]
         for modo, nome in alvos:
-            escopo = nome if modo == 'distrital' else 'T:' + nome
+            escopo = 'T:' + nome if modo == 'tecnico' else nome
             if not R.clientes_permitidos(t, nome, modo):
                 continue
             h, rel = R.recortar(t, nome, modo)
