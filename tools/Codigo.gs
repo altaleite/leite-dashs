@@ -7,11 +7,16 @@
  *   C: Gestor  -> vê tudo.
  *      Técnico -> sem Painel; CRIA e Integra só os clientes dele (F); Cashback completo.
  *      Distrital -> sem Painel; CRIA, Integra e Cashback só os clientes dele (F).
+ *      Regional  -> igual ao Distrital, com a carteira da regional (F), ex.: RS TAPEJARA.
  *   D: "todos" ou a lista separada por vírgula: painel, cria, integra, cashback
  *      (restringe ainda mais; nunca libera além do perfil).
  *   E: SIM libera; qualquer outra coisa bloqueia na hora (mesmo quem já entrou).
  *   F: carteira: nome do técnico ou do distrital (lista suspensa). Gestor deixa vazio.
  *   As listas suspensas são criadas pela função configurarPlanilha (rodar uma vez).
+ *
+ * Alta CRIA Hub (cadastro dos clientes): o dash CRIA busca a lista ao vivo pela ação hub_cria,
+ * que lê a aba Clientes da planilha do Hub (HUB_PLANILHA_ID) e entrega só a carteira da pessoa.
+ * Depois de colar este arquivo, rode autorizarHub uma vez (botão Executar) para liberar a leitura.
  *
  * Propriedades do script (Configurações do projeto > Propriedades do script):
  *   DASH_KEYS_<dash> = chaves de cada dash (gravadas pela função configurarChaves, enviada à parte)
@@ -37,6 +42,7 @@ function doGet(e) {
       case 'verify_code':  return json_(conferirCodigo_(p.email, p.code));
       case 'verify':       return json_({ ok: !!sessaoValida_(p.email, p.token, p.expires) });
       case 'dash_keys':    return json_(chavesDashs_(p.email, p.token, p.expires));
+      case 'hub_cria':     return json_(hubCriaDash_(p.email, p.token, p.expires));
       default:             return json_({ ok: false, error: 'ação desconhecida' });
     }
   } catch (err) {
@@ -232,4 +238,79 @@ function conferir() {
     Logger.log((u.ativo ? 'ATIVO   ' : 'BLOQUEADO') + ' ' + u.email + ' | ' + u.perfil + ' | ' + (u.carteira || '-') + ' -> ' + (vê.join(', ') || 'NADA'));
   });
   Logger.log('* = só a carteira');
+}
+
+
+/* ---------- Alta CRIA Hub: cadastro ao vivo no dash CRIA (só leitura) ----------
+ * O Hub é o único lugar onde o cadastro muda. O dash CRIA pede a lista aqui ao abrir,
+ * com a mesma sessão do login dos dashs: vale para Gestor, Técnico, Distrital e Regional,
+ * sem ninguém precisar entrar no Hub. Cada um recebe só os clientes da própria carteira.
+ * "ids" leva o código e a situação de TODOS os clientes do Hub (sem dados), para o dash
+ * tirar quem foi excluído do Hub mesmo quando o cliente não é da carteira. */
+var HUB_PLANILHA_ID = '1h8Uj7U7e-c062svqeWEsiViFXKTD-lV1lcbYeLmremA';   // "Alta CRIA Hub — Base (não editar à mão)"
+
+// Rode uma vez depois de colar (botão Executar): autoriza a leitura da planilha do Hub.
+function autorizarHub() {
+  var l = hubLer_();
+  Logger.log(l.length + ' clientes lidos do Alta CRIA Hub.');
+  var porSit = {};
+  l.forEach(function (c) { porSit[c.status || '(vazio)'] = (porSit[c.status || '(vazio)'] || 0) + 1; });
+  Logger.log(JSON.stringify(porSit));
+}
+
+function hubLer_() {
+  var sh = SpreadsheetApp.openById(HUB_PLANILHA_ID).getSheetByName('Clientes');
+  if (!sh) throw new Error('aba Clientes não encontrada na planilha do Hub');
+  var v = sh.getDataRange().getDisplayValues(), h = v[0], out = [];
+  for (var i = 1; i < v.length; i++) {
+    var c = {};
+    h.forEach(function (k, j) { c[k] = v[i][j]; });
+    c.id = String(c.id || '').trim();
+    if (!c.id) continue;
+    delete c.notas;   // anotações internas do Hub não vão para o dash
+    out.push(c);
+  }
+  return out;
+}
+
+function hubNorm_(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+// Mesmo nome com grafias diferentes: "Rayce Ferreira" = "Rayce Aparecida Ferreira",
+// "TIMOTHEO SILVEIRA" = "TIMOTHEO SOUZA SILVEIRA". Primeiro nome igual e o nome mais curto contido no mais longo.
+function hubNomeBate_(a, b) {
+  var fora = { DE: 1, DA: 1, DO: 1, DOS: 1, DAS: 1, E: 1 };
+  var ta = hubNorm_(a).split(' ').filter(function (x) { return x && !fora[x]; });
+  var tb = hubNorm_(b).split(' ').filter(function (x) { return x && !fora[x]; });
+  if (!ta.length || !tb.length || ta[0] !== tb[0]) return false;
+  var curto = ta.length <= tb.length ? ta : tb, longo = curto === ta ? tb : ta;
+  return curto.every(function (x) { return longo.indexOf(x) >= 0; });
+}
+
+function hubDaCarteira_(c, u, esc) {
+  if (esc === 'todos') return true;
+  var p = u.perfil.toLowerCase();
+  if (p.indexOf('t') === 0) {   // Técnico: pelo e-mail do técnico no Hub ou pelo nome
+    return norm_(c.tecnicoEmail) === u.email || hubNomeBate_(c.tecnico, u.carteira);
+  }
+  if (p.indexOf('regional') === 0) return hubNorm_(c.regional) === hubNorm_(u.carteira);
+  var d = {};
+  try { d = JSON.parse(c.dados || '{}') || {}; } catch (e) {}
+  return hubNomeBate_(d.distrital, u.carteira);   // Distrital
+}
+
+function hubCriaDash_(email, token, expires) {
+  var u = sessaoValida_(email, token, expires);
+  if (!u) return { ok: false, error: 'Sessão inválida. Entre novamente.' };
+  var esc = escopo_(u, 'cria');
+  var pode = u.dashs === 'todos' || u.dashs.split(',').indexOf('cria') >= 0;
+  if (!esc || !pode) return { ok: false, error: 'Sem acesso ao Alta CRIA.' };
+  var todos = hubLer_();
+  var meus = todos.filter(function (c) { return hubDaCarteira_(c, u, esc); });
+  return {
+    ok: true, status: 'ok', completo: esc === 'todos', em: new Date().toISOString(),
+    clientes: meus,
+    ids: todos.map(function (c) { return [c.id, c.status]; })
+  };
 }
