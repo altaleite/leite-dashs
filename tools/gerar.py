@@ -109,6 +109,16 @@ def main(src, site, keyfile):
             info['versoes'][escopo] = cifrar(did, h, e, site)
             print(did, escopo, rel['BASE_CLIENTS'], rel['SALES'].split(' (')[0], flush=True)
         manifest['dashs'][did] = info
+    # Lista de clientes da Alta para a busca do Novo cliente no Alta CRIA Hub
+    # (gerada por tools/base_clientes_hub.py). Mesma chave e mesmo arquivo todo mês:
+    # o Apps Script do Hub guarda a chave e o endereço uma vez só.
+    csv_hub = os.path.join(src, 'base_clientes_alta.csv')
+    if os.path.exists(csv_hub):
+        e = entrada(chaves, 'hub', 'clientes')
+        n = cifrar('hub', open(csv_hub, encoding='utf8').read(), e, site)
+        print('hub clientes', n, 'bytes ->', f"data/hub/{e['f']}.bin", flush=True)
+    else:
+        print('hub: sem base_clientes_alta.csv na pasta: mantém a lista publicada', flush=True)
     # remove .bin antigos que não pertencem a nenhuma versão atual (só dos dashs refeitos)
     for did in feitos:
         for p in glob.glob(os.path.join(site, 'data', did, '*.bin')):

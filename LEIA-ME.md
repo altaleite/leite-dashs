@@ -40,6 +40,10 @@ email | nome | perfil | dashs | ativo | carteira — todas com lista suspensa (f
 Arquivos de entrada: Leite_Alta_{Painel,CRIA,Integra,Cashback,Colostro,AltaLYTE,Neonatos,MarketShare}_*.html. Dash sem arquivo novo na pasta mantém a versão publicada.
 As chaves dos 4 dashs novos estão em chaves_novos.json (fora do GitHub); junte ao chaves.json antes da próxima atualização.
 
+Lista de clientes do Alta CRIA Hub (busca do Novo cliente): antes do gerar.py, rode
+`python3 -I tools/base_clientes_hub.py <PowerBI.xlsx> <zip_distritais_novo.zip> [zip_antigo.zip] <pasta_htmls>/base_clientes_alta.csv`.
+O gerar.py criptografa em `data/hub/<id>.bin` com a chave `hub > clientes` do chaves.json (fixa). O Hub lê esse arquivo sozinho; ninguém precisa importar nada.
+
 ## Gestão do Leite (ferramentas que vieram do GPT, 30/11/2026)
 Equipe Leite, Planejamento 2027, Balanço 2026 e Viagem México 2027. Regra do Fael: **só gestor** lê e edita; técnico e distrital não veem.
 Os dois formulários são públicos só para enviar resposta: `formularios/balanco-2026.html` e `formularios/mexico-2027.html`.
