@@ -40,15 +40,36 @@ def nomes(rows):
 def recortar(t, dist, livres=()):
     """livres = nomes que podem aparecer (distritais e técnicos da planilha)."""
     D = R.canon_dist(dist)
+    # complemento fixo (vendas que faltam no relatório do sistema): recorta igual à base
+    comp = _comp(t)
+    comp_rows = comp[2] if comp else []
     s, e, DB = _db(t)
     rows = DB['rows']
-    meus = [r for r in rows if R.canon_dist(r.get('dist')) == D]
+    meus = [r for r in rows + comp_rows if R.canon_dist(r.get('dist')) == D]
     ok = nomes(meus)
     # nomes de distritais não são segredo (aparecem no filtro e no ranking)
-    dists = set(R.norm(x) for x in DB.get('dists', [])) | set(R.norm(r.get('dist')) for r in rows)
-    proib = nomes(rows) - ok - dists - {R.norm(x) for x in livres} - {D}
+    dists = set(R.norm(x) for x in DB.get('dists', [])) | set(R.norm(r.get('dist')) for r in rows + comp_rows)
+    proib = nomes(rows + comp_rows) - ok - dists - {R.norm(x) for x in livres} - {D}
+    if comp:
+        c_out = _cortar(comp_rows, D)
+        t = t[:comp[0]] + R._dump(c_out) + t[comp[1]:]
+        s, e, DB = _db(t)
+    out = _cortar(rows, D)
+    DB['rows'] = out
+    t = t[:s] + R._dump(DB) + t[e:]
+    return _depois(t, D, rows, out, proib, ok, meus)
 
-    out = list(meus)
+
+def _comp(t):
+    m = re.search(r'var DB_COMPLEMENTO\s*=\s*', t)
+    if not m:
+        return None
+    v, e = json.JSONDecoder().raw_decode(t, m.end())
+    return m.end(), e, v
+
+
+def _cortar(rows, D):
+    out = [r for r in rows if R.canon_dist(r.get('dist')) == D]
     agg = {}
     for r in rows:
         if R.canon_dist(r.get('dist')) == D:
@@ -71,9 +92,10 @@ def recortar(t, dist, livres=()):
             if isinstance(r.get(k), float):
                 r[k] = round(r[k], 3)
     out.sort(key=lambda r: (r.get('data') or '', r.get('cli') == OUTROS))
-    DB['rows'] = out
-    t = t[:s] + R._dump(DB) + t[e:]
+    return out
 
+
+def _depois(t, D, rows, out, proib, ok, meus):
     sufixo = hashlib.sha1(D.encode()).hexdigest()[:8]
     t = re.sub(r"(var DB_VERSION\s*=\s*')([^']*)'", lambda m: m.group(1) + m.group(2) + '-' + sufixo + "'", t, count=1)
 
