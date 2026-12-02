@@ -21,7 +21,8 @@ import recortar_vendas as RV
 #   Cashback: técnico vê todos, distrital só os próprios.
 # Carteiras por regional (ex.: gerente regional). Na planilha: perfil Regional e
 # carteira = nome da regional exatamente como abaixo. Sai em CRIA, Integra e Cashback.
-REGIONAIS = ['RS TAPEJARA']
+# Lista em tools/regionais.txt (uma por linha). Para incluir uma nova: tools/gerar_regional.py.
+REGIONAIS = [l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'regionais.txt'), encoding='utf8') if l.strip()]
 
 DASHS = {
     'painel':   ('Leite_Alta_Painel_*.html', ()),
