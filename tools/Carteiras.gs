@@ -302,6 +302,7 @@ function aplicarListasCarteira() {
 function validacao_(rng, regra) {
   try {
     if (regra) rng.setDataValidation(regra); else rng.clearDataValidations();
+    SpreadsheetApp.flush(); // o erro de coluna com tipo só aparece no flush
   } catch (e) {
     Logger.log('Lista suspensa não aplicada em ' + rng.getA1Notation() + ' (coluna com tipo na tabela): ' + (e.message || e));
   }
