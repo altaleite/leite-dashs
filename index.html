@@ -63,7 +63,7 @@ a.dash.hub{background:linear-gradient(135deg,#fff 60%,#fdf4ea)}
   <main><h3>Ações comerciais</h3><p class="sub" id="subt">Clique para abrir. O período de cada dash aparece no topo dele.</p>
     <div class="grid" id="grid"></div>
     <section class="sec" id="secCria" hidden><h3>Programa Alta CRIA <small>acesso da equipe</small></h3>
-      <p class="sub">Gestão do programa: cadastro e fila de novos clientes, fichas, equipe e financeiro no Hub, e os resultados no dash.</p>
+      <p class="sub" id="subCria">Gestão do programa: cadastro e fila de novos clientes, fichas, equipe e financeiro no Hub, e os resultados no dash.</p>
       <div class="grid" id="gridCria"></div></section>
     <section class="sec" id="secGestao" hidden><h3>Gestão do Leite <small>só gestores</small></h3>
       <p class="sub">Equipe, planejamento 2027, balanço 2026 e a viagem ao México. Você pode editar; as respostas dos formulários chegam aqui.</p>
@@ -98,12 +98,16 @@ a.dash.hub{background:linear-gradient(135deg,#fff 60%,#fdf4ea)}
       grid.innerHTML = ids.length ? ids.map(card).join('') : '<div class="empty">' + (temCria || hub ? 'Nenhuma ação comercial liberada para o seu e-mail.' : 'Seu e-mail ainda não tem dashs liberados. Fale com o Rafael.') + '</div>';
       // Programa Alta CRIA: aparece para quem tem o dash CRIA liberado ou já entrou no Hub.
       // O Hub confere a própria lista da equipe; este card só leva até lá.
+      // Distrital e Regional não usam o Alta CRIA Hub (Fael, 02/12/2026): só o dash CRIA da carteira.
+      var semHub = /^(distrital|regional)/i.test(d.perfil || '');
+      if (semHub) hub = '';
       if (temCria || hub) {
-        try { localStorage.setItem('altaCriaHub.emailHint', email); } catch (x) {}
-        document.getElementById('gridCria').innerHTML =
+        if (!semHub) try { localStorage.setItem('altaCriaHub.emailHint', email); } catch (x) {}
+        document.getElementById('gridCria').innerHTML = (semHub ? '' :
           '<a class="dash hub" style="--c:#E8892B" href="' + HUB_URL + '"><span class="marca-hub"><img class="marca" src="logos/alta-cria.png" alt="Alta CRIA" style="height:38px"><b>Hub</b></span><span>Novos clientes, fichas, técnicos, VIP e financeiro do programa.</span>' +
-          '<span class="st">' + (hub ? '● Você já está conectado' : 'Entrar com o código do Hub (vale 30 dias)') + ' →</span></a>' +
+          '<span class="st">' + (hub ? '● Você já está conectado' : 'Entrar com o código do Hub (vale 30 dias)') + ' →</span></a>') +
           (temCria ? card('cria') : '');
+        if (semHub) document.getElementById('subCria').textContent = 'Resultados do programa na sua carteira.';
         document.getElementById('secCria').hidden = false;
       }
       // Gestão do Leite: só gestor (o servidor confere de novo a cada leitura/edição).
