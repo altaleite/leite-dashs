@@ -10,7 +10,7 @@
     colostro: { nome: 'Colostro',         desc: 'Vendas de Colostro (pacote, balde e SOS Beef) por cliente, distrital e região.', cor: '#2E7D32' },
     altalyte: { nome: 'AltaLYTE',         desc: 'Vendas de AltaLYTE por cliente, distrital e região.',          cor: '#E8740C' },
     neonatos: { nome: 'Mercado Neonatos', desc: 'Potencial de Colostro e AltaLYTE por estado, a partir da ASBIA.', cor: '#7B4FA0' },
-    share:    { nome: 'Market Share Leite', desc: 'Doses Alta ÷ mercado ASBIA, estado a estado, por raça e tipo de sêmen.', cor: '#0F7C8C' }
+    share:    { nome: 'Market Share ASBIA', desc: 'Leite e corte: doses Alta ÷ mercado ASBIA, estado a estado, por raça e tipo de sêmen, e preço médio da Alta por raça.', cor: '#0F7C8C' }
   };
   var CACHE_KEY = 'leiteDashs.chaves.v2';
 
