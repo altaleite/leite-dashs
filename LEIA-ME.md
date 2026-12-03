@@ -59,3 +59,9 @@ Os dois formulários são públicos só para enviar resposta: `formularios/balan
 - Cada tela tem "Baixar backup JSON" (mesmo formato do GPT).
 - Extras do portal: `gestao/navegacao.js` (barra do topo com "Voltar ao início" e as 4 ferramentas) e `gestao/equipe-extra.js` (excluir pessoa e organograma visual). Pessoa excluída fica guardada na planilha com `deletedAt`, mas some da tela; quem lidera alguém não pode ser excluído antes de trocar a liderança da equipe dele.
 - Fotos da equipe: `foto` (JPEG 160px em base64, até 45 mil caracteres) no registro da pessoa, rota `POST /api/team/foto`. Botão "Trazer fotos do Hub" copia as fotos do Alta CRIA Hub (ação `list_equipe`, sessão de admin do Hub no navegador) para quem ainda não tem foto, casando por e-mail ou nome.
+
+## Market Share ASBIA (Leite e Corte, 03/12/2026)
+Ao abrir, a pessoa escolhe Leite ou Corte (dá para trocar no filtro «Mercado»). Mesmas análises nos dois: mapa, folga, raças, estados.
+Faturamento e preço médio por raça só da Alta (VALUE_S da base «TOTAL SEM PS - ALTA», 2026, só Brasil): a ASBIA só tem doses, então não há market share por faturamento nem preço da concorrência.
+Atualizar com a planilha Comparativo ASBIA × Alta nova (fora do GitHub, em dashs-leite/plataforma/tools/ nos arquivos do projeto):
+`python3 -I montar_dados_share.py <Comparativo.xlsx> dados.json` e `python3 -I patch_share.py <html_publicado_decifrado> dados.json Leite_Alta_MarketShare_AAAAMMDD.html` (o patch só vale para o HTML antigo; num HTML já ampliado, troque só o bloco seedData pelo dados.json). Depois `tools/gerar.py` como sempre.
