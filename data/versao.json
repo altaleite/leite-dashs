@@ -1,20 +1,20 @@
 {
- "gerado_em": "2026-12-03T01:40",
+ "gerado_em": "2026-12-03T11:24",
  "dashs": {
   "painel": {
-   "arquivo": "Leite_Alta_Painel_20261203.html",
+   "arquivo": "Leite_Alta_Painel_20261203_bi0312.html",
    "versoes": 1
   },
   "cria": {
-   "arquivo": "Leite_Alta_CRIA_20261202.html",
+   "arquivo": "Leite_Alta_CRIA_20261203.html",
    "versoes": 28
   },
   "integra": {
-   "arquivo": "Leite_Alta_Integra_20261202.html",
+   "arquivo": "Leite_Alta_Integra_20261203.html",
    "versoes": 32
   },
   "cashback": {
-   "arquivo": "Leite_Alta_Cashback_20261202.html",
+   "arquivo": "Leite_Alta_Cashback_20261203.html",
    "versoes": 20
   },
   "colostro": {
