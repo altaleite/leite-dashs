@@ -66,7 +66,7 @@ a.dash.hub{background:linear-gradient(135deg,#fff 60%,#fdf4ea)}
       <p class="sub" id="subCria">Gestão do programa: cadastro e fila de novos clientes, fichas, equipe e financeiro no Hub, e os resultados no dash.</p>
       <div class="grid" id="gridCria"></div></section>
     <section class="sec" id="secGestao" hidden><h3>Gestão do Leite <small>só gestores</small></h3>
-      <p class="sub">Equipe, planejamento 2027, balanço 2026 e a viagem ao México. Você pode editar; as respostas dos formulários chegam aqui.</p>
+      <p class="sub">Equipe, planejamento 2027, balanço 2026, viagem ao México e avaliação dos encontros técnicos. Você pode editar; as respostas dos formulários chegam aqui.</p>
       <div class="grid" id="gridGestao"></div></section>
     <p class="ver" id="ver"></p></main>
 </div>
@@ -116,12 +116,13 @@ a.dash.hub{background:linear-gradient(135deg,#fff 60%,#fdf4ea)}
           ['equipe', 'Equipe Leite', 'Contatos e hierarquia dos profissionais do departamento.', '#153D88'],
           ['planejamento', 'Planejamento 2027', 'Propostas de eventos e ações, calendário, convocações e simulação de DMS.', '#0F7C8C'],
           ['balanco', 'Balanço 2026', 'Respostas da equipe: SWOT, notas, palavras e prioridades para 2027.', '#2E7D32'],
-          ['viagem', 'Viagem México 2027', 'Interessados pelo convite e acompanhamento de cada um.', '#E8740C']
+          ['viagem', 'Viagem México 2027', 'Interessados pelo convite e acompanhamento de cada um.', '#E8740C'],
+          ['avaliacoes', 'Avaliação dos encontros técnicos', 'Notas de temas, apresentadores, organização e hospedagem de cada alinhamento, treinamento ou evento. Uma aba por encontro.', '#7B4FA0']
         ];
         document.getElementById('gridGestao').innerHTML = G.map(function(g){
           return '<a class="dash" style="--c:' + g[3] + '" href="gestao/' + g[0] + '.html"><b>' + g[1] + '</b><span>' + g[2] + '</span></a>'; }).join('') +
           '<div class="dash" style="--c:#7B4FA0"><b>Links dos formulários</b><span>Para mandar à equipe e aos convidados:</span>' +
-          '<span class="st"><a href="formularios/balanco-2026.html" target="_blank">Balanço 2026</a> · <a href="formularios/mexico-2027.html" target="_blank">Convite México 2027</a></span></div>';
+          '<span class="st"><a href="formularios/balanco-2026.html" target="_blank">Balanço 2026</a> · <a href="formularios/mexico-2027.html" target="_blank">Convite México 2027</a> · <a href="formularios/avaliacao.html" target="_blank">Avaliação do encontro (o mais recente aberto)</a></span></div>';
         document.getElementById('secGestao').hidden = false;
       }
     });

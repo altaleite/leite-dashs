@@ -1,0 +1,215 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="../icons/icon-32.png"><link rel="stylesheet" href="../padrao-alta.css">
+<script src="../auth.js"></script><script>window.PONTE_MODULO='avaliacao';</script><script src="../gestao/ponte.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Avaliação do encontro | Alta Leite</title>
+<style>
+:root{--navy:#153D88;--dark:#0d1e3d;--blue:#1f63c6;--ink:#17334f;--muted:#61788d;--line:#dce6ee;--bg:#f2f6fa;--ok:#147755;--bad:#b3261e;--sel:#153D88}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--navy);color:#fff;padding:14px 5%;display:flex;align-items:center;gap:14px}
+header img{height:26px;display:block}header span{border-left:1px solid #ffffff65;padding-left:14px;font-weight:700;font-size:14px}
+main{max-width:860px;margin:auto;padding:22px 16px 60px}
+.hero{border-radius:18px;background:linear-gradient(125deg,#0d1e3d,#153D88 60%,#1f63c6);color:#fff;padding:28px 30px;margin-bottom:18px}
+.hero .eb{font-size:12px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:#bfd6f7}
+.hero h1{font-size:clamp(24px,4vw,34px);line-height:1.15;margin:8px 0 10px;font-weight:900}
+.hero p{margin:6px 0;color:#e2ecfa;max-width:640px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.meta span{background:#ffffff1c;border:1px solid #ffffff30;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:700}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;margin-bottom:16px;box-shadow:0 4px 20px #193b5710}
+.panel h2{font-size:19px;margin:0 0 4px;font-weight:900;display:flex;gap:10px;align-items:center}
+.panel h2 b{background:var(--navy);color:#fff;border-radius:50%;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+label.q,.q{display:block;font-weight:700;margin:16px 0 7px;font-size:15px}.q small{font-weight:400;color:var(--muted)}
+input[type=text],textarea,select{width:100%;border:1px solid #c9d6e2;border-radius:9px;padding:11px 12px;font:inherit;color:inherit;background:#fff}
+textarea{min-height:78px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips label{cursor:pointer}.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-flex;align-items:center;justify-content:center;min-width:42px;padding:8px 12px;border:1px solid #c9d6e2;border-radius:9px;background:#fff;font-weight:700;font-size:14px;user-select:none}
+.chips input:checked+span{background:var(--sel);border-color:var(--sel);color:#fff}
+.chips input:focus-visible+span{outline:3px solid #9cc2f5}
+.chips.nps span{min-width:38px;padding:8px 0}
+.escala{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px;max-width:520px}
+.dia{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}.dia h3{margin:12px 0 0;font-size:16px;color:var(--navy)}
+.ses{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px;background:#fbfdff}
+.ses.off{opacity:.55}.ses.off .corpo{display:none}
+.ses .tt{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.ses .tt b{font-size:16px}.ses .tt small{display:block;color:var(--muted);font-size:13px}
+.ses .np{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+.mini{font-size:13px;font-weight:700;margin:12px 0 6px;color:var(--ink)}
+.ad{display:grid;grid-template-columns:1fr auto auto;gap:8px 14px;align-items:center}
+.ad .h{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.ad .it{font-weight:700;font-size:14px}
+.chips.sm span{min-width:34px;padding:6px 0;font-size:13px}
+.lg{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center}
+.notice{border-left:4px solid var(--blue);background:#eaf2fd;padding:12px 15px;border-radius:9px;font-size:14px;margin:10px 0}
+.erro{border-left-color:var(--bad);background:#fdecea;color:#7a1c16}
+button{border:0;cursor:pointer;border-radius:10px;padding:14px 22px;background:var(--navy);color:#fff;font-weight:900;font:inherit;font-weight:900;font-size:16px}
+button:disabled{opacity:.6;cursor:wait}
+.falta{outline:2px solid var(--bad);outline-offset:4px;border-radius:8px}
+.fim{text-align:center;padding:40px 22px}.fim h2{justify-content:center;font-size:24px}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}.ad{grid-template-columns:1fr}.ad .h{display:none}.ad .lado::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:3px}.lg{grid-template-columns:1fr}.hero{padding:22px 20px}.panel{padding:18px 15px}}
+</style></head><body>
+<header><img src="../logo-alta-branca.png" alt="Alta"><span>Departamento de Leite</span></header>
+<main>
+  <div id="carregando" class="panel">Carregando a avaliação…</div>
+  <form id="f" hidden novalidate></form>
+  <div id="ok" class="panel fim" hidden><h2>Obrigado pela sua avaliação! 🙌</h2><p class="sub">Suas respostas já chegaram para a gestão e vão ajudar a melhorar os próximos encontros.</p><p><a href="" id="outra">Enviar outra resposta</a></p></div>
+</main>
+<script>
+(function(){
+  var p = new URLSearchParams(location.search), EV = null;
+  var f = document.getElementById('f');
+  var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var SEM = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  function dt(iso){ var a = iso.split('-'); return a[2] + '/' + a[1]; }
+  function dia(iso){ var a = iso.split('-').map(Number); return dt(iso) + ' · ' + SEM[new Date(a[0], a[1]-1, a[2]).getDay()]; }
+  function periodo(e){ var i = e.inicio.split('-'), x = e.fim.split('-');
+    return e.inicio === e.fim ? i[2] + '/' + i[1] + '/' + i[0] : (i[1] === x[1] ? i[2] + ' a ' + x[2] + '/' + x[1] + '/' + x[0] : dt(e.inicio) + ' a ' + dt(e.fim) + '/' + x[0]); }
+  function chips(nome, de, ate, extra, cls){
+    var h = '<div class="chips ' + (cls || '') + '" data-campo="' + esc(nome) + '">';
+    for (var i = de; i <= ate; i++) h += '<label><input type="radio" name="' + esc(nome) + '" value="' + i + '"><span>' + i + '</span></label>';
+    (extra || []).forEach(function(x){ h += '<label><input type="radio" name="' + esc(nome) + '" value="' + esc(x[0]) + '"><span>' + esc(x[1]) + '</span></label>'; });
+    return h + '</div>';
+  }
+  function opcoes(nome, lista){ return '<div class="chips" data-campo="' + esc(nome) + '">' + lista.map(function(x){ return '<label><input type="radio" name="' + esc(nome) + '" value="' + esc(x) + '"><span>' + esc(x) + '</span></label>'; }).join('') + '</div>'; }
+  var ESC5 = '<div class="escala"><span>1 = muito ruim</span><span>5 = excelente</span></div>';
+
+  function montar(){
+    var e = EV, dias = [];
+    e.sessoes.forEach(function(s){ if (dias.indexOf(s.dia) < 0) dias.push(s.dia); });
+    document.title = 'Avaliação · ' + e.nome + ' | Alta Leite';
+    var h = '<div class="hero"><div class="eb">Avaliação · ' + esc(e.tipo) + '</div><h1>' + esc(e.nome) + '</h1>' +
+      '<p>Sua opinião sincera é o que faz o próximo encontro ser melhor. Leva uns 8 minutos. Você pode responder sem se identificar.</p>' +
+      '<div class="meta"><span>📅 ' + periodo(e) + '</span>' + (e.local ? '<span>📍 ' + esc(e.local) + '</span>' : '') + '<span>' + e.sessoes.length + ' temas</span></div></div>';
+    if (!e.aberto) { f.innerHTML = h + '<div class="panel"><h2>Esta avaliação já foi encerrada.</h2><p class="sub">Obrigado!</p></div>'; return; }
+
+    h += '<div class="panel"><h2><b>1</b>Sobre você</h2>' +
+      '<label class="q" for="nome">Seu nome <small>(opcional, pode deixar em branco)</small></label><input type="text" id="nome" maxlength="120" autocomplete="name">' +
+      '<div class="q">Sua função</div>' + opcoes('perfil', e.perfis) +
+      '<div class="q">Em quais dias você participou?</div><div class="chips" data-campo="dias">' +
+      dias.map(function(d){ return '<label><input type="checkbox" name="dias" value="' + d + '" checked><span>' + dia(d) + '</span></label>'; }).join('') + '</div></div>';
+
+    h += '<div class="panel"><h2><b>2</b>Como você chegou e como está saindo</h2><p class="sub">Para cada ponto, dê uma nota de 1 a 5 para como você estava ANTES do encontro e como está AGORA.</p>' +
+      '<div class="ad"><span class="h">Ponto</span><span class="h">Antes</span><span class="h">Depois</span>' +
+      e.antesDepois.map(function(it, i){ return '<span class="it">' + esc(it) + '</span><span class="lado" data-l="Antes">' + chips('ad_a_' + i, 1, 5, null, 'sm') + '</span><span class="lado" data-l="Depois">' + chips('ad_d_' + i, 1, 5, null, 'sm') + '</span>'; }).join('') +
+      '</div><div class="escala"><span>1 = muito baixo</span><span>5 = muito alto</span></div></div>';
+
+    h += '<div class="panel"><h2><b>3</b>Temas e apresentadores</h2><p class="sub">Notas de 1 (muito ruim) a 5 (excelente). Se não assistiu a algum tema, marque "Não participei".</p>';
+    dias.forEach(function(d){
+      h += '<div class="dia" data-dia="' + d + '"><h3>' + dia(d) + '</h3>';
+      e.sessoes.filter(function(s){ return s.dia === d; }).forEach(function(s){
+        var k = 's_' + s.id + '_';
+        h += '<div class="ses" data-ses="' + s.id + '"><div class="tt"><div><b>' + esc(s.tema) + '</b>' + (s.quem ? '<small>com ' + esc(s.quem) + '</small>' : '') + '</div>' +
+          '<label class="np"><input type="checkbox" class="npc"> Não participei</label></div><div class="corpo">';
+        if (s.tipo === 'social') {
+          h += '<div class="mini">Como foi?</div>' + chips(k + 'conteudo', 1, 5);
+        } else {
+          h += '<div class="grid2"><div><div class="mini">Conteúdo do tema</div>' + chips(k + 'conteudo', 1, 5) + '</div>' +
+            (s.quem ? '<div><div class="mini">Apresentação (' + esc(s.quem) + ')</div>' + chips(k + 'apresentador', 1, 5) + '</div>' : '') +
+            '<div><div class="mini">Dá para aplicar no campo?</div>' + chips(k + 'aplicabilidade', 1, 5) + '</div>' +
+            '<div><div class="mini">Tempo dedicado</div>' + opcoes(k + 'tempo', ['Curto', 'Adequado', 'Longo']) + '</div></div>';
+        }
+        h += '<div class="mini">Comentário <small style="font-weight:400;color:var(--muted)">(opcional)</small></div><textarea data-k="' + k + 'comentario" maxlength="600" style="min-height:52px"></textarea></div></div>';
+      });
+      h += '</div>';
+    });
+    h += '</div>';
+
+    h += '<div class="panel"><h2><b>4</b>Organização, local e hospedagem</h2><p class="sub">1 = muito ruim, 5 = excelente. Use "N/A" se não se aplica a você.</p><div class="lg">' +
+      e.logistica.map(function(it, i){ return '<span class="it" style="font-weight:700;font-size:14px">' + esc(it) + '</span>' + chips('lg_' + i, 1, 5, [['na', 'N/A']], 'sm'); }).join('') +
+      '</div><label class="q" for="logisticaComentario">Algo sobre a organização, o local ou a hospedagem? <small>(opcional)</small></label><textarea id="logisticaComentario" maxlength="800"></textarea></div>';
+
+    h += '<div class="panel"><h2><b>5</b>Visão geral</h2>' +
+      '<div class="q">Satisfação geral com o encontro</div>' + chips('satisfacao', 1, 5) + ESC5 +
+      '<div class="q">Os objetivos do encontro ficaram claros?</div>' + chips('objetivos', 1, 5) + '<div class="escala"><span>1 = nada claros</span><span>5 = muito claros</span></div>' +
+      '<div class="q">De 0 a 10, o quanto você recomendaria a um colega participar de um próximo encontro como este?</div>' + chips('nps', 0, 10, null, 'nps') + '<div class="escala" style="max-width:none"><span>0 = não recomendaria</span><span>10 = recomendaria muito</span></div>' +
+      '<div class="q">A duração do encontro foi…</div>' + opcoes('duracao', ['Curta demais', 'Adequada', 'Longa demais']) +
+      '<div class="q">Para o próximo, você prefere…</div>' + opcoes('formato', ['Mais conteúdo técnico', 'Está equilibrado', 'Mais prática e dinâmicas']) +
+      '<label class="q" for="maisUtil">Qual tema foi o mais útil para o seu trabalho?</label><select id="maisUtil"><option value="">Escolha…</option>' +
+      e.sessoes.filter(function(s){ return s.tipo !== 'social'; }).map(function(s){ return '<option value="' + s.id + '">' + dt(s.dia) + ' · ' + esc(s.tema) + '</option>'; }).join('') + '</select></div>';
+
+    h += '<div class="panel"><h2><b>6</b>Do encontro para o campo</h2>' +
+      '<label class="q" for="aplicar">O que você vai colocar em prática nos próximos 30 dias?</label><textarea id="aplicar" maxlength="800" placeholder="Ex.: usar a ferramenta X em 5 clientes, revisar o protocolo Y…"></textarea>' +
+      '<label class="q" for="apoio">Que apoio você precisa para aplicar? <small>(opcional)</small></label><textarea id="apoio" maxlength="800"></textarea>' +
+      '<label class="q" for="gostou">O que você mais gostou? <small>(opcional)</small></label><textarea id="gostou" maxlength="800"></textarea>' +
+      '<label class="q" for="melhorar">O que devemos melhorar no próximo? <small>(opcional)</small></label><textarea id="melhorar" maxlength="800"></textarea>' +
+      '<label class="q" for="temas">Que temas você quer ver nos próximos encontros? <small>(opcional)</small></label><textarea id="temas" maxlength="800"></textarea>' +
+      '<label class="q" for="comentario">Quer deixar mais algum comentário? <small>(opcional)</small></label><textarea id="comentario" maxlength="1200"></textarea></div>';
+
+    h += '<div id="msg"></div><button type="submit" id="enviar">Enviar avaliação</button>';
+    f.innerHTML = h;
+
+    function sincronizarDias(){
+      var marcados = [].map.call(f.querySelectorAll('input[name=dias]:checked'), function(i){ return i.value; });
+      [].forEach.call(f.querySelectorAll('.dia'), function(d){ d.hidden = marcados.indexOf(d.dataset.dia) < 0; });
+    }
+    f.addEventListener('change', function(ev){
+      if (ev.target.name === 'dias') sincronizarDias();
+      if (ev.target.classList.contains('npc')) ev.target.closest('.ses').classList.toggle('off', ev.target.checked);
+      var c = ev.target.closest('.falta'); if (c) c.classList.remove('falta');
+    });
+  }
+
+  function val(nome){ var i = f.querySelector('input[name="' + nome + '"]:checked'); return i ? i.value : ''; }
+  function coletar(){
+    var e = EV, faltas = [], r = { evento: e.id };
+    var exige = function(nome, rot){ var v = val(nome); if (!v) faltas.push([f.querySelector('[data-campo="' + nome + '"]'), rot]); return v; };
+    r.nome = document.getElementById('nome').value.trim();
+    r.perfil = exige('perfil', 'Sua função');
+    r.dias = [].map.call(f.querySelectorAll('input[name=dias]:checked'), function(i){ return i.value; });
+    if (!r.dias.length) faltas.push([f.querySelector('[data-campo="dias"]'), 'Dias em que participou']);
+    r.antesDepois = {};
+    e.antesDepois.forEach(function(it, i){ r.antesDepois[it] = { antes: exige('ad_a_' + i, it + ' (antes)'), depois: exige('ad_d_' + i, it + ' (depois)') }; });
+    r.sessoes = {};
+    e.sessoes.forEach(function(s){
+      var el = f.querySelector('[data-ses="' + s.id + '"]'), k = 's_' + s.id + '_';
+      if (r.dias.indexOf(s.dia) < 0 || el.querySelector('.npc').checked) { r.sessoes[s.id] = { naoParticipei: true }; return; }
+      var o = { conteudo: exige(k + 'conteudo', s.tema), comentario: el.querySelector('textarea').value.trim() };
+      if (s.tipo !== 'social') {
+        if (s.quem) o.apresentador = exige(k + 'apresentador', s.tema + ' (apresentação)');
+        o.aplicabilidade = exige(k + 'aplicabilidade', s.tema + ' (aplicação no campo)');
+        o.tempo = val(k + 'tempo');
+      }
+      r.sessoes[s.id] = o;
+    });
+    r.logistica = {};
+    e.logistica.forEach(function(it, i){ r.logistica[it] = exige('lg_' + i, it); });
+    r.logisticaComentario = document.getElementById('logisticaComentario').value.trim();
+    r.satisfacao = exige('satisfacao', 'Satisfação geral');
+    r.objetivos = exige('objetivos', 'Clareza dos objetivos');
+    r.nps = exige('nps', 'Nota de 0 a 10');
+    r.duracao = val('duracao'); r.formato = val('formato');
+    r.maisUtil = document.getElementById('maisUtil').value;
+    ['aplicar', 'apoio', 'gostou', 'melhorar', 'temas', 'comentario'].forEach(function(k){ r[k] = document.getElementById(k).value.trim(); });
+    if (!r.aplicar) faltas.push([document.getElementById('aplicar'), 'O que vai colocar em prática']);
+    return { r: r, faltas: faltas };
+  }
+
+  f.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var msg = document.getElementById('msg'), b = document.getElementById('enviar'), c = coletar();
+    [].forEach.call(f.querySelectorAll('.falta'), function(x){ x.classList.remove('falta'); });
+    if (c.faltas.length) {
+      c.faltas.forEach(function(x){ x[0] && x[0].classList.add('falta'); });
+      msg.innerHTML = '<div class="notice erro">Faltou responder ' + c.faltas.length + ' ponto(s): ' + c.faltas.slice(0, 4).map(function(x){ return esc(x[1]); }).join(', ') + (c.faltas.length > 4 ? '…' : '') + '</div>';
+      c.faltas[0][0] && c.faltas[0][0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    b.disabled = true; b.textContent = 'Enviando…'; msg.innerHTML = '';
+    fetch('/api/resposta', { method: 'POST', body: JSON.stringify(c.r) }).then(function(x){ return x.json().then(function(d){ return [x.ok, d]; }); }).then(function(a){
+      if (!a[0]) throw new Error(a[1] && a[1].error || 'Não foi possível enviar.');
+      f.hidden = true; document.getElementById('ok').hidden = false; window.scrollTo(0, 0);
+    }).catch(function(err){
+      b.disabled = false; b.textContent = 'Enviar avaliação';
+      msg.innerHTML = '<div class="notice erro">' + esc(err.message) + ' Suas respostas continuam na tela; tente de novo.</div>';
+    });
+  });
+
+  document.getElementById('outra').href = location.href;
+  fetch('/api/evento', { method: 'POST', body: JSON.stringify({ id: p.get('e') || '' }) }).then(function(x){ return x.json().then(function(d){ return [x.ok, d]; }); }).then(function(a){
+    if (!a[0]) throw new Error(a[1] && a[1].error || 'Não foi possível abrir a avaliação.');
+    EV = a[1]; montar();
+    document.getElementById('carregando').hidden = true; f.hidden = false;
+  }).catch(function(err){ document.getElementById('carregando').innerHTML = '<div class="notice erro">' + esc(err.message) + '</div>'; });
+})();
+</script>
+</body></html>

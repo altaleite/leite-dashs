@@ -1,7 +1,7 @@
 /* Gestão do Leite — barra do topo em todas as telas: volta ao início do portal
- * e troca entre as 4 ferramentas. Substitui o botão flutuante "Dashs Leite". */
+ * e troca entre as ferramentas. Substitui o botão flutuante "Dashs Leite". */
 (function () {
-  var ITENS = [['equipe', 'Equipe'], ['planejamento', 'Planejamento 2027'], ['balanco', 'Balanço 2026'], ['viagem', 'Viagem México']];
+  var ITENS = [['equipe', 'Equipe'], ['planejamento', 'Planejamento 2027'], ['balanco', 'Balanço 2026'], ['viagem', 'Viagem México'], ['avaliacoes', 'Avaliação dos encontros']];
   var atual = (location.pathname.match(/([a-z]+)\.html$/) || [])[1];
   var css = document.createElement('style');
   // Mesmo topo do dash.html (padrão Alta): faixa azul #153D88, borda na cor da Gestão.
