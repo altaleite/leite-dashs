@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-MOTOR_VERSAO = 'intel-2026.12.1'
+MOTOR_VERSAO = 'intel-2026.12.2'
 
 # ---------- pastas e linhas (a partir do grupo/linha do classificador do Painel) ----------
 PASTAS = ['eu', 'tr', 'neo', 'rt', 'pr']
@@ -540,6 +540,14 @@ def main(xlsx, painel, cria_html, integra_html, closing, work):
              'pares': pares_out, 'assoc': assoc, 'freq': {l: round(float(freq[l]), 4) for l in LINHAS}, 'programas': prog_stats, 'vinculo': vinculo,
              'novos': novos_seg, 'validacao': valid, 'previsao': {'trimestres': fc, 'erro': wape}, 'serie': serie_out,
              'racas': racas_out, 'perfis': dict(perfis_out), 'candidatos': len(candidatos)}
+    # ---- achados (o que a IA aprendeu, por pasta e no geral) ----
+    sys.path.insert(0, AQUI)
+    import achados as AC
+    ach = AC.calcular(D, FIM, prog_contas, dados)
+    manter = set(ach.pop('contas_listas'))   # o dash leva só as fazendas citadas nas listas
+    dados['contas'] = [c for c in contas_out if c['n'] in manter]
+    dados['hist'] = {n: hist_out[n] for n in contas if n in manter}
+    dados['achados'] = ach
     json.dump(dados, open(os.path.join(work, 'intel_dados.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     print('contas na base:', len(contas), '| ativas 12m:', len(univ12), '| candidatos:', len(candidatos))
     print('vínculo:', {k: (v if not isinstance(v, dict) else {kk: vv for kk, vv in v.items() if kk != 'sem_compra_ou_nome_diferente'}) for k, v in vinculo.items()})
