@@ -18,6 +18,15 @@ Ações comerciais (regra do Fael, 02/12/2026; vale mais que a de 30/11):
 | Distrital | só os clientes dele | só os clientes dele | tudo | tudo | só lê |
 | Regional | só a regional | só a regional | não | não | não |
 
+Funções novas (Fael, 04/12/2026), na coluna perfil:
+| Perfil | O que vê |
+|---|---|
+| Gestor (e Gerente) | tudo |
+| Coordenador(a) | tudo (igual ao Gestor) |
+| Gestor de pasta | todos os dashs; na Gestão do Leite, tudo menos Balanço 2026 e Avaliação dos encontros técnicos |
+| Administrativo | o mesmo do Técnico (CRIA/Integra só a carteira, se tiver; Cashback todo) + Painel Executivo, Inteligência de Mercado e Market Share. Sem Gestão do Leite |
+Para Administrativo, a coluna "dashs" fica "todos" (o perfil é que limita).
+
 Neonatos e Market Share são mercado por estado (sem nome de cliente): distrital recebe a versão completa.
 Colostro e AltaLYTE: `tools/recortar_vendas.py` (vendas dos demais somadas, sem cliente, vendedor, NF nem cidade; abre já filtrado no distrital ou na regional). Mesma regra do CRIA/Integra/Cashback: nunca cliente de outra carteira.
 Quem decide é o `escopo_` do `tools/Codigo.gs`. A coluna "dashs" de Distrital e Regional fica "todos" (o perfil é que limita).

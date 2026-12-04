@@ -33,7 +33,7 @@
     if (alvo) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   function aplicarPerfil(perfil) {
-    var gestor = /^(gestor|gerente)/i.test(perfil || '');
+    var gestor = /^(gestor|gerente|coorden)/i.test(perfil || '');
     raiz.classList.toggle('gl-leitura', !gestor);
     if (gestor) return;
     var textos = function () {

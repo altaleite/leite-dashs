@@ -71,6 +71,7 @@ function avaliacaoRota_(rota, met, x, pedido) {
   // Só gestor
   var u = sessaoValida_(pedido.email, pedido.token, pedido.expires);
   if (!u || !ehGestor_(u)) return R_({ error: 'Acesso restrito à gestão. Entre no portal com um e-mail de gestor.' }, 401);
+  if (ehGestorPasta_(u)) return R_({ error: 'A avaliação dos encontros é só da gerência e coordenação.' }, 403);
   if (rota === '/api/admin/eventos' && met === 'GET') return R_(avEventosResumo_());
   if (rota === '/api/admin/respostas' && met === 'POST') return R_(avRespostas_(limpa_(x.id, 80)));
   if (rota === '/api/admin/evento' && met === 'POST') {

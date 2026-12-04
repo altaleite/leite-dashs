@@ -118,7 +118,9 @@ a.dash.hub{background:linear-gradient(135deg,#fff 60%,#fdf4ea)}
         document.getElementById('gridGestao').innerHTML = '<a class="dash" style="--c:#153D88" href="gestao/equipe.html"><b>Equipe Leite</b><span>Contatos e hierarquia dos profissionais do departamento.</span></a>';
         document.getElementById('secGestao').hidden = false;
       }
-      if (/^(gestor|gerente)/i.test(d.perfil || '')) {
+      // Gestor de pasta (Fael, 04/12/2026): sem Balanço 2026 e sem Avaliação dos encontros.
+      var pasta = /^gestor(a)?\s+de\s+pasta/i.test(d.perfil || '');
+      if (/^(gestor|gerente|coorden)/i.test(d.perfil || '')) {
         var G = [
           ['equipe', 'Equipe Leite', 'Contatos e hierarquia dos profissionais do departamento.', '#153D88'],
           ['planejamento', 'Planejamento 2027', 'Propostas de eventos e ações, calendário, convocações e simulação de DMS.', '#0F7C8C'],
@@ -126,10 +128,13 @@ a.dash.hub{background:linear-gradient(135deg,#fff 60%,#fdf4ea)}
           ['viagem', 'Viagem México 2027', 'Interessados pelo convite e acompanhamento de cada um.', '#E8740C'],
           ['avaliacoes', 'Avaliação dos encontros técnicos', 'Notas de temas, apresentadores, organização e hospedagem de cada alinhamento, treinamento ou evento. Uma aba por encontro.', '#7B4FA0']
         ];
+        if (pasta) G = G.filter(function(g){ return g[0] !== 'balanco' && g[0] !== 'avaliacoes'; });
         document.getElementById('gridGestao').innerHTML = G.map(function(g){
           return '<a class="dash" style="--c:' + g[3] + '" href="gestao/' + g[0] + '.html"><b>' + g[1] + '</b><span>' + g[2] + '</span></a>'; }).join('') +
           '<div class="dash" style="--c:#7B4FA0"><b>Links dos formulários</b><span>Para mandar à equipe e aos convidados:</span>' +
-          '<span class="st"><a href="formularios/balanco-2026.html" target="_blank">Balanço 2026</a> · <a href="formularios/mexico-2027.html" target="_blank">Convite México 2027</a> · <a href="formularios/avaliacao.html" target="_blank">Avaliação do encontro (o mais recente aberto)</a></span></div>';
+          '<span class="st">' + (pasta ? '<a href="formularios/mexico-2027.html" target="_blank">Convite México 2027</a>' :
+          '<a href="formularios/balanco-2026.html" target="_blank">Balanço 2026</a> · <a href="formularios/mexico-2027.html" target="_blank">Convite México 2027</a> · <a href="formularios/avaliacao.html" target="_blank">Avaliação do encontro (o mais recente aberto)</a>') + '</span></div>';
+        if (pasta) document.querySelector('#secGestao p.sub').textContent = 'Equipe, planejamento 2027 e viagem ao México. Você pode editar.';
         document.getElementById('secGestao').hidden = false;
       }
     });

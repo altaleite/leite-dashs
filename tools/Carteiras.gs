@@ -5,7 +5,8 @@
  *   Distrital -> lista só com os distritais
  *   Regional  -> lista só com as regionais (ex.: RS TAPEJARA)
  *   Gestor    -> carteira fica vazia, sem lista
- * Também deixa a coluna "perfil" com as 4 opções (Gestor, Técnico, Distrital, Regional).
+ * Também deixa a coluna "perfil" com as 7 opções (Gestor, Coordenador(a), Gestor de pasta,
+ * Administrativo, Técnico, Distrital, Regional).
  *
  * Técnicos e distritais saem das chaves já gravadas (DASH_KEYS_cria, _integra, _cashback).
  * Regionais: a lista traz TODAS as regionais da base de vendas (REGIONAIS_BASE, abaixo).
@@ -201,7 +202,8 @@ function listasCarteira_() {
 
 function tipoPerfil_(perfil) {
   var p = String(perfil || '').trim().toLowerCase();
-  if (p.indexOf('gestor') === 0 || p.indexOf('gerente') === 0) return 'gestor';
+  if (p.indexOf('gestor') === 0 || p.indexOf('gerente') === 0 || p.indexOf('coorden') === 0) return 'gestor';
+  if (p.indexOf('administra') === 0 || p.indexOf('supervis') === 0) return 'tecnico';   // Administrativo: carteira de técnico, se tiver
   if (p.indexOf('t') === 0) return 'tecnico';
   if (p.indexOf('distrital') === 0) return 'distrital';
   if (p.indexOf('regional') === 0) return 'regional';
@@ -279,8 +281,8 @@ function aplicarListasCarteira() {
   if (n < 2) return;
   var listas = listasCarteira_();
   validacao_(aba.getRange(2, COL_PERFIL, Math.max(aba.getMaxRows() - 1, 1), 1),
-    SpreadsheetApp.newDataValidation().requireValueInList(['Gestor', 'Técnico', 'Distrital', 'Regional'], true)
-      .setAllowInvalid(false).setHelpText('Gestor vê tudo. Técnico, Distrital e Regional: sem Painel e só a própria carteira.').build());
+    SpreadsheetApp.newDataValidation().requireValueInList(['Gestor', 'Coordenador(a)', 'Gestor de pasta', 'Administrativo', 'Técnico', 'Distrital', 'Regional'], true)
+      .setAllowInvalid(false).setHelpText('Gestor e Coordenador(a): tudo. Gestor de pasta: tudo menos Balanço 2026 e Avaliação. Administrativo: como Técnico + Painel, Inteligência e Market Share. Técnico, Distrital e Regional: sem Painel e só a própria carteira.').build());
   // linhas novas (abaixo da última pessoa): lista com todos, mesmo sem o onEdit
   if (aba.getMaxRows() > n) validacao_(aba.getRange(n + 1, COL_CARTEIRA, aba.getMaxRows() - n, 1), regraTodos_(listas));
   var v = aba.getRange(2, 1, n - 1, COL_CARTEIRA).getValues();
