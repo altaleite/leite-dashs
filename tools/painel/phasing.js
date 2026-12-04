@@ -7,11 +7,17 @@
      para fechar 100%. Meses mexidos à mão ficam travados (cadeado).
    - O total anual de cada linha nunca muda. Doses e R$ seguem o mesmo %.
    - Realizado, forecast e Budget 2026 não são tocados.
-   - Simulação: nada é salvo. Para publicar, os % vão para
-     PHASING_2027_OFICIAL (o Claude grava e publica).
+   - Salvar alteração (04/12/2026): Gestor, Gerente e Coordenação clicam em
+     "Salvar alteração" e os % vão para o servidor do login (Ajustes.gs). Todo
+     mundo que abre o Painel já vê o phasing salvo. Quem não pode salvar só simula.
+     PHASING_2027_OFICIAL continua valendo como base gravada no HTML (opcional).
    ============================================================ */
 /* % oficiais por linha (12 frações somando 1). null = manter o phasing original de cada produto. */
 const PHASING_2027_OFICIAL = null;
+/* phasing salvo no servidor (window.AJUSTES vem do portal, ajustes.js). Vale mais que o gravado no HTML. */
+const PH_AJ = (typeof window !== 'undefined' && window.AJUSTES) || null;
+const PH_SALVO = PH_AJ && PH_AJ.valores && PH_AJ.valores.phasing_2027 && PH_AJ.valores.phasing_2027.pcts || null;
+const PH_PODE = !!(PH_AJ && PH_AJ.pode && typeof PH_AJ.salvar === 'function');
 
 const PH_MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 const PH_GRUPOS = ['Sêmen', 'Neonatos', 'Reprodução & Transição', 'Precisão'];
@@ -114,7 +120,7 @@ function phBanner() {
         const h = document.querySelector('header'); h.parentNode.insertBefore(b, h.nextSibling);
     }
     document.body.classList.add('ph-sim');
-    b.innerHTML = '<b>Simulação de phasing ativa.</b> O Budget 2027 mês a mês que aparece no Painel é o da simulação (só nesta tela, nada é salvo). Totais anuais não mudam. <button type="button" onclick="phPainelTodo(false)">Voltar ao publicado</button> <button type="button" onclick="trocarNegocio(\'phasing_2027\')">Abrir o motor</button>';
+    b.innerHTML = '<b>Simulação de phasing ativa.</b> O Budget 2027 mês a mês que aparece no Painel é o da simulação (só nesta tela até alguém com permissão clicar em Salvar alteração). Totais anuais não mudam. <button type="button" onclick="phPainelTodo(false)">Voltar ao publicado</button> <button type="button" onclick="trocarNegocio(\'phasing_2027\')">Abrir o motor</button>';
 }
 
 /* ---------- edição ---------- */
@@ -162,6 +168,35 @@ function phTextoPcts() {
     return ['Linha\t' + PH_MESES.join('\t') + '\tPonto de partida']
         .concat(PH.linhas.map(l => l.lab + '\t' + l.pct.map(f).join('\t') + '\t' + ({ pub: 'publicado', '2026': 'distribuição 2026', aj: 'ajustado' }[l.base])))
         .join('\n');
+}
+/* ---------- salvar no servidor (vale para todos) ---------- */
+function phColetar() {
+    phIniciar();
+    if (!phAlgumaMudanca()) return null;
+    const pcts = {}; PH.linhas.forEach(l => { pcts[l.id] = l.pct.map(x => Math.round(x * 1e8) / 1e8); });
+    return { phasing_2027: { pcts, linhas: PH.linhas.map(l => ({ id: l.id, lab: l.lab, base: l.base })) } };
+}
+/* depois de salvar: o salvo vira o "publicado" desta tela */
+function phSalvou(v) {
+    const pcts = v && v.phasing_2027 && v.phasing_2027.pcts; if (!pcts || !PH) return;
+    const todo = PH.painelTodo;
+    phRestaurarPublicado(); phAplicarPcts(pcts);
+    PH = null; phIniciar(); PH.painelTodo = todo;
+    phBanner();
+    if (negocioAtual === 'phasing_2027') phRender(); else trocarNegocio(negocioAtual, true);
+    toast('Phasing salvo. Já vale para todos que abrem o Painel.');
+}
+function phSalvar() {
+    /* o botão do topo do portal confirma, grava e chama phSalvou */
+    try { const pb = parent.document.getElementById('ajSalvar'); if (pb) { pb.click(); return; } } catch (e) {}
+    const v = phColetar(); if (!v) { toast('Nada mudou em relação ao publicado.'); return; }
+    PH_AJ.salvar(v).then(() => phSalvou(v), e => alert('Não foi possível salvar: ' + (e && e.message || e)));
+}
+async function phVoltarOriginal() {
+    if (!PH_PODE || !PH_SALVO) return;
+    if (!confirm('Apagar o phasing salvo e voltar ao phasing original do Budget 2027 para todos?')) return;
+    try { await PH_AJ.salvar({ phasing_2027: null }); toast('Phasing salvo apagado. Abra o Painel de novo para ver o original.'); }
+    catch (e) { alert('Não foi possível apagar: ' + (e && e.message || e)); }
 }
 function phCopiar() {
     const t = phTextoPcts(), box = document.getElementById('phTexto');
@@ -224,15 +259,19 @@ function phRender() {
         '<section class="exec-card"><div class="exec-cardhead"><h2>% de cada mês por linha</h2>' + seg + '</div>' +
         '<div class="ph-acoes"><label class="ph-check"><input type="checkbox" ' + (PH.painelTodo ? 'checked' : '') + ' onchange="phPainelTodo(this.checked)"> Mostrar a simulação no Painel todo (Budget 2027, Metas 2027, Sêmen de leite...) só nesta tela</label>' +
         '<span class="hspace"></span>' + (mudou ? '<button type="button" class="ph-btn sec" onclick="phTodasBase(\'pub\')">Desfazer tudo</button>' : '') +
-        '<button type="button" class="ph-btn" onclick="phCopiar()">Copiar os % para enviar</button></div>' +
+        (PH_PODE ? '<button type="button" class="ph-btn" onclick="phSalvar()"' + (mudou ? '' : ' disabled title="Mude algum % para salvar"') + '>Salvar alteração (vale para todos)</button>' +
+            (PH_SALVO ? '<button type="button" class="ph-btn sec" onclick="phVoltarOriginal()">Voltar ao phasing original</button>' : '')
+            : '<button type="button" class="ph-btn sec" onclick="phCopiar()">Copiar os %</button>') + '</div>' +
+        '<p class="ph-salvo">' + (PH_SALVO ? 'Publicado = phasing salvo' + (PH_AJ.ultimo && PH_AJ.ultimo.em ? ' em ' + new Date(PH_AJ.ultimo.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + (PH_AJ.ultimo.por ? ' por ' + PH_AJ.ultimo.por : '') : '') + '. ' : '') +
+            (PH_PODE ? 'Ao salvar, o phasing passa a valer para todos que abrem o Painel (Budget 2027, Metas 2027 e demais telas).' : 'Só gestor, gerente ou coordenação salvam o phasing. Aqui você pode simular à vontade: nada muda para os outros.') + '</p>' +
         '<div class="exec-table-wrap"><table class="ph-tab">' + '<thead>' + cab + '</thead><tbody>' + corpo + '</tbody></table></div>' +
-        '<details class="ph-texto"><summary>Ver os % em texto</summary><textarea id="phTexto" rows="8" readonly></textarea><p>Mande este texto no chat do projeto. O Claude grava os % no Painel e publica para todos.</p></details></section>' +
+        '<details class="ph-texto"><summary>Ver os % em texto</summary><textarea id="phTexto" rows="8" readonly></textarea><p>Os % da tela em texto, para colar numa planilha ou mensagem.</p></details></section>' +
         '<section class="exec-card"><div class="exec-cardhead"><h2>Resultado mês a mês</h2><span>R$ milhões · Budget 2027 de todas as linhas</span></div>' + graf + '</section>' +
         '<details class="exec-card" open><summary>Detalhe por linha (R$ mil)</summary><div class="exec-table-wrap"><table class="ph-tab ph-res"><thead>' + res + '</thead><tbody>' + resCorpo + '</tbody></table></div></details>' +
         '</div>';
 }
 
-/* phasing oficial (se houver) entra antes de qualquer tela */
-if (PHASING_2027_OFICIAL) {
-    try { phAplicarPcts(PHASING_2027_OFICIAL); trocarNegocio(negocioAtual, true); } catch (e) { console.warn('phasing oficial', e); }
+/* phasing salvo (servidor) ou oficial gravado no HTML entra antes de qualquer tela */
+if (PH_SALVO || PHASING_2027_OFICIAL) {
+    try { phAplicarPcts(PH_SALVO || PHASING_2027_OFICIAL); trocarNegocio(negocioAtual, true); } catch (e) { console.warn('phasing salvo', e); }
 }
