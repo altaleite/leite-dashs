@@ -84,3 +84,8 @@ Faturamento (04/12/2026): medida «Doses / Faturamento (R$)» e quadro de preço
 - Ao entrar, a pessoa escolhe Leite ou Corte numa tela sem números. Dentro do dash só aparece o mercado escolhido (sem filtro de Mercado, sem números, raças, mapa ou tabela do outro).
 - Para trocar, o botão «Trocar mercado» volta à tela de escolha.
 - Script: `tools/patch_share_separa.py` (nos arquivos do projeto).
+
+## Market Share ASBIA: medida «Preço médio» (04/12/2026)
+- Terceira opção na Medida (Doses · Faturamento (R$) · Preço médio). Mostra preço Alta × concorrência por raça e por estado (clique no estado filtra as raças), KPIs e a tabela de preço.
+- Mesma base do faturamento: mercado = INDEX ASBIA (jan–set/26), Alta = Power BI no mesmo período. Concorrência = mercado − Alta. A tabela de preço agora fica só nessa medida.
+- Script: `tools/patch_share_preco.py` (nos arquivos do projeto).
