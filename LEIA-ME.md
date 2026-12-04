@@ -75,3 +75,8 @@ Atualizar com a planilha Comparativo ASBIA × Alta nova (fora do GitHub, em dash
 
 Faturamento (04/12/2026): medida «Doses / Faturamento (R$)» e quadro de preço Alta × concorrência por raça. Mercado = INDEX ASBIA (cache «Faturamento CF», só até set/26); Alta = Power BI no mesmo período (escolha do Fael). Atualizar:
 `python3 -I montar_faturamento_share.py dados.json <INDEX.xlsx> <Comparativo_jan_out.xlsx (aba PARAM)> --alta-pbi <Power BI.xlsx> dados_fat.json` (scripts em dashs-leite/plataforma/tools/ nos arquivos do projeto) e trocar o bloco seedData.
+
+## Mercado Neonatos: doses ASBIA mês a mês (04/12/2026)
+- As doses ASBIA do Neonatos vêm do INDEX ASBIA out/2026, mês a mês (jan/25 a out/26): a mesma base do Market Share. Saiu a interpolação por sazonalidade (nenhum mês é estimado).
+- Os acumulados jan–set e jan–out de 2025 e 2026 são os mesmos do Market Share, estado a estado.
+- Scripts (nos arquivos do projeto): `tools/mensal_asbia.py` (lê o INDEX) e `tools/patch_neonatos_asbia_mensal.py`.
