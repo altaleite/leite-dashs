@@ -183,6 +183,7 @@ function avEnviar_(x) {
   if (!ev || ev.deletedAt) return R_({ error: 'Avaliação não encontrada.' }, 404);
   if (!ev.aberto) return R_({ error: 'Esta avaliação já foi encerrada. Obrigado!' }, 400);
   var erro = function (t) { return R_({ error: t }, 400); };
+  if (limpa_(x.nome, 120).length < 3) return erro('Informe o seu nome.');
   var perfil = limpa_(x.perfil, 60);
   if (ev.perfis.indexOf(perfil) < 0) return erro('Escolha a sua função.');
   var dias = (Array.isArray(x.dias) ? x.dias : []).filter(function (d, i, a) { return a.indexOf(d) === i && ev.sessoes.some(function (s) { return s.dia === d; }); });

@@ -78,12 +78,12 @@ button:disabled{opacity:.6;cursor:wait}
     e.sessoes.forEach(function(s){ if (dias.indexOf(s.dia) < 0) dias.push(s.dia); });
     document.title = 'Avaliação · ' + e.nome + ' | Alta Leite';
     var h = '<div class="hero"><div class="eb">Avaliação · ' + esc(e.tipo) + '</div><h1>' + esc(e.nome) + '</h1>' +
-      '<p>Sua opinião sincera é o que faz o próximo encontro ser melhor. Leva uns 8 minutos. Você pode responder sem se identificar.</p>' +
+      '<p>Sua opinião sincera é o que faz o próximo encontro ser melhor. Leva uns 8 minutos.</p>' +
       '<div class="meta"><span>📅 ' + periodo(e) + '</span>' + (e.local ? '<span>📍 ' + esc(e.local) + '</span>' : '') + '<span>' + e.sessoes.length + ' temas</span></div></div>';
     if (!e.aberto) { f.innerHTML = h + '<div class="panel"><h2>Esta avaliação já foi encerrada.</h2><p class="sub">Obrigado!</p></div>'; return; }
 
     h += '<div class="panel"><h2><b>1</b>Sobre você</h2>' +
-      '<label class="q" for="nome">Seu nome <small>(opcional, pode deixar em branco)</small></label><input type="text" id="nome" maxlength="120" autocomplete="name">' +
+      '<label class="q" for="nome">Seu nome completo</label><input type="text" id="nome" maxlength="120" autocomplete="name">' +
       '<div class="q">Sua função</div>' + opcoes('perfil', e.perfis) +
       '<div class="q">Em quais dias você participou?</div><div class="chips" data-campo="dias">' +
       dias.map(function(d){ return '<label><input type="checkbox" name="dias" value="' + d + '" checked><span>' + dia(d) + '</span></label>'; }).join('') + '</div></div>';
@@ -154,6 +154,7 @@ button:disabled{opacity:.6;cursor:wait}
     var e = EV, faltas = [], r = { evento: e.id };
     var exige = function(nome, rot){ var v = val(nome); if (!v) faltas.push([f.querySelector('[data-campo="' + nome + '"]'), rot]); return v; };
     r.nome = document.getElementById('nome').value.trim();
+    if (r.nome.length < 3) faltas.push([document.getElementById('nome'), 'Seu nome']);
     r.perfil = exige('perfil', 'Sua função');
     r.dias = [].map.call(f.querySelectorAll('input[name=dias]:checked'), function(i){ return i.value; });
     if (!r.dias.length) faltas.push([f.querySelector('[data-campo="dias"]'), 'Dias em que participou']);
