@@ -1,6 +1,7 @@
 /**
  * GESTÃO DO LEITE — servidor das 4 ferramentas que vieram do GPT
  * (Equipe Leite, Planejamento 2027, Balanço 2026 e Viagem México 2027).
+ * O módulo 'avaliacao' (avaliação dos encontros técnicos) fica no arquivo Avaliacao.gs.
  *
  * Vai como um ARQUIVO NOVO ("Gestao") no mesmo Apps Script do login dos Dashs Leite
  * (planilha "Acessos Dashs Leite" > Extensões > Apps Script). Usa as funções de lá:
@@ -40,6 +41,8 @@ function doPost(e) {
 function gestaoRotear_(x) {
   var mod = String(x.modulo || ''), rota = String(x.rota || '').split('?')[0], met = String(x.metodo || 'GET').toUpperCase();
   var corpo = x.corpo && typeof x.corpo === 'object' ? x.corpo : {};
+  // Avaliação dos encontros técnicos (arquivo Avaliacao.gs, no mesmo projeto).
+  if (mod === 'avaliacao') return avaliacaoRota_(rota, met, corpo, x);
   if (GESTAO_MODULOS.indexOf(mod) < 0) return R_({ error: 'Módulo desconhecido.' }, 404);
 
   // Rotas públicas (só envio de resposta).

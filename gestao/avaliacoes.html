@@ -1,0 +1,244 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="../icons/icon-32.png"><link rel="stylesheet" href="../padrao-alta.css">
+<script src="../auth.js"></script><script>LeiteAuth.guard({ hubUrl: '../' });</script>
+<script>window.PONTE_MODULO='avaliacao';</script><script src="ponte.js"></script><script src="navegacao.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Avaliação dos encontros técnicos | Alta Leite</title>
+<style>
+:root{--navy:#153D88;--ink:#17334f;--muted:#61788d;--line:#dce6ee;--bg:#f2f6fa;--ok:#147755;--mid:#b07a0c;--bad:#b3261e;--c:#7B4FA0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.45}
+main{max-width:1280px;margin:auto;padding:22px 18px 60px}
+h1{font-size:28px;font-weight:900;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.abas{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin:8px 0 18px}
+.abas button{background:transparent;color:var(--ink);border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;font-weight:700;margin-bottom:-2px}
+.abas button.on{border-bottom-color:var(--navy);color:var(--navy)}.abas button small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+button,.btn{border:0;cursor:pointer;border-radius:9px;padding:9px 14px;background:var(--navy);color:#fff;font:inherit;font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+button.sec,.btn.sec{background:#e7eef8;color:var(--navy)}button.perigo{background:#fdecea;color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}.kpi b{display:block;font-size:30px;font-weight:900;line-height:1.1}.kpi span{font-size:13px;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;overflow:auto}
+.panel h2{font-size:18px;margin:0 0 4px;font-weight:900}.panel .sub{margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);white-space:nowrap}td.n{text-align:center;white-space:nowrap;font-weight:700}
+tr.dia td{background:#f4f7fb;font-weight:900;color:var(--navy)}
+.nota{display:inline-block;min-width:42px;padding:3px 7px;border-radius:7px;font-weight:900}
+.n5{background:#dcf2e8;color:var(--ok)}.n4{background:#e9f5e1;color:#3b7a1e}.n3{background:#fff4d9;color:var(--mid)}.n2,.n1{background:#fdecea;color:var(--bad)}.n0{color:var(--muted)}
+.barras{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eef2f6;min-width:120px}.barras i{display:block;height:100%}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.txt{list-style:none;padding:0;margin:0}.txt li{border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}.txt li small{display:block;color:var(--muted);font-size:12px}
+details summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.vazio{padding:30px;text-align:center;color:var(--muted)}
+.notice{border-left:4px solid #1f63c6;background:#eaf2fd;padding:12px 15px;border-radius:9px;font-size:14px;margin:10px 0}.erro{border-left-color:var(--bad);background:#fdecea}
+dialog{border:0;border-radius:16px;padding:0;max-width:820px;width:96%;box-shadow:0 20px 60px #0004}dialog::backdrop{background:#0d1e3d88}
+dialog form{padding:22px}dialog h2{margin:0 0 10px}dialog label{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}dialog label small{font-weight:400;color:var(--muted)}
+dialog input,dialog textarea,dialog select{width:100%;border:1px solid #c9d6e2;border-radius:8px;padding:9px 10px;font:inherit}
+dialog textarea{min-height:90px;font-family:ui-monospace,Menlo,Consolas,monospace !important;font-size:13px}
+.lin{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px}
+@media (max-width:760px){.gr,.lin{grid-template-columns:1fr}}
+</style></head><body>
+<main>
+  <h1>Avaliação dos encontros técnicos</h1>
+  <p class="sub">Alinhamentos, treinamentos e eventos da equipe Leite. Cada aba é um encontro, pela data. As respostas também ficam na planilha, com uma aba por encontro.</p>
+  <div class="barra" id="barra"></div>
+  <div class="abas" id="abas"></div>
+  <div id="conteudo"><div class="vazio">Carregando…</div></div>
+</main>
+<dialog id="dlg"><form method="dialog" id="fe">
+  <h2 id="dlgT">Novo encontro</h2>
+  <input type="hidden" id="eId">
+  <div class="lin"><div><label>Nome do encontro</label><input id="eNome" required maxlength="160" placeholder="Ex.: Treinamento Leite Tropical · Regional Sul"></div>
+    <div><label>Tipo</label><select id="eTipo"><option>Alinhamento técnico</option><option>Treinamento</option><option>Evento</option><option>Dia de campo</option><option>Workshop</option><option>Outro</option></select></div>
+    <div><label>Início</label><input type="date" id="eIni" required></div><div><label>Fim</label><input type="date" id="eFim" required></div></div>
+  <label>Local <small>(opcional, aparece no formulário)</small></label><input id="eLocal" maxlength="200">
+  <label>Programação: uma linha por tema <small>data | tema | quem apresenta | "social" para confraternização, jantar etc. (sem nota de apresentador)</small></label>
+  <textarea id="eSes" rows="9" placeholder="01/12/2026 | Balanço 2026 | Lideranças&#10;01/12/2026 | Confraternização | | social"></textarea>
+  <div class="gr"><div><label>Organização, local e hospedagem <small>(um item por linha)</small></label><textarea id="eLog" rows="7"></textarea></div>
+    <div><label>Antes x depois <small>(um item por linha)</small></label><textarea id="eAD" rows="7"></textarea></div></div>
+  <label>Funções que aparecem para escolher <small>(uma por linha)</small></label><textarea id="ePerf" rows="4"></textarea>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="eAberto" style="width:auto"> Aceitando respostas</label>
+  <div id="eMsg"></div>
+  <div class="barra" style="margin-top:14px"><button type="button" id="eSalvar">Salvar</button><button type="button" class="sec" id="eCancelar">Cancelar</button></div>
+</form></dialog>
+<script>
+(function(){
+  var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var D = { eventos: [], planilha: '' }, atual = null, resp = [];
+  var FORM = new URL('../formularios/avaliacao.html', location.href).href;
+  function api(rota, corpo, metodo){
+    return fetch(rota, { method: metodo || 'POST', body: corpo ? JSON.stringify(corpo) : undefined }).then(function(r){
+      return r.json().then(function(d){ if (!r.ok) throw new Error(d && d.error || 'Erro ' + r.status); return d; }); });
+  }
+  function br(iso){ var a = String(iso).split('-'); return a[2] + '/' + a[1] + '/' + a[0]; }
+  function periodo(e){ var i = e.inicio.split('-'), x = e.fim.split('-');
+    return e.inicio === e.fim ? br(e.inicio) : (i[1] === x[1] ? i[2] + ' a ' + x[2] + '/' + x[1] + '/' + x[0] : i[2] + '/' + i[1] + ' a ' + br(e.fim)); }
+  function media(l){ l = l.filter(function(v){ return typeof v === 'number'; }); return l.length ? l.reduce(function(a, b){ return a + b; }, 0) / l.length : null; }
+  function fmt(v, d){ return v == null ? '–' : v.toLocaleString('pt-BR', { minimumFractionDigits: d == null ? 1 : d, maximumFractionDigits: d == null ? 1 : d }); }
+  function nota(v){ return '<span class="nota n' + (v == null ? 0 : Math.max(1, Math.min(5, Math.round(v)))) + '">' + fmt(v) + '</span>'; }
+  function linkForm(e){ return FORM + '?e=' + encodeURIComponent(e.id); }
+
+  function carregar(manter){
+    return api('/api/admin/eventos', null, 'GET').then(function(d){
+      D = d;
+      if (!manter || !D.eventos.some(function(e){ return e.id === atual; })) atual = D.eventos[0] && D.eventos[0].id;
+      barra(); abas(); abrir();
+    }).catch(function(err){ document.getElementById('conteudo').innerHTML = '<div class="notice erro">' + esc(err.message) + '</div>'; });
+  }
+  function barra(){
+    document.getElementById('barra').innerHTML = '<button id="bNovo">+ Novo encontro</button>' +
+      (D.planilha ? '<a class="btn sec" target="_blank" href="' + esc(D.planilha) + '">Abrir planilha de resultados</a>' : '');
+    document.getElementById('bNovo').onclick = function(){ editar(null); };
+  }
+  function abas(){
+    var el = document.getElementById('abas');
+    el.innerHTML = D.eventos.map(function(e){ return '<button data-id="' + esc(e.id) + '" class="' + (e.id === atual ? 'on' : '') + '">' + periodo(e) + '<small>' + esc(e.nome) + ' · ' + e.respostas + ' resp.</small></button>'; }).join('');
+    [].forEach.call(el.querySelectorAll('button'), function(b){ b.onclick = function(){ atual = b.dataset.id; abas(); abrir(); }; });
+  }
+  function ev(){ return D.eventos.filter(function(e){ return e.id === atual; })[0]; }
+  function abrir(){
+    var e = ev(), c = document.getElementById('conteudo');
+    if (!e) { c.innerHTML = '<div class="vazio">Nenhum encontro ainda. Clique em "+ Novo encontro".</div>'; return; }
+    c.innerHTML = '<div class="vazio">Carregando respostas…</div>';
+    api('/api/admin/respostas', { id: e.id }).then(function(r){ resp = r; desenhar(e); })
+      .catch(function(err){ c.innerHTML = '<div class="notice erro">' + esc(err.message) + '</div>'; });
+  }
+
+  function desenhar(e){
+    var R = resp, n = R.length, c = document.getElementById('conteudo');
+    var topo = '<div class="barra"><button class="sec" id="bCopiar">Copiar link do formulário</button><a class="btn sec" target="_blank" href="' + esc(linkForm(e)) + '">Abrir formulário</a>' +
+      '<button class="sec" id="bEditar">Editar encontro</button><button class="sec" id="bDup">Duplicar como modelo</button>' + (n ? '<button class="sec" id="bCsv">Baixar CSV</button>' : '') +
+      '<span class="sub" style="margin:0">' + (e.aberto ? '● Aceitando respostas' : '○ Encerrado') + (e.local ? ' · ' + esc(e.local) : '') + '</span></div>';
+    if (!n) { c.innerHTML = topo + '<div class="vazio">Ainda não há respostas. Mande o link do formulário para a equipe.</div>'; ligar(e); return; }
+
+    var nps = R.map(function(r){ return r.nps; }), pro = nps.filter(function(v){ return v >= 9; }).length, det = nps.filter(function(v){ return v <= 6; }).length;
+    var NPS = Math.round((pro - det) / n * 100);
+    var ganhos = e.antesDepois.map(function(it){
+      var a = media(R.map(function(r){ return (r.antesDepois[it] || {}).antes; })), d = media(R.map(function(r){ return (r.antesDepois[it] || {}).depois; }));
+      return { it: it, a: a, d: d, g: a != null && d != null ? d - a : null };
+    });
+    var gMed = media(ganhos.map(function(g){ return g.g; }));
+    var h = topo + '<div class="kpis">' +
+      '<div class="kpi"><b>' + n + '</b><span>respostas</span></div>' +
+      '<div class="kpi"><b style="color:' + (NPS >= 50 ? 'var(--ok)' : NPS >= 0 ? 'var(--mid)' : 'var(--bad)') + '">' + NPS + '</b><span>NPS · ' + pro + ' promotores, ' + (n - pro - det) + ' neutros, ' + det + ' detratores</span></div>' +
+      '<div class="kpi"><b>' + fmt(media(R.map(function(r){ return r.satisfacao; }))) + '</b><span>satisfação geral (1 a 5)</span></div>' +
+      '<div class="kpi"><b>' + fmt(media(R.map(function(r){ return r.objetivos; }))) + '</b><span>objetivos claros (1 a 5)</span></div>' +
+      '<div class="kpi"><b style="color:var(--ok)">' + (gMed == null ? '–' : (gMed >= 0 ? '+' : '') + fmt(gMed)) + '</b><span>ganho médio antes → depois</span></div></div>';
+
+    h += '<div class="panel"><h2>Como chegaram e como saíram</h2><p class="sub">Média de 1 a 5 antes do encontro e depois.</p><table><tr><th>Ponto</th><th>Antes</th><th>Depois</th><th>Ganho</th></tr>' +
+      ganhos.map(function(g){ return '<tr><td>' + esc(g.it) + '</td><td class="n">' + nota(g.a) + '</td><td class="n">' + nota(g.d) + '</td><td class="n" style="color:' + (g.g > 0 ? 'var(--ok)' : 'var(--bad)') + '">' + (g.g == null ? '–' : (g.g >= 0 ? '+' : '') + fmt(g.g)) + '</td></tr>'; }).join('') + '</table></div>';
+
+    var maisUtil = {}; R.forEach(function(r){ if (r.maisUtil) maisUtil[r.maisUtil] = (maisUtil[r.maisUtil] || 0) + 1; });
+    h += '<div class="panel"><h2>Temas e apresentadores</h2><p class="sub">Médias de 1 a 5 de quem participou de cada tema. "Mais útil" = quantas pessoas escolheram o tema como o mais útil.</p>' +
+      '<table><tr><th>Tema</th><th>Quem</th><th>Resp.</th><th>Conteúdo</th><th>Apresentação</th><th>Aplicação no campo</th><th>Tempo (curto · ok · longo)</th><th>Mais útil</th></tr>';
+    var dia = '';
+    e.sessoes.forEach(function(s){
+      if (s.dia !== dia) { dia = s.dia; h += '<tr class="dia"><td colspan="8">' + br(s.dia) + '</td></tr>'; }
+      var rs = R.map(function(r){ return r.sessoes[s.id]; }).filter(function(x){ return x && !x.naoParticipei; });
+      var t = { Curto: 0, Adequado: 0, Longo: 0 }; rs.forEach(function(x){ if (t[x.tempo] != null) t[x.tempo]++; });
+      var coms = rs.filter(function(x){ return x.comentario; });
+      h += '<tr><td><b>' + esc(s.tema) + '</b>' + (coms.length ? '<details><summary>' + coms.length + ' comentário(s)</summary><ul class="txt">' + coms.map(function(x){ return '<li>' + esc(x.comentario) + '</li>'; }).join('') + '</ul></details>' : '') + '</td>' +
+        '<td>' + esc(s.quem || (s.tipo === 'social' ? 'social' : '–')) + '</td><td class="n">' + rs.length + '</td>' +
+        '<td class="n">' + nota(media(rs.map(function(x){ return x.conteudo; }))) + '</td>' +
+        '<td class="n">' + (s.quem ? nota(media(rs.map(function(x){ return x.apresentador; }))) : '–') + '</td>' +
+        '<td class="n">' + (s.tipo === 'social' ? '–' : nota(media(rs.map(function(x){ return x.aplicabilidade; })))) + '</td>' +
+        '<td class="n">' + (s.tipo === 'social' ? '–' : t.Curto + ' · ' + t.Adequado + ' · ' + t.Longo) + '</td><td class="n">' + (maisUtil[s.id] || '') + '</td></tr>';
+    });
+    h += '</table></div>';
+
+    h += '<div class="gr"><div class="panel"><h2>Organização, local e hospedagem</h2><table><tr><th>Item</th><th>Média</th><th>Notas</th><th>N/A</th></tr>' +
+      e.logistica.map(function(it){ var v = R.map(function(r){ return r.logistica[it]; }), ns = v.filter(function(x){ return typeof x === 'number'; });
+        return '<tr><td>' + esc(it) + '</td><td class="n">' + nota(media(ns)) + '</td><td class="n">' + ns.length + '</td><td class="n">' + (v.length - ns.length || '') + '</td></tr>'; }).join('') + '</table>' +
+      lista(R, 'logisticaComentario', 'Comentários') + '</div>';
+    h += '<div class="panel"><h2>Perfil e formato</h2>' + contagem(R, 'perfil', 'Função') + contagem(R, 'duracao', 'Duração do encontro') + contagem(R, 'formato', 'Para o próximo') + '</div></div>';
+
+    h += '<div class="gr"><div class="panel"><h2>Do encontro para o campo</h2>' + lista(R, 'aplicar', 'O que vão aplicar em 30 dias', true) + lista(R, 'apoio', 'Apoio que precisam', true) + '</div>' +
+      '<div class="panel"><h2>Para o próximo encontro</h2>' + lista(R, 'melhorar', 'O que melhorar', true) + lista(R, 'temas', 'Temas sugeridos', true) + lista(R, 'gostou', 'O que mais gostaram', true) + lista(R, 'comentario', 'Comentários livres', true) + '</div></div>';
+
+    h += '<div class="panel"><details><summary>Respostas individuais (' + n + ')</summary><table style="margin-top:10px"><tr><th>Recebida</th><th>Nome</th><th>Função</th><th>NPS</th><th>Satisf.</th><th></th></tr>' +
+      R.map(function(r){ return '<tr><td>' + new Date(r.recebidoEm).toLocaleString('pt-BR') + '</td><td>' + esc(r.nome || 'Anônimo') + '</td><td>' + esc(r.perfil) + '</td><td class="n">' + r.nps + '</td><td class="n">' + r.satisfacao + '</td>' +
+        '<td><button class="perigo" data-del="' + esc(r.id) + '">Excluir</button></td></tr>'; }).join('') + '</table><p class="sub">Use "Excluir" só para respostas de teste ou duplicadas.</p></details></div>';
+    c.innerHTML = h; ligar(e);
+  }
+  function lista(R, campo, titulo, abre){
+    var l = R.filter(function(r){ return r[campo]; });
+    if (!l.length) return '';
+    return '<details' + (abre ? ' open' : '') + ' style="margin-top:10px"><summary>' + esc(titulo) + ' (' + l.length + ')</summary><ul class="txt">' +
+      l.map(function(r){ return '<li>' + esc(r[campo]) + '<small>' + esc(r.nome || 'Anônimo') + ' · ' + esc(r.perfil) + '</small></li>'; }).join('') + '</ul></details>';
+  }
+  function contagem(R, campo, titulo){
+    var m = {}; R.forEach(function(r){ var k = r[campo] || 'Não respondeu'; m[k] = (m[k] || 0) + 1; });
+    return '<div class="sub" style="margin:12px 0 4px;font-weight:700;color:var(--ink)">' + esc(titulo) + '</div><table>' +
+      Object.keys(m).sort(function(a, b){ return m[b] - m[a]; }).map(function(k){ return '<tr><td>' + esc(k) + '</td><td class="n">' + m[k] + '</td><td style="width:45%"><div class="barras"><i style="width:' + (m[k] / R.length * 100) + '%;background:var(--navy)"></i></div></td></tr>'; }).join('') + '</table>';
+  }
+  function ligar(e){
+    var q = function(id){ return document.getElementById(id); };
+    q('bCopiar').onclick = function(){ var b = this; (navigator.clipboard ? navigator.clipboard.writeText(linkForm(e)) : Promise.reject()).then(function(){ b.textContent = 'Link copiado ✓'; }, function(){ prompt('Copie o link:', linkForm(e)); }); };
+    q('bEditar').onclick = function(){ editar(e); };
+    q('bDup').onclick = function(){ editar(e, true); };
+    if (q('bCsv')) q('bCsv').onclick = function(){ csv(e); };
+    [].forEach.call(document.querySelectorAll('[data-del]'), function(b){ b.onclick = function(){
+      if (!confirm('Excluir esta resposta? Use só para testes ou duplicadas.')) return;
+      b.disabled = true;
+      api('/api/admin/resposta/excluir', { id: e.id, rid: b.dataset.del }).then(function(){ carregar(true); }, function(err){ b.disabled = false; alert(err.message); });
+    }; });
+  }
+  function csv(e){
+    var cols = ['Recebida', 'Nome', 'Função', 'Dias', 'NPS', 'Satisfação', 'Objetivos', 'Duração', 'Para o próximo'];
+    e.antesDepois.forEach(function(it){ cols.push('Antes · ' + it, 'Depois · ' + it); });
+    e.sessoes.forEach(function(s){ var p = s.dia.slice(8) + '/' + s.dia.slice(5, 7) + ' ' + s.tema; cols.push(p + ' · Conteúdo'); if (s.tipo !== 'social') { if (s.quem) cols.push(p + ' · Apresentação'); cols.push(p + ' · Aplicação', p + ' · Tempo'); } cols.push(p + ' · Comentário'); });
+    e.logistica.forEach(function(it){ cols.push(it); });
+    cols.push('Logística · comentário', 'Tema mais útil', 'Aplicar em 30 dias', 'Apoio', 'Gostou', 'Melhorar', 'Temas sugeridos', 'Comentário');
+    var linhas = resp.map(function(r){
+      var v = [new Date(r.recebidoEm).toLocaleString('pt-BR'), r.nome || 'Anônimo', r.perfil, r.dias.map(br).join(', '), r.nps, r.satisfacao, r.objetivos, r.duracao, r.formato];
+      e.antesDepois.forEach(function(it){ var p = r.antesDepois[it] || {}; v.push(p.antes, p.depois); });
+      e.sessoes.forEach(function(s){ var x = r.sessoes[s.id] || {}; var np = x.naoParticipei ? 'não participou' : '';
+        v.push(np || x.conteudo); if (s.tipo !== 'social') { if (s.quem) v.push(np || x.apresentador); v.push(np || x.aplicabilidade, np || x.tempo); } v.push(x.comentario); });
+      e.logistica.forEach(function(it){ var x = r.logistica[it]; v.push(x == null ? 'N/A' : x); });
+      var mu = e.sessoes.filter(function(s){ return s.id === r.maisUtil; })[0];
+      v.push(r.logisticaComentario, mu ? mu.tema : '', r.aplicar, r.apoio, r.gostou, r.melhorar, r.temas, r.comentario);
+      return v;
+    });
+    var s = [cols].concat(linhas).map(function(l){ return l.map(function(x){ x = x == null ? '' : String(x); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(';'); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + s], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'avaliacao-' + e.id + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  // ---- criar / editar encontro ----
+  var dlg = document.getElementById('dlg'), $ = function(id){ return document.getElementById(id); };
+  var PAD = { logistica: ['Organização geral do encontro', 'Comunicação e programação enviadas antes', 'Cumprimento dos horários', 'Local do encontro (sala, estrutura, som e projeção)', 'Hospedagem', 'Alimentação (milk break e refeições)', 'Deslocamento e logística da viagem', 'Integração e confraternização da equipe'],
+    antesDepois: ['Conhecimento sobre os temas apresentados', 'Segurança para aplicar as ferramentas técnicas no campo', 'Clareza sobre as prioridades e metas', 'Motivação e engajamento com o trabalho', 'Integração com a equipe'],
+    perfis: ['Técnico(a)', 'Distrital', 'Regional', 'Gestão / liderança', 'Outro'] };
+  function editar(e, duplicar){
+    var base = e || PAD;
+    $('dlgT').textContent = !e ? 'Novo encontro' : duplicar ? 'Novo encontro (cópia de ' + e.nome + ')' : 'Editar encontro';
+    $('eId').value = e && !duplicar ? e.id : '';
+    $('eNome').value = e && !duplicar ? e.nome : '';
+    $('eTipo').value = e ? e.tipo : 'Alinhamento técnico';
+    $('eIni').value = e && !duplicar ? e.inicio : ''; $('eFim').value = e && !duplicar ? e.fim : '';
+    $('eLocal').value = e && !duplicar ? e.local || '' : '';
+    $('eSes').value = e ? e.sessoes.map(function(s){ return [duplicar ? 'dd/mm/aaaa' : br(s.dia), s.tema, s.quem].concat(s.tipo === 'social' ? ['social'] : []).join(' | '); }).join('\n') : '';
+    $('eLog').value = base.logistica.join('\n'); $('eAD').value = base.antesDepois.join('\n'); $('ePerf').value = base.perfis.join('\n');
+    $('eAberto').checked = e && !duplicar ? !!e.aberto : true;
+    $('eMsg').innerHTML = '';
+    dlg.showModal();
+  }
+  $('eCancelar').onclick = function(){ dlg.close(); };
+  $('eSalvar').onclick = function(){
+    var b = this, erro = '', ini = $('eIni').value;
+    var ses = $('eSes').value.split('\n').map(function(l){ return l.trim(); }).filter(Boolean).map(function(l, i){
+      var p = l.split('|').map(function(x){ return x.trim(); }), d = p[0].match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/);
+      if (!d) { erro = erro || 'Linha ' + (i + 1) + ' da programação: comece com a data (dd/mm/aaaa).'; return null; }
+      var ano = d[3] || ini.slice(0, 4);
+      return { dia: ano + '-' + ('0' + d[2]).slice(-2) + '-' + ('0' + d[1]).slice(-2), tema: p[1] || '', quem: p[2] || '', tipo: /social/i.test(p[3] || '') ? 'social' : 'tema' };
+    });
+    if (erro) { $('eMsg').innerHTML = '<div class="notice erro">' + esc(erro) + '</div>'; return; }
+    var corpo = { id: $('eId').value, nome: $('eNome').value.trim(), tipo: $('eTipo').value, inicio: ini, fim: $('eFim').value || ini, local: $('eLocal').value.trim(),
+      sessoes: ses, logistica: $('eLog').value, antesDepois: $('eAD').value, perfis: $('ePerf').value, aberto: $('eAberto').checked };
+    b.disabled = true;
+    api('/api/admin/evento', corpo).then(function(ev){ b.disabled = false; dlg.close(); atual = ev.id; carregar(true); },
+      function(err){ b.disabled = false; $('eMsg').innerHTML = '<div class="notice erro">' + esc(err.message) + '</div>'; });
+  };
+
+  carregar();
+})();
+</script>
+</body></html>
