@@ -12,6 +12,13 @@
  *      Regional  -> sem Painel; CRIA, Integra, Cashback, Colostro e AltaLYTE só a carteira da
  *                 regional (F), ex.: RS TAPEJARA. Não vê Neonatos nem Market Share.
  *      (regra do Fael, 02/12/2026; Painel, Colostro, AltaLYTE, Neonatos e Share abrem só de leitura)
+ *   Funções novas (Fael, 04/12/2026):
+ *      Coordenador(a)  -> igual ao Gestor: tudo.
+ *      Gestor de pasta -> dashs iguais ao Gestor; na Gestão do Leite não vê Balanço 2026 nem
+ *                         Avaliação dos encontros técnicos (Gestao.gs e Avaliacao.gs barram).
+ *      Administrativo  -> o mesmo do Técnico (CRIA e Integra só a carteira, se tiver; Cashback
+ *                         completo) e mais Painel Executivo, Inteligência de Mercado e Market Share.
+ *                         Sem Colostro, AltaLYTE e Neonatos. Sem Gestão do Leite.
  *   D: "todos" ou a lista separada por vírgula: painel, cria, integra, cashback, colostro,
  *      altalyte, neonatos, share (restringe ainda mais; nunca libera além do perfil).
  *   E: SIM libera; qualquer outra coisa bloqueia na hora (mesmo quem já entrou).
@@ -120,23 +127,38 @@ function sessaoValida_(email, token, expires) {
   return u;
 }
 
+// Função de cada pessoa a partir da coluna perfil (C). A ordem importa:
+// "Gestor de pasta" começa com "gestor", então é conferido antes.
+function papel_(u) {
+  var p = String(u.perfil || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (/^gestor(a)?\s+de\s+pasta/.test(p)) return 'pasta';
+  if (p.indexOf('gestor') === 0 || p.indexOf('gerente') === 0 || p.indexOf('coorden') === 0) return 'total';
+  if (p.indexOf('administra') === 0 || p.indexOf('supervis') === 0) return 'adm';
+  if (p.indexOf('distrital') === 0) return 'distrital';
+  if (p.indexOf('regional') === 0) return 'regional';
+  if (p.indexOf('t') === 0) return 'tecnico';
+  return '';
+}
+
 // Qual versão de cada dash a pessoa recebe (null = não recebe).
 var SO_MERCADO = { neonatos: 1, share: 1 };          // mercado por estado, sem nome de cliente
+var EXTRA_ADM = { painel: 1, intel: 1, share: 1 };   // Administrativo (Fael, 04/12/2026)
 function escopo_(u, dash) {
-  var p = u.perfil.toLowerCase();
-  if (p.indexOf('gestor') === 0 || p.indexOf('gerente') === 0) return 'todos';
-  if (p.indexOf('t') === 0) {            // Técnico
+  var papel = papel_(u);
+  if (papel === 'total' || papel === 'pasta') return 'todos';
+  if (papel === 'tecnico' || papel === 'adm') {
+    if (papel === 'adm' && EXTRA_ADM[dash]) return 'todos';
     if (dash !== 'cria' && dash !== 'integra' && dash !== 'cashback') return null;
     if (dash === 'cashback') return 'todos';   // Cashback completo, mesmo sem carteira
     return u.carteira ? 'T:' + u.carteira : null;
   }
   if (!u.carteira) return null;
   if (dash === 'painel') return null;
-  if (p.indexOf('distrital') === 0) {
+  if (papel === 'distrital') {
     if (SO_MERCADO[dash]) return 'todos';     // Neonatos e Market Share: completos
     return u.carteira;                        // os demais: só a carteira dele
   }
-  if (p.indexOf('regional') === 0) {          // Regional = carteira da regional
+  if (papel === 'regional') {                 // Regional = carteira da regional
     if (SO_MERCADO[dash]) return null;
     return u.carteira;
   }
@@ -168,7 +190,7 @@ function chaves_() {
 }
 
 /* ---------- planilha padronizada (rodar uma vez, e de novo se a lista mudar) ---------- */
-var PERFIS = ['Gestor', 'Técnico', 'Distrital', 'Regional'];
+var PERFIS = ['Gestor', 'Coordenador(a)', 'Gestor de pasta', 'Administrativo', 'Técnico', 'Distrital', 'Regional'];
 var TECNICOS = ['Alexandre Scarpa', 'Alice Nasser Arantes', 'Ana Luiza Resende', 'Bianca Ribeiro de Souza', 'Fábio Nogueira Fogaça', 'Gustavo Sousa Gonçalves', 'Itamar Aguiar', 'Paula Marques Tiveron', 'Rafael Azevedo', 'Rayce Aparecida Ferreira', 'Ricardo Bertola Barra', 'Timótheo Silveira'];
 var OPCOES_DASHS = ['todos', 'cria,integra,cashback', 'cria,integra', 'cria', 'integra', 'cashback',
   'painel', 'cria,integra,cashback,colostro,altalyte', 'colostro,altalyte'];
@@ -188,7 +210,7 @@ function configurarPlanilha() {
       .setAllowInvalid(false).setHelpText(ajuda).build();
     aba.getRange(2, col, n, 1).setDataValidation(regra);
   }
-  lista(3, PERFIS, 'Gestor vê tudo. Técnico, Distrital e Regional: sem Painel e só a própria carteira (técnico vê o Cashback completo).');
+  lista(3, PERFIS, 'Gestor e Coordenador(a): tudo. Gestor de pasta: tudo menos Balanço 2026 e Avaliação. Administrativo: como Técnico + Painel, Inteligência e Market Share. Técnico, Distrital e Regional: sem Painel e só a própria carteira.');
   lista(4, OPCOES_DASHS, 'Quais dashs a pessoa vê.');
   lista(5, ['SIM', 'NÃO'], 'SIM libera o acesso; NÃO bloqueia na hora.');
   lista(6, TECNICOS.concat(DISTRITAIS), 'Técnico: escolha o nome do técnico. Distrital: o nome do distrital. Gestor: deixe vazio.');
@@ -245,7 +267,7 @@ function conferir() {
     var ids = u.dashs === 'todos' ? Object.keys(ch) : u.dashs.split(',');
     var vê = ids.map(function (id) { var e = escopo_(u, id); return e && ch[id] && ch[id][e] ? id + (e === 'todos' ? '' : '*') : null; })
       .filter(Boolean);
-    Logger.log((u.ativo ? 'ATIVO   ' : 'BLOQUEADO') + ' ' + u.email + ' | ' + u.perfil + ' | ' + (u.carteira || '-') + ' -> ' + (vê.join(', ') || 'NADA'));
+    Logger.log((u.ativo ? 'ATIVO   ' : 'BLOQUEADO') + ' ' + u.email + ' | ' + u.perfil + ' (' + (papel_(u) || 'PERFIL DESCONHECIDO') + ') | ' + (u.carteira || '-') + ' -> ' + (vê.join(', ') || 'NADA'));
   });
   Logger.log('* = só a carteira');
 }
@@ -300,11 +322,11 @@ function hubNomeBate_(a, b) {
 
 function hubDaCarteira_(c, u, esc) {
   if (esc === 'todos') return true;
-  var p = u.perfil.toLowerCase();
-  if (p.indexOf('t') === 0) {   // Técnico: pelo e-mail do técnico no Hub ou pelo nome
+  var papel = papel_(u);
+  if (papel === 'tecnico' || papel === 'adm') {   // Técnico: pelo e-mail do técnico no Hub ou pelo nome
     return norm_(c.tecnicoEmail) === u.email || hubNomeBate_(c.tecnico, u.carteira);
   }
-  if (p.indexOf('regional') === 0) return hubNorm_(c.regional) === hubNorm_(u.carteira);
+  if (papel === 'regional') return hubNorm_(c.regional) === hubNorm_(u.carteira);
   var d = {};
   try { d = JSON.parse(c.dados || '{}') || {}; } catch (e) {}
   return hubNomeBate_(d.distrital, u.carteira);   // Distrital

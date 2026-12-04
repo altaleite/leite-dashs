@@ -8,7 +8,8 @@
  * sessaoValida_, registrar_ e json_. Não mexe no Codigo.
  *
  * Quem pode o quê:
- *  - Gestor (perfil começando com "Gestor" ou "Gerente", ativo = SIM): lê e edita tudo.
+ *  - Gestor (perfil começando com "Gestor", "Gerente" ou "Coordenador", ativo = SIM): lê e edita tudo.
+ *    Gestor de pasta: tudo, menos Balanço 2026 e Avaliação dos encontros técnicos (04/12/2026).
  *  - Qualquer pessoa: só ENVIA resposta nos 2 formulários públicos
  *    (Balanço 2026 e convite México 2027). Não lê nada.
  *  - Distrital (Fael, 02/12/2026): só LÊ a Equipe Leite (lista de pessoas e organograma).
@@ -56,6 +57,8 @@ function gestaoRotear_(x) {
   if (u && ehDistrital_(u) && mod === 'central' && rota === '/api/team' && met === 'GET') return R_(centralEquipe_());
   // Daqui para baixo, só gestor.
   if (!u || !ehGestor_(u)) return R_({ error: 'Acesso restrito à gestão. Entre no portal com um e-mail de gestor.' }, 401);
+  // Gestor de pasta (Fael, 04/12/2026): tudo da gestão, menos o Balanço 2026.
+  if (mod === 'balanco' && ehGestorPasta_(u)) return R_({ error: 'O Balanço 2026 é só da gerência e coordenação.' }, 403);
   if (met !== 'GET') registrar_(u.email, 'gestão ' + mod + ': ' + met + ' ' + rota);
 
   if (rota === '/api/backup' && met === 'GET') return R_(gestaoBackup_(mod));
@@ -67,10 +70,10 @@ function gestaoRotear_(x) {
 }
 
 function ehDistrital_(u) { return String(u.perfil || '').toLowerCase().indexOf('distrital') === 0; }
-function ehGestor_(u) {
-  var p = String(u.perfil || '').toLowerCase();
-  return p.indexOf('gestor') === 0 || p.indexOf('gerente') === 0;
-}
+// Gestor, Gerente, Coordenador(a) e Gestor de pasta (papel_ fica no Código.gs).
+function ehGestor_(u) { var p = papel_(u); return p === 'total' || p === 'pasta'; }
+// Gestor de pasta não vê Balanço 2026 nem Avaliação dos encontros técnicos.
+function ehGestorPasta_(u) { return papel_(u) === 'pasta'; }
 function R_(body, status) { return { status: status || 200, body: body }; }
 function comTrava_(fn) {
   var l = LockService.getScriptLock();
