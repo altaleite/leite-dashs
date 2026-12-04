@@ -45,7 +45,7 @@ var AV_SEMENTE = {
   nome: 'Alinhamento Técnico · Departamento de Leite',
   tipo: 'Alinhamento técnico',
   inicio: '2026-12-01', fim: '2026-12-03',
-  local: '',
+  local: 'Casinha da Alta · Parque da ABCZ',
   aberto: true,
   sessoes: [
     ['2026-12-01', 'Balanço 2026', 'Lideranças'],
