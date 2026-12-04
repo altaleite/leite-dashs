@@ -114,3 +114,13 @@ Faturamento (04/12/2026): medida «Doses / Faturamento (R$)» e quadro de preço
 - O botão de visão passa a ser «Estado | Microrregião | Município». Microrregião = divisão oficial do IBGE, pelo código IBGE do município (tabela de localidades do IBGE: servicodados.ibge.gov.br/api/v1/localidades/municipios).
 - Só em doses, como o município. Boa Esperança do Norte (MT), criado depois da última revisão das microrregiões, aparece sozinho, sem microrregião.
 - `tools/montar_municipios_share.py` recebe agora o JSON do IBGE antes da saída.
+
+## Painel Executivo: organização e motor de phasing (04/12/2026)
+- Menu **Ver** em ordem: Departamento → Áreas (Sêmen, Europeu, Tropical, Neonatos, R&T, Precisão) → Budget 2027 (Phasing do Budget 2027) → Finanças e conciliação (Dairy Brazil com abas Aprovado/Real/Diferença, Conciliação, LATAM).
+- Todas as áreas com a mesma sequência de abas: Visão executiva · 2025 · Budget 2026 · 2026 real + forecast · Comparativo · Budget 2027 · Motor de crescimento (Neonatos + Estoque/DOH). A aba "Phasing mensal" repetida saiu (o Budget 2026 mês a mês, que só existia nela, virou a aba "Budget 2026").
+- **Phasing do Budget 2027**: % de cada mês por linha (sêmen primeiro). Partida = publicado ou distribuição de 2026 (realizado jan–nov do Power BI + forecast de dez). Mexeu num mês, os outros se ajustam na mesma proporção (mês mexido fica travado). Total anual fixo; doses e R$ pelo mesmo %. É simulação: funciona no portal mesmo com o Painel só de leitura, mas nada é salvo. Opção "Mostrar a simulação no Painel todo" vale só na tela de quem marcou.
+- Para publicar um phasing: o Fael manda os % (botão "Copiar os % para enviar") e o Claude roda
+  `python3 tools/painel/painel_layout.py <Painel_origem.html> <Leite_Alta_Painel_AAAAMMDD.html> --phasing pcts.json`
+  (pcts.json = {"eu_conv": [12 frações], ...}; ids das linhas em tools/painel/phasing.js) e depois o `gerar.py`.
+- Painel novo vindo de outra fonte: rodar `painel_layout.py` sem `--phasing` para pôr a organização (pode rodar de novo, troca o bloco antigo).
+- Phasing oficial gravado fica também em `dashs-leite/plataforma/phasing/phasing_oficial_2027.json` (pasta do projeto). Rodar o `painel_layout.py` de novo SEM `--phasing` volta ao phasing original: passe sempre o JSON vigente, se existir.
