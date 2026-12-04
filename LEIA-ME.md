@@ -80,3 +80,7 @@ Faturamento (04/12/2026): medida «Doses / Faturamento (R$)» e quadro de preço
 - As doses ASBIA do Neonatos vêm do INDEX ASBIA out/2026, mês a mês (jan/25 a out/26): a mesma base do Market Share. Saiu a interpolação por sazonalidade (nenhum mês é estimado).
 - Os acumulados jan–set e jan–out de 2025 e 2026 são os mesmos do Market Share, estado a estado.
 - Scripts (nos arquivos do projeto): `tools/mensal_asbia.py` (lê o INDEX) e `tools/patch_neonatos_asbia_mensal.py`.
+## Market Share ASBIA: Leite e Corte separados (04/12/2026)
+- Ao entrar, a pessoa escolhe Leite ou Corte numa tela sem números. Dentro do dash só aparece o mercado escolhido (sem filtro de Mercado, sem números, raças, mapa ou tabela do outro).
+- Para trocar, o botão «Trocar mercado» volta à tela de escolha.
+- Script: `tools/patch_share_separa.py` (nos arquivos do projeto).
