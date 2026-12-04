@@ -44,6 +44,24 @@ Carteira por regional (02/12/2026): perfil Regional com a carteira = nome da reg
 Vê CRIA, Integra e Cashback só com os clientes daquela regional (coluna regional + clientes de mercado da regional). Lista em `tools/regionais.txt`. Regional nova: `python3 tools/gerar_regional.py <chaves.json> "RS IJUI"` (parte da versão publicada, sem os HTMLs de origem) e colar o adicionar_chaves_regionais.gs que sai ao lado do chaves.json.
 A lista da coluna carteira muda conforme o perfil (tools/Carteiras.gs, arquivo à parte no Apps Script: onEdit + aplicarListasCarteira).
 
+## Salvar alteração (vale para todos) — 04/12/2026
+Pedido do Fael: o que se muda à mão num dash não fica mais só no navegador. Quem pode editar
+(Gestor, Gerente, Coordenador(a)) clica em **Salvar alteração** no topo do dash; o servidor de login grava
+e todo mundo que abrir o dash já vê. Os demais só veem (no Painel podem simular o phasing sem salvar).
+| Dash | O que é salvo |
+|---|---|
+| Painel Executivo | phasing do Budget 2027 (motor de phasing) |
+| Alta CRIA | % de budget, regras e tabelas do cashback, quantidade de VIPs |
+| Alta Integra | % de budget, regras e tabelas do cashback |
+| Cashback 2026 | % de budget, regras e tabelas do cashback, junção de clientes |
+- Portal: `ajustes.js` (aplicado pelo `dash.html`). Servidor: `tools/Ajustes.gs` (arquivo "Ajustes" no Apps Script do login), chamado pelo doPost do `Gestao.gs` (acao `ajustes`).
+- Dados: aba "Ajustes dos dashs" da planilha de acessos (criada sozinha) e histórico em "Ajustes (histórico)". Valor `null` apaga e volta ao publicado.
+- Só vai para o servidor o que mudou na tela (ou estava mudado no navegador e ainda não foi salvo), para não congelar o que vem nas atualizações mensais.
+- Junção de clientes do Cashback tem nome de cliente: só vai para quem recebe a versão completa.
+- Cadastro de cliente não é salvo aqui: cliente novo só entra pelo formulário / Alta CRIA Hub. O Integra ficou só de consulta no cadastro (igual ao CRIA).
+- Painel: `PHASING_2027_OFICIAL` (painel_layout.py --phasing) continua opcional; o phasing salvo no servidor vale mais.
+- Colostro, AltaLYTE, Neonatos, Market Share e o motor de drivers do Painel seguem só leitura (regra de 02/12): dados novos chegam pela atualização.
+
 ## Planilha (aba Acessos)
 email | nome | perfil | dashs | ativo | carteira — todas com lista suspensa (função configurarPlanilha).
 - carteira: Técnico = nome do técnico; Distrital = nome do distrital; Gestor = vazio. Linha vermelha = falta carteira.

@@ -79,3 +79,5 @@ body { font-size: 13.5px; background: #F2F5FA; }
 .ph-banner button { margin-left: 8px; background: #fff; color: #153D88; border: 1px solid #CCD7E8; border-radius: 7px; font-weight: 700; padding: 4px 10px; }
 @media (max-width: 760px) { .business-picker select { min-width: 0; } #businessNav .tab { padding: 8px 11px; font-size: 13px; } }
 @media print { #businessNav, .ph-acoes, .ph-texto, .ph-banner { display: none !important; } }
+.ph-btn[disabled] { opacity: .5; cursor: default; }
+.ph-salvo { margin: 4px 0 10px; font-size: 12.5px; color: #5B6B82; }

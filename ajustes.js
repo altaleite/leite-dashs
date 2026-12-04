@@ -1,0 +1,233 @@
+/* Dashs Leite Alta — "Salvar alteração" que vale para todos (pedido do Fael, 04/12/2026).
+ *
+ * Antes, o que se mudava à mão num dash ficava só no navegador de quem mudou (localStorage).
+ * Agora: quem pode editar (Gestor, Gerente, Coordenação) clica em "Salvar alteração" no topo;
+ * o servidor de login grava (tools/Ajustes.gs) e todo mundo que abrir o dash já vê a versão
+ * salva. Quem não pode editar só vê.
+ *
+ * O que é salvo em cada dash:
+ *   painel   -> phasing do Budget 2027 (motor de phasing, tools/painel/phasing.js)
+ *   cria     -> % de budget, regras e tabelas do cashback, quantidade de VIPs
+ *   integra  -> % de budget, regras e tabelas do cashback
+ *   cashback -> % de budget, regras e tabelas do cashback, junção de clientes
+ * Cadastro de cliente NÃO é salvo aqui: cliente novo só entra pelo formulário / Alta CRIA Hub.
+ * No Integra o cadastro fica só de consulta (igual ao CRIA).
+ *
+ * Fluxo: dash.html chama Ajustes.buscar(id) junto com o download, Ajustes.aplicar(html, id, d)
+ * antes de abrir e Ajustes.montarBotao(id, iframe, d) depois. */
+(function (g) {
+  var DASHS = { painel: 1, cria: 1, integra: 1, cashback: 1 };
+  var NOMES = {
+    phasing_2027: 'phasing do Budget 2027', budget: '% de budget', cash_params: 'regras do cashback',
+    cash_tabelas: 'tabelas de preço e estoque do cashback', vip: 'quantidade de VIPs', cash_merge: 'junção de clientes do cashback'
+  };
+  var HUB_URL = 'https://altaleite.github.io/cadastro-alta-cria/hub/';
+
+  function pedir(corpo) {
+    var s = (g.LeiteAuth && LeiteAuth.getSession()) || {};
+    corpo.acao = 'ajustes'; corpo.email = s.email || ''; corpo.token = s.token || ''; corpo.expires = s.expires || '';
+    return fetch(LeiteAuth.APPS_SCRIPT_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(corpo)
+    }).then(function (r) { return r.json(); });
+  }
+
+  // Nunca falha: sem servidor, o dash abre com a versão publicada.
+  function buscar(id) {
+    if (!DASHS[id]) return Promise.resolve(null);
+    var t = new Promise(function (ok) { setTimeout(function () { ok({ ok: false, error: 'tempo' }); }, 20000); });
+    return Promise.race([pedir({ op: 'ler', dash: id }), t]).then(function (d) {
+      if (d && d.ok) return d;
+      // Apps Script ainda sem o Ajustes.gs: segue como antes (só no navegador).
+      return { ok: false, valores: {}, pode: false, erro: (d && (d.error || (d.body && d.body.error))) || 'sem resposta' };
+    }, function () { return { ok: false, valores: {}, pode: false, erro: 'sem conexão' }; });
+  }
+
+  function salvar(id, valores) {
+    return pedir({ op: 'salvar', dash: id, valores: valores }).then(function (d) {
+      if (!d || !d.ok) throw new Error((d && (d.error || (d.body && d.body.error))) || 'o servidor não confirmou');
+      return d;
+    });
+  }
+
+  /* ---------- roda DENTRO do dash (CRIA, Integra e Cashback) ---------- */
+  function dentroCria(A) {
+    var real = null; try { real = window.localStorage; } catch (e) {}
+    var V = A.valores || {};
+    // chave do navegador -> chave salva no servidor
+    var MAPA = [[/^alta_cashback_params_v3_/, 'cash_params'], [/^alta_cashback_tabelas_v2_/, 'cash_tabelas'],
+      [/_vipcfg_v1$/, 'vip'], [/^alta_cash26_merge$/, 'cash_merge']];
+    var SO_MARCA = /_budget_v1$/;   // % de budget: só marca que mudou (o valor vem do BASE_BUDGET)
+    A.mexeu = {}; A.local = {};
+    function logica(k) { for (var i = 0; i < MAPA.length; i++) if (MAPA[i][0].test(k)) return MAPA[i][1]; return null; }
+    function lerReal(k) { try { return real ? real.getItem(k) : null; } catch (e) { return null; } }
+    var mem = {};
+    function inicial(ch, k) {
+      if (Object.prototype.hasOwnProperty.call(V, ch)) {
+        if (V[ch] == null) return null;
+        var v = V[ch];
+        if (ch === 'cash_params') {   // "responsável" da proposta é de cada pessoa
+          try { var p = JSON.parse(lerReal(k) || 'null'); v = Object.assign({}, v, { resp: p && p.resp || '' }); } catch (e) {}
+        }
+        return JSON.stringify(v);
+      }
+      if (A.pode) { var r = lerReal(k); if (r != null) A.local[ch] = 1; return r; }   // quem edita começa do que já tinha no navegador
+      if (ch === 'cash_params') { try { var q = JSON.parse(lerReal(k) || 'null'); return q && q.resp ? JSON.stringify({ resp: q.resp }) : null; } catch (e) { return null; } }
+      return null;                     // os demais: versão publicada
+    }
+    if (A.ok && real) try {
+      var falso = {
+        getItem: function (k) {
+          var ch = logica(String(k));
+          if (!ch) return real.getItem(k);
+          return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : inicial(ch, k);
+        },
+        setItem: function (k, v) {
+          var ch = logica(String(k));
+          if (ch) { mem[k] = String(v); A.mexeu[ch] = 1; }
+          else if (SO_MARCA.test(String(k))) A.mexeu.budget = 1;
+          return real.setItem(k, v);
+        },
+        removeItem: function (k) { var ch = logica(String(k)); if (ch) { mem[k] = null; A.mexeu[ch] = 1; } return real.removeItem(k); },
+        clear: function () { return real.clear(); },
+        key: function (i) { return real.key(i); }
+      };
+      Object.defineProperty(falso, 'length', { get: function () { return real.length; } });
+      Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return falso; } });
+    } catch (e) {}
+    // % de budget: o salvo no servidor entra no lugar do publicado (BASE_BUDGET)
+    window.AJUSTES_BUDGET = V.budget || null;
+    window.AJUSTES_BUDGET_TRAVA = !!(A.ok && (V.budget || !A.pode));   // não deixa o navegador sobrepor
+    window.AJUSTES = A;
+
+    // O que vai para o servidor ao clicar em "Salvar alteração": só o que mudou nesta tela
+    // (ou o que a pessoa já tinha mudado no navegador e ainda não está no servidor).
+    // Assim um ajuste não salvo não "congela" o que vem nas atualizações mensais.
+    window.AJUSTES_COLETAR = function () {
+      var o = window.AJUSTES_TUDO(), quer = {};
+      Object.keys(A.mexeu).forEach(function (k) { quer[k] = 1; });
+      Object.keys(A.local).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(V, k)) quer[k] = 1; });
+      try {   // % de budget mexido antes (guardado no navegador) e ainda não salvo
+        if (!V.budget && o.budget && typeof BASE_BUDGET !== 'undefined' &&
+          JSON.stringify(o.budget.years || {}) !== JSON.stringify((BASE_BUDGET && BASE_BUDGET.years) || {})) quer.budget = 1;
+      } catch (e) {}
+      Object.keys(o).forEach(function (k) { if (!quer[k]) delete o[k]; });
+      return o;
+    };
+    window.AJUSTES_TUDO = function () {
+      var o = {};
+      try { if (typeof state !== 'undefined' && state.budget) o.budget = JSON.parse(JSON.stringify(state.budget)); } catch (e) {}
+      try {
+        if (typeof cashSt !== 'undefined') {
+          o.cash_params = { pct: cashSt.pct, cap: cashSt.cap, minCash: cashSt.minCash, mi: cashSt.mi, mf: cashSt.mf,
+            refMode: cashSt.refMode, excl: Array.from(cashSt.excl || []) };
+          if ((cashSt.pl && Object.keys(cashSt.pl).length) || (cashSt.stk && Object.keys(cashSt.stk).length))
+            o.cash_tabelas = { pl: cashSt.pl || {}, stk: cashSt.stk || {}, info: cashSt.tbInfo || { pl: null, stk: null } };
+        }
+      } catch (e) {}
+      try { if (A.dash === 'cria' && typeof vipCfg !== 'undefined') o.vip = { limit: vipCfg.limit }; } catch (e) {}
+      try { if (A.dash === 'cashback' && typeof cashMerge !== 'undefined') o.cash_merge = cashMerge.groups; } catch (e) {}
+      return o;
+    };
+
+    function travar() {
+      if (A.pode) return;
+      // quem não edita: % de budget só para ver
+      try { if (typeof bdSave === 'function') window.bdSave = function () {}; } catch (e) {}
+      var ins = document.querySelectorAll('#bdRoot input, #bdRoot select:not(#bdYear)');
+      for (var i = 0; i < ins.length; i++) if (!ins[i].dataset.ajRo) { ins[i].readOnly = true; ins[i].dataset.ajRo = '1'; if (ins[i].classList.contains('bd-in')) ins[i].tabIndex = -1; }
+      document.body.classList.add('bd-ro');
+    }
+    if (!A.pode) {
+      var st = document.createElement('style');
+      st.textContent = '#bdRoot .bd-in{pointer-events:none;background:transparent !important;border-color:transparent !important}#bdRoot .bd-tools{display:none !important}';
+      document.head.appendChild(st);
+      document.addEventListener('DOMContentLoaded', function () {
+        travar();
+        try { var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(travar, 40); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+      });
+    }
+  }
+
+  // Integra: cadastro só de consulta (cliente novo só entra pelo formulário / Alta CRIA Hub).
+  function integraSoConsulta() {
+    var W = window;
+    function aviso(oque) { alert('O cadastro do Alta Integra é só para consulta aqui. Para ' + oque + ', use o formulário de cadastro ou o Alta CRIA Hub:\n' + W.AJ_HUB_URL); }
+    var trocas = {
+      clCommit: function () { aviso('mudar a ficha do cliente'); },
+      clSaveCurrent: function () { aviso('mudar a ficha do cliente'); },
+      clSaveOut: function () { aviso('registrar a saída do cliente'); },
+      clDelOut: function () { aviso('mudar a saída do cliente'); },
+      clToOut: function () { aviso('registrar a saída do cliente'); },
+      clAddProspect: function () { aviso('incluir um cliente novo'); return false; },
+      clRemoveProspect: function () { aviso('mudar a lista de prospectos'); },
+      clRemoveInt: function () { aviso('tirar um cliente do programa'); },
+      clReinclude: function () { aviso('incluir um cliente de volta'); },
+      clBlankClient: function () { aviso('incluir um cliente novo'); return null; },
+      clFichaDirty: function () { return false; }
+    };
+    Object.keys(trocas).forEach(function (k) { if (typeof W[k] === 'function') W[k] = trocas[k]; });
+    if (typeof W.skOpen === 'function') { var sk = W.skOpen; W.skOpen = function (obj, editable, onChange) { return sk(obj, false, onChange); }; }
+  }
+
+  function aplicar(html, id, d) {
+    if (!DASHS[id] || !d) return html;
+    var A = { dash: id, ok: !!d.ok, valores: d.valores || {}, pode: !!(d.ok && d.pode), ultimo: d.ultimo || null };
+    var dados = JSON.stringify(A).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    var bloco;
+    if (id === 'painel') {
+      // o phasing.js do Painel lê window.AJUSTES e tem o próprio botão de salvar
+      bloco = '<script>window.AJUSTES=' + dados + ';window.AJUSTES.salvar=function(v){return parent.Ajustes.salvar("painel",v);};<\/script>';
+    } else {
+      bloco = '<script>window.AJ_HUB_URL=' + JSON.stringify(HUB_URL) + ';(' + dentroCria.toString() + ')(' + dados + ');' +
+        (id === 'integra' ? integraSoConsulta.toString() + "document.addEventListener('DOMContentLoaded',integraSoConsulta);" : '') + '<\/script>';
+      // % de budget salvo entra no lugar do publicado; o navegador não sobrepõe
+      html = html.replace(/const BASE_BUDGET=\{/, 'const BASE_BUDGET=window.AJUSTES_BUDGET||{');
+      html = html.replace('if(res[LS.budget]&&(res[LS.budget].pct||res[LS.budget].years))', 'if(!window.AJUSTES_BUDGET_TRAVA&&res[LS.budget]&&(res[LS.budget].pct||res[LS.budget].years))');
+    }
+    var i = html.search(/<head[^>]*>/i);
+    if (i < 0) return bloco + html;
+    var j = html.indexOf('>', i) + 1;
+    return html.slice(0, j) + bloco + html.slice(j);
+  }
+
+  function quando(ms) {
+    var d = new Date(ms), p = function (n) { return String(n).padStart(2, '0'); };
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' às ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  // Botão no topo do portal (só para quem pode editar) e o aviso de "última alteração salva".
+  function montarBotao(id, fr, d) {
+    var topo = document.getElementById('topo');
+    if (!topo || !DASHS[id] || !d) return;
+    var info = document.createElement('span');
+    info.id = 'ajInfo';
+    info.style.cssText = 'color:rgba(255,255,255,.8);font-size:12px;white-space:nowrap';
+    function mostrarInfo(u) { info.textContent = u && u.em ? 'Alteração salva em ' + quando(u.em) + (u.por ? ' por ' + u.por : '') : ''; info.title = 'Vale para todos que abrem este dash'; }
+    mostrarInfo(d.ultimo);
+    topo.appendChild(info);
+    if (!d.ok || !d.pode) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'ajSalvar'; b.textContent = 'Salvar alteração';
+    b.title = 'Grava no servidor o que você mudou neste dash. Passa a valer para todos que abrem o dash.';
+    b.style.cssText = 'font:700 13px Lato,system-ui,sans-serif;color:#153D88;background:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;white-space:nowrap';
+    topo.appendChild(b);
+    b.onclick = function () {
+      var w = fr.contentWindow, valores = null;
+      try { valores = id === 'painel' ? (w.phColetar && w.phColetar()) : (w.AJUSTES_COLETAR && w.AJUSTES_COLETAR()); } catch (e) {}
+      if (!valores || !Object.keys(valores).length) { alert('Não há alteração para salvar neste dash.'); return; }
+      var lista = Object.keys(valores).map(function (k) { return '• ' + (NOMES[k] || k); }).join('\n');
+      if (!confirm('Salvar e publicar para todos que abrem ' + (LeiteDashs.CATALOGO[id] || {}).nome + '?\n\n' + lista)) return;
+      b.disabled = true; b.textContent = 'Salvando…';
+      salvar(id, valores).then(function (r) {
+        b.textContent = '✓ Salvo'; mostrarInfo({ em: r.em, por: r.por });
+        try { if (id === 'painel' && w.phSalvou) w.phSalvou(valores); } catch (e) {}
+        setTimeout(function () { b.disabled = false; b.textContent = 'Salvar alteração'; }, 2500);
+      }).catch(function (e) {
+        b.disabled = false; b.textContent = 'Salvar alteração';
+        alert('Não foi possível salvar: ' + (e && e.message || e));
+      });
+    };
+  }
+
+  g.Ajustes = { DASHS: DASHS, buscar: buscar, salvar: salvar, aplicar: aplicar, montarBotao: montarBotao };
+})(window);
