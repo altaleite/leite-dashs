@@ -94,3 +94,9 @@ Faturamento (04/12/2026): medida «Doses / Faturamento (R$)» e quadro de preço
 - Ao escolher Leite ou Corte, o dash abre na aba «Inteligência de mercado»: achados de sêmen prontos (número, por que importa, o que fazer, como foi medido). A aba «Explorar market share» é o dash de antes.
 - Leite: 8 achados; Corte: 7. Só números do INDEX ASBIA e das vendas da Alta (mesmas bases do Market Share + Power BI para mês a mês, município e origem). Nada estimado.
 - Atualizar (scripts nos arquivos do projeto, `tools/`): `extrai.py <INDEX.xlsx> <dir>` (lê o INDEX), `muni.py` (casa municípios ASBIA × Power BI), `achados_asbia.py <dados_fat.json> <mensal.json> <muni_alta.json> <PowerBI> achados.json` e `patch_share_achados.py <html> achados.json <saida>` (troca só o bloco achData se já existir).
+
+## Market Share ASBIA: visão por município (04/12/2026)
+- No «Explorar market share», o botão «Visão: Estado | Município» troca para o share por município (busca, filtro de estado, raça e tipo de sêmen, jan–out/26 × jan–out/25, folga).
+- Só em doses: a ASBIA não publica faturamento nem preço por município (só por estado). Com Faturamento ou Preço médio, o botão Município fica desligado e o dash avisa.
+- Mercado = INDEX ASBIA (cache municipal mês a mês). Alta 2026 = a mesma base do mapa (TOTAL SEM PS - ALTA), pelo código IBGE; Alta 2025 = Power BI casado pelo nome (o Comparativo de 2025 é só por estado).
+- Script: `tools/montar_municipios_share.py <dados.json> <INDEX.xlsx> <Comparativo.xlsx> <PowerBI> municipios.json` e `tools/patch_share_municipio.py <html> municipios.json <saida>`. O cartão de municípios da aba Inteligência usa o mesmo municipios.json.
