@@ -1,8 +1,11 @@
 # Inteligência de Mercado Leite (dash `intel`)
 
-Aba do portal que aprende com a carteira do Departamento de Leite: aprendizados, pastas,
-Alta CRIA e Alta Integra contra pares, carteira com sinais e perguntas para o técnico,
-e método/qualidade. **Em homologação: só o perfil Gestor recebe a chave.**
+Aba do portal com o que a IA aprendeu com a carteira do Departamento de Leite, em forma de
+briefing por público: Visão geral (gerente geral), uma aba por pasta em ordem de faturamento
+com sêmen primeiro (Europeu, Tropical, Neonatos, Precisão, R&T), Programas (gerente de
+Programas e Projetos) e Como a IA chegou nisso. Cada achado traz número, por que importa,
+o que fazer, como foi medido e, quando cabe, a lista de fazendas. Os achados e textos são
+montados em `achados.py` (chamado pelo motor). **Em homologação: só o perfil Gestor recebe a chave.**
 
 ## Atualização mensal (depois do fechamento do Power BI)
 
