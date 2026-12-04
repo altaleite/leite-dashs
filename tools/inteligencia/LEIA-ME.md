@@ -1,0 +1,36 @@
+# Inteligência de Mercado Leite (dash `intel`)
+
+Aba do portal que aprende com a carteira do Departamento de Leite: aprendizados, pastas,
+Alta CRIA e Alta Integra contra pares, carteira com sinais e perguntas para o técnico,
+e método/qualidade. **Em homologação: só o perfil Gestor recebe a chave.**
+
+## Atualização mensal (depois do fechamento do Power BI)
+
+```
+python3 tools/inteligencia/motor.py <PowerBI.xlsx> <Painel.html> <CRIA.html> <Integra.html> <AAAA-MM-DD fechamento> <pasta_trabalho>
+python3 tools/inteligencia/montar_html.py <pasta_trabalho>/intel_dados.json <leite_alta_novas_versoes>/Leite_Alta_Inteligencia_AAAAMMDD.html
+python3 tools/gerar.py <leite_alta_novas_versoes> . <chaves.json>
+```
+
+- `Painel.html` = o HTML-fonte do Painel Executivo mais recente. O motor **copia o classificador
+  do Painel** (`extrair_classificador.py`) e roda em node (`classificar.js`): nenhuma regra de produto
+  é reescrita aqui. Se o realizado do Departamento não bater com o do Painel, o motor para.
+- `CRIA.html` e `Integra.html` = HTMLs-fonte dos dashs (listas BASE_CLIENTS e BASE_SAIDAS).
+- Precisa de python3 (pandas, openpyxl, scikit-learn) e node.
+- Nenhum dado vai para o repositório: só o `.bin` criptografado em `data/intel/`.
+
+## O que o motor calcula
+
+| Bloco | Regra |
+|---|---|
+| Escopo oficial | Classificador do Painel (grupos do Departamento, regra GENEX). Confere com `actual` do Painel. |
+| Base de comportamento | Contas "Cliente final" e "Cooperativa". Revenda/consultoria, Público/ensino, Exportação, Intercompany/Genex e Direct Sales ficam fora (tipo pelo nome). |
+| Perfil | Pasta com 60%+ do R$ de 12 meses (senão Diversificado) × Fiel / Recorrente / Pontual. |
+| Sinais | Recompra atrasada, Recompra prevista, Parou de comprar, Queda de frequência, Sem segunda compra, Pergunta para o técnico (lacuna com associação e sequência de 90 dias a favor), Candidato a programa. |
+| Chance de compra em 90 dias | Regressão logística, validação temporal (treino em fechamento − 6 meses, teste em fechamento − 3 meses). Faixas Alta ≥ 40%, Média 20–40%, Baixa < 20%. |
+| Programas | Cadastros casados por nome; pares com o mesmo perfil (penetração) ou a mesma faixa de compra de 2025 (recompra). |
+| Previsão | Teste por trimestre com origem respeitada (WAPE, viés). Sem previsão mensal na tela. |
+
+## Próximos passos (plano)
+- Versões por distrital/regional/técnico (só a própria carteira), depois da homologação.
+- Registro de ações e resultados no Hub (Etapa 3), sem cadastro paralelo.

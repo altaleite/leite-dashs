@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inteligência de Mercado · Leite</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--alta:#153D88;--escuro:#0d1e3d;--tinta:#14213d;--txt:#24324a;--sub:#5d6b82;--linha:#e3e8f0;--fundo:#f4f6fa;--card:#fff;--azul2:#1F5FAE;
+ --eu:#1F5FAE;--neo:#E07B24;--tr:#2E8B57;--rt:#B0458C;--pr:#C9A227;
+ --ok:#1E7D5A;--aviso:#B45309;--risco:#B42318;--info:#1F5FAE}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fundo);color:var(--txt);font:400 14px/1.45 Lato,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:900;color:var(--tinta);margin:0}
+.hdr{background:linear-gradient(112deg,var(--escuro),var(--alta) 70%,#1d4fa8);color:#fff;padding:14px 20px 0;border-bottom:4px solid #6fd8ff}
+.hdr .t{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hdr h1{color:#fff;font-size:20px}
+.hdr .sub{color:rgba(255,255,255,.78);font-size:12.5px;margin-top:3px}
+.selo{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}
+.selo.h{background:#fff3cd;color:#7a4b00;border-color:#f3d27a}
+.tabs{display:flex;gap:2px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.tabs button{all:unset;cursor:pointer;padding:10px 16px;font-weight:700;font-size:13.5px;color:rgba(255,255,255,.75);border-radius:10px 10px 0 0;white-space:nowrap}
+.tabs button.on{background:var(--fundo);color:var(--alta)}
+.tabs button:focus-visible{outline:2px solid #6fd8ff}
+.filtros{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--linha);padding:10px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.filtros label{display:flex;flex-direction:column;font-size:11px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.03em;gap:3px}
+.filtros select,.filtros input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #cdd5e1;border-radius:8px;background:#fff;color:var(--txt);min-width:130px;max-width:220px}
+.filtros .lim{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--alta);padding:7px 4px}
+.filtros .resumo{margin-left:auto;font-size:12px;color:var(--sub);align-self:center}
+main{padding:18px 20px 40px;max-width:1320px;margin:0 auto}
+.page{display:none}.page.on{display:block}
+.sec{margin:22px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec h2{font-size:17px}.sec .h{font-size:12.5px;color:var(--sub)}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g6{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}
+.ftog{display:none}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--sub);font-weight:700}
+.kpi .v{font-size:26px;font-weight:900;color:var(--tinta);margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12.5px;color:var(--sub);margin-top:2px}
+.up{color:var(--ok);font-weight:700}.down{color:var(--risco);font-weight:700}
+.apr{border-left:4px solid var(--alta);display:flex;flex-direction:column;gap:6px}
+.apr .tag{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--alta)}
+.apr h3{font-size:15px;line-height:1.3}
+.apr .ev{font-size:12.5px;color:var(--sub)}
+.apr .ac{font-size:13px;background:#f2f6fc;border-radius:8px;padding:8px 10px}
+.apr .ac b{color:var(--alta)}
+.apr a{color:var(--alta);font-weight:700;font-size:12.5px;cursor:pointer;text-decoration:none}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--linha);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:#f6f8fb;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--sub);padding:9px 10px;border-bottom:1px solid var(--linha);white-space:nowrap;position:sticky;top:0}
+th.s{cursor:pointer}th.s:hover{color:var(--alta)}
+td{padding:8px 10px;border-bottom:1px solid #eef1f6;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr.cl{cursor:pointer}tbody tr.cl:hover{background:#f4f8ff}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:20px;border:1px solid var(--linha);background:#fff;white-space:nowrap;margin:1px 2px 1px 0}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.chip.risco{border-color:#f3c2bd;background:#fdf0ef;color:var(--risco)}
+.chip.lacuna{border-color:#c9daf3;background:#f1f6fd;color:#1d4f96}
+.chip.novo{border-color:#f3d9a8;background:#fff8ea;color:#8a5300}
+.chip.previsto{border-color:#cfe6da;background:#f0f8f3;color:var(--ok)}
+.chip.candidato{border-color:#ddd0ee;background:#f6f1fc;color:#6b3fa0}
+.pri{font-weight:900;font-size:12px;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.pri.p1{background:#fdecea;color:var(--risco)}.pri.p2{background:#fff4e0;color:var(--aviso)}.pri.p3{background:#eef3fb;color:var(--alta)}.pri.p4{background:#f3f4f6;color:var(--sub)}
+.fx{font-size:12px;font-weight:700}.fx.alta{color:var(--ok)}.fx.media{color:var(--aviso)}.fx.baixa{color:var(--risco)}
+.barra{height:8px;border-radius:4px;background:#e9eef5;position:relative;min-width:70px}
+.barra i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--azul2)}
+.pastas{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pastas button{all:unset;cursor:pointer;padding:8px 14px;border-radius:10px;border:1px solid var(--linha);background:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;gap:7px}
+.pastas button.on{border-color:var(--alta);box-shadow:inset 0 0 0 1px var(--alta);color:var(--alta)}
+.pastas i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.nota{font-size:12.5px;color:var(--sub);background:#fff;border:1px dashed #cdd5e1;border-radius:10px;padding:10px 12px;margin-top:10px}
+.nota b{color:var(--tinta)}
+.sinais-f{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.sinais-f button{all:unset;cursor:pointer;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:20px;border:1px solid var(--linha);background:#fff}
+.sinais-f button.on{background:var(--alta);color:#fff;border-color:var(--alta)}
+.acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;font-weight:700;font-size:12.5px;padding:7px 12px;border-radius:8px;border:1px solid var(--alta);color:var(--alta);background:#fff}
+.btn:hover{background:#f1f5fc}
+.mais{text-align:center;padding:10px}
+/* ficha */
+#ficha{position:fixed;inset:0;z-index:20;display:none}
+#ficha.on{display:block}
+#ficha .bg{position:absolute;inset:0;background:rgba(13,30,61,.45)}
+#ficha .pn{position:absolute;right:0;top:0;bottom:0;width:min(720px,100%);background:var(--fundo);overflow-y:auto;box-shadow:-8px 0 30px rgba(0,0,0,.2)}
+#ficha .ph{background:linear-gradient(112deg,var(--escuro),var(--alta));color:#fff;padding:16px 18px;position:sticky;top:0;z-index:2}
+#ficha .ph h2{color:#fff;font-size:18px;padding-right:40px}
+#ficha .ph .x{all:unset;position:absolute;right:10px;top:8px;cursor:pointer;font-size:26px;line-height:1;color:#fff;padding:6px 10px;border-radius:8px}#ficha .ph .x:hover{background:rgba(255,255,255,.15)}
+#ficha .ph .m{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:4px}
+#ficha .bd{padding:14px 18px 30px}
+.sig{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.sig .q{margin-top:6px;font-size:13px;color:var(--alta);font-weight:700}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:6px 0}
+.leg span{display:inline-flex;align-items:center;gap:5px}.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tip{position:fixed;pointer-events:none;background:var(--tinta);color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;z-index:30;display:none;max-width:260px}
+.small{font-size:12px;color:var(--sub)}
+.vazio{padding:20px;text-align:center;color:var(--sub)}
+@media (max-width:640px){
+ .ftog{display:inline-flex;all:unset;cursor:pointer;font-weight:700;font-size:13px;color:var(--alta);padding:4px 0}
+ .filtros:not(.aberto) label,.filtros:not(.aberto) .lim{display:none}
+ .mc table,.mc tbody,.mc tr,.mc td{display:block;width:100%}.mc thead{display:none}
+ .mc tr{padding:10px 12px;border-bottom:1px solid var(--linha)}.mc td{border:0;padding:2px 0;text-align:left !important}
+ .mc td[data-l]::before{content:attr(data-l) ': ';font-size:11px;color:var(--sub);font-weight:700}
+ .hdr{padding:12px 14px 0}.filtros{padding:8px 14px;position:static}main{padding:14px 14px 30px}
+ .filtros select,.filtros input{min-width:0;max-width:none;width:100%}.filtros label{flex:1 1 45%}
+ .filtros .resumo{margin-left:0;width:100%}
+ .kpi .v{font-size:22px}.g2{grid-template-columns:1fr}
+}
+</style></head>
+<body>
+<div class="hdr">
+ <div class="t"><h1>Inteligência de Mercado · Leite</h1><span class="selo h">Em homologação</span></div>
+ <div class="sub" id="subt"></div>
+ <nav class="tabs" id="tabs" role="tablist">
+  <button data-p="apr" class="on" role="tab">Aprendizados</button>
+  <button data-p="pas" role="tab">Pastas</button>
+  <button data-p="prg" role="tab">Alta CRIA e Alta Integra</button>
+  <button data-p="car" role="tab">Carteira e cliente</button>
+  <button data-p="met" role="tab">Método e qualidade</button>
+ </nav>
+</div>
+<div class="filtros" id="filtros"><button class="ftog" id="ftog">Filtros ▾</button>
+ <label>Programa<select id="fPg"><option value="">Todos</option><option value="C">Alta CRIA</option><option value="I">Alta Integra</option><option value="CI">CRIA ou Integra</option><option value="-">Fora dos programas</option></select></label>
+ <label>Tipo de conta<select id="fTi"></select></label>
+ <label>Distrital<select id="fDi"></select></label>
+ <label>Regional<select id="fRe"></select></label>
+ <label>Técnico<select id="fTe"></select></label>
+ <label>Cliente<input id="fBu" type="search" placeholder="nome ou município"></label>
+ <button class="lim" id="fLimpar">Limpar filtros</button>
+ <div class="resumo" id="fResumo"></div>
+</div>
+<main>
+ <section class="page on" id="p-apr"></section>
+ <section class="page" id="p-pas"></section>
+ <section class="page" id="p-prg"></section>
+ <section class="page" id="p-car"></section>
+ <section class="page" id="p-met"></section>
+</main>
+<div id="ficha"><div class="bg"></div><div class="pn" role="dialog" aria-modal="true"><div class="ph"><button class="x" aria-label="Fechar">×</button><h2 id="fiN"></h2><div class="m" id="fiM"></div></div><div class="bd" id="fiB"></div></div></div>
+<div class="tip" id="tip"></div>
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('dados').textContent);
+const P=D.pastas, PN=D.pasta_nome, L=D.linhas, LN=D.linha_nome, LP=D.linha_pasta;
+const COR={eu:'var(--eu)',tr:'var(--tr)',neo:'var(--neo)',rt:'var(--rt)',pr:'var(--pr)',div:'#6b7a90'};
+const NIVEL={fiel:'Fiel',recorrente:'Recorrente',pontual:'Pontual'};
+const PFN=Object.assign({div:'Diversificado'},PN);
+const FIM=new Date(D.meta.fechamento+'T12:00:00');
+const $=s=>document.querySelector(s);
+const fmt=(v,d=0)=>(v==null||isNaN(v))?'–':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const R=v=>'R$ '+fmt(v);
+const Rm=v=>'R$ '+fmt(v/1e6,2)+' mi';
+const pct=(v,d=1)=>(v==null||isNaN(v))?'–':fmt(v*100,d)+'%';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dmy=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'–';
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const mesN=s=>MES[+s.slice(5,7)-1]+'/'+s.slice(2,4);
+const SIG={atraso:['risco','Recompra atrasada'],parado:['risco','Parou de comprar'],queda:['risco','Queda de frequência'],lacuna:['lacuna','Pergunta para o técnico'],novo:['novo','Sem segunda compra'],previsto:['previsto','Recompra prevista'],candidato:['candidato','Candidato a programa']};
+const PRI={1:'Alta',2:'Média',3:'Baixa',4:'Sem sinal'};
+
+document.getElementById('subt').textContent=`Power BI até ${dmy(D.meta.fechamento)} · 12 meses móveis ${dmy(D.meta.janela12[0])} a ${dmy(D.meta.janela12[1])} · ${fmt(D.meta.contas_ativas12)} contas de fazenda ativas · motor ${D.meta.versao_motor}`;
+
+/* ---------- filtros ---------- */
+const C=D.contas;
+const TIPOS=[...new Set(C.map(c=>c.ti))].sort();
+function opts(sel,vals,todos){sel.innerHTML='<option value="">'+todos+'</option>'+vals.map(v=>`<option>${esc(v)}</option>`).join('');}
+opts($('#fTi'),TIPOS,'Todos (fazendas)');
+opts($('#fDi'),[...new Set(C.map(c=>c.di).filter(Boolean))].sort(),'Todos');
+opts($('#fRe'),[...new Set(C.map(c=>c.re).filter(Boolean))].sort(),'Todas');
+opts($('#fTe'),[...new Set(C.flatMap(c=>c.te))].sort(),'Todos');
+const F={pg:'',ti:'',di:'',re:'',te:'',bu:''};
+function passa(c){
+ if(F.pg==='C'&&!c.pg.includes('C'))return false;
+ if(F.pg==='I'&&!c.pg.includes('I'))return false;
+ if(F.pg==='CI'&&!c.pg)return false;
+ if(F.pg==='-'&&c.pg)return false;
+ if(F.ti&&c.ti!==F.ti)return false;
+ if(F.di&&c.di!==F.di)return false;
+ if(F.re&&c.re!==F.re)return false;
+ if(F.te&&!c.te.includes(F.te))return false;
+ if(F.bu){const q=F.bu.toUpperCase();if(!c.n.includes(q)&&!(c.mu||'').includes(q))return false;}
+ return true;
+}
+let FC=C;
+function filtrou(){return F.pg||F.ti||F.di||F.re||F.te||F.bu;}
+function aplicar(){
+ FC=C.filter(passa);
+ $('#fResumo').textContent=filtrou()?`${fmt(FC.length)} de ${fmt(C.length)} contas no filtro`:`${fmt(C.length)} contas (jan/25 a ${mesN(D.meta.fechamento)})`;
+ render();
+}
+[['#fPg','pg'],['#fTi','ti'],['#fDi','di'],['#fRe','re'],['#fTe','te']].forEach(([s,k])=>$(s).onchange=e=>{F[k]=e.target.value;aplicar();});
+let tBu;$('#fBu').oninput=e=>{clearTimeout(tBu);tBu=setTimeout(()=>{F.bu=e.target.value.trim();aplicar();},200);};
+$('#fLimpar').onclick=()=>{Object.keys(F).forEach(k=>F[k]='');['#fPg','#fTi','#fDi','#fRe','#fTe'].forEach(s=>$(s).value='');$('#fBu').value='';aplicar();};
+
+/* ---------- abas ---------- */
+let aba='apr';
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>irPara(b.dataset.p));
+function irPara(p){aba=p;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));render();window.scrollTo(0,0);}
+function render(){({apr:rApr,pas:rPas,prg:rPrg,car:rCar,met:rMet})[aba]();}
+
+/* ---------- tooltip ---------- */
+const tip=$('#tip');
+document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return;}tip.innerHTML=t.dataset.tip;tip.style.display='block';const x=Math.min(e.clientX+14,innerWidth-270);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px';});
+
+/* ---------- utilidades de grupo ---------- */
+function stats(cs){
+ const at=cs.filter(c=>c.v12>0), v=at.reduce((s,c)=>s+c.v12,0);
+ const c25=cs.filter(c=>c.a25>0), volt=c25.filter(c=>c.a26>0);
+ return {n:cs.length,at:at.length,v12:v,rec:c25.length?volt.length/c25.length:null,c25:c25.length,volt:volt.length,perd25:c25.filter(c=>c.a26<=0).reduce((s,c)=>s+c.a25,0)};
+}
+const temSig=(c,ts)=>c.si.some(s=>ts.includes(s.t));
+
+/* ---------- APRENDIZADOS ---------- */
+function rApr(){
+ const o=D.oficial, cs=FC, s=stats(cs);
+ const g=o.total2026/o.total2025-1;
+ let h=`<div class="sec"><h2>Departamento de Leite</h2><span class="h">Realizado oficial do Painel, todas as contas, jan–${MES[FIM.getMonth()]} de cada ano</span></div>
+ <div class="grid g6">
+  <div class="card kpi"><div class="l">Realizado jan–${MES[FIM.getMonth()]}/26</div><div class="v">${Rm(o.total2026)}</div><div class="d"><span class="${g>=0?'up':'down'}">${g>=0?'+':''}${pct(g)}</span> sobre ${Rm(o.total2025)} em 2025</div></div>
+  ${P.map(p=>{const a=o['2026'][p],b=o['2025'][p],gg=b?a/b-1:null;return `<div class="card kpi"><div class="l"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${COR[p]};margin-right:5px"></i>${PN[p]}</div><div class="v">${Rm(a)}</div><div class="d"><span class="${gg>=0?'up':'down'}">${gg>=0?'+':''}${pct(gg)}</span> sobre ${Rm(b)}</div></div>`;}).join('')}
+ </div>
+ <div class="nota">Confere com o Painel: <b>R$ ${fmt(o.painel2026,2)}</b> em 2026 (classificador do Painel, mesma regra GENEX). Búfalos e Alta ID avulso (${R(o.outros2026)}) entram no total e ficam fora das pastas.</div>`;
+ // aprendizados (respeitam o filtro)
+ const cards=[];
+ // 1 retenção
+ if(s.c25>=30){cards.push({tag:'Retenção',t:`${pct(1-s.rec,0)} das contas que compraram em jan–${MES[FIM.getMonth()]}/25 não compraram em 2026`,
+  ev:`${fmt(s.c25-s.volt)} de ${fmt(s.c25)} contas. Elas tinham comprado ${Rm(s.perd25)} em 2025. Base: fazendas (cliente final e cooperativa)${filtrou()?', no filtro':''}.`,
+  ac:`Priorizar as que compravam com frequência: estão na Carteira com o sinal <b>Parou de comprar</b>.`,go:['car','parado']});}
+ // 2 novos
+ const nov=cs.filter(c=>c.pr1&&c.pr1>='2026-01-01'), nov90=nov.filter(c=>(FIM-new Date(c.pr1+'T12:00:00'))/864e5>=90), sem2=nov90.filter(c=>temSig(c,['novo']));
+ if(nov90.length>=30)cards.push({tag:'Clientes novos',t:`${pct(sem2.length/nov90.length,0)} dos clientes novos de 2026 não voltaram a comprar`,
+  ev:`${fmt(sem2.length)} de ${fmt(nov90.length)} contas com a primeira compra em 2026 e pelo menos 90 dias para observar. No total, ${fmt(nov.length)} contas novas em 2026.`,
+  ac:`A segunda compra é a ação mais barata: lista com o sinal <b>Sem segunda compra</b>.`,go:['car','novo']});
+ // 3 concentração
+ const at=cs.filter(c=>c.v12>0).sort((a,b)=>b.v12-a.v12);
+ if(at.length>=50){const k=Math.ceil(at.length*.1),top=at.slice(0,k).reduce((a,c)=>a+c.v12,0);
+  const topRisco=at.slice(0,k).filter(c=>temSig(c,['atraso','parado','queda']));
+  cards.push({tag:'Concentração',t:`10% das contas fazem ${pct(top/s.v12,0)} do faturamento de 12 meses`,
+  ev:`${fmt(k)} de ${fmt(at.length)} contas ativas somam ${Rm(top)} de ${Rm(s.v12)}. Entre elas, ${fmt(topRisco.length)} têm sinal de risco.`,
+  ac:`Olhar primeiro as maiores contas com risco: <b>prioridade Alta</b> na Carteira.`,go:['car','p1']});}
+ // 4 associação com sequência
+ D.pares.filter(p=>p.vira_sinal&&!p.baixa_evidencia&&p.tipo==='complemento').slice(0,2).forEach(p=>{
+  const rA=p.seq_adqA/p.seq_nA, r0=p.seq_adq0/p.seq_n0, lac=cs.filter(c=>c.si.some(x=>x.k===p.a+'>'+p.b)).length;
+  cards.push({tag:'Associação de produtos',t:`Quem compra ${p.an} tem ${fmt(p.lift,1)} vezes mais chance de comprar ${p.bn}`,
+   ev:`${pct(p.conf,0)} dos ${fmt(p.nA)} compradores de ${p.an} também compraram ${p.bn} em 12 meses (${pct(p.base,1)} na base). Em 90 dias, ${pct(rA,1)} dos que ainda não compravam passaram a comprar, contra ${pct(r0,1)} na base.`,
+   ac:`${fmt(lac)} contas${filtrou()?' no filtro':''} com essa lacuna. Pergunta para o técnico: <b>${esc(p.pergunta.split('. ')[1]||p.pergunta)}</b>`,go:['car','lacuna']});
+ });
+ // 5 sexado
+ const rr=D.racas.filter(r=>r.doses>1000).sort((a,b)=>b.doses-a.doses);
+ const eu=rr.filter(r=>r.pasta==='eu'),tr=rr.filter(r=>r.pasta==='tr');
+ const ps=a=>a.reduce((s,r)=>s+r.pct_sexado*r.doses,0)/a.reduce((s,r)=>s+r.doses,0);
+ if(eu.length&&tr.length)cards.push({tag:'Sexado',t:`Sexado é ${pct(ps(eu),0)} das doses no Europeu e ${pct(ps(tr),0)} no Tropical`,
+  ev:`Doses dos últimos 12 meses nas fazendas. Maior adoção: ${eu.concat(tr).sort((a,b)=>b.pct_sexado-a.pct_sexado).slice(0,2).map(r=>r.nome+' '+pct(r.pct_sexado,0)).join(', ')}. Menor: ${eu.concat(tr).sort((a,b)=>a.pct_sexado-b.pct_sexado).slice(0,2).map(r=>r.nome+' '+pct(r.pct_sexado,0)).join(', ')}.`,
+  ac:`Quem compra só convencional com frequência aparece com a pergunta <b>"Já avaliou sexado nas novilhas?"</b>.`,go:['pas']});
+ // 6 programas
+ const pc=D.programas.cria,pi=D.programas.integra,pcp=D.programas.cria_pares,pip=D.programas.integra_pares;
+ if(pc&&pcp.recompra)cards.push({tag:'Programas',t:`Recompra: CRIA ${pct(pc.recompra,0)} e Integra ${pct(pi.recompra,0)}, contra ${pct(pcp.recompra,0)} e ${pct(pip.recompra,0)} de contas do mesmo porte fora dos programas`,
+  ev:`Contas que compraram em jan–${MES[FIM.getMonth()]}/25 e voltaram em 2026. Pares com a mesma faixa de compra de 2025. Comparação observacional: não prova efeito do programa.`,
+  ac:`Ver o comparativo completo e os ${fmt(D.candidatos)} candidatos parecidos na aba <b>Alta CRIA e Alta Integra</b>.`,go:['prg']});
+ // 7 atraso
+ const atr=cs.filter(c=>temSig(c,['atraso'])), vAtr=atr.reduce((a,c)=>a+c.v12,0);
+ if(atr.length)cards.push({tag:'Reposição',t:`${fmt(atr.length)} contas passaram bem do próprio intervalo de compra`,
+  ev:`Contas com 3 ou mais compras de uma linha e mais que o dobro do intervalo habitual sem comprar (e menos de 1 ano). Somaram ${Rm(vAtr)} em 12 meses.`,
+  ac:`Cada ficha mostra o intervalo e a linha: <b>Recompra atrasada</b>.`,go:['car','atraso']});
+ h+=`<div class="sec"><h2>O que os dados mostram</h2><span class="h">${filtrou()?'No filtro escolhido':'Fazendas do departamento'} · cada achado traz evidência, denominador e a pergunta para o técnico</span></div>
+ <div class="grid g2">${cards.map((c,i)=>`<div class="card apr"><div class="tag">${c.tag}</div><h3>${c.t}</h3><div class="ev">${c.ev}</div><div class="ac">${c.ac}</div>${c.go?`<a data-go="${c.go.join('|')}">Ver as contas →</a>`:''}</div>`).join('')||'<div class="vazio">Poucos dados no filtro para tirar conclusões.</div>'}</div>`;
+ // perfis
+ const pf={};cs.forEach(c=>{if(!c.pf)return;const k=c.pf+'|'+c.nv;(pf[k]=pf[k]||{n:0,v:0}).n++;pf[k].v+=c.v12;});
+ const lp=Object.entries(pf).sort((a,b)=>b[1].v-a[1].v), tv=lp.reduce((s,x)=>s+x[1].v,0), tn=lp.reduce((s,x)=>s+x[1].n,0);
+ h+=`<div class="sec"><h2>Perfis de compra</h2><span class="h">Regra: pasta com 60% ou mais do R$ de 12 meses (senão Diversificado) × relacionamento (Fiel: 6+ meses com compra e 2+ linhas, ou 9+ meses · Recorrente: 3+ meses · Pontual: 1–2 meses)</span></div>
+ <div class="tbl-wrap"><table><thead><tr><th>Perfil</th><th class="r">Contas</th><th class="r">% contas</th><th class="r">R$ 12 meses</th><th class="r">% do R$</th><th style="min-width:120px">Peso no R$</th><th class="r">R$ médio</th></tr></thead><tbody>
+ ${lp.map(([k,x])=>{const[p,n]=k.split('|');return `<tr class="cl" data-go="car|perfil|${k}"><td><span class="chip"><i style="background:${COR[p]}"></i>${PFN[p]}</span> ${NIVEL[n]}</td><td class="r">${fmt(x.n)}</td><td class="r">${pct(x.n/tn)}</td><td class="r">${R(x.v)}</td><td class="r">${pct(x.v/tv)}</td><td><div class="barra"><i style="width:${(x.v/lp[0][1].v*100).toFixed(1)}%"></i></div></td><td class="r">${R(x.v/x.n)}</td></tr>`;}).join('')}
+ </tbody></table></div>`;
+ // série mensal
+ h+=`<div class="sec"><h2>Faturamento mês a mês por pasta</h2><span class="h">Realizado oficial, todas as contas · passe o mouse nas barras</span></div><div class="grid g5">${P.map(p=>miniSerie(p)).join('')}</div>`;
+ $('#p-apr').innerHTML=h;
+}
+function miniSerie(p){
+ const v=D.serie.pastas[p], ms=D.serie.meses, mx=Math.max(...v,1), W=230, H=90, bw=W/v.length;
+ const bars=v.map((x,i)=>{const h=Math.max(0,x)/mx*(H-14);return `<rect x="${(i*bw+1).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${COR[p]}" data-tip="${PN[p]} · ${mesN(ms[i])}<br><b>${R(x)}</b>"></rect>`;}).join('');
+ const tot26=v.filter((_,i)=>ms[i]>='2026').reduce((a,b)=>a+b,0);
+ return `<div class="card"><div class="small" style="font-weight:700;color:var(--tinta)">${PN[p]}</div><svg viewBox="0 0 ${W} ${H+16}" width="100%" role="img" aria-label="${PN[p]} mês a mês">${bars}<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="#cdd5e1"/><text x="0" y="${H+13}" font-size="10" fill="#5d6b82">${mesN(ms[0])}</text><text x="${W}" y="${H+13}" font-size="10" fill="#5d6b82" text-anchor="end">${mesN(ms[ms.length-1])}</text></svg><div class="small">Maior mês: ${R(mx)}</div></div>`;
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;const[pg,sg,...rest]=a.dataset.go.split('|');
+ if(pg==='car'){carSinal=sg&&sg!=='perfil'?sg:'';carPerfil=sg==='perfil'?rest.join('|'):'';}
+ irPara(pg);});
+
+/* ---------- PASTAS ---------- */
+let pasta='eu';
+function rPas(){
+ const o=D.oficial, cs=FC.filter(c=>c.v12>0);
+ const comp=cs.filter(c=>(c.vp[pasta]||0)>0), v=comp.reduce((s,c)=>s+(c.vp[pasta]||0),0);
+ const ls=L.filter(l=>LP[l]===pasta);
+ let h=`<div class="pastas">${P.map(p=>`<button data-pa="${p}" class="${p===pasta?'on':''}"><i style="background:${COR[p]}"></i>${PN[p]}</button>`).join('')}</div>`;
+ const a=o['2026'][pasta],b=o['2025'][pasta],g=b?a/b-1:null;
+ const fieis=comp.filter(c=>c.pf===pasta&&c.nv==='fiel').length;
+ h+=`<div class="grid g4">
+  <div class="card kpi"><div class="l">Realizado oficial jan–${MES[FIM.getMonth()]}/26</div><div class="v">${Rm(a)}</div><div class="d"><span class="${g>=0?'up':'down'}">${g>=0?'+':''}${pct(g)}</span> sobre 2025 · todas as contas</div></div>
+  <div class="card kpi"><div class="l">Fazendas que compraram (12 meses)</div><div class="v">${fmt(comp.length)}</div><div class="d">${R(v)} no período${filtrou()?' · no filtro':''}</div></div>
+  <div class="card kpi"><div class="l">R$ médio por fazenda</div><div class="v">${R(comp.length?v/comp.length:0)}</div><div class="d">mediana ${R(med(comp.map(c=>c.vp[pasta]||0)))}</div></div>
+  <div class="card kpi"><div class="l">Com sinal de risco</div><div class="v">${fmt(comp.filter(c=>temSig(c,['atraso','parado','queda'])).length)}</div><div class="d">compram ${PN[pasta]} e têm recompra atrasada, parada ou queda</div></div>
+ </div>`;
+ // linhas
+ h+=`<div class="sec"><h2>Linhas da pasta</h2><span class="h">Penetração = % das fazendas ativas em 12 meses que compraram a linha${filtrou()?' (no filtro)':''}</span></div>
+ <div class="tbl-wrap"><table><thead><tr><th>Linha</th><th class="r">Fazendas</th><th class="r">Penetração</th><th style="min-width:110px"></th><th class="r">Recompra atrasada</th><th class="r">Recompra prevista agora</th></tr></thead><tbody>
+ ${ls.map(l=>{const n=cs.filter(c=>c.l12.includes(l)).length;return `<tr><td>${LN[l]}</td><td class="r">${fmt(n)}</td><td class="r">${pct(n/cs.length)}</td><td><div class="barra"><i style="width:${Math.min(100,n/cs.length*100*4).toFixed(1)}%"></i></div></td><td class="r">${fmt(cs.filter(c=>c.si.some(s=>s.t==='atraso'&&s.l===l)).length)}</td><td class="r">${fmt(cs.filter(c=>c.si.some(s=>s.t==='previsto'&&s.l===l)).length)}</td></tr>`;}).join('')}
+ </tbody></table></div><div class="small" style="margin-top:4px">A barra está em escala ×4 para mostrar as linhas pequenas.</div>`;
+ // raças
+ if(pasta==='eu'||pasta==='tr'){
+  const rr=D.racas.filter(r=>r.pasta===pasta).sort((a,b)=>b.doses-a.doses), td=rr.reduce((s,r)=>s+r.doses,0);
+  h+=`<div class="sec"><h2>Raças</h2><span class="h">Fazendas, 12 meses móveis · sem filtro (visão do departamento)</span></div>
+  <div class="tbl-wrap"><table><thead><tr><th>Raça</th><th class="r">Doses</th><th class="r">% doses</th><th class="r">R$</th><th class="r">R$/dose</th><th class="r">Fazendas</th><th class="r">% sexado (doses)</th></tr></thead><tbody>
+  ${rr.map(r=>`<tr><td>${r.nome}</td><td class="r">${fmt(r.doses)}</td><td class="r">${pct(r.doses/td)}</td><td class="r">${R(r.valor)}</td><td class="r">${fmt(r.valor/r.doses,2)}</td><td class="r">${fmt(r.contas)}</td><td class="r">${pct(r.pct_sexado)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+ }
+ // associações que chegam nesta pasta
+ const pa=D.pares.filter(p=>LP[p.b]===pasta||(p.b==='col'&&pasta==='neo')||LP[p.a]===pasta||(p.a==='col'&&pasta==='neo'));
+ if(pa.length)h+=`<div class="sec"><h2>Associações e lacunas</h2><span class="h">Quem compra A também compra B? · 12 meses e sequência de 90 dias</span></div>${tabPares(pa)}`;
+ // maiores fazendas
+ const top=comp.slice().sort((a,b)=>(b.vp[pasta]||0)-(a.vp[pasta]||0)).slice(0,25);
+ h+=`<div class="sec"><h2>Maiores fazendas em ${PN[pasta]}</h2><span class="h">Clique para abrir a ficha</span></div>${tabContas(top,{pasta})}`;
+ $('#p-pas').innerHTML=h;
+ document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{pasta=b.dataset.pa;rPas();});
+}
+function med(a){if(!a.length)return 0;a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2;}
+function tabPares(pa){
+ return `<div class="tbl-wrap"><table><thead><tr><th>Compra A</th><th>Ainda não compra B</th><th>Tipo</th><th class="r">Compram A</th><th class="r">A e B</th><th class="r">% de A com B</th><th class="r">% base com B</th><th class="r">Vezes mais</th><th class="r">Passou a comprar B em 90 dias</th><th class="r">Lacunas hoje</th><th>Evidência</th></tr></thead><tbody>
+ ${pa.map(p=>`<tr><td>${p.an}</td><td>${p.bn}</td><td>${p.tipo}</td><td class="r">${fmt(p.nA)}</td><td class="r">${fmt(p.nAB)}</td><td class="r">${pct(p.conf)}</td><td class="r">${pct(p.base)}</td><td class="r">${fmt(p.lift,1)}</td><td class="r" data-tip="Entre quem comprava A e não comprava B nos 12 meses até ${dmy(seqCorte())}: ${fmt(p.seq_adqA)} de ${fmt(p.seq_nA)}. Na base: ${fmt(p.seq_adq0)} de ${fmt(p.seq_n0)}.">${pct(p.seq_adqA/p.seq_nA)} <span class="small">x ${pct(p.seq_adq0/p.seq_n0)}</span></td><td class="r">${fmt(p.lacunas)}</td><td>${p.baixa_evidencia?'<span class="chip novo">Baixa</span>':'<span class="chip previsto">Suficiente</span>'}${p.vira_sinal?'':' <span class="chip">Não vira sinal</span>'}</td></tr>`).join('')}
+ </tbody></table></div>`;
+}
+function seqCorte(){const d=new Date(FIM);d.setDate(d.getDate()-91);return d.toISOString().slice(0,10);}
+
+/* ---------- PROGRAMAS ---------- */
+function rPrg(){
+ const S=D.programas, V=D.vinculo;
+ const cols=[['dept','Departamento'],['cria','Alta CRIA'],['cria_pares','Pares do CRIA'],['integra','Alta Integra'],['integra_pares','Pares do Integra']];
+ const v=(k,f)=>S[k]&&S[k][f]!=null?S[k][f]:null;
+ let h=`<div class="sec"><h2>Programas x departamento x pares</h2><span class="h">Pares = fazendas fora dos programas com o mesmo perfil (penetração) ou a mesma faixa de compra de 2025 (recompra), com o peso de cada perfil no programa</span></div>
+ <div class="tbl-wrap"><table><thead><tr><th></th>${cols.map(c=>`<th class="r">${c[1]}</th>`).join('')}</tr></thead><tbody>
+ <tr><td>Contas</td>${cols.map(c=>`<td class="r">${c[0].endsWith('pares')?fmt(v(c[0],'contas')):fmt(v(c[0],'contas'))}</td>`).join('')}</tr>
+ <tr><td>Ativas em 12 meses</td>${cols.map(c=>`<td class="r">${c[0].endsWith('pares')?'–':fmt(v(c[0],'ativas12'))}</td>`).join('')}</tr>
+ <tr><td>R$ médio por conta ativa (12 meses)</td>${cols.map(c=>`<td class="r">${c[0].endsWith('pares')?'–':R(v(c[0],'v12_medio'))}</td>`).join('')}</tr>
+ <tr><td>Linhas compradas em média</td>${cols.map(c=>`<td class="r">${c[0].endsWith('pares')?'–':fmt(v(c[0],'linhas_medias'),1)}</td>`).join('')}</tr>
+ <tr><td><b>Recompra</b> (comprou em 2025 e voltou em 2026)</td>${cols.map(c=>`<td class="r"><b>${pct(v(c[0],'recompra'))}</b>${c[0].endsWith('pares')?'':`<div class="small">${fmt(v(c[0],'voltaram26'))} de ${fmt(v(c[0],'compraram25'))}</div>`}</td>`).join('')}</tr>
+ ${L.map(l=>`<tr><td>Penetração · ${LN[l]}</td>${cols.map(c=>{const pen=c[0].endsWith('pares')?(S[c[0]].pen||{})[l]:(S[c[0]]?S[c[0]].pen[l]:null);return `<td class="r">${pct(pen)}</td>`;}).join('')}</tr>`).join('')}
+ </tbody></table></div>
+ <div class="nota"><b>Como ler:</b> a diferença entre programa e pares mostra onde o programa já está à frente e onde ainda há espaço. É observação, não prova de efeito do programa (quem entra já é diferente). Medir efeito pede datas de entrada e um grupo de comparação, previstos na Etapa 3.</div>`;
+ h+=`<div class="sec"><h2>Vínculo dos cadastros</h2><span class="h">Cadastros dos dashs Alta CRIA e Alta Integra casados pelo nome de faturamento (cliente, nome 2, nome 3)</span></div>
+ <div class="grid g4">
+  <div class="card kpi"><div class="l">Alta CRIA</div><div class="v">${fmt(V.cria.cadastros_ligados)} de ${fmt(V.cria.cadastros)}</div><div class="d">cadastros ligados a ${fmt(V.cria.contas)} contas</div></div>
+  <div class="card kpi"><div class="l">Alta Integra</div><div class="v">${fmt(V.integra.cadastros_ligados)} de ${fmt(V.integra.cadastros)}</div><div class="d">cadastros ligados a ${fmt(V.integra.contas)} contas</div></div>
+  <div class="card kpi"><div class="l">Contas nos dois programas</div><div class="v">${fmt(V.compartilhadas)}</div><div class="d">${fmt(V.uniao)} contas distintas no total (sem dupla contagem)</div></div>
+  <div class="card kpi"><div class="l">Candidatos parecidos</div><div class="v">${fmt(D.candidatos)}</div><div class="d"><a data-go="car|candidato" style="color:var(--alta);font-weight:700;cursor:pointer">Ver na Carteira →</a></div></div>
+ </div>
+ <div class="nota"><b>Cadastros sem conta encontrada</b> (sem compra no período ou faturados com outro nome; revisar no Hub): ${[...V.cria.sem_compra_ou_nome_diferente.map(x=>x+' (CRIA)'),...V.integra.sem_compra_ou_nome_diferente.map(x=>x+' (Integra)')].map(esc).join('; ')||'nenhum'}.</div>`;
+ const pg=FC.filter(c=>c.pg);
+ h+=`<div class="sec"><h2>Fazendas dos programas com sinal</h2><span class="h">${fmt(pg.length)} contas${filtrou()?' no filtro':''} · ordenadas por prioridade</span></div>${tabContas(pg.filter(c=>c.si.length).sort(ordPri).slice(0,60))}`;
+ $('#p-prg').innerHTML=h;
+}
+const ordPri=(a,b)=>a.pri-b.pri||b.v12-a.v12;
+
+/* ---------- CARTEIRA ---------- */
+let carSinal='', carPerfil='', carOrd='pri', carLim=100;
+const FSIG=[['','Todas'],['p1','Prioridade alta'],['risco','Risco (atraso, parado, queda)'],['atraso','Recompra atrasada'],['parado','Parou de comprar'],['queda','Queda de frequência'],['lacuna','Pergunta para o técnico'],['novo','Sem segunda compra'],['previsto','Recompra prevista'],['candidato','Candidato a programa']];
+function carFiltra(){
+ let cs=FC;
+ if(carPerfil){const[p,n]=carPerfil.split('|');cs=cs.filter(c=>c.pf===p&&c.nv===n);}
+ if(carSinal==='p1')cs=cs.filter(c=>c.pri===1);
+ else if(carSinal==='risco')cs=cs.filter(c=>temSig(c,['atraso','parado','queda']));
+ else if(carSinal)cs=cs.filter(c=>temSig(c,[carSinal]));
+ const o={pri:ordPri,v12:(a,b)=>b.v12-a.v12,ul:(a,b)=>(a.ul||'').localeCompare(b.ul||''),n:(a,b)=>a.n.localeCompare(b.n),var:(a,b)=>((b.a26-b.a25)-(a.a26-a.a25))*-1,ch:(a,b)=>(a.ch??2)-(b.ch??2)}[carOrd];
+ return cs.slice().sort(o);
+}
+function rCar(){
+ const cs=carFiltra();
+ let h=`<div class="sinais-f">${FSIG.map(([k,t])=>`<button data-sg="${k}" class="${k===carSinal?'on':''}">${t}</button>`).join('')}</div>
+ <div class="acoes"><span class="small">${fmt(cs.length)} contas${carPerfil?` · perfil ${PFN[carPerfil.split('|')[0]]} ${NIVEL[carPerfil.split('|')[1]]} <a data-limpa-perfil style="color:var(--alta);cursor:pointer;font-weight:700">(tirar)</a>`:''}</span>
+ <span style="margin-left:auto"></span><label class="small">Ordenar <select id="carOrd" style="font:inherit;font-size:12.5px;padding:4px 6px;border-radius:6px;border:1px solid #cdd5e1">${[['pri','Prioridade'],['v12','R$ 12 meses'],['var','Maior queda 2026 x 2025'],['ch','Menor chance de compra'],['ul','Última compra mais antiga'],['n','Nome']].map(([k,t])=>`<option value="${k}" ${k===carOrd?'selected':''}>${t}</option>`).join('')}</select></label>
+ <button class="btn" id="csv">Baixar lista (CSV)</button></div>
+ <div style="margin-top:10px">${tabContas(cs.slice(0,carLim))}</div>
+ ${cs.length>carLim?`<div class="mais"><button class="btn" id="mais">Mostrar mais ${fmt(Math.min(200,cs.length-carLim))}</button></div>`:''}
+ <div class="nota"><b>Prioridade:</b> Alta = sinal de risco e R$ 20 mil+ em 12 meses (ou queda de frequência numa conta grande e assídua). Média = risco, lacuna ou sem segunda compra com R$ 10 mil+. Baixa = demais sinais. <b>Chance de compra em 90 dias</b> vem de um modelo em homologação (ver Método): use como apoio, não como decisão. Toda lacuna é uma pergunta para o técnico confirmar, nunca uma oferta automática.</div>`;
+ $('#p-car').innerHTML=h;
+ document.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{carSinal=b.dataset.sg;carLim=100;rCar();});
+ $('#carOrd').onchange=e=>{carOrd=e.target.value;rCar();};
+ const lp=document.querySelector('[data-limpa-perfil]');if(lp)lp.onclick=()=>{carPerfil='';rCar();};
+ const m=$('#mais');if(m)m.onclick=()=>{carLim+=200;rCar();};
+ $('#csv').onclick=()=>baixarCSV(cs);
+}
+function sigChips(c){const vis={};return c.si.map(s=>{const k=s.t+(s.t==='lacuna'?'':'');if(vis[k])return '';vis[k]=1;const n=c.si.filter(x=>x.t===s.t).length;return `<span class="chip ${SIG[s.t][0]}">${SIG[s.t][1]}${n>1?' ×'+n:''}</span>`;}).join('');}
+function progTxt(pg,longo){const a=[];if(pg.includes('C'))a.push(longo?'Alta CRIA':'CRIA');if(pg.includes('I'))a.push(longo?'Alta Integra':'Integra');return a.join(' · ');}
+function tabContas(cs,op={}){
+ if(!cs.length)return '<div class="tbl-wrap"><div class="vazio">Nenhuma conta neste recorte.</div></div>';
+ return `<div class="tbl-wrap mc"><table><thead><tr><th>Prioridade</th><th>Cliente</th><th>Distrital / regional</th><th>Perfil</th><th class="r">${op.pasta?PN[op.pasta]+' 12m':'R$ 12 meses'}</th><th class="r">2026 x 2025</th><th class="r">Última compra</th><th>Chance 90 dias</th><th>Sinais</th></tr></thead><tbody>
+ ${cs.map(c=>{const vv=c.a25>0?c.a26/c.a25-1:null;return `<tr class="cl" data-ficha="${esc(c.n)}"><td><span class="pri p${c.pri}">${PRI[c.pri]}</span></td><td><b>${esc(c.n)}</b>${c.pg?` <span class="chip">${progTxt(c.pg)}</span>`:''}<div class="small">${esc(c.mu)} · ${esc(c.ti)}</div></td><td data-l="Distrital"><span class="small">${esc(c.di)}<br>${esc(c.re)}</span></td><td>${c.pf?`<span class="chip"><i style="background:${COR[c.pf]}"></i>${PFN[c.pf]}</span><div class="small">${NIVEL[c.nv]}</div>`:'<span class="small">sem compra 12m</span>'}</td><td class="r" data-l="R$ 12 meses">${R(op.pasta?(c.vp[op.pasta]||0):c.v12)}</td><td class="r" data-l="2026 x 2025">${vv==null?'<span class="small">nova</span>':`<span class="${vv>=0?'up':'down'}">${vv>=0?'+':''}${pct(vv,0)}</span>`}</td><td class="r" data-l="Última compra">${dmy(c.ul)}</td><td data-l="Chance 90 dias">${c.fx?`<span class="fx ${c.fx}">${{alta:'Alta',media:'Média',baixa:'Baixa'}[c.fx]}</span>`:'–'}</td><td>${sigChips(c)}</td></tr>`;}).join('')}
+ </tbody></table></div>`;
+}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-ficha]');if(r)abrirFicha(r.dataset.ficha);});
+function baixarCSV(cs){
+ const cab=['Prioridade','Cliente','Tipo','Município','UF','Distrital','Regional','Vendedor','Programas','Técnico','Perfil','Relacionamento','R$ 12 meses','R$ jan-nov 2026','R$ jan-nov 2025','Meses com compra (12m)','Última compra','Chance compra 90 dias','Sinais'];
+ const q=v=>{v=String(v==null?'':v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+ const linhas=cs.map(c=>[PRI[c.pri],c.n,c.ti,c.mu,c.uf,c.di,c.re,c.ve,progTxt(c.pg,1),c.te.join(', '),c.pf?PFN[c.pf]:'',c.nv?NIVEL[c.nv]:'',c.v12,c.a26,c.a25,c.m12,c.ul,c.fx||'',c.si.map(s=>s.txt).join(' | ')].map(q).join(';'));
+ const b=new Blob(['﻿'+[cab.join(';')].concat(linhas).join('\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='inteligencia_carteira_'+D.meta.fechamento+'.csv';document.body.appendChild(a);a.click();a.remove();
+}
+
+/* ---------- FICHA ---------- */
+const IDX={};C.forEach((c,i)=>IDX[c.n]=i);
+function abrirFicha(n){
+ const c=C[IDX[n]];if(!c)return;
+ $('#fiN').textContent=c.n;
+ $('#fiM').textContent=[c.mu,c.ti,c.di&&('Distrital '+c.di),c.re&&('Regional '+c.re),c.ve&&('Vendedor '+c.ve)].filter(Boolean).join(' · ');
+ const vv=c.a25>0?c.a26/c.a25-1:null;
+ let h=`<div class="grid g4" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+  <div class="card kpi"><div class="l">R$ 12 meses</div><div class="v" style="font-size:20px">${R(c.v12)}</div><div class="d">${c.m12} meses com compra</div></div>
+  <div class="card kpi"><div class="l">jan–${MES[FIM.getMonth()]}/26 x 25</div><div class="v" style="font-size:20px">${R(c.a26)}</div><div class="d">${vv==null?'sem compra em 2025':`<span class="${vv>=0?'up':'down'}">${vv>=0?'+':''}${pct(vv,0)}</span> sobre ${R(c.a25)}`}</div></div>
+  <div class="card kpi"><div class="l">Última compra</div><div class="v" style="font-size:20px">${dmy(c.ul)}</div><div class="d">primeira: ${dmy(c.pr1)}</div></div>
+  <div class="card kpi"><div class="l">Chance de compra em 90 dias</div><div class="v" style="font-size:20px">${c.fx?`<span class="fx ${c.fx}" style="font-size:20px">${{alta:'Alta',media:'Média',baixa:'Baixa'}[c.fx]}</span>`:'–'}</div><div class="d">modelo em homologação</div></div>
+ </div>
+ <div class="small" style="margin:8px 0">${c.pg?'Programas: <b>'+progTxt(c.pg,1)+'</b>'+(c.te.length?' · Técnico: <b>'+c.te.map(esc).join(', ')+'</b>':''):'Fora dos programas'}${c.ps?' · saiu do '+(c.ps==='C'?'Alta CRIA':'Alta Integra'):''} · Perfil: <b>${c.pf?PFN[c.pf]+' · '+NIVEL[c.nv]:'sem compra em 12 meses'}</b></div>`;
+ h+=`<div class="sec" style="margin-top:14px"><h2 style="font-size:15px">Sinais e perguntas para o técnico</h2></div>`;
+ h+=c.si.length?c.si.map(s=>`<div class="sig"><span class="chip ${SIG[s.t][0]}">${SIG[s.t][1]}</span> ${esc(s.txt.includes('?')?s.txt.split('. ')[0]+'.':s.txt)}${s.txt.includes('?')?`<div class="q">${esc(s.txt.split('. ').slice(1).join('. '))}</div>`:''}</div>`).join(''):'<div class="small">Nenhum sinal neste fechamento.</div>';
+ h+=`<div class="sec" style="margin-top:14px"><h2 style="font-size:15px">Histórico mês a mês</h2><span class="h">R$ líquido por pasta, jan/25 a ${mesN(D.meta.fechamento)}</span></div>${histChart(c.n)}`;
+ h+=`<div class="sec" style="margin-top:14px"><h2 style="font-size:15px">Linhas</h2></div><div>${L.map(l=>{const a=c.l12.includes(l),b=c.la.includes(l);return a||b?`<span class="chip"><i style="background:${COR[LP[l]]}"></i>${LN[l]}${a?'':' <span class="small">(só antes de 12m)</span>'}</span>`:'';}).join('')||'<span class="small">–</span>'}</div>`;
+ const rc=Object.entries(c.rc||{}).sort((a,b)=>b[1]-a[1]);
+ if(rc.length)h+=`<div class="small" style="margin-top:8px">Doses de sêmen em 12 meses: <b>${fmt(c.ds)}</b> · ${rc.map(([r,d])=>r+' '+fmt(d)).join(' · ')}</div>`;
+ $('#fiB').innerHTML=h;
+ $('#ficha').classList.add('on');
+}
+function histChart(n){
+ const hh=D.hist[n]||[], ms=D.meses, W=640, H=150, bw=W/ms.length;
+ const pos={},neg={};const stack=ms.map(()=>[]);
+ hh.forEach(([m,p,v])=>stack[m].push([P[p],v]));
+ const mx=Math.max(1,...stack.map(s=>s.reduce((a,[_,v])=>a+Math.max(0,v),0)));
+ let bars='';
+ stack.forEach((s,i)=>{let y=H;s.filter(x=>x[1]>0).forEach(([p,v])=>{const h=v/mx*(H-10);y-=h;bars+=`<rect x="${(i*bw+2).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-4).toFixed(1)}" height="${Math.max(0,h-2).toFixed(1)}" rx="2" fill="${COR[p]}" data-tip="${mesN(ms[i])} · ${PN[p]}<br><b>${R(v)}</b>"></rect>`;});
+  const ng=s.filter(x=>x[1]<0).reduce((a,x)=>a+x[1],0);if(ng<0)bars+=`<text x="${(i*bw+bw/2).toFixed(1)}" y="${H+10}" font-size="8" text-anchor="middle" fill="#B42318" data-tip="${mesN(ms[i])}: devolução ${R(ng)}">−</text>`;});
+ const usados=[...new Set(hh.map(x=>P[x[1]]))];
+ return `<div class="card"><div class="leg">${usados.map(p=>`<span><i style="background:${COR[p]}"></i>${PN[p]}</span>`).join('')}</div><svg viewBox="0 0 ${W} ${H+24}" width="100%" role="img" aria-label="Histórico mensal">${bars}<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="#cdd5e1"/>${ms.map((m,i)=>i%3===0?`<text x="${(i*bw+bw/2).toFixed(1)}" y="${H+20}" font-size="10" text-anchor="middle" fill="#5d6b82">${mesN(m)}</text>`:'').join('')}</svg><div class="small">Maior mês: ${R(mx)}</div></div>`;
+}
+$('#ficha .bg').onclick=$('#ficha .x').onclick=()=>$('#ficha').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ficha').classList.remove('on');});
+
+/* ---------- MÉTODO ---------- */
+function rMet(){
+ const m=D.meta,o=D.oficial,v=D.validacao,pv=D.previsao;
+ let h=`<div class="sec"><h2>Fonte e conferência</h2></div><div class="card">
+ <p><b>Fonte:</b> ${esc(m.fonte)} (${fmt(m.linhas_bi)} linhas), fechamento ${dmy(m.fechamento)}. <b>Classificador:</b> copiado do Painel (${esc(m.painel)}) a cada atualização, sem regra própria. <b>Programas:</b> cadastros de ${esc(m.cria)} e ${esc(m.integra)}. Gerado em ${esc(m.gerado_em)}, motor ${esc(m.versao_motor)}.</p>
+ <p><b>Conferência:</b> realizado do Departamento jan–${MES[FIM.getMonth()]}/2026 = <b>R$ ${fmt(o.total2026,2)}</b>, igual ao Painel (R$ ${fmt(o.painel2026,2)}). Se não bater, o motor para e nada é publicado.</p>
+ <p><b>Período:</b> só 2025 em diante (regra do departamento). Perfis, associações e penetração usam 12 meses móveis (${dmy(m.janela12[0])} a ${dmy(m.janela12[1])}); sequência de compra usa os 90 dias seguintes a um corte.</p></div>`;
+ h+=`<div class="sec"><h2>Escopo: quem entra na análise de comportamento</h2><span class="h">Realizado de 2026 por tipo de conta (todas as contas do departamento)</span></div><div class="tbl-wrap"><table><thead><tr><th>Tipo de conta</th><th class="r">Contas</th><th class="r">R$ jan–${MES[FIM.getMonth()]}/26</th><th>Na análise de comportamento</th></tr></thead><tbody>
+ ${Object.entries(o.por_tipo).sort((a,b)=>b[1].valor-a[1].valor).map(([t,x])=>`<tr><td>${t}</td><td class="r">${fmt(x.contas)}</td><td class="r">${R(x.valor)}</td><td>${m.tipos_base.includes(t)?'<span class="chip previsto">Sim</span>':'<span class="chip">Não</span> <span class="small">'+({'Revenda/consultoria':'revende para várias fazendas','Público/ensino':'compra por licitação, uma vez','Exportação':'fora do mercado interno','Intercompany/Genex':'empresas do grupo','Direct Sales':'carteira de vendas diretas'}[t]||'')+'</span>'}</td></tr>`).join('')}
+ </tbody></table></div><div class="nota">O tipo é atribuído pelo nome (palavras como PREFEITURA, COMERCIO, COOPERATIVA) e pela regra de exportação/GENEX do Painel. Pode errar em nomes ambíguos: a conferência de cada caso vem com o CPF/CNPJ.</div>`;
+ h+=`<div class="sec"><h2>Sinais: como cada um é calculado</h2></div><div class="tbl-wrap"><table><tbody>
+ <tr><td><span class="chip risco">Recompra atrasada</span></td><td>3+ compras de uma linha desde jan/25; dias desde a última compra maiores que 2× o intervalo habitual (mediana) e que o intervalo + 45 dias; última compra há menos de 1 ano.</td></tr>
+ <tr><td><span class="chip previsto">Recompra prevista</span></td><td>Mesma conta, entre 1× e 2× o intervalo habitual: a reposição deve acontecer agora.</td></tr>
+ <tr><td><span class="chip risco">Parou de comprar</span></td><td>Comprou em 3+ meses desde jan/25 e está há mais de 180 dias sem comprar nada do Leite.</td></tr>
+ <tr><td><span class="chip risco">Queda de frequência</span></td><td>Conta com R$ 20 mil+ e 6+ meses de compra em 12 meses, mas com chance baixa (&lt;20%) de compra nos próximos 90 dias pelo modelo.</td></tr>
+ <tr><td><span class="chip novo">Sem segunda compra</span></td><td>Primeira compra em 2026, há 90 dias ou mais, e nenhuma outra compra.</td></tr>
+ <tr><td><span class="chip lacuna">Pergunta para o técnico</span></td><td>Compra A e não compra B, só para pares com associação (lift ≥ 1,1) e com sequência de 90 dias acima da base. Adoção de sexado só para quem comprou em 3+ meses.</td></tr>
+ <tr><td><span class="chip candidato">Candidato a programa</span></td><td>Fora do CRIA/Integra, R$ 20 mil+ em 12 meses, compra sêmen e 2+ linhas de Neonatos, R&amp;T ou Precisão. Conferir se é fazenda e se cabe no programa.</td></tr>
+ </tbody></table></div>`;
+ h+=`<div class="sec"><h2>Associações: todos os pares testados</h2></div>${tabPares(D.pares)}`;
+ h+=`<div class="sec"><h2>Validação do risco (chance de compra em 90 dias)</h2><span class="h">Validação temporal: treino com o corte de ${dmy(v.corte_treino)}, teste no corte de ${dmy(v.corte_teste)} (resultado já conhecido em ${dmy(m.fechamento)})</span></div>
+ <div class="tbl-wrap"><table><thead><tr><th>Método</th><th class="r">AUC geral</th><th class="r">Sem compra no top 10% de risco</th><th class="r">AUC Alta CRIA</th><th class="r">AUC Alta Integra</th><th class="r">AUC contas R$ 20 mil+</th></tr></thead><tbody>
+ ${v.modelos.map(x=>`<tr><td>${x.nome}</td><td class="r"><b>${fmt(x.auc,2)}</b></td><td class="r">${pct(x.top10,0)}</td><td class="r">${fmt(x.auc_cria,2)}</td><td class="r">${fmt(x.auc_integra,2)}</td><td class="r">${fmt(x.auc_acima20mil,2)}</td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="nota">${fmt(v.n_teste)} contas no teste; ${pct(v.taxa_teste,0)} delas não compraram nos 90 dias seguintes (é o normal para quem compra uma ou duas vezes por ano). AUC 0,5 = sorte, 1 = perfeito. <b>Achado:</b> a regra simples de recompra atrasada ordenou pior que a recência e que a regressão logística. Por isso ela fica como <b>motivo explicado</b> na ficha, e a ordenação usa a regressão logística, que foi a melhor no geral e dentro dos programas.<br>
+ Faixas no teste: ${Object.entries(v.faixas_teste||{}).map(([k,x])=>`${{alta:'Alta',media:'Média',baixa:'Baixa'}[k]}: ${fmt(x.contas)} contas, ${pct(x.compraram,0)} compraram`).join(' · ')}.<br>
+ Calibração (prevista x real, sem compra): ${v.calibracao.map(x=>pct(x[0],0)+' x '+pct(x[1],0)).join(' · ')}.</div>`;
+ h+=`<div class="sec"><h2>Previsão por trimestre: teste</h2><span class="h">Cada trimestre de 2026 previsto só com dados até o dia anterior: mesmo trimestre de 2025 × crescimento do ano até a origem. Todas as contas.</span></div>
+ <div class="tbl-wrap"><table><thead><tr><th>Pasta</th><th class="r">Erro (WAPE)</th><th class="r">Viés</th><th class="r">Erro só repetindo 2025</th></tr></thead><tbody>
+ ${[...P,'todas'].map(p=>{const e=pv.erro[p];return `<tr><td>${p==='todas'?'<b>Departamento</b>':PN[p]}</td><td class="r">${pct(e.wape)}</td><td class="r">${e.vies>=0?'+':''}${pct(e.vies)}</td><td class="r">${pct(e.wape_ingenuo)}</td></tr>`;}).join('')}
+ </tbody></table></div><div class="nota">No mês, o mesmo método erra ${pct(pv.erro.mensal_todas,0)} (WAPE). Por isso a aba não mostra previsão mensal. Viés negativo = previsão abaixo do real. A previsão oficial continua sendo a de Finanças.</div>`;
+ h+=`<div class="sec"><h2>O que mudou em relação ao estudo de 03/12</h2></div><div class="card"><ul style="margin:0;padding-left:18px">
+ <li>Escopo: classificador oficial do Painel no lugar de GLCLASS LEITE*. Inclui Neonatos, R&amp;T e Precisão.</li>
+ <li>Contas: só fazendas (cliente final e cooperativa); revendas, compras públicas, exportação, intercompany e Direct Sales ficam fora do comportamento e aparecem no escopo acima.</li>
+ <li>Janela: 12 meses móveis para perfil e associação (antes, 23 meses), e sequência de 90 dias.</li>
+ <li>Risco: horizonte de 90 dias com validação temporal (antes, anual com divisão aleatória de clientes).</li>
+ <li>Previsão: origem respeitada (antes, usava o crescimento do próprio ano para meses já passados).</li>
+ <li>Programas: pares com o mesmo perfil e a mesma faixa de compra (antes, base geral sem ajuste).</li></ul></div>`;
+ h+=`<div class="sec"><h2>Limites conhecidos</h2></div><div class="card"><ul style="margin:0;padding-left:18px">
+ <li>Sem CPF/CNPJ: a conta é o nome de faturamento. Uma fazenda com dois nomes vira duas contas.</li>
+ <li>23 meses de histórico: previsão só por trimestre; modelos reavaliados a cada fechamento.</li>
+ <li>Lacuna é ausência de compra na Alta, não necessidade: a fazenda pode comprar de outro fornecedor ou não precisar.</li>
+ <li>Comparações entre programa e pares são observacionais: não medem efeito do programa.</li>
+ <li>ASBIA não entra aqui (só doses, sem cliente): mercado por estado fica no dash Market Share.</li></ul></div>`;
+ $('#p-met').innerHTML=h;
+}
+
+$('#ftog').onclick=()=>$('#filtros').classList.toggle('aberto');
+aplicar();
+})();
+</script>
+</body></html>
