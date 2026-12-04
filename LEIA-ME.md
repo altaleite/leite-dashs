@@ -109,3 +109,8 @@ Faturamento (04/12/2026): medida «Doses / Faturamento (R$)» e quadro de preço
 - Só em doses: a ASBIA não publica faturamento nem preço por município (só por estado). Com Faturamento ou Preço médio, o botão Município fica desligado e o dash avisa.
 - Mercado = INDEX ASBIA (cache municipal mês a mês). Alta 2026 = a mesma base do mapa (TOTAL SEM PS - ALTA), pelo código IBGE; Alta 2025 = Power BI casado pelo nome (o Comparativo de 2025 é só por estado).
 - Script: `tools/montar_municipios_share.py <dados.json> <INDEX.xlsx> <Comparativo.xlsx> <PowerBI> municipios.json` e `tools/patch_share_municipio.py <html> municipios.json <saida>`. O cartão de municípios da aba Inteligência usa o mesmo municipios.json.
+
+## Market Share ASBIA: microrregiões (04/12/2026)
+- O botão de visão passa a ser «Estado | Microrregião | Município». Microrregião = divisão oficial do IBGE, pelo código IBGE do município (tabela de localidades do IBGE: servicodados.ibge.gov.br/api/v1/localidades/municipios).
+- Só em doses, como o município. Boa Esperança do Norte (MT), criado depois da última revisão das microrregiões, aparece sozinho, sem microrregião.
+- `tools/montar_municipios_share.py` recebe agora o JSON do IBGE antes da saída.
