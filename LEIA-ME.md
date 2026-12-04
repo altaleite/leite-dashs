@@ -72,3 +72,6 @@ Ao abrir, a pessoa escolhe Leite ou Corte (dá para trocar no filtro «Mercado»
 Faturamento e preço médio por raça só da Alta (VALUE_S da base «TOTAL SEM PS - ALTA», 2026, só Brasil): a ASBIA só tem doses, então não há market share por faturamento nem preço da concorrência.
 Atualizar com a planilha Comparativo ASBIA × Alta nova (fora do GitHub, em dashs-leite/plataforma/tools/ nos arquivos do projeto):
 `python3 -I montar_dados_share.py <Comparativo.xlsx> dados.json` e `python3 -I patch_share.py <html_publicado_decifrado> dados.json Leite_Alta_MarketShare_AAAAMMDD.html` (o patch só vale para o HTML antigo; num HTML já ampliado, troque só o bloco seedData pelo dados.json). Depois `tools/gerar.py` como sempre.
+
+Faturamento (04/12/2026): medida «Doses / Faturamento (R$)» e quadro de preço Alta × concorrência por raça. Mercado = INDEX ASBIA (cache «Faturamento CF», só até set/26); Alta = Power BI no mesmo período (escolha do Fael). Atualizar:
+`python3 -I montar_faturamento_share.py dados.json <INDEX.xlsx> <Comparativo_jan_out.xlsx (aba PARAM)> --alta-pbi <Power BI.xlsx> dados_fat.json` (scripts em dashs-leite/plataforma/tools/ nos arquivos do projeto) e trocar o bloco seedData.
