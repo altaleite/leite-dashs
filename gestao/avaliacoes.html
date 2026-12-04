@@ -109,8 +109,6 @@ dialog textarea{min-height:90px;font-family:ui-monospace,Menlo,Consolas,monospac
       '<span class="sub" style="margin:0">' + (e.aberto ? '● Aceitando respostas' : '○ Encerrado') + (e.local ? ' · ' + esc(e.local) : '') + '</span></div>';
     if (!n) { c.innerHTML = topo + '<div class="vazio">Ainda não há respostas. Mande o link do formulário para a equipe.</div>'; ligar(e); return; }
 
-    var nps = R.map(function(r){ return r.nps; }), pro = nps.filter(function(v){ return v >= 9; }).length, det = nps.filter(function(v){ return v <= 6; }).length;
-    var NPS = Math.round((pro - det) / n * 100);
     var ganhos = e.antesDepois.map(function(it){
       var a = media(R.map(function(r){ return (r.antesDepois[it] || {}).antes; })), d = media(R.map(function(r){ return (r.antesDepois[it] || {}).depois; }));
       return { it: it, a: a, d: d, g: a != null && d != null ? d - a : null };
@@ -118,7 +116,6 @@ dialog textarea{min-height:90px;font-family:ui-monospace,Menlo,Consolas,monospac
     var gMed = media(ganhos.map(function(g){ return g.g; }));
     var h = topo + '<div class="kpis">' +
       '<div class="kpi"><b>' + n + '</b><span>respostas</span></div>' +
-      '<div class="kpi"><b style="color:' + (NPS >= 50 ? 'var(--ok)' : NPS >= 0 ? 'var(--mid)' : 'var(--bad)') + '">' + NPS + '</b><span>NPS · ' + pro + ' promotores, ' + (n - pro - det) + ' neutros, ' + det + ' detratores</span></div>' +
       '<div class="kpi"><b>' + fmt(media(R.map(function(r){ return r.satisfacao; }))) + '</b><span>satisfação geral (1 a 5)</span></div>' +
       '<div class="kpi"><b>' + fmt(media(R.map(function(r){ return r.objetivos; }))) + '</b><span>objetivos claros (1 a 5)</span></div>' +
       '<div class="kpi"><b style="color:var(--ok)">' + (gMed == null ? '–' : (gMed >= 0 ? '+' : '') + fmt(gMed)) + '</b><span>ganho médio antes → depois</span></div></div>';
@@ -150,11 +147,11 @@ dialog textarea{min-height:90px;font-family:ui-monospace,Menlo,Consolas,monospac
       lista(R, 'logisticaComentario', 'Comentários') + '</div>';
     h += '<div class="panel"><h2>Perfil e formato</h2>' + contagem(R, 'perfil', 'Função') + contagem(R, 'duracao', 'Duração do encontro') + contagem(R, 'formato', 'Para o próximo') + '</div></div>';
 
-    h += '<div class="gr"><div class="panel"><h2>Do encontro para o campo</h2>' + lista(R, 'aplicar', 'O que vão aplicar em 30 dias', true) + lista(R, 'apoio', 'Apoio que precisam', true) + '</div>' +
+    h += '<div class="gr"><div class="panel"><h2>Do encontro para a prática</h2>' + lista(R, 'aplicar', 'O que vão colocar em prática em 2027', true) + lista(R, 'apoio', 'Apoio que precisam', true) + '</div>' +
       '<div class="panel"><h2>Para o próximo encontro</h2>' + lista(R, 'melhorar', 'O que melhorar', true) + lista(R, 'temas', 'Temas sugeridos', true) + lista(R, 'gostou', 'O que mais gostaram', true) + lista(R, 'comentario', 'Comentários livres', true) + '</div></div>';
 
-    h += '<div class="panel"><details><summary>Respostas individuais (' + n + ')</summary><table style="margin-top:10px"><tr><th>Recebida</th><th>Nome</th><th>Função</th><th>NPS</th><th>Satisf.</th><th></th></tr>' +
-      R.map(function(r){ return '<tr><td>' + new Date(r.recebidoEm).toLocaleString('pt-BR') + '</td><td>' + esc(r.nome || 'Anônimo') + '</td><td>' + esc(r.perfil) + '</td><td class="n">' + r.nps + '</td><td class="n">' + r.satisfacao + '</td>' +
+    h += '<div class="panel"><details><summary>Respostas individuais (' + n + ')</summary><table style="margin-top:10px"><tr><th>Recebida</th><th>Nome</th><th>Função</th><th>Satisf.</th><th></th></tr>' +
+      R.map(function(r){ return '<tr><td>' + new Date(r.recebidoEm).toLocaleString('pt-BR') + '</td><td>' + esc(r.nome || 'Anônimo') + '</td><td>' + esc(r.perfil) + '</td><td class="n">' + r.satisfacao + '</td>' +
         '<td><button class="perigo" data-del="' + esc(r.id) + '">Excluir</button></td></tr>'; }).join('') + '</table><p class="sub">Use "Excluir" só para respostas de teste ou duplicadas.</p></details></div>';
     c.innerHTML = h; ligar(e);
   }
@@ -182,13 +179,13 @@ dialog textarea{min-height:90px;font-family:ui-monospace,Menlo,Consolas,monospac
     }; });
   }
   function csv(e){
-    var cols = ['Recebida', 'Nome', 'Função', 'Dias', 'NPS', 'Satisfação', 'Objetivos', 'Duração', 'Para o próximo'];
+    var cols = ['Recebida', 'Nome', 'Função', 'Dias', 'Satisfação', 'Objetivos', 'Duração', 'Para o próximo'];
     e.antesDepois.forEach(function(it){ cols.push('Antes · ' + it, 'Depois · ' + it); });
     e.sessoes.forEach(function(s){ var p = s.dia.slice(8) + '/' + s.dia.slice(5, 7) + ' ' + s.tema; cols.push(p + ' · Conteúdo'); if (s.tipo !== 'social') { if (s.quem) cols.push(p + ' · Apresentação'); cols.push(p + ' · Aplicação', p + ' · Tempo'); } cols.push(p + ' · Comentário'); });
     e.logistica.forEach(function(it){ cols.push(it); });
-    cols.push('Logística · comentário', 'Tema mais útil', 'Aplicar em 30 dias', 'Apoio', 'Gostou', 'Melhorar', 'Temas sugeridos', 'Comentário');
+    cols.push('Logística · comentário', 'Tema mais útil', 'Colocar em prática em 2027', 'Apoio', 'Gostou', 'Melhorar', 'Temas sugeridos', 'Comentário');
     var linhas = resp.map(function(r){
-      var v = [new Date(r.recebidoEm).toLocaleString('pt-BR'), r.nome || 'Anônimo', r.perfil, r.dias.map(br).join(', '), r.nps, r.satisfacao, r.objetivos, r.duracao, r.formato];
+      var v = [new Date(r.recebidoEm).toLocaleString('pt-BR'), r.nome || 'Anônimo', r.perfil, r.dias.map(br).join(', '), r.satisfacao, r.objetivos, r.duracao, r.formato];
       e.antesDepois.forEach(function(it){ var p = r.antesDepois[it] || {}; v.push(p.antes, p.depois); });
       e.sessoes.forEach(function(s){ var x = r.sessoes[s.id] || {}; var np = x.naoParticipei ? 'não participou' : '';
         v.push(np || x.conteudo); if (s.tipo !== 'social') { if (s.quem) v.push(np || x.apresentador); v.push(np || x.aplicabilidade, np || x.tempo); } v.push(x.comentario); });

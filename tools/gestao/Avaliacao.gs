@@ -52,8 +52,7 @@ var AV_SEMENTE = {
     ['2026-12-01', 'Ferramentas técnicas – Leite Tropical', 'Guima e Rafa'],
     ['2026-12-01', 'Pecuária de precisão', 'Tiago Ferreira'],
     ['2026-12-01', 'Discussões e temas livres', ''],
-    ['2026-12-01', 'Confraternização Leite – Estúdio', '', 'social'],
-    ['2026-12-01', 'Leilão de embriões', '', 'social'],
+    ['2026-12-01', 'Confraternização na Pizzaria da Villa (rodízio de pizza, Uberaba)', '', 'social'],
     ['2026-12-02', 'Ferramentas técnicas – Leite Europeu', 'Gustavo e Rafa'],
     ['2026-12-02', 'Plataforma Azul na prática', 'Itamar'],
     ['2026-12-03', 'Atualizações Neonatos', 'Paula'],
@@ -188,8 +187,7 @@ function avEnviar_(x) {
   if (ev.perfis.indexOf(perfil) < 0) return erro('Escolha a sua função.');
   var dias = (Array.isArray(x.dias) ? x.dias : []).filter(function (d, i, a) { return a.indexOf(d) === i && ev.sessoes.some(function (s) { return s.dia === d; }); });
   if (!dias.length) return erro('Marque os dias em que você participou.');
-  var nps = avNota_(x.nps, 0, 10), sat = avNota_(x.satisfacao, 1, 5), obj = avNota_(x.objetivos, 1, 5);
-  if (nps === null || nps === undefined) return erro('Dê a nota de 0 a 10 de recomendação.');
+  var sat = avNota_(x.satisfacao, 1, 5), obj = avNota_(x.objetivos, 1, 5);
   if (sat === null || sat === undefined || obj === null || obj === undefined) return erro('Responda a satisfação geral e a clareza dos objetivos.');
 
   var ad = {};
@@ -220,7 +218,7 @@ function avEnviar_(x) {
   var rec = {
     id: uuid_(), evento: ev.id, recebidoEm: agoraIso_(),
     nome: limpa_(x.nome, 120), perfil: perfil, dias: dias,
-    nps: nps, satisfacao: sat, objetivos: obj,
+    satisfacao: sat, objetivos: obj,
     duracao: ['Curta demais', 'Adequada', 'Longa demais'].indexOf(x.duracao) >= 0 ? x.duracao : '',
     formato: ['Mais conteúdo técnico', 'Está equilibrado', 'Mais prática e dinâmicas'].indexOf(x.formato) >= 0 ? x.formato : '',
     antesDepois: ad, sessoes: ses, logistica: log, logisticaComentario: limpa_(x.logisticaComentario, 800),
@@ -228,7 +226,7 @@ function avEnviar_(x) {
     aplicar: limpa_(x.aplicar, 800), apoio: limpa_(x.apoio, 800), gostou: limpa_(x.gostou, 800),
     melhorar: limpa_(x.melhorar, 800), temas: limpa_(x.temas, 800), comentario: limpa_(x.comentario, 1200)
   };
-  if (!rec.aplicar) return erro('Conte o que você vai aplicar no campo nos próximos 30 dias.');
+  if (!rec.aplicar) return erro('Conte o que você vai colocar em prática em 2027.');
   kvPut_(AV_MOD, 'respostas/' + ev.id + '/' + rec.id, rec);
   try { avEspelhar_(ev, rec); } catch (e) { console.error('espelho da avaliação: ' + (e && e.stack || e)); }
   return R_({ ok: true });
@@ -262,10 +260,8 @@ function avNomeAba_(ev) {
 }
 function avColunas_(ev, rec) {
   var c = [], v = function (nome, valor) { c.push([nome, valor === null || valor === undefined ? '' : valor]); };
-  var nps = rec.nps;
   v('Recebido em', new Date(rec.recebidoEm)); v('ID', rec.id); v('Situação', rec.deletedAt ? 'excluída' : 'válida');
   v('Nome', rec.nome || 'Anônimo'); v('Função', rec.perfil); v('Dias', rec.dias.map(avDataBR_).join(', '));
-  v('Recomendação (0-10)', nps); v('Grupo NPS', nps >= 9 ? 'Promotor' : nps >= 7 ? 'Neutro' : 'Detrator');
   v('Satisfação geral (1-5)', rec.satisfacao); v('Objetivos claros (1-5)', rec.objetivos);
   v('Duração do evento', rec.duracao); v('Para o próximo', rec.formato);
   ev.antesDepois.forEach(function (it) {
@@ -287,7 +283,7 @@ function avColunas_(ev, rec) {
   v('Logística · Comentário', rec.logisticaComentario);
   var mu = ev.sessoes.filter(function (s) { return s.id === rec.maisUtil; })[0];
   v('Tema mais útil', mu ? mu.tema : '');
-  v('Vai aplicar em 30 dias', rec.aplicar); v('Apoio que precisa', rec.apoio); v('O que mais gostou', rec.gostou);
+  v('Vai colocar em prática em 2027', rec.aplicar); v('Apoio que precisa', rec.apoio); v('O que mais gostou', rec.gostou);
   v('O que melhorar', rec.melhorar); v('Sugestões de temas', rec.temas); v('Comentário livre', rec.comentario);
   return c;
 }
