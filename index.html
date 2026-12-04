@@ -110,7 +110,14 @@ a.dash.hub{background:linear-gradient(135deg,#fff 60%,#fdf4ea)}
         if (semHub) document.getElementById('subCria').textContent = 'Resultados do programa na sua carteira.';
         document.getElementById('secCria').hidden = false;
       }
-      // Gestão do Leite: só gestor (o servidor confere de novo a cada leitura/edição).
+      // Gestão do Leite: gestor vê e edita tudo. Distrital (Fael, 02/12/2026) só LÊ a Equipe Leite.
+      // O servidor confere de novo a cada leitura/edição.
+      if (/^distrital/i.test(d.perfil || '')) {
+        document.getElementById('secGestao').querySelector('h3').innerHTML = 'Equipe Leite <small>só leitura</small>';
+        document.getElementById('secGestao').querySelector('p.sub').textContent = 'Contatos e organograma do departamento de Leite.';
+        document.getElementById('gridGestao').innerHTML = '<a class="dash" style="--c:#153D88" href="gestao/equipe.html"><b>Equipe Leite</b><span>Contatos e hierarquia dos profissionais do departamento.</span></a>';
+        document.getElementById('secGestao').hidden = false;
+      }
       if (/^(gestor|gerente)/i.test(d.perfil || '')) {
         var G = [
           ['equipe', 'Equipe Leite', 'Contatos e hierarquia dos profissionais do departamento.', '#153D88'],

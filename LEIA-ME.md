@@ -10,16 +10,22 @@ Planilha de acessos: https://docs.google.com/spreadsheets/d/1uIO67lMCcfhDR80BF-7
 | Técnico | não | só os clientes dele | só os clientes dele | todos |
 | Distrital | não | só os clientes dele | só os clientes dele | só os clientes dele |
 
-Ações comerciais novas (regra confirmada pelo Fael em 30/11/2026):
-| Perfil | Colostro | AltaLYTE | Mercado Neonatos | Market Share |
-|---|---|---|---|---|
-| Gestor | tudo | tudo | tudo | tudo |
-| Técnico | não | não | tudo | tudo |
-| Distrital | só os clientes dele | só os clientes dele | tudo | tudo |
+Ações comerciais (regra do Fael, 02/12/2026; vale mais que a de 30/11):
+| Perfil | Colostro | AltaLYTE | Mercado Neonatos | Market Share | Equipe Leite |
+|---|---|---|---|---|---|
+| Gestor | tudo | tudo | tudo | tudo | lê e edita |
+| Técnico | não | não | não | não | não |
+| Distrital | só os clientes dele | só os clientes dele | tudo | tudo | só lê |
+| Regional | só a regional | só a regional | não | não | não |
 
-Neonatos e Market Share são mercado por estado (sem nome de cliente): todas as carteiras recebem a mesma chave.
-Colostro e AltaLYTE: `tools/recortar_vendas.py` (vendas dos demais somadas, sem cliente, vendedor, NF nem cidade; abre já filtrado no distrital).
-Para valer, a coluna "dashs" da pessoa precisa ser "todos" (a lista suspensa ainda não tem os novos nomes).
+Neonatos e Market Share são mercado por estado (sem nome de cliente): distrital recebe a versão completa.
+Colostro e AltaLYTE: `tools/recortar_vendas.py` (vendas dos demais somadas, sem cliente, vendedor, NF nem cidade; abre já filtrado no distrital ou na regional). Mesma regra do CRIA/Integra/Cashback: nunca cliente de outra carteira.
+Quem decide é o `escopo_` do `tools/Codigo.gs`. A coluna "dashs" de Distrital e Regional fica "todos" (o perfil é que limita).
+
+Só leitura (Fael, 02/12/2026): Painel Executivo, Colostro, AltaLYTE, Mercado Neonatos e Market Share abrem no portal sem
+exportar, baixar HTML/dados, carregar/atualizar dados, imprimir ou restaurar, para qualquer perfil (`somente-leitura.js`,
+aplicado pelo `dash.html`). O motor do budget do Painel mostra os números mas não deixa mudar, e esses dashs não usam
+nada salvo no navegador: todo mundo vê a versão publicada. Dados novos: o Fael manda pelo chat e o Claude publica.
 
 "Só os clientes dele" é uma versão do dash gerada sem os outros clientes (não é filtro escondido).
 As vendas dos demais clientes entram somadas como "DEMAIS CLIENTES (fora da carteira)", sem nome, para os totais de mercado ficarem certos.
@@ -49,7 +55,8 @@ Lista de clientes do Alta CRIA Hub (busca do Novo cliente): antes do gerar.py, r
 O gerar.py criptografa em `data/hub/<id>.bin` com a chave `hub > clientes` do chaves.json (fixa). O Hub lê esse arquivo sozinho; ninguém precisa importar nada.
 
 ## Gestão do Leite (ferramentas que vieram do GPT, 30/11/2026)
-Equipe Leite, Planejamento 2027, Balanço 2026 e Viagem México 2027. Regra do Fael: **só gestor** lê e edita; técnico e distrital não veem.
+Equipe Leite, Planejamento 2027, Balanço 2026 e Viagem México 2027. Regra do Fael: **só gestor** lê e edita; técnico e regional não veem.
+Distrital (02/12/2026): só LÊ a Equipe Leite (cartões e organograma; sem editar, foto, excluir nem backup). Servidor: `ehDistrital_` no Gestao.gs; tela: bloco "só leitura" no `gestao/equipe-extra.js`.
 Os dois formulários são públicos só para enviar resposta: `formularios/balanco-2026.html` e `formularios/mexico-2027.html`.
 - Telas: `gestao/*.html` + `formularios/*.html`, geradas por `node tools/gestao/gerar_paginas.mjs <zip>/modulos .` a partir dos Workers do GPT (mesmo visual). Não levam nenhum dado; o gerador falha se achar e-mail ou telefone no HTML.
 - `gestao/ponte.js`: as telas chamam `fetch('/api/...')` como no GPT; a ponte manda para o Apps Script do login (POST) com a sessão do portal.

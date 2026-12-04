@@ -30,8 +30,11 @@ DASHS = {
     'integra':  ('Leite_Alta_Integra_*.html', ('distrital', 'tecnico')),
     'cashback': ('Leite_Alta_Cashback_*.html', ('distrital',)),
     # Ações comerciais (regra confirmada pelo Fael em 30/11/2026):
-    #   Colostro e AltaLYTE: gestor tudo; distrital só os clientes dele; técnico não vê.
-    #   Neonatos e Market Share (mercado por estado, sem nome de cliente): todos veem completo.
+    #   Colostro e AltaLYTE: gestor tudo; distrital e regional só os clientes deles; técnico não vê.
+    #   Neonatos e Market Share (mercado por estado, sem nome de cliente): completo.
+    #   Quem vê cada um é decidido no Apps Script (escopo_ em Codigo.gs). Desde 02/12/2026:
+    #   Neonatos e Market Share só gestor e distrital. Todos esses abrem só de leitura
+    #   (somente-leitura.js no portal).
     'colostro': ('Leite_Alta_Colostro_*.html', ('distrital_vendas',)),
     'altalyte': ('Leite_Alta_AltaLYTE_*.html', ('distrital_vendas',)),
     'neonatos': ('Leite_Alta_Neonatos_*.html', ('completo_para_todos',)),
@@ -93,8 +96,9 @@ def main(src, site, keyfile):
             manifest['dashs'][did] = info
             continue
         if 'distrital_vendas' in recorta:
-            for nome in lista_gs('DISTRITAIS'):
-                h, rel = RV.recortar(t, nome, lista_gs('DISTRITAIS') + lista_gs('TECNICOS'))
+            alvos_v = [('distrital', n) for n in lista_gs('DISTRITAIS')] + [('regional', n) for n in REGIONAIS]
+            for modo, nome in alvos_v:
+                h, rel = RV.recortar(t, nome, lista_gs('DISTRITAIS') + lista_gs('TECNICOS'), modo)
                 if rel['vazamentos']:
                     raise SystemExit(f'{did} {nome}: nomes de fora no arquivo: {rel["vazamentos"][:5]}')
                 e = entrada(chaves, did, nome); usados.add(e['f'])

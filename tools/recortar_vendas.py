@@ -1,6 +1,10 @@
-"""Versão de um dash de vendas (Colostro, AltaLYTE) só com os clientes de um distrital.
+"""Versão de um dash de vendas (Colostro, AltaLYTE) só com os clientes de um distrital
+ou de uma regional.
 
-Uso como módulo: recortar(html_texto, distrital) -> (html_recortado, relatorio)
+Uso como módulo: recortar(html_texto, nome, livres, modo) -> (html_recortado, relatorio)
+  modo 'distrital' (padrão): linhas com dist = nome.
+  modo 'regional' (02/12/2026): linhas com reg = nome (ex.: RS TAPEJARA), como no
+  CRIA/Integra/Cashback. Abre já filtrado na regional.
 
 Esses dashs guardam as vendas em `var DB = {"rows":[...]}`, uma linha por nota,
 com cliente (cli), distrital (dist), vendedor (vend), NF e cidade.
@@ -37,27 +41,35 @@ def nomes(rows):
     return s
 
 
-def recortar(t, dist, livres=()):
+def _chave(modo):
+    """Campo da linha que define a carteira e a função que normaliza o nome."""
+    if modo == 'regional':
+        return lambda r: R.norm(r.get('reg'))
+    return lambda r: R.canon_dist(r.get('dist'))
+
+
+def recortar(t, dist, livres=(), modo='distrital'):
     """livres = nomes que podem aparecer (distritais e técnicos da planilha)."""
-    D = R.canon_dist(dist)
+    D = R.norm(dist) if modo == 'regional' else R.canon_dist(dist)
+    da = _chave(modo)
     # complemento fixo (vendas que faltam no relatório do sistema): recorta igual à base
     comp = _comp(t)
     comp_rows = comp[2] if comp else []
     s, e, DB = _db(t)
     rows = DB['rows']
-    meus = [r for r in rows + comp_rows if R.canon_dist(r.get('dist')) == D]
+    meus = [r for r in rows + comp_rows if da(r) == D]
     ok = nomes(meus)
     # nomes de distritais não são segredo (aparecem no filtro e no ranking)
     dists = set(R.norm(x) for x in DB.get('dists', [])) | set(R.norm(r.get('dist')) for r in rows + comp_rows)
     proib = nomes(rows + comp_rows) - ok - dists - {R.norm(x) for x in livres} - {D}
     if comp:
-        c_out = _cortar(comp_rows, D)
+        c_out = _cortar(comp_rows, D, da)
         t = t[:comp[0]] + R._dump(c_out) + t[comp[1]:]
         s, e, DB = _db(t)
-    out = _cortar(rows, D)
+    out = _cortar(rows, D, da)
     DB['rows'] = out
     t = t[:s] + R._dump(DB) + t[e:]
-    return _depois(t, D, rows, out, proib, ok, meus)
+    return _depois(t, D, rows, out, proib, ok, meus, 'sel-reg' if modo == 'regional' else 'sel-dist')
 
 
 def _comp(t):
@@ -68,11 +80,12 @@ def _comp(t):
     return m.end(), e, v
 
 
-def _cortar(rows, D):
-    out = [r for r in rows if R.canon_dist(r.get('dist')) == D]
+def _cortar(rows, D, da=None):
+    da = da or _chave('distrital')
+    out = [r for r in rows if da(r) == D]
     agg = {}
     for r in rows:
-        if R.canon_dist(r.get('dist')) == D:
+        if da(r) == D:
             continue
         key = tuple((k, json.dumps(v, ensure_ascii=False)) for k, v in sorted(r.items())
                     if k not in CAMPOS_SOMA and k not in CAMPOS_FORA)
@@ -95,7 +108,7 @@ def _cortar(rows, D):
     return out
 
 
-def _depois(t, D, rows, out, proib, ok, meus):
+def _depois(t, D, rows, out, proib, ok, meus, filtro='sel-dist'):
     sufixo = hashlib.sha1(D.encode()).hexdigest()[:8]
     t = re.sub(r"(var DB_VERSION\s*=\s*')([^']*)'", lambda m: m.group(1) + m.group(2) + '-' + sufixo + "'", t, count=1)
 
@@ -103,9 +116,9 @@ def _depois(t, D, rows, out, proib, ok, meus):
     t = esvaziar_por_id(t, proib)
     # nomes soltos em strings do código: troca por vazio
     t = re.sub(r'"([A-Z0-9][^"\\]{9,90})"', lambda m: '""' if R.norm(m.group(1)) in proib else m.group(0), t)
-    # abre já filtrado no distrital (ele pode voltar para "Todos" e ver os totais)
+    # abre já filtrado no distrital/regional (pode voltar para "Todos" e ver os totais)
     pre = ("<script>window.addEventListener('load',function(){setTimeout(function(){"
-           "var s=document.getElementById('sel-dist');if(!s)return;"
+           "var s=document.getElementById('" + filtro + "');if(!s)return;"
            "for(var i=0;i<s.options.length;i++){if(s.options[i].value===" + json.dumps(D) + "){"
            "s.value=s.options[i].value;s.dispatchEvent(new Event('change',{bubbles:true}));break;}}},50);});</script>")
     i = t.rfind('</body>')

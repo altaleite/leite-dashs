@@ -6,11 +6,53 @@
  *     "Trazer fotos do Hub", que copia as fotos já salvas no Alta CRIA Hub.
  *     Ao escolher ou ajustar a foto, abre um recorte para arrastar e dar zoom.
  *  4) Local = Estado e depois Cidade (todas do Brasil, gestao/municipios.json, IBGE).
+ *  5) Só leitura para quem não é gestor (Fael, 02/12/2026: Distrital vê a Equipe Leite,
+ *     sem editar). A tela abre travada e só destrava quando o login confirma Gestor/Gerente.
+ *     Quem decide de verdade é o servidor (Gestao.gs): Distrital só consegue LER a equipe.
  * A tela original chama window.glAposRender(data, ctx) ao fim de cada render. */
 (function (g) {
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var iniciais = function (n) { return String(n || '').split(' ').filter(Boolean).filter(function (p, i, a) { return i === 0 || i === a.length - 1; }).map(function (p) { return p[0]; }).join('').toUpperCase(); };
   var ctx = null, dados = [];
+
+  /* ---------- 5) só leitura ---------- */
+  var raiz = document.documentElement;
+  raiz.classList.add('gl-leitura');   // trava até confirmar que é gestor
+  var cssL = document.createElement('style');
+  cssL.textContent =
+    '.gl-leitura #add,.gl-leitura #glHub,.gl-leitura a[href="/api/backup"],.gl-leitura #members [data-edit],' +
+    '.gl-leitura .gl-pend,.gl-leitura #editor,.gl-leitura #glExcluir{display:none !important}' +
+    '.gl-leitura .gl-card{cursor:default}.gl-leitura .gl-card:hover{box-shadow:0 2px 8px rgba(16,61,112,.06);border-color:#dce6ef}' +
+    // na barra do topo, só o Início e a Equipe (as outras ferramentas são só da gestão)
+    '.gl-leitura #gl-topo a:not(.gl-inicio):not(.gl-atual){display:none}';
+  (document.head || raiz).appendChild(cssL);
+  // nada de abrir o cadastro (cartões e organograma) enquanto estiver só leitura
+  document.addEventListener('click', function (e) {
+    if (!raiz.classList.contains('gl-leitura')) return;
+    var alvo = e.target && e.target.closest && e.target.closest('[data-edit],[data-gl-abrir],#add,#glHub,a[href="/api/backup"]');
+    if (alvo) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  function aplicarPerfil(perfil) {
+    var gestor = /^(gestor|gerente)/i.test(perfil || '');
+    raiz.classList.toggle('gl-leitura', !gestor);
+    if (gestor) return;
+    var textos = function () {
+      var ac = document.querySelector('header .access'); if (ac) ac.textContent = 'Somente leitura';
+      var tx = document.querySelector('#organization > p.muted'); if (tx) tx.textContent = 'Estrutura de reporte do departamento.';
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', textos); else textos();
+  }
+  (function perfil() {
+    try {   // mesma liberação que o portal já buscou (dashs.js guarda por 30 min nesta aba)
+      var c = JSON.parse(sessionStorage.getItem('leiteDashs.chaves.v2') || 'null');
+      if (c && c.ate > Date.now() && c.data) return aplicarPerfil(c.data.perfil);
+    } catch (e) {}
+    var s = g.LeiteAuth && LeiteAuth.getSession();
+    if (!s) return aplicarPerfil('');
+    fetch(LeiteAuth.APPS_SCRIPT_URL + '?action=dash_keys&email=' + encodeURIComponent(s.email) + '&token=' + encodeURIComponent(s.token) +
+      '&expires=' + encodeURIComponent(s.expires)).then(function (r) { return r.json(); })
+      .then(function (d) { aplicarPerfil(d && d.ok ? d.perfil : ''); }, function () { aplicarPerfil(''); });
+  })();
 
   var css = document.createElement('style');
   css.textContent =
