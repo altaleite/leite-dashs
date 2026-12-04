@@ -75,3 +75,8 @@ Atualizar com a planilha Comparativo ASBIA × Alta nova (fora do GitHub, em dash
 
 Faturamento (04/12/2026): medida «Doses / Faturamento (R$)» e quadro de preço Alta × concorrência por raça. Mercado = INDEX ASBIA (cache «Faturamento CF», só até set/26); Alta = Power BI no mesmo período (escolha do Fael). Atualizar:
 `python3 -I montar_faturamento_share.py dados.json <INDEX.xlsx> <Comparativo_jan_out.xlsx (aba PARAM)> --alta-pbi <Power BI.xlsx> dados_fat.json` (scripts em dashs-leite/plataforma/tools/ nos arquivos do projeto) e trocar o bloco seedData.
+
+## Market Share ASBIA: Leite e Corte separados (04/12/2026)
+- Ao entrar, a pessoa escolhe Leite ou Corte numa tela sem números. Dentro do dash só aparece o mercado escolhido (sem filtro de Mercado, sem números, raças, mapa ou tabela do outro).
+- Para trocar, o botão «Trocar mercado» volta à tela de escolha.
+- Script: `tools/patch_share_separa.py` (nos arquivos do projeto).
