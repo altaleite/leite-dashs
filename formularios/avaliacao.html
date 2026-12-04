@@ -121,14 +121,13 @@ button:disabled{opacity:.6;cursor:wait}
     h += '<div class="panel"><h2><b>5</b>Visão geral</h2>' +
       '<div class="q">Satisfação geral com o encontro</div>' + chips('satisfacao', 1, 5) + ESC5 +
       '<div class="q">Os objetivos do encontro ficaram claros?</div>' + chips('objetivos', 1, 5) + '<div class="escala"><span>1 = nada claros</span><span>5 = muito claros</span></div>' +
-      '<div class="q">De 0 a 10, o quanto você recomendaria a um colega participar de um próximo encontro como este?</div>' + chips('nps', 0, 10, null, 'nps') + '<div class="escala" style="max-width:none"><span>0 = não recomendaria</span><span>10 = recomendaria muito</span></div>' +
       '<div class="q">A duração do encontro foi…</div>' + opcoes('duracao', ['Curta demais', 'Adequada', 'Longa demais']) +
       '<div class="q">Para o próximo, você prefere…</div>' + opcoes('formato', ['Mais conteúdo técnico', 'Está equilibrado', 'Mais prática e dinâmicas']) +
       '<label class="q" for="maisUtil">Qual tema foi o mais útil para o seu trabalho?</label><select id="maisUtil"><option value="">Escolha…</option>' +
       e.sessoes.filter(function(s){ return s.tipo !== 'social'; }).map(function(s){ return '<option value="' + s.id + '">' + dt(s.dia) + ' · ' + esc(s.tema) + '</option>'; }).join('') + '</select></div>';
 
-    h += '<div class="panel"><h2><b>6</b>Do encontro para o campo</h2>' +
-      '<label class="q" for="aplicar">O que você vai colocar em prática nos próximos 30 dias?</label><textarea id="aplicar" maxlength="800" placeholder="Ex.: usar a ferramenta X em 5 clientes, revisar o protocolo Y…"></textarea>' +
+    h += '<div class="panel"><h2><b>6</b>Do encontro para a prática</h2>' +
+      '<label class="q" for="aplicar">O que você vai colocar em prática para 2027?</label><textarea id="aplicar" maxlength="800" placeholder="Ex.: usar a ferramenta X em 5 clientes, revisar o protocolo Y…"></textarea>' +
       '<label class="q" for="apoio">Que apoio você precisa para aplicar? <small>(opcional)</small></label><textarea id="apoio" maxlength="800"></textarea>' +
       '<label class="q" for="gostou">O que você mais gostou? <small>(opcional)</small></label><textarea id="gostou" maxlength="800"></textarea>' +
       '<label class="q" for="melhorar">O que devemos melhorar no próximo? <small>(opcional)</small></label><textarea id="melhorar" maxlength="800"></textarea>' +
@@ -177,7 +176,6 @@ button:disabled{opacity:.6;cursor:wait}
     r.logisticaComentario = document.getElementById('logisticaComentario').value.trim();
     r.satisfacao = exige('satisfacao', 'Satisfação geral');
     r.objetivos = exige('objetivos', 'Clareza dos objetivos');
-    r.nps = exige('nps', 'Nota de 0 a 10');
     r.duracao = val('duracao'); r.formato = val('formato');
     r.maisUtil = document.getElementById('maisUtil').value;
     ['aplicar', 'apoio', 'gostou', 'melhorar', 'temas', 'comentario'].forEach(function(k){ r[k] = document.getElementById(k).value.trim(); });
