@@ -89,3 +89,8 @@ Faturamento (04/12/2026): medida «Doses / Faturamento (R$)» e quadro de preço
 - Terceira opção na Medida (Doses · Faturamento (R$) · Preço médio). Mostra preço Alta × concorrência por raça e por estado (clique no estado filtra as raças), KPIs e a tabela de preço.
 - Mesma base do faturamento: mercado = INDEX ASBIA (jan–set/26), Alta = Power BI no mesmo período. Concorrência = mercado − Alta. A tabela de preço agora fica só nessa medida.
 - Script: `tools/patch_share_preco.py` (nos arquivos do projeto).
+
+## Market Share ASBIA: aba «Inteligência de mercado» (04/12/2026)
+- Ao escolher Leite ou Corte, o dash abre na aba «Inteligência de mercado»: achados de sêmen prontos (número, por que importa, o que fazer, como foi medido). A aba «Explorar market share» é o dash de antes.
+- Leite: 8 achados; Corte: 7. Só números do INDEX ASBIA e das vendas da Alta (mesmas bases do Market Share + Power BI para mês a mês, município e origem). Nada estimado.
+- Atualizar (scripts nos arquivos do projeto, `tools/`): `extrai.py <INDEX.xlsx> <dir>` (lê o INDEX), `muni.py` (casa municípios ASBIA × Power BI), `achados_asbia.py <dados_fat.json> <mensal.json> <muni_alta.json> <PowerBI> achados.json` e `patch_share_achados.py <html> achados.json <saida>` (troca só o bloco achData se já existir).
