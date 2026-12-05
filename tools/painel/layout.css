@@ -1,0 +1,83 @@
+/* ===== Padrão único do Painel (04/12/2026): Lato, azul Alta, mesmas abas, cartões e notas em todas as telas ===== */
+body, .exec-shell, .exec-shell *, button, select, input, textarea { font-family: 'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif !important; }
+body { font-size: 13.5px; background: #F2F5FA; }
+
+/* barra de abas: a mesma em todas as telas (pílulas, alinhada à esquerda, fundo claro) */
+#businessNav { background: #fff !important; border-bottom: 1px solid #DCE4F1; box-shadow: 0 2px 6px rgba(21, 61, 136, .05); position: sticky !important; z-index: 55; }
+#businessNav .tabs { justify-content: flex-start; gap: 6px; padding: 10px 16px; max-width: 1580px; }
+#businessNav .tab { color: #53647B; background: transparent; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 14px; font-weight: 700; }
+#businessNav .tab:hover { color: #153D88; background: #EEF3FA; }
+#businessNav .tab.on { color: #fff; background: #153D88; box-shadow: 0 2px 6px rgba(21, 61, 136, .18); border: 0; }
+#businessNav.ph-sem-abas { display: none; }
+#deptContent .exec-nav { display: none !important; }
+
+/* menu Ver */
+.business-picker select { font-weight: 700; min-width: 270px; }
+
+/* cartões das áreas com a mesma cara dos cartões do Departamento */
+.card { border: 1px solid #DCE4F1; border-radius: 14px; box-shadow: 0 4px 12px rgba(21, 61, 136, .03); margin-bottom: 15px; }
+.card > h2 { font-size: 16px; font-weight: 700; color: #153D88; padding: 14px 18px; border-bottom: 1px solid #E7EDF6; }
+.card > h2 .sub { font-size: 12.5px; color: #667994; font-weight: 400; }
+.card > h2 select { font-size: 13px; font-weight: 700; color: #153D88; border: 1px solid #CCD7E8; border-radius: 8px; padding: 5px 8px; background: #fff; }
+.pad { padding: 14px 18px; }
+.tw th, .tw td { font-size: 13px; }
+.tw thead th { background: #EDF3FA; color: #536780; }
+.tw th.lab, .tw td.lab { min-width: 200px; }
+.legend { font-size: 12px; color: #667994; }
+
+/* indicadores das áreas = indicadores do Departamento */
+.kpis { gap: 14px; margin-bottom: 18px; }
+.kpi { border: 1px solid #DCE4F1; border-top: 4px solid #2456A5; border-radius: 14px; padding: 14px 16px; box-shadow: 0 4px 12px rgba(21, 61, 136, .03); }
+.kpi .k { font-size: 11.5px; color: #53647B; letter-spacing: .3px; }
+.kpi .v { font-size: 24px; font-weight: 900; color: #153D88; }
+.kpi .d { font-size: 12px; color: #61728A; }
+
+/* notas explicativas em azul (amarelo fica só para aviso de verdade) */
+.note { background: #F4F7FC; border: 1px solid #C9D6EA; border-left: 4px solid #153D88; color: #24324A; font-size: 13px; border-radius: 8px; padding: 10px 14px; }
+.note b { color: #153D88; }
+.exec-note { margin: 0 0 16px; padding: 10px 14px; border-left: 4px solid #153D88; background: #F4F7FC; border-radius: 8px; font-size: 13px; line-height: 1.5; color: #24324A; }
+.exec-card h2, .exec-link, .exec-mixlegend span, .exec-filter select { font-family: inherit !important; }
+.exec-toolbar h1 { font-weight: 900; }
+
+/* telas de Finanças (Dairy Brazil, Conciliação, LATAM) dentro de cartão */
+#dairyBrazilContent, #reconContent, #latamContent { background: #fff; border: 1px solid #DCE4F1; border-radius: 14px; padding: 6px 8px 10px; box-shadow: 0 4px 12px rgba(21, 61, 136, .03); }
+#latamContent h1, #latamContent h2 { font-style: normal !important; color: #153D88; font-weight: 900; }
+
+/* ===== Motor de phasing ===== */
+#phasingApp .exec-metric strong { font-size: clamp(22px, 2.2vw, 32px); }
+#phasingApp .exec-metric b.pos { color: #116B3C; } #phasingApp .exec-metric b.neg { color: #B3261E; }
+.ph-seg { display: inline-flex; border: 1px solid #CCD7E8; border-radius: 9px; overflow: hidden; }
+.ph-seg button { border: 0; border-radius: 0; background: #fff; color: #153D88; font-weight: 700; font-size: 13px; padding: 8px 14px; }
+.ph-seg button + button { border-left: 1px solid #CCD7E8; }
+.ph-seg button.on { background: #153D88; color: #fff; }
+.ph-acoes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+.ph-acoes .hspace { flex: 1 1 auto; }
+.ph-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #24324A; cursor: pointer; }
+.ph-btn { background: #153D88; color: #fff; border: 0; border-radius: 8px; font-weight: 700; font-size: 13px; padding: 9px 14px; }
+.ph-btn.sec { background: #fff; color: #153D88; border: 1px solid #CCD7E8; }
+.ph-tab { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+.ph-tab th { background: #EDF3FA; color: #536780; font-weight: 700; padding: 9px 6px; text-align: center; font-size: 12px; position: sticky; top: 0; }
+.ph-tab td { border-bottom: 1px solid #E7EDF6; padding: 5px 4px; text-align: center; font-variant-numeric: tabular-nums; }
+.ph-tab .ph-lab { text-align: left !important; padding-left: 10px; font-weight: 700; color: #1C2330; white-space: normal; min-width: 170px; }
+.ph-tab tr.ph-grupo td { text-align: left !important; background: #F4F7FC; color: #153D88; font-weight: 900; text-align: left; padding: 8px 10px; font-size: 12.5px; letter-spacing: .3px; text-transform: uppercase; }
+.ph-tab select { font-size: 12px; border: 1px solid #CCD7E8; border-radius: 7px; padding: 4px 4px; color: #153D88; font-weight: 700; background: #fff; }
+.ph-in { width: 52px; text-align: right; font-size: 13px; font-weight: 700; color: #153D88; border: 1px solid #CCD7E8; border-radius: 6px; padding: 4px 5px; background: #fff; }
+.ph-in:focus { outline: 2px solid #2B5FC4; border-color: #2B5FC4; }
+.ph-cel small { display: block; font-size: 10px; color: #8A94A6; margin-top: 2px; }
+.ph-cel.mud .ph-in { background: #EAF1FF; border-color: #2B5FC4; }
+.ph-cel.trava .ph-in { background: #FFF3D6; border-color: #E58B35; }
+.ph-tab td.ok { color: #116B3C; font-weight: 700; } .ph-tab td.neg, .ph-tab .neg { color: #B3261E; font-weight: 700; } .ph-tab .pos { color: #116B3C; font-weight: 700; }
+.ph-tab td.num { text-align: right; padding-right: 8px; }
+.ph-res td.mud { background: #EAF1FF; }
+.ph-tab tr.ph-tot td { background: #EDF3FA; color: #153D88; font-weight: 900; }
+.ph-tab tr.ph-ref td { color: #53647B; font-size: 12px; }
+.ph-link { background: none; border: 0; color: #2B5FC4; font-size: 11px; text-decoration: underline; padding: 0 2px; font-weight: 400; }
+.ph-texto { margin-top: 12px; } .ph-texto summary { cursor: pointer; color: #153D88; font-weight: 700; }
+.ph-texto textarea { width: 100%; font: 12px/1.4 ui-monospace, Menlo, monospace !important; border: 1px solid #CCD7E8; border-radius: 8px; padding: 8px; margin-top: 8px; }
+.ph-texto p { font-size: 12px; color: #61728A; }
+.ph-banner { background: #FFF3D6; border-bottom: 1px solid #EFCF9E; color: #6B4A00; padding: 8px 16px; font-size: 13px; text-align: center; position: sticky; top: 0; z-index: 70; }
+.ph-banner button { margin-left: 8px; background: #fff; color: #153D88; border: 1px solid #CCD7E8; border-radius: 7px; font-weight: 700; padding: 4px 10px; }
+@media (max-width: 760px) { .business-picker select { min-width: 0; } #businessNav .tab { padding: 8px 11px; font-size: 13px; } }
+@media print { #businessNav, .ph-acoes, .ph-texto, .ph-banner { display: none !important; } }
+.ph-btn[disabled] { opacity: .5; cursor: default; }
+.ph-salvo { margin: 4px 0 10px; font-size: 12.5px; color: #5B6B82; }

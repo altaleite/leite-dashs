@@ -3,6 +3,9 @@
  * (Equipe Leite, Planejamento 2027, Balanço 2026 e Viagem México 2027).
  * O módulo 'avaliacao' (avaliação dos encontros técnicos) fica no arquivo Avaliacao.gs.
  *
+ * O doPost daqui também atende o botão "Salvar alteração" dos dashs (acao 'ajustes',
+ * arquivo Ajustes.gs no mesmo projeto).
+ *
  * Vai como um ARQUIVO NOVO ("Gestao") no mesmo Apps Script do login dos Dashs Leite
  * (planilha "Acessos Dashs Leite" > Extensões > Apps Script). Usa as funções de lá:
  * sessaoValida_, registrar_ e json_. Não mexe no Codigo.
@@ -33,6 +36,8 @@ function doPost(e) {
   catch (err) { return json_({ status: 400, body: { error: 'Pedido inválido.' } }); }
   try {
     if (x.acao === 'gestao') return json_(gestaoRotear_(x));
+    // Botão "Salvar alteração" dos dashs (arquivo Ajustes.gs, no mesmo projeto; 04/12/2026).
+    if (x.acao === 'ajustes') return json_(ajustesRotear_(x));
     return json_({ status: 404, body: { error: 'ação desconhecida' } });
   } catch (err) {
     console.error(err && err.stack || err);

@@ -44,6 +44,24 @@ Carteira por regional (02/12/2026): perfil Regional com a carteira = nome da reg
 Vê CRIA, Integra e Cashback só com os clientes daquela regional (coluna regional + clientes de mercado da regional). Lista em `tools/regionais.txt`. Regional nova: `python3 tools/gerar_regional.py <chaves.json> "RS IJUI"` (parte da versão publicada, sem os HTMLs de origem) e colar o adicionar_chaves_regionais.gs que sai ao lado do chaves.json.
 A lista da coluna carteira muda conforme o perfil (tools/Carteiras.gs, arquivo à parte no Apps Script: onEdit + aplicarListasCarteira).
 
+## Salvar alteração (vale para todos) — 04/12/2026
+Pedido do Fael: o que se muda à mão num dash não fica mais só no navegador. Quem pode editar
+(Gestor, Gerente, Coordenador(a)) clica em **Salvar alteração** no topo do dash; o servidor de login grava
+e todo mundo que abrir o dash já vê. Os demais só veem (no Painel podem simular o phasing sem salvar).
+| Dash | O que é salvo |
+|---|---|
+| Painel Executivo | phasing do Budget 2027 (motor de phasing) |
+| Alta CRIA | % de budget, regras e tabelas do cashback, quantidade de VIPs |
+| Alta Integra | % de budget, regras e tabelas do cashback |
+| Cashback 2026 | % de budget, regras e tabelas do cashback, junção de clientes |
+- Portal: `ajustes.js` (aplicado pelo `dash.html`). Servidor: `tools/Ajustes.gs` (arquivo "Ajustes" no Apps Script do login), chamado pelo doPost do `Gestao.gs` (acao `ajustes`).
+- Dados: aba "Ajustes dos dashs" da planilha de acessos (criada sozinha) e histórico em "Ajustes (histórico)". Valor `null` apaga e volta ao publicado.
+- Só vai para o servidor o que mudou na tela (ou estava mudado no navegador e ainda não foi salvo), para não congelar o que vem nas atualizações mensais.
+- Junção de clientes do Cashback tem nome de cliente: só vai para quem recebe a versão completa.
+- Cadastro de cliente não é salvo aqui: cliente novo só entra pelo formulário / Alta CRIA Hub. O Integra ficou só de consulta no cadastro (igual ao CRIA).
+- Painel: `PHASING_2027_OFICIAL` (painel_layout.py --phasing) continua opcional; o phasing salvo no servidor vale mais.
+- Colostro, AltaLYTE, Neonatos, Market Share e o motor de drivers do Painel seguem só leitura (regra de 02/12): dados novos chegam pela atualização.
+
 ## Planilha (aba Acessos)
 email | nome | perfil | dashs | ativo | carteira — todas com lista suspensa (função configurarPlanilha).
 - carteira: Técnico = nome do técnico; Distrital = nome do distrital; Gestor = vazio. Linha vermelha = falta carteira.
@@ -109,3 +127,18 @@ Faturamento (04/12/2026): medida «Doses / Faturamento (R$)» e quadro de preço
 - Só em doses: a ASBIA não publica faturamento nem preço por município (só por estado). Com Faturamento ou Preço médio, o botão Município fica desligado e o dash avisa.
 - Mercado = INDEX ASBIA (cache municipal mês a mês). Alta 2026 = a mesma base do mapa (TOTAL SEM PS - ALTA), pelo código IBGE; Alta 2025 = Power BI casado pelo nome (o Comparativo de 2025 é só por estado).
 - Script: `tools/montar_municipios_share.py <dados.json> <INDEX.xlsx> <Comparativo.xlsx> <PowerBI> municipios.json` e `tools/patch_share_municipio.py <html> municipios.json <saida>`. O cartão de municípios da aba Inteligência usa o mesmo municipios.json.
+
+## Market Share ASBIA: microrregiões (04/12/2026)
+- O botão de visão passa a ser «Estado | Microrregião | Município». Microrregião = divisão oficial do IBGE, pelo código IBGE do município (tabela de localidades do IBGE: servicodados.ibge.gov.br/api/v1/localidades/municipios).
+- Só em doses, como o município. Boa Esperança do Norte (MT), criado depois da última revisão das microrregiões, aparece sozinho, sem microrregião.
+- `tools/montar_municipios_share.py` recebe agora o JSON do IBGE antes da saída.
+
+## Painel Executivo: organização e motor de phasing (04/12/2026)
+- Menu **Ver** em ordem: Departamento → Áreas (Sêmen, Europeu, Tropical, Neonatos, R&T, Precisão) → Budget 2027 (Phasing do Budget 2027) → Finanças e conciliação (Dairy Brazil com abas Aprovado/Real/Diferença, Conciliação, LATAM).
+- Todas as áreas com a mesma sequência de abas: Visão executiva · 2025 · Budget 2026 · 2026 real + forecast · Comparativo · Budget 2027 · Motor de crescimento (Neonatos + Estoque/DOH). A aba "Phasing mensal" repetida saiu (o Budget 2026 mês a mês, que só existia nela, virou a aba "Budget 2026").
+- **Phasing do Budget 2027**: % de cada mês por linha (sêmen primeiro). Partida = publicado ou distribuição de 2026 (realizado jan–nov do Power BI + forecast de dez). Mexeu num mês, os outros se ajustam na mesma proporção (mês mexido fica travado). Total anual fixo; doses e R$ pelo mesmo %. É simulação: funciona no portal mesmo com o Painel só de leitura, mas nada é salvo. Opção "Mostrar a simulação no Painel todo" vale só na tela de quem marcou.
+- Para publicar um phasing: o Fael manda os % (botão "Copiar os % para enviar") e o Claude roda
+  `python3 tools/painel/painel_layout.py <Painel_origem.html> <Leite_Alta_Painel_AAAAMMDD.html> --phasing pcts.json`
+  (pcts.json = {"eu_conv": [12 frações], ...}; ids das linhas em tools/painel/phasing.js) e depois o `gerar.py`.
+- Painel novo vindo de outra fonte: rodar `painel_layout.py` sem `--phasing` para pôr a organização (pode rodar de novo, troca o bloco antigo).
+- Phasing oficial gravado fica também em `dashs-leite/plataforma/phasing/phasing_oficial_2027.json` (pasta do projeto). Rodar o `painel_layout.py` de novo SEM `--phasing` volta ao phasing original: passe sempre o JSON vigente, se existir.
