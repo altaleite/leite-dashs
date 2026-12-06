@@ -5,7 +5,7 @@ briefing por público: Visão geral (gerente geral), uma aba por pasta em ordem 
 com sêmen primeiro (Europeu, Tropical, Neonatos, Precisão, R&T), Programas (gerente de
 Programas e Projetos) e Como a IA chegou nisso. Cada achado traz número, por que importa,
 o que fazer, como foi medido e, quando cabe, a lista de fazendas. Os achados e textos são
-montados em `achados.py` (chamado pelo motor). **Em homologação: só o perfil Gestor recebe a chave.**
+montados em `achados.py` e `cruzamentos.py` (chamados pelo motor). **Só Gestor, Gestor de pasta e Coordenador(a) recebem a chave.**
 
 ## Atualização mensal (depois do fechamento do Power BI)
 
@@ -37,3 +37,26 @@ python3 tools/gerar.py <leite_alta_novas_versoes> . <chaves.json>
 ## Próximos passos (plano)
 - Versões por distrital/regional/técnico (só a própria carteira), depois da homologação.
 - Registro de ações e resultados no Hub (Etapa 3), sem cadastro paralelo.
+
+## Tudo num lugar só (06/12/2026)
+
+Pedido do Fael: toda a inteligência fica neste dash, para **Gestor, Gestor de pasta e Coordenador(a)**
+(Administrativo deixou de receber; `EXTRA_ADM` em `tools/Codigo.gs`).
+
+- **Mercado ASBIA** (aba nova): os cartões do `achados_asbia.py` (leite e corte), que antes ficavam no
+  Market Share. O Share ficou só com o «Explorar market share».
+- **Neonatos**: além dos achados da carteira, «Colostro e AltaLYTE juntos» (kg × R$, colostro + AltaLYTE
+  na retenção, perfil leite/corte) e «Mercado ASBIA» (colostro de leite e SOS Beef por mil doses de
+  leite/corte do mercado, estado a estado). R$ oficial = Power BI; kg, embalagem e perfil = dashs
+  Colostro e AltaLYTE (sem doações), no último mês completo das duas bases. Conferência BI × dashs na aba Método.
+- **Visão geral**: «Cruzando tudo» (share × retenção, Sul, preço, sexado, calendário, Neonatos sem sêmen)
+  e o quadro estado a estado (share, carteira, contas que não voltaram, Neonatos, risco).
+
+Rodar o motor com os quatro arquivos extras (sem eles o motor faz só a parte do Power BI):
+
+```
+python3 tools/inteligencia/motor.py <PowerBI.xlsx> <Painel.html> <CRIA.html> <Integra.html> <AAAA-MM-DD> <pasta_trabalho> \
+    <Colostro.html> <AltaLYTE.html> <MarketShare.html> <achados_asbia.json>
+```
+`MarketShare.html` = HTML-fonte do Share (usa o seedData). `achados_asbia.json` = saída do `achados_asbia.py`.
+Cada cartão novo tem regra `se=` e sai da tela quando deixa de valer.
