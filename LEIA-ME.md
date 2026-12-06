@@ -24,7 +24,9 @@ Funções novas (Fael, 04/12/2026), na coluna perfil:
 | Gestor (e Gerente) | tudo |
 | Coordenador(a) | tudo (igual ao Gestor) |
 | Gestor de pasta | todos os dashs; na Gestão do Leite, tudo menos Balanço 2026 e Avaliação dos encontros técnicos |
-| Administrativo | o mesmo do Técnico (CRIA/Integra só a carteira, se tiver; Cashback todo) + Painel Executivo, Inteligência de Mercado e Market Share. Sem Gestão do Leite |
+| Administrativo | o mesmo do Técnico (CRIA/Integra só a carteira, se tiver; Cashback todo) + Painel Executivo e Market Share. Sem Gestão do Leite e (desde 06/12/2026) sem Inteligência de Mercado |
+
+Inteligência de Mercado (Fael, 06/12/2026): só Gestor, Gestor de pasta e Coordenador(a). É o lugar único da inteligência (inclusive os achados ASBIA).
 Para Administrativo, a coluna "dashs" fica "todos" (o perfil é que limita).
 
 Neonatos e Market Share são mercado por estado (sem nome de cliente): distrital recebe a versão completa.
@@ -117,7 +119,8 @@ Faturamento (04/12/2026): medida «Doses / Faturamento (R$)» e quadro de preço
 - Mesma base do faturamento: mercado = INDEX ASBIA (jan–set/26), Alta = Power BI no mesmo período. Concorrência = mercado − Alta. A tabela de preço agora fica só nessa medida.
 - Script: `tools/patch_share_preco.py` (nos arquivos do projeto).
 
-## Market Share ASBIA: aba «Inteligência de mercado» (04/12/2026)
+## Market Share ASBIA: aba «Inteligência de mercado» (04/12/2026; mudou-se para a Inteligência de Mercado em 06/12/2026)
+- **06/12/2026:** os achados ASBIA saíram do Market Share (achData = null, o dash abre direto no «Explorar market share») e viraram a aba «Mercado ASBIA» do dash Inteligência de Mercado (`tools/inteligencia/cruzamentos.py`). O `achados_asbia.py` continua gerando o mesmo achados.json: agora ele entra no motor da Inteligência, não no Share.
 - Ao escolher Leite ou Corte, o dash abre na aba «Inteligência de mercado»: achados de sêmen prontos (número, por que importa, o que fazer, como foi medido). A aba «Explorar market share» é o dash de antes.
 - Leite: 8 achados; Corte: 7. Só números do INDEX ASBIA e das vendas da Alta (mesmas bases do Market Share + Power BI para mês a mês, município e origem). Nada estimado.
 - Atualizar (scripts nos arquivos do projeto, `tools/`): `extrai.py <INDEX.xlsx> <dir>` (lê o INDEX), `muni.py` (casa municípios ASBIA × Power BI), `achados_asbia.py <dados_fat.json> <mensal.json> <muni_alta.json> <PowerBI> achados.json` e `patch_share_achados.py <html> achados.json <saida>` (troca só o bloco achData se já existir).

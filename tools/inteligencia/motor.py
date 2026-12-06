@@ -1,7 +1,9 @@
 """Motor da Inteligência de Mercado Leite.
 
 Uso:
-  python3 motor.py <PowerBI.xlsx> <Painel.html> <CRIA.html> <Integra.html> <fechamento AAAA-MM-DD> <work_dir>
+  python3 motor.py <PowerBI.xlsx> <Painel.html> <CRIA.html> <Integra.html> <fechamento AAAA-MM-DD> <work_dir> \
+                   <Colostro.html> <AltaLYTE.html> <MarketShare.html> <achados_asbia.json>
+  (os quatro últimos ligam os cruzamentos com ASBIA e Neonatos: cruzamentos.py)
 
 Passos:
   1. Copia o classificador oficial do Painel (extrair_classificador.py) e roda em node.
@@ -106,7 +108,7 @@ def programas(cria_html, integra_html):
     return out
 
 
-def main(xlsx, painel, cria_html, integra_html, closing, work):
+def main(xlsx, painel, cria_html, integra_html, closing, work, *extras):
     os.makedirs(work, exist_ok=True)
     rows, painel_actual = classificar(xlsx, painel, closing, work)
     known = json.load(open(os.path.join(work, 'known.json')))
@@ -544,6 +546,11 @@ def main(xlsx, painel, cria_html, integra_html, closing, work):
     sys.path.insert(0, AQUI)
     import achados as AC
     ach = AC.calcular(D, FIM, prog_contas, dados)
+    # ---- cruzamentos: Power BI × ASBIA × dashs Colostro e AltaLYTE (aba Mercado ASBIA, Neonatos, Geral) ----
+    if extras:
+        import cruzamentos as CZ
+        cz = CZ.calcular(D, FIM, dados, ach, *extras)
+        print('cruzamentos:', cz)
     manter = set(ach.pop('contas_listas'))   # o dash leva só as fazendas citadas nas listas
     dados['contas'] = [c for c in contas_out if c['n'] in manter]
     dados['hist'] = {n: hist_out[n] for n in contas if n in manter}
@@ -556,4 +563,6 @@ def main(xlsx, painel, cria_html, integra_html, closing, work):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:7])
+    if len(sys.argv) not in (7, 11):
+        raise SystemExit(__doc__)
+    main(*sys.argv[1:11])
