@@ -31,3 +31,44 @@
   }
   if (document.body) montar(); else document.addEventListener('DOMContentLoaded', montar);
 })();
+
+/* Aviso ao sair sem salvar (pedido do Fael, 07/12/2026). Vale para todas as telas da Gestão do Leite.
+ * Quando a pessoa digita ou muda algo num formulário (cadastro, proposta, acompanhamento, encontro)
+ * e tenta sair da tela (Início, outra ferramenta, fechar ou recarregar) sem clicar em Salvar,
+ * o navegador pergunta antes. Busca e filtros não contam. Ao salvar com sucesso, ou ao clicar em
+ * Cancelar/Fechar no formulário, o aviso some. */
+(function (g) {
+  var sujo = false, salvando = false;
+  var IGNORA = /search|filter|busca|filtro/i;
+  function campoDeFormulario(el) {
+    if (!el || !el.closest || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return false;
+    if (el.type === 'search' || el.type === 'file' || IGNORA.test(el.id || '') || IGNORA.test(el.name || '')) return false;
+    return !!el.closest('form, dialog, [id*="editor"], [id*="Editor"], .modal');
+  }
+  function marcar(ev) { if (ev.isTrusted && campoDeFormulario(ev.target)) sujo = true; }
+  document.addEventListener('input', marcar, true);
+  document.addEventListener('change', marcar, true);
+  document.addEventListener('submit', function () { salvando = true; }, true);
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest('button');
+    if (!b) return;
+    var txt = (b.textContent || '').trim();
+    if (/^salvar/i.test(txt) || b.type === 'submit') salvando = true;
+    else if (/^(cancelar|fechar|×|✕)$/i.test(txt) || /^(close|cancel|eCancelar|closeDetail)$/.test(b.id || '')) { sujo = false; salvando = false; }
+  }, true);
+  // salvou de verdade = o servidor respondeu ok a um POST depois do clique em Salvar
+  var f = g.fetch;
+  g.fetch = function (input, init) {
+    var post = init && String(init.method || 'GET').toUpperCase() !== 'GET';
+    return f.apply(this, arguments).then(function (r) {
+      if (post && salvando && r && r.ok) { sujo = false; salvando = false; }
+      return r;
+    });
+  };
+  g.addEventListener('beforeunload', function (ev) {
+    if (!sujo) return;
+    ev.preventDefault(); ev.returnValue = 'Há alteração não salva nesta tela. Se sair agora, ela se perde.';
+    return ev.returnValue;
+  });
+  g.GestaoAvisoSair = { pendente: function () { return sujo; } };
+})(window);

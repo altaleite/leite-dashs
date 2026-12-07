@@ -113,6 +113,11 @@
       Object.keys(o).forEach(function (k) { if (!quer[k]) delete o[k]; });
       return o;
     };
+    // depois de "Salvar alteração": o que foi salvo passa a ser a versão do servidor
+    window.AJUSTES_SALVOU = function (v) {
+      Object.keys(v || {}).forEach(function (k) { V[k] = v[k]; });
+      A.mexeu = {}; A.local = {};
+    };
     window.AJUSTES_TUDO = function () {
       var o = {};
       try { if (typeof state !== 'undefined' && state.budget) o.budget = JSON.parse(JSON.stringify(state.budget)); } catch (e) {}
@@ -211,6 +216,27 @@
     b.title = 'Grava no servidor o que você mudou neste dash. Passa a valer para todos que abrem o dash.';
     b.style.cssText = 'font:700 13px Lato,system-ui,sans-serif;color:#153D88;background:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;white-space:nowrap';
     topo.appendChild(b);
+    // "Alteração não salva": compara com o estado ao abrir (o que o dash grava sozinho ao abrir não conta)
+    var referencia = null;
+    function estado() {
+      var w = fr.contentWindow;
+      if (id === 'painel') return w.phAlgumaMudanca && w.phAlgumaMudanca() ? JSON.stringify(w.phColetar()) : '';
+      var o = w.AJUSTES_COLETAR ? w.AJUSTES_COLETAR() : null;
+      return o && Object.keys(o).length ? JSON.stringify(o) : '';
+    }
+    setTimeout(function () { try { referencia = estado(); } catch (e) { referencia = ''; } }, 2500);
+    pendenteFn = function () {
+      if (referencia === null) return false;
+      try { var e = estado(); return !!e && e !== referencia; } catch (x) { return false; }
+    };
+    setInterval(function () {
+      var p = pendenteFn();
+      if (b.disabled) return;
+      b.textContent = p ? '● Salvar alteração' : 'Salvar alteração';
+      b.style.background = p ? '#FFB547' : '#fff';
+      b.title = p ? 'Há alteração não salva neste dash. Clique para gravar (vale para todos). Se sair sem salvar, ela se perde.'
+        : 'Grava no servidor o que você mudou neste dash. Passa a valer para todos que abrem o dash.';
+    }, 1000);
     b.onclick = function () {
       var w = fr.contentWindow, valores = null;
       try { valores = id === 'painel' ? (w.phColetar && w.phColetar()) : (w.AJUSTES_COLETAR && w.AJUSTES_COLETAR()); } catch (e) {}
@@ -220,7 +246,8 @@
       b.disabled = true; b.textContent = 'Salvando…';
       salvar(id, valores).then(function (r) {
         b.textContent = '✓ Salvo'; mostrarInfo({ em: r.em, por: r.por });
-        try { if (id === 'painel' && w.phSalvou) w.phSalvou(valores); } catch (e) {}
+        try { if (id === 'painel' && w.phSalvou) w.phSalvou(valores); else if (w.AJUSTES_SALVOU) w.AJUSTES_SALVOU(valores); } catch (e) {}
+        try { referencia = estado(); } catch (e) {}
         setTimeout(function () { b.disabled = false; b.textContent = 'Salvar alteração'; }, 2500);
       }).catch(function (e) {
         b.disabled = false; b.textContent = 'Salvar alteração';
@@ -229,5 +256,14 @@
     };
   }
 
-  g.Ajustes = { DASHS: DASHS, buscar: buscar, salvar: salvar, aplicar: aplicar, montarBotao: montarBotao };
+  // Aviso ao sair (fechar a aba, voltar ao Início, recarregar) só quando há alteração não salva.
+  var pendenteFn = function () { return false; };
+  function pendente() { try { return pendenteFn(); } catch (e) { return false; } }
+  g.addEventListener('beforeunload', function (ev) {
+    if (!pendente()) return;
+    ev.preventDefault(); ev.returnValue = 'Há alteração não salva neste dash. Se sair agora, ela se perde.';
+    return ev.returnValue;
+  });
+
+  g.Ajustes = { DASHS: DASHS, buscar: buscar, salvar: salvar, aplicar: aplicar, montarBotao: montarBotao, pendente: pendente };
 })(window);
