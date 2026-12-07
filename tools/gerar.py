@@ -39,8 +39,8 @@ DASHS = {
     'altalyte': ('Leite_Alta_AltaLYTE_*.html', ('distrital_vendas',)),
     'neonatos': ('Leite_Alta_Neonatos_*.html', ('completo_para_todos',)),
     'share':    ('Leite_Alta_MarketShare_*.html', ('completo_para_todos',)),
-    # Inteligência de Mercado (plano de 04/12/2026): em homologação, só a versão completa
-    # ('todos' = Gestor). Versões por carteira entram depois da homologação do Fael.
+    # Inteligência de Mercado: só a versão completa ('todos'). Quem recebe a chave (Fael, 06/12/2026):
+    # Gestor, Gestor de pasta e Coordenador(a) (escopo_ em Codigo.gs). Os achados ASBIA saíram do Share e vieram para cá.
     'intel':    ('Leite_Alta_Inteligencia_*.html', ()),
 }
 

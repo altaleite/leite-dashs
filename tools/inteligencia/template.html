@@ -6,7 +6,7 @@
 <style>
 :root{--alta:#153D88;--escuro:#0d1e3d;--tinta:#14213d;--txt:#24324a;--sub:#5d6b82;--linha:#e3e8f0;--fundo:#f4f6fa;--card:#fff;--azul2:#1F5FAE;
  --eu:#1F5FAE;--neo:#E07B24;--tr:#2E8B57;--rt:#B0458C;--pr:#C9A227;--geral:#153D88;--prog:#3B5BDB;
- --ok:#1E7D5A;--aviso:#B45309;--risco:#B42318;--info:#1F5FAE;--neutro:#8a97ab}
+ --asb:#0F7C8C;--ok:#1E7D5A;--aviso:#B45309;--risco:#B42318;--info:#1F5FAE;--neutro:#8a97ab}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--fundo);color:var(--txt);font:400 14px/1.5 Lato,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-weight:900;color:var(--tinta);margin:0}
@@ -122,6 +122,30 @@ tbody tr.cl{cursor:pointer}tbody tr.cl:hover{background:#f4f8ff}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:6px 0}
 .leg span{display:inline-flex;align-items:center;gap:5px}.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .tip{position:fixed;pointer-events:none;background:var(--tinta);color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;z-index:30;display:none;max-width:260px}
+/* fontes, cruzamentos, quadro por estado, aba ASBIA */
+.fonte{font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:6px;background:#e6f4f6;color:#0b5f6b;letter-spacing:.03em}
+.cruz .ach{border-top:4px solid var(--ac)}
+.tuf td{white-space:nowrap}.tuf td.uf{font-weight:700;white-space:nowrap}.tuf td .bar{display:inline-block;height:8px;border-radius:4px;background:var(--asb);vertical-align:middle;margin-right:6px}
+.tuf tr.sul td{background:#fff8ea}
+.seg{display:inline-flex;border:1px solid var(--alta);border-radius:10px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:7px 16px;font-weight:900;font-size:13px;color:var(--alta);background:#fff}
+.seg button.on{background:var(--alta);color:#fff}
+.seg button:focus-visible{outline:2px solid #6fd8ff}
+.asb .ach .tag{background:#e6f4f6;color:#0b5f6b}
+.asb .ach p b{color:var(--tinta)}
+.asb .ach table{border-collapse:collapse;width:100%;font-size:12px}.asb .ach th{position:static}
+.asb .ach td.n,.asb .ach th.n{text-align:right;white-space:nowrap}
+.hb{display:grid;grid-template-columns:minmax(80px,150px) minmax(0,1fr);gap:4px 10px;align-items:center;font-size:12px}
+.hb .l{color:#2a3a52;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .t{position:relative;height:20px;background:#f2f6fa;border-radius:6px}
+.hb .b{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--asb)}
+.hb .b.neg{background:#c9d3df}
+.hb .b.v2{background:#9aa8b8;top:11px}
+.hb .b.v1{bottom:10px}
+.hb .x{position:absolute;top:2px;font-size:11px;font-weight:800;color:#0d2d5b;white-space:nowrap}
+.hb .z{position:absolute;top:-2px;bottom:-2px;width:1px;background:#8a99ac}
+.hbleg{display:flex;gap:14px;font-size:11.5px;color:#5b6b80;margin-bottom:6px}
+.hbleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 @media (max-width:760px){
  .brief{grid-template-columns:1fr}
  .achados{grid-template-columns:1fr}
@@ -139,7 +163,7 @@ tbody tr.cl{cursor:pointer}tbody tr.cl:hover{background:#f4f8ff}
 </style></head>
 <body>
 <div class="hdr">
- <div class="t"><h1>Inteligência de Mercado · Leite</h1><span class="selo">Em homologação</span></div>
+ <div class="t"><h1>Inteligência de Mercado · Leite</h1><span class="selo">Para gestores e coordenadores</span></div>
  <div class="ia"><div class="lead" id="lead"></div><div class="cont" id="cont"></div></div>
  <nav class="tabs" id="tabs" role="tablist"></nav>
 </div>
@@ -153,7 +177,7 @@ tbody tr.cl{cursor:pointer}tbody tr.cl:hover{background:#f4f8ff}
 const D=JSON.parse(document.getElementById('dados').textContent);
 const A=D.achados;
 const P=D.pastas, PN=D.pasta_nome, L=D.linhas, LN=D.linha_nome, LP=D.linha_pasta;
-const COR={eu:'var(--eu)',tr:'var(--tr)',neo:'var(--neo)',rt:'var(--rt)',pr:'var(--pr)',div:'#6b7a90',geral:'var(--geral)',prog:'var(--prog)',met:'#5d6b82'};
+const COR={eu:'var(--eu)',tr:'var(--tr)',neo:'var(--neo)',rt:'var(--rt)',pr:'var(--pr)',div:'#6b7a90',geral:'var(--geral)',prog:'var(--prog)',asbia:'var(--asb)',met:'#5d6b82'};
 const NIVEL={fiel:'Fiel',recorrente:'Recorrente',pontual:'Pontual'};
 const PFN=Object.assign({div:'Diversificado'},PN);
 const FIM=new Date(D.meta.fechamento+'T12:00:00');
@@ -176,9 +200,10 @@ function progTxt(pg,longo){const a=[];if(pg.includes('C'))a.push(longo?'Alta CRI
 /* ---------- cabeçalho ---------- */
 const V=A.visoes.concat([{id:'met',nome:'Como a IA chegou nisso',publico:'Para quem quer conferir',cor:'met'}]);
 const nList=Object.values(A.listas).reduce((a,l)=>a+l.length,0);
-$('#lead').innerHTML=`<span class="pulse"></span>A IA leu <b>${fmt(D.meta.linhas_bi)} linhas de venda</b> do Power BI (jan/25 a ${dmy(D.meta.fechamento)}), acompanhou <b>${fmt(D.meta.contas_base)} fazendas</b> e cruzou com os cadastros do Alta CRIA e do Alta Integra. Aqui está o que ela aprendeu e o que sugere fazer, <b>para cada gestor</b>.`;
-$('#cont').innerHTML=`<div><b>${A.n_achados}</b><span>achados</span></div><div><b>${A.visoes.length-2}</b><span>pastas, sêmen primeiro</span></div><div><b>${fmt(Object.keys(A.listas).length)}</b><span>listas de fazendas</span></div>`;
-$('#tabs').innerHTML=V.map((v,i)=>{let val='';if(v.r26!=null&&v.id!=='prog'){const d=v.r25?v.r26/v.r25-1:null;val=`${Rm(v.r26)}${d!=null?' · '+sp(d):''}`;}else val=v.publico;return `<button role="tab" data-v="${v.id}" class="${i?'':'on'}" style="border-top-color:${i?'transparent':COR[v.cor]}"><span class="n">${esc(v.nome)}</span><span class="v">${esc(val)}</span></button>`;}).join('');
+const VA=A.visoes.find(v=>v.id==='asbia');
+$('#lead').innerHTML=`<span class="pulse"></span>A IA leu <b>${fmt(D.meta.linhas_bi)} linhas de venda</b> do Power BI (jan/25 a ${dmy(D.meta.fechamento)}), acompanhou <b>${fmt(D.meta.contas_base)} fazendas</b> e cruzou com os cadastros do Alta CRIA e do Alta Integra${VA?', com o <b>mercado de sêmen da ASBIA</b> e com as bases dos dashs <b>Colostro e AltaLYTE</b>':''}. Tudo num lugar só: o que ela aprendeu e o que sugere fazer, <b>para cada gestor</b>.`;
+$('#cont').innerHTML=`<div><b>${A.n_achados+(A.n_asbia||0)}</b><span>achados</span></div><div><b>${A.visoes.filter(v=>D.pastas.includes(v.id)).length}</b><span>pastas, sêmen primeiro</span></div>${VA?`<div><b>${pct(VA.share.leite[1])}</b><span>share leite ASBIA</span></div>`:''}<div><b>${fmt(Object.keys(A.listas).length)}</b><span>listas de fazendas</span></div>`;
+$('#tabs').innerHTML=V.map((v,i)=>{let val='';if(v.id==='asbia')val='Share leite '+pct(v.share.leite[1])+' · corte '+pct(v.share.corte[1]);else if(v.r26!=null&&v.id!=='prog'){const d=v.r25?v.r26/v.r25-1:null;val=`${Rm(v.r26)}${d!=null?' · '+sp(d):''}`;}else val=v.publico;return `<button role="tab" data-v="${v.id}" class="${i?'':'on'}" style="border-top-color:${i?'transparent':COR[v.cor]}"><span class="n">${esc(v.nome)}</span><span class="v">${esc(val)}</span></button>`;}).join('');
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ir(b.dataset.v);});
 
 /* ---------- visualizações ---------- */
@@ -214,7 +239,7 @@ function vBarras(itens,cor,op={}){
   h+=`<text x="${lab-8}" y="${y+15}" font-size="12" text-anchor="end" fill="#24324a" font-weight="700">${esc(r)}</text>
   <rect x="${lab}" y="${y+3}" width="${bw}" height="16" rx="4" fill="#eef2f7"/>
   <rect x="${x0.toFixed(1)}" y="${y+3}" width="${w.toFixed(1)}" height="16" rx="4" fill="${f}" opacity="${op.fade&&i%2?0.55:1}"/>
-  <text x="${lab+bw+8}" y="${y+15}" font-size="12" font-weight="900" fill="#14213d">${esc(op.fmt?op.fmt(v):pct(v,0))}</text>${t&&t!==(op.fmt?op.fmt(v):pct(v,0))?`<text x="${lab+bw+8+(op.tw||40)}" y="${y+15}" font-size="11" fill="#5d6b82">${esc(t)}</text>`:''}`;
+  <text x="${lab+bw+8}" y="${y+15}" font-size="12" font-weight="900" fill="#14213d">${esc(op.lbl?t:(op.fmt?op.fmt(v):pct(v,0)))}</text>${!op.lbl&&t&&t!==(op.fmt?op.fmt(v):pct(v,0))?`<text x="${lab+bw+8+(op.tw||40)}" y="${y+15}" font-size="11" fill="#5d6b82">${esc(t)}</text>`:''}`;
  });
  if(neg)h+=`<line x1="${z0}" x2="${z0}" y1="0" y2="${itens.length*rowH+4}" stroke="#5d6b82"/>`;
  return `<div class="viz"><svg viewBox="0 0 ${W} ${itens.length*rowH+6}" role="img">${h}</svg></div>`;
@@ -246,6 +271,7 @@ function viz(z,cor){
  if(z.t==='ponte')return vPonte(z,cor);
  if(z.t==='ponte_pv')return vPonte({a:z.a,b:z.b,itens:z.itens.map(x=>[x[0],x[1],''])},cor,420);
  if(z.t==='curva')return vBarras(z.itens,cor,{val:130,tw:40});
+ if(z.t==='duo'&&z.fmt==='txt'){const L=z.itens.some(x=>x[0].length>16);return vBarras(z.itens.map(x=>[x[0],Math.max(0,x[1]),x[2]]),cor,{W:L?460:400,lab:L?170:120,val:110,lbl:true,tw:0});}
  if(z.t==='duo')return vBarras(z.itens,cor,{W:z.itens.some(x=>x[0].length>16)?460:400,var:!!z.var,lab:z.itens.some(x=>x[0].length>16)?170:110,val:z.var?150:130,fmt:z.var?(v=>sp(v,z.d||0)):null,tw:z.var?0:40});
  if(z.t==='meses')return vMeses(z.itens,cor);
  if(z.t==='faixas')return vFaixas(z.itens,cor);
@@ -256,7 +282,7 @@ function viz(z,cor){
 function cardAch(a,cor,top){
  const nl=a.lista?(A.listas[a.lista]||[]).length:0;
  return `<article class="ach${top?' top':''}" style="--ac:${cor}">
-  <div class="cab"><span class="tag ${a.tag}">${TAG[a.tag]}</span><span class="forca">${a.forca==='alta'?'evidência forte':'evidência a confirmar'}</span></div>
+  <div class="cab"><span class="tag ${a.tag}">${TAG[a.tag]}</span>${a.fontes?`<span class="fonte">${esc(a.fontes)}</span>`:''}<span class="forca">${a.forca==='alta'?'evidência forte':'evidência a confirmar'}</span></div>
   <h3>${esc(a.titulo)}</h3>
   <div class="big"><b>${esc(a.num)}</b><span>${esc(a.num_txt)}</span></div>
   ${viz(a.viz,cor)}
@@ -268,6 +294,7 @@ function cardAch(a,cor,top){
 }
 function pagina(v){
  if(v.id==='met'){rMet();return;}
+ if(v.id==='asbia'){rAsbia(v);return;}
  const cor=COR[v.cor];
  const d=v.r25?v.r26/v.r25-1:null;
  const pt=v.ponte?v.ponte.itens:null;
@@ -276,14 +303,70 @@ function pagina(v){
   `<div><b>${Rm(v.r26)}</b><span>compras dos clientes do CRIA e do Integra em 12 meses</span></div>`}
   ${pt?`<div><b>${v.ponte.itens[0][2].split(' ')[0]}</b><span>contas não voltaram</span></div><div><b>${v.ponte.itens[1][2].split(' ')[0]}</b><span>contas novas</span></div>`:''}</div></div>
   <div class="bx">${v.ponte?`<div class="para" style="color:var(--sub)">Para onde foi o dinheiro, conta a conta</div>${vPonte(v.ponte,cor)}`:(v.achados[0]&&v.achados[0].viz?`<div class="para" style="color:var(--sub)">${esc(v.achados[0].titulo)}</div>${viz(v.achados[0].viz,cor)}`:'')}</div></div>`;
- h+=`<div class="sec"><h2>O que a IA encontrou</h2><span class="h">${v.achados.length} achados neste fechamento</span></div>`+(v.achados.length?`<div class="achados">${v.achados.map((a,i)=>cardAch(a,cor,false)).join('')}</div>`:'<div class="nota">Nenhum achado passou nas regras neste fechamento.</div>');
+ if(v.id==='geral'&&v.cruzamentos&&v.cruzamentos.length){
+  h+=`<div class="sec"><h2>Cruzando tudo: mercado × carteira × Neonatos</h2><span class="h">${v.cruzamentos.length} achados que só aparecem juntando ASBIA, Power BI e os dashs</span></div><div class="achados cruz">${v.cruzamentos.map(a=>cardAch(a,a.tag==='alerta'?'var(--risco)':(a.tag==='pergunta'?'var(--aviso)':cor),false)).join('')}</div>`;
+  h+=tabUF(v.tabela_uf);
+ }
+ if(v.id==='neo'&&v.extra&&v.extra.length){
+  const jt=v.extra.filter(a=>!a.id.startsWith('neo-asbia')),ma=v.extra.filter(a=>a.id.startsWith('neo-asbia'));
+  if(jt.length)h+=`<div class="sec"><h2>Colostro e AltaLYTE juntos</h2><span class="h">Power BI e bases dos dashs Colostro e AltaLYTE (sem doações)</span></div><div class="achados">${jt.map(a=>cardAch(a,cor,false)).join('')}</div>`;
+  if(ma.length)h+=`<div class="sec"><h2>Mercado ASBIA: onde está o sêmen e onde a Alta vende Neonatos</h2><span class="h">Doses de leite e de corte do mercado × Colostro, SOS Beef e AltaLYTE da Alta, estado a estado</span></div><div class="achados">${ma.map(a=>cardAch(a,'var(--asb)',false)).join('')}</div>${tabNeo(v.tabela_uf)}`;
+ }
+ h+=`<div class="sec"><h2>${v.id==='neo'?'O que a IA encontrou na carteira':'O que a IA encontrou'}</h2><span class="h">${v.achados.length} achados neste fechamento</span></div>`+(v.achados.length?`<div class="achados">${v.achados.map((a,i)=>cardAch(a,cor,false)).join('')}</div>`:'<div class="nota">Nenhum achado passou nas regras neste fechamento.</div>');
  if(v.id==='geral'){
-  h+=`<div class="sec"><h2>O principal de cada pasta</h2><span class="h">Em ordem de faturamento, sêmen primeiro. Clique para abrir a pasta.</span></div><div class="mini">${A.visoes.filter(x=>x.id!=='geral').map(x=>{return `<button data-ir="${x.id}" style="--c:${COR[x.cor]}"><span class="pn">${esc(x.nome)}</span><span class="vv">${x.id==='prog'?'Alta CRIA e Alta Integra':Rm(x.r26)+(x.r25?' · '+sp(x.r26/x.r25-1):'')}</span><span class="tt">${esc(x.manchete)}</span><span class="ir">Abrir ${esc(x.nome)} →</span></button>`;}).join('')}</div>`;
+  h+=`<div class="sec"><h2>O principal de cada pasta</h2><span class="h">Em ordem de faturamento, sêmen primeiro. Clique para abrir a pasta.</span></div><div class="mini">${A.visoes.filter(x=>x.id!=='geral').map(x=>{if(x.id==='asbia')return `<button data-ir="asbia" style="--c:var(--asb)"><span class="pn">Mercado ASBIA</span><span class="vv">Share leite ${pct(x.share.leite[1])} · corte ${pct(x.share.corte[1])}</span><span class="tt">${esc(VL0(x.leite))}</span><span class="ir">Abrir Mercado ASBIA →</span></button>`;return `<button data-ir="${x.id}" style="--c:${COR[x.cor]}"><span class="pn">${esc(x.nome)}</span><span class="vv">${x.id==='prog'?'Alta CRIA e Alta Integra':Rm(x.r26)+(x.r25?' · '+sp(x.r26/x.r25-1):'')}</span><span class="tt">${esc(x.manchete)}</span><span class="ir">Abrir ${esc(x.nome)} →</span></button>`;}).join('')}</div>`;
  }
  if(v.perguntas&&v.perguntas.length)h+=`<div class="sec"><h2>Perguntas que a IA deixa para a gestão</h2><span class="h">Coisas que os dados levantam e só a conversa responde</span></div><div class="perg" style="--ac:${cor}">${v.perguntas.map(q=>`<div>${esc(q)}</div>`).join('')}</div>`;
- h+=`<div class="nota">Comparação: <b>${A.periodo.a}</b> contra <b>${A.periodo.b}</b>, mesma base e mesmo classificador do Painel (só 2025 em diante). Listas nominativas: só fazendas (cliente final e cooperativa). Associações mostram o que anda junto, não provam causa. Tudo em homologação.</div>`;
+ h+=`<div class="nota">Comparação: <b>${A.periodo.a}</b> contra <b>${A.periodo.b}</b>, mesma base e mesmo classificador do Painel (só 2025 em diante). Listas nominativas: só fazendas (cliente final e cooperativa). Associações mostram o que anda junto, não provam causa.${v.id==='geral'||v.id==='neo'?' Cartões com selo <b>ASBIA × Power BI</b> usam o período da ASBIA, escrito em cada um.':''} Em avaliação pelos gestores e coordenadores.</div>`;
  $('#main').innerHTML=h;
 }
+/* ---------- quadro por estado (Geral) ---------- */
+function tabUF(t){
+ if(!t||!t.length)return '';
+ const mx=Math.max(...t.map(x=>x.sh26||0));const SUL=['PR','SC','RS'];
+ return `<div class="sec"><h2>Estado a estado: share × carteira × Neonatos</h2><span class="h">Os 12 maiores mercados de leite. Sul destacado.</span></div>
+ <div class="tbl-wrap mc tuf"><table><thead><tr><th>Estado</th><th class="r">Doses de leite no mercado</th><th>Share Alta leite</th><th class="r">Carteira ${A.periodo.b}</th><th class="r">x ${A.periodo.a}</th><th class="r">Contas que não voltaram</th><th class="r">Neonatos ${A.periodo.b}</th><th class="r">Fazendas Neonatos sem sêmen</th><th class="r">Fazendas R$ 20 mil+ com chance baixa</th></tr></thead><tbody>
+ ${t.map(x=>{const d=x.r25?x.r26/x.r25-1:null,ds=x.sh25!=null&&x.sh26!=null?(x.sh26-x.sh25)*100:null;return `<tr class="${SUL.includes(x.uf)?'sul':''}"><td class="uf">${esc(x.nome)}</td><td class="r" data-l="Doses de leite no mercado">${fmt(x.dl)}</td><td data-l="Share Alta leite"><span class="bar" style="width:${(x.sh26/mx*60).toFixed(0)}px"></span><b>${pct(x.sh26)}</b> ${ds!=null?`<span class="small ${ds>=0?'up':'down'}">${ds>=0?'+':'−'}${fmt(Math.abs(ds),1)} p.p.</span>`:''}</td><td class="r" data-l="Carteira">${Rk(x.r26)}</td><td class="r" data-l="x ano anterior">${d==null?'–':`<span class="${d>=0?'up':'down'}">${sp(d)}</span>`}</td><td class="r" data-l="Contas que não voltaram">${x.perdidos?Rk(-x.perdidos):'–'}</td><td class="r" data-l="Neonatos">${x.neo?Rk(x.neo):'–'}</td><td class="r" data-l="Neonatos sem sêmen">${fmt(x.sem_semen)}</td><td class="r" data-l="R$ 20 mil+ chance baixa">${fmt(x.risco)}</td></tr>`;}).join('')}
+ </tbody></table></div><div class="nota">Doses e share: ASBIA × Alta, jan–${VA?VA.mes:''}/26 contra jan–${VA?VA.mes:''}/25 (as mesmas do Market Share). Carteira, contas que não voltaram e Neonatos: Power BI, Departamento de Leite, pelo estado do cliente (${A.periodo.a} × ${A.periodo.b}). Contas que não voltaram = compraram no período de 2025 e nada no de 2026. Fazendas sem sêmen e chance baixa: só fazendas (cliente final e cooperativa).</div>`;
+}
+function tabNeo(t){
+ if(!t||!t.length)return '';
+ return `<div class="tbl-wrap mc tuf" style="margin-top:12px"><table><thead><tr><th>Estado</th><th class="r">Doses de leite no mercado</th><th class="r">Colostro de leite Alta</th><th class="r">R$ por mil doses de leite</th><th class="r">Doses de corte no mercado</th><th class="r">SOS Beef Alta</th><th class="r">R$ por mil doses de corte</th><th class="r">AltaLYTE</th><th class="r">Fazendas Neonatos sem sêmen</th></tr></thead><tbody>
+ ${t.map(x=>`<tr class="${['PR','SC','RS'].includes(x.uf)?'sul':''}"><td class="uf">${esc(x.nome)}</td><td class="r" data-l="Doses de leite">${fmt(x.dl)}</td><td class="r" data-l="Colostro de leite">${x.col?Rk(x.col):'–'}</td><td class="r" data-l="R$ por mil doses de leite"><b>${x.col_mil!=null?'R$ '+fmt(x.col_mil):'–'}</b></td><td class="r" data-l="Doses de corte">${fmt(x.dc)}</td><td class="r" data-l="SOS Beef">${x.sos?Rk(x.sos):'–'}</td><td class="r" data-l="R$ por mil doses de corte"><b>${x.sos_mil!=null?'R$ '+fmt(x.sos_mil):'–'}</b></td><td class="r" data-l="AltaLYTE">${x.lyte?Rk(x.lyte):'–'}</td><td class="r" data-l="Neonatos sem sêmen">${fmt(x.sem_semen)}</td></tr>`).join('')}
+ </tbody></table></div><div class="nota">Mercado: doses ASBIA jan–${VA?VA.mes:''}/26 (Market Share). Alta: Power BI no mesmo período, pelo estado do cliente; colostro de leite = pacote 470 g + balde 4,7 kg. <b>R$ por mil doses é só uma régua para comparar estados</b>, não é estimativa de mercado de Neonatos (para isso, dash Mercado Neonatos).</div>`;
+}
+/* ---------- aba Mercado ASBIA (cartões que vinham do Market Share) ---------- */
+let MERC='leite';
+function hbars(v){
+ const it=v.itens||[];if(!it.length)return'';
+ if(v.tipo==='barras2'){const mx=Math.max(...it.flatMap(o=>[o.v,o.v2]))||1;
+  return`<div class="hbleg"><span><i style="background:var(--asb)"></i>${esc(v.leg[0])}</span><span><i style="background:#9aa8b8"></i>${esc(v.leg[1])}</span></div><div class="hb">`+it.map(o=>`<div class="l">${esc(o.l)}</div><div class="t"><div class="b v1" style="left:0;width:${(o.v/mx*72).toFixed(1)}%"></div><div class="b v2" style="left:0;width:${(o.v2/mx*72).toFixed(1)}%"></div><div class="x" style="left:calc(${(Math.max(o.v,o.v2)/mx*72).toFixed(1)}% + 6px)">${esc(o.txt)} · ${esc(o.txt2)}</div></div>`).join('')+'</div>'}
+ const neg=it.some(o=>o.v<0),mx=Math.max(...it.map(o=>Math.abs(o.v)))||1;
+ return'<div class="hb">'+it.map(o=>{let b,x;
+  if(neg){const z=38,w=Math.abs(o.v)/mx*30;b=o.v<0?`<div class="b neg" style="left:${z-w}%;width:${w}%"></div>`:`<div class="b" style="left:${z}%;width:${w}%"></div>`;x=`<div class="z" style="left:${z}%"></div><div class="x" style="left:calc(${(o.v<0?z:z+w).toFixed(1)}% + 6px)">${esc(o.txt)}</div>`}
+  else{const w=o.v/mx*62;b=`<div class="b" style="left:0;width:${w.toFixed(1)}%"></div>`;x=`<div class="x" style="left:calc(${w.toFixed(1)}% + 6px)">${esc(o.txt)}</div>`}
+  return`<div class="l" title="${esc(o.l)}">${esc(o.l)}</div><div class="t">${b}${x}</div>`}).join('')+'</div>';
+}
+function tabAs(v){
+ return`<div style="overflow:auto"><table><thead><tr>${v.cols.map((c,i)=>`<th class="${i>=2?'n':''}">${c}</th>`).join('')}</tr></thead><tbody>`+
+  v.linhas.map(l=>`<tr>${l.map((c,i)=>`<td class="${i>=2?'n':''}">${c}</td>`).join('')}</tr>`).join('')+'</tbody></table></div>';
+}
+function rAsbia(v){
+ const MS={jan:'janeiro',fev:'fevereiro',mar:'março',abr:'abril',mai:'maio',jun:'junho',jul:'julho',ago:'agosto',set:'setembro',out:'outubro',nov:'novembro',dez:'dezembro'};
+ const cards=v[MERC]||[],sh=v.share[MERC],nl=MERC==='leite'?'leite':'corte';
+ let h=`<div class="brief" style="--ac:var(--asb)"><div class="bx m"><div class="para">Para: gestores e coordenadores · mercado de sêmen ASBIA × Alta</div>
+  <div class="manchete">${MERC==='leite'?esc(VL0(v.leite)):esc(VL0(v.corte))}</div>
+  <div class="kp"><div><b>${pct(sh[1])}</b><span>share da Alta em doses de ${nl}, jan–${v.mes}/26</span></div><div><b class="${sh[1]>=sh[0]?'up':'down'}">${sh[1]>=sh[0]?'+':'−'}${fmt(Math.abs(sh[1]-sh[0])*100,1)} p.p.</b><span>sobre ${pct(sh[0])} em jan–${v.mes}/25</span></div></div></div>
+  <div class="bx"><div class="para" style="color:var(--sub)">Mercado</div><p style="margin:6px 0 10px">Os achados de sêmen da ASBIA, de janeiro a ${MS[v.mes]||v.mes} de 2026 contra o mesmo período de 2025. Leite e corte separados: escolha o mercado.</p>
+  <div class="seg" role="tablist"><button data-merc="leite" class="${MERC==='leite'?'on':''}">Leite</button><button data-merc="corte" class="${MERC==='corte'?'on':''}">Corte</button></div></div></div>`;
+ h+=`<div class="sec"><h2>O que o mercado de sêmen de ${nl} mostrou</h2><span class="h">${cards.length} achados · preço e faturamento até ${MS[v.mes_fat]||v.mes_fat}, último mês com faturamento na ASBIA</span></div><div class="achados asb">`;
+ for(const c of cards){const z=c.viz?(c.viz.tipo==='tabela'?tabAs(c.viz):hbars(c.viz)):'';
+  h+=`<article class="ach${c.viz&&c.viz.tipo==='tabela'?' top':''}" style="--ac:var(--asb)"><div class="cab"><span class="tag">${esc(c.tag)}</span></div><h3>${esc(c.titulo)}</h3><div class="big"><b>${esc(c.num)}</b><span>${esc(c.num_txt)}</span></div>${z}<p>${c.porque}</p><div class="faz"><b>O que fazer:</b> ${c.acao}</div><div class="rod"><details class="como"><summary>Como foi medido</summary>${c.como}</details></div></article>`;}
+ h+=`</div><div class="nota">Só números da ASBIA (${esc(v.fonte||'INDEX ASBIA')}) e das vendas da Alta (as mesmas bases do Market Share e o Power BI): nada é estimado. A ASBIA não tem cliente: aqui é mercado por estado, raça, tipo e município. Para explorar mapa, microrregião e município, use o dash Market Share. Cruzamentos com a carteira estão na Visão geral; com Neonatos, na aba Neonatos.</div>`;
+ $('#main').innerHTML=h;
+}
+function VL0(cs){return cs&&cs[0]?cs[0].titulo:'';}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-merc]');if(b){MERC=b.dataset.merc;rAsbia(V.find(x=>x.id==='asbia'));}});
 let atual='geral';
 function ir(id){atual=id;document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.v===id;b.classList.toggle('on',on);const v=V.find(x=>x.id===b.dataset.v);b.style.borderTopColor=on?COR[v.cor]:'transparent';});
  const v=V.find(x=>x.id===id);pagina(v);const tb=document.querySelector('#tabs button.on');if(tb&&tb.scrollIntoView)tb.scrollIntoView({block:'nearest',inline:'center'});window.scrollTo(0,0);try{history.replaceState(null,'','#'+id);}catch(e){}}
@@ -374,9 +457,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#ficha').clas
 function rMet(){
  const m=D.meta,o=D.oficial,v=D.validacao,pv=D.previsao;
  let h=`<div class="sec"><h2>Fonte e conferência</h2></div><div class="card">
- <p><b>Fonte:</b> ${esc(m.fonte)} (${fmt(m.linhas_bi)} linhas), fechamento ${dmy(m.fechamento)}. <b>Classificador:</b> copiado do Painel (${esc(m.painel)}) a cada atualização, sem regra própria. <b>Programas:</b> cadastros de ${esc(m.cria)} e ${esc(m.integra)}. Gerado em ${esc(m.gerado_em)}, motor ${esc(m.versao_motor)}.</p>
+ <p><b>Fonte:</b> ${esc(m.fonte)} (${fmt(m.linhas_bi)} linhas), fechamento ${dmy(m.fechamento)}. <b>Classificador:</b> copiado do Painel (${esc(m.painel)}) a cada atualização, sem regra própria. <b>Programas:</b> cadastros de ${esc(m.cria)} e ${esc(m.integra)}.${m.asbia?` <b>Mercado:</b> ${esc(m.asbia)} (as mesmas bases do Market Share). <b>Neonatos:</b> bases dos dashs ${esc(m.colostro)} e ${esc(m.altalyte)} (sem doações).`:''} Gerado em ${esc(m.gerado_em)}, motor ${esc(m.versao_motor)}.</p>
  <p><b>Conferência:</b> realizado do Departamento jan–${MES[FIM.getMonth()]}/2026 = <b>R$ ${fmt(o.total2026,2)}</b>, igual ao Painel (R$ ${fmt(o.painel2026,2)}). Se não bater, o motor para e nada é publicado.</p>
  <p><b>Período:</b> só 2025 em diante (regra do departamento). Perfis, associações e penetração usam 12 meses móveis (${dmy(m.janela12[0])} a ${dmy(m.janela12[1])}); sequência de compra usa os 90 dias seguintes a um corte.</p></div>`;
+ const cd=(A.visoes.find(x=>x.id==='neo')||{}).conf_dash;
+ if(cd)h+=`<div class="sec"><h2>Conferência Power BI × dashs Colostro e AltaLYTE</h2><span class="h">Mesmo período nas duas bases (último mês completo nos dois dashs)</span></div><div class="tbl-wrap"><table><thead><tr><th>Período</th><th class="r">Colostro Power BI</th><th class="r">Colostro dash</th><th class="r">Diferença</th><th class="r">AltaLYTE Power BI</th><th class="r">AltaLYTE dash</th><th class="r">Diferença</th></tr></thead><tbody>${cd.map(x=>`<tr><td>${x.periodo}</td><td class="r">${R(x.colostro_bi)}</td><td class="r">${R(x.colostro_dash)}</td><td class="r">${R(x.colostro_dash-x.colostro_bi)}</td><td class="r">${R(x.lyte_bi)}</td><td class="r">${R(x.lyte_dash)}</td><td class="r">${R(x.lyte_dash-x.lyte_bi)}</td></tr>`).join('')}</tbody></table></div><div class="nota">Colostro = pacote 470 g + balde 4,7 kg + SOS Beef. Em 2026 as duas bases são iguais. A diferença de 2025 está nas notas do complemento fixo do dash (São Gonçalo/Peixoto e Frísia), que o relatório do sistema não traz. O R$ oficial de cada pasta é o do Power BI (o mesmo do Painel); dos dashs vêm kg, embalagem e perfil do cliente.</div>`;
  h+=`<div class="sec"><h2>Escopo: quem entra na análise de comportamento</h2><span class="h">Realizado de 2026 por tipo de conta (todas as contas do departamento)</span></div><div class="tbl-wrap"><table><thead><tr><th>Tipo de conta</th><th class="r">Contas</th><th class="r">R$ jan–${MES[FIM.getMonth()]}/26</th><th>Na análise de comportamento</th></tr></thead><tbody>
  ${Object.entries(o.por_tipo).sort((a,b)=>b[1].valor-a[1].valor).map(([t,x])=>`<tr><td>${t}</td><td class="r">${fmt(x.contas)}</td><td class="r">${R(x.valor)}</td><td>${m.tipos_base.includes(t)?'<span class="chip previsto">Sim</span>':'<span class="chip">Não</span> <span class="small">'+({'Revenda/consultoria':'revende para várias fazendas','Público/ensino':'compra por licitação, uma vez','Exportação':'fora do mercado interno','Intercompany/Genex':'empresas do grupo','Direct Sales':'carteira de vendas diretas'}[t]||'')+'</span>'}</td></tr>`).join('')}
  </tbody></table></div><div class="nota">O tipo é atribuído pelo nome (palavras como PREFEITURA, COMERCIO, COOPERATIVA) e pela regra de exportação/GENEX do Painel. Pode errar em nomes ambíguos: a conferência de cada caso vem com o CPF/CNPJ.</div>`;
@@ -409,13 +494,15 @@ function rMet(){
  <li>Risco: horizonte de 90 dias com validação temporal (antes, anual com divisão aleatória de clientes).</li>
  <li>Previsão: origem respeitada (antes, usava o crescimento do próprio ano para meses já passados).</li>
  <li>Programas: pares com o mesmo perfil e a mesma faixa de compra (antes, base geral sem ajuste).</li>
+ <li>06/12: inteligência num lugar só, para gestores e coordenadores: a aba Mercado ASBIA saiu do Market Share e veio para cá; a aba Neonatos ganhou Colostro + AltaLYTE juntos (Power BI e dashs) e o mercado ASBIA por estado; a Visão geral ganhou os cruzamentos mercado × carteira × Neonatos e o quadro por estado.</li>
  <li>04/12: a aba deixou de ser exploratória e virou um briefing do que a IA aprendeu, por público (gerente geral, gestor de cada pasta, Programas), com as pastas em ordem de faturamento e sêmen primeiro. Cada achado traz a regra de cálculo em "Como a IA mediu".</li></ul></div>`;
  h+=`<div class="sec"><h2>Limites conhecidos</h2></div><div class="card"><ul style="margin:0;padding-left:18px">
  <li>Sem CPF/CNPJ: a conta é o nome de faturamento. Uma fazenda com dois nomes vira duas contas.</li>
  <li>23 meses de histórico: previsão só por trimestre; modelos reavaliados a cada fechamento.</li>
  <li>Lacuna é ausência de compra na Alta, não necessidade: a fazenda pode comprar de outro fornecedor ou não precisar.</li>
  <li>Comparações entre programa e pares são observacionais: não medem efeito do programa.</li>
- <li>ASBIA não entra aqui (só doses, sem cliente): mercado por estado fica no dash Market Share.</li></ul></div>`;
+ <li>ASBIA não tem cliente nem R$ por município: o cruzamento com a carteira é por estado. Faturamento da ASBIA vai só até ${VA?VA.mes_fat:'set'}; doses até ${VA?VA.mes:'out'}.</li>
+ <li>Os dashs Colostro e AltaLYTE fecham em datas diferentes do Power BI: as análises de kg, embalagem e perfil usam o último mês completo nas duas bases.</li></ul></div>`;
  $('#main').innerHTML=h;
 }
 

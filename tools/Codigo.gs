@@ -17,8 +17,9 @@
  *      Gestor de pasta -> dashs iguais ao Gestor; na Gestão do Leite não vê Balanço 2026 nem
  *                         Avaliação dos encontros técnicos (Gestao.gs e Avaliacao.gs barram).
  *      Administrativo  -> o mesmo do Técnico (CRIA e Integra só a carteira, se tiver; Cashback
- *                         completo) e mais Painel Executivo, Inteligência de Mercado e Market Share.
- *                         Sem Colostro, AltaLYTE e Neonatos. Sem Gestão do Leite.
+ *                         completo) e mais Painel Executivo e Market Share.
+ *                         Sem Colostro, AltaLYTE, Neonatos e Inteligência. Sem Gestão do Leite.
+ *   Inteligência de Mercado (Fael, 06/12/2026): só Gestor, Gestor de pasta e Coordenador(a).
  *   D: "todos" ou a lista separada por vírgula: painel, cria, integra, cashback, colostro,
  *      altalyte, neonatos, share (restringe ainda mais; nunca libera além do perfil).
  *   E: SIM libera; qualquer outra coisa bloqueia na hora (mesmo quem já entrou).
@@ -142,7 +143,7 @@ function papel_(u) {
 
 // Qual versão de cada dash a pessoa recebe (null = não recebe).
 var SO_MERCADO = { neonatos: 1, share: 1 };          // mercado por estado, sem nome de cliente
-var EXTRA_ADM = { painel: 1, intel: 1, share: 1 };   // Administrativo (Fael, 04/12/2026)
+var EXTRA_ADM = { painel: 1, share: 1 };   // Administrativo (Fael, 04/12/2026; sem Inteligência desde 06/12)
 function escopo_(u, dash) {
   var papel = papel_(u);
   if (papel === 'total' || papel === 'pasta') return 'todos';
@@ -210,7 +211,7 @@ function configurarPlanilha() {
       .setAllowInvalid(false).setHelpText(ajuda).build();
     aba.getRange(2, col, n, 1).setDataValidation(regra);
   }
-  lista(3, PERFIS, 'Gestor e Coordenador(a): tudo. Gestor de pasta: tudo menos Balanço 2026 e Avaliação. Administrativo: como Técnico + Painel, Inteligência e Market Share. Técnico, Distrital e Regional: sem Painel e só a própria carteira.');
+  lista(3, PERFIS, 'Gestor e Coordenador(a): tudo. Gestor de pasta: tudo menos Balanço 2026 e Avaliação. Administrativo: como Técnico + Painel e Market Share. Inteligência: só Gestor, Gestor de pasta e Coordenador(a). Técnico, Distrital e Regional: sem Painel e só a própria carteira.');
   lista(4, OPCOES_DASHS, 'Quais dashs a pessoa vê.');
   lista(5, ['SIM', 'NÃO'], 'SIM libera o acesso; NÃO bloqueia na hora.');
   lista(6, TECNICOS.concat(DISTRITAIS), 'Técnico: escolha o nome do técnico. Distrital: o nome do distrital. Gestor: deixe vazio.');
