@@ -1,4 +1,7 @@
 // Gera as telas estáticas da Gestão do Leite a partir dos Workers do pacote do GPT.
+// ATENÇÃO (07/12/2026): equipe.html, planejamento.html e viagem.html foram alteradas direto no site
+// (Planejamento novo com plano de ação, nomes clicáveis na Equipe, México na semana de 19/04/2027).
+// NÃO rode este gerador de novo sem levar essas mudanças junto, ou elas se perdem.
 // Uso: node tools/gestao/gerar_paginas.mjs <pasta modulos do zip> <pasta do site>
 // Só o HTML/JS das telas vem para o site. Dados (equipe, propostas, respostas) NÃO:
 // ficam na planilha privada do Apps Script (tools/gestao/Gestao.gs).
