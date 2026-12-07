@@ -30,7 +30,19 @@
     return l;
   }
 
+  // Colostro: uma nota de 2022 (NF 486223, −R$ 2.024, quantidade negativa) veio do sistema sem
+  // operação e aparecia como "⚠ 1 operação não classificada" no topo. É devolução: vira "D".
+  // Só mexe nessa nota; quando a base de origem vier corrigida, não acha nada e não muda nada.
+  function corrigirColostro(html) {
+    var antes = html;
+    html = html.replace(/\{"op":"O"(,"ano":2022,"mes":9,"data":"2022-09-28","prod":"Pacote 470g","fat":-2024[^}]*"nf":"486223")/,
+      function (m, resto) { return '{"op":"D"' + resto; });
+    if (html !== antes) html = html.replace(/"ops_nao_classificadas":1(?=\D)/, '"ops_nao_classificadas":0');
+    return html;
+  }
+
   function aplicar(html, id) {
+    if (id === 'colostro') return corrigirColostro(html);
     if (!NOMES[id] || /class="sobre-dados"/.test(html)) return html;
     var m = html.match(/base Power BI at[ée] (\d{2}\/\d{2}\/\d{4})/i);
     var box = '<!--SOBRE-DADOS-->' + CSS + '<details class="sobre-dados"><summary>ⓘ Sobre estes dados: fonte, escopo e data de corte</summary><ul>' +
