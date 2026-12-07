@@ -6,7 +6,8 @@
  * Como funciona: o dash.html passa o HTML decifrado por SomenteLeitura.aplicar(html, id)
  * antes de abrir. Vale para todas as versões (completa e de carteira) e continua valendo
  * nas atualizações mensais, sem mexer nos HTMLs de origem.
- *  1. CSS esconde os botões conhecidos de cada dash.
+ *  1. CSS esconde os botões conhecidos de cada dash (no Painel, o menu "Dados e exportações"
+ *     inteiro: Fael 07/12/2026, se não funciona no portal, tira).
  *  2. Um script dentro do dash esconde qualquer botão de carregar/exportar que apareça
  *     depois (tabelas desenhadas na hora), trava os campos que mudam números (motor do
  *     budget do Painel), bloqueia arrastar arquivo e anula as funções de exportar/carregar.
@@ -17,7 +18,7 @@
 
   var CSS = {
     painel:
-      '.hbtns,#fjson,#biDeptInput,#editLogBox,.btn-mini[onclick^="exportarGraficoPNG"],' +
+      '.exec-actions,.hbtns,#fjson,#biDeptInput,#editLogBox,.btn-mini[onclick^="exportarGraficoPNG"],' +
       'button[onclick^="semenExportar"],button[onclick^="semenCopiar"],button[onclick^="baixarHTML"],' +
       'button[onclick^="neoRestaurarEstoqueAtual"],button[onclick*="biDeptInput"],.motor-ctl .step{display:none !important}' +
       '.motor-ctl input.drv{pointer-events:none;background:transparent !important;border-color:transparent !important}',

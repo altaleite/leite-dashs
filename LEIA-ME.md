@@ -64,6 +64,21 @@ e todo mundo que abrir o dash já vê. Os demais só veem (no Painel podem simul
 - Painel: `PHASING_2027_OFICIAL` (painel_layout.py --phasing) continua opcional; o phasing salvo no servidor vale mais.
 - Colostro, AltaLYTE, Neonatos, Market Share e o motor de drivers do Painel seguem só leitura (regra de 02/12): dados novos chegam pela atualização.
 
+Aviso ao sair (07/12/2026): quem pode salvar vê o botão ficar laranja ("● Salvar alteração") quando há
+alteração não salva; fechar a aba, recarregar ou voltar ao Início pergunta antes (ajustes.js, beforeunload).
+Na Gestão do Leite o mesmo aviso vale para os formulários (gestao/navegacao.js); busca e filtros não contam.
+
+## Dashs conversando entre si (07/12/2026)
+- Metas de Colostro e AltaLYTE = Budget do Painel Executivo, sempre. Toda vez que o Painel mudar (planilha nova
+  de Finanças) ou vier base nova de Colostro/AltaLYTE:
+  1. `NODE_PATH=$(npm root -g) node tools/painel/metas_do_painel.js <painel.html> metas.json`
+  2. `python3 -I tools/metas_colyte.py metas.json <colostro.html> <altalyte.html> <colostro_novo.html> <altalyte_novo.html>`
+     (grava DB.metas 2026 e DB.metas_2027 nos dois dashs)
+- Base nova de Colostro/AltaLYTE também entra no Painel: `python3 -I tools/painel/painel_colyte.py <painel.html>
+  <colostro.html> <altalyte.html> <painel_novo.html>`. O Painel segue com o realizado do Power BI; nas áreas Neonatos
+  e Departamento aparece se os meses fechados conferem com a base do sistema e o mês em andamento (parcial).
+- Depois, gerar.py só com Painel, Colostro e AltaLYTE numa pasta temporária.
+
 ## Planilha (aba Acessos)
 email | nome | perfil | dashs | ativo | carteira — todas com lista suspensa (função configurarPlanilha).
 - carteira: Técnico = nome do técnico; Distrital = nome do distrital; Gestor = vazio. Linha vermelha = falta carteira.
