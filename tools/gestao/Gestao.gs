@@ -239,6 +239,10 @@ function planListas_() {
       .map(tituloNome_)
       .filter(function (n) { return !equipe.some(function (p) { return chaveNome_(p.name) === chaveNome_(n); }); });
   } catch (e) { dist = []; }
+  // Distritais que não entram nas listas (Fael, 07/12/2026). Os nomes ficam só na planilha de dados
+  // (chave "distritaisOcultos" da aba planejamento), nunca aqui no código.
+  var ocultos = (kvGet_('planejamento', 'distritaisOcultos') || []).map(chaveNome_);
+  dist = dist.filter(function (n) { return ocultos.indexOf(chaveNome_(n)) < 0; });
   var outros = (kvGet_('planejamento', 'outros') || []).filter(function (o) { return o && o.name; });
   return { equipe: equipe.sort(porNome_), distritais: dist.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }), outros: outros.sort(porNome_) };
 }
@@ -328,6 +332,15 @@ function planRota_(rota, met, x) {
     kvPut_('planejamento', 'outros', lista);
     return R_(planListas_());
   });
+  // Lista de distritais escondidos do Planejamento: GET lê, POST { nomes: [...] } troca a lista inteira.
+  if (rota === '/api/pessoas/distritais-ocultos') {
+    if (met === 'GET') return R_(kvGet_('planejamento', 'distritaisOcultos') || []);
+    return comTrava_(function () {
+      var nomes = (Array.isArray(x.nomes) ? x.nomes : []).map(function (n) { return limpa_(n, 160); }).filter(Boolean);
+      kvPut_('planejamento', 'distritaisOcultos', nomes);
+      return R_(planListas_());
+    });
+  }
   if (rota === '/api/people') {
     if (met === 'GET') return R_(planPessoas_().sort(porNome_));
     return comTrava_(function () {
