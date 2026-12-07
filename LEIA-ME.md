@@ -145,3 +145,13 @@ Faturamento (04/12/2026): medida «Doses / Faturamento (R$)» e quadro de preço
   (pcts.json = {"eu_conv": [12 frações], ...}; ids das linhas em tools/painel/phasing.js) e depois o `gerar.py`.
 - Painel novo vindo de outra fonte: rodar `painel_layout.py` sem `--phasing` para pôr a organização (pode rodar de novo, troca o bloco antigo).
 - Phasing oficial gravado fica também em `dashs-leite/plataforma/phasing/phasing_oficial_2027.json` (pasta do projeto). Rodar o `painel_layout.py` de novo SEM `--phasing` volta ao phasing original: passe sempre o JSON vigente, se existir.
+
+## Conferência dos números (06/12/2026)
+Tela só de leitura no Painel: menu Ver › Visão geral › **Conferência dos números**. Mostra:
+Power BI bruto × Painel (11 linhas de produto, mês a mês, recalculadas do arquivo com regras próprias, sem usar o código do Painel),
+meses zerados ou com queda forte, deck × Painel, dashs CRIA/Integra/Cashback × Painel e os 6 números para alguém do negócio conferir antes de apresentar.
+A cada atualização (Power BI, Painel ou deck novo):
+1. `python3 tools/conferencia/conferencia.py <PowerBI.xlsx> <Painel.html> <deck.pptx> <pasta_htmls> <saida> --corte AAAA-MM-DD` → `conferencia.json` + `conferencia.md`
+2. `python3 tools/conferencia/painel_conferencia.py <Painel.html> <saida>/conferencia.json <Leite_Alta_Painel_AAAAMMDD.html>` (depois do `painel_layout.py`), e o `gerar.py`.
+3. Deck: `python3 tools/conferencia/slide_conferencia.py <deck.pptx> <saida>/conferencia.json <deck_novo.pptx>` (2 slides de anexo ocultos no fim; troca os anteriores).
+Diferença já entendida vai no dicionário `EXPLICADAS` do conferencia.py (volta a aparecer se o valor mudar).
