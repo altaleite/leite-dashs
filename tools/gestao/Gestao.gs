@@ -191,6 +191,8 @@ function centralRota_(rota, met, x) {
 /* ================= Planejamento 2027 ================= */
 var PLAN_STATUS = ['Proposto', 'Em avaliação', 'Aprovado', 'Adiado', 'Cancelado'];
 var PLAN_CATEGORIAS = ['Evento / ação técnica', 'Interno', 'DMS', 'Viagem internacional', 'Online', 'Marketing e materiais', 'Outro'];
+// Plano de ação de cada evento (Fael, 07/12/2026).
+var PLAN_ACAO_STATUS = ['A fazer', 'Em andamento', 'Concluído', 'Cancelado'];
 var PLAN_DMS_PADRAO = { cost: 40000, specialCount: 10, specialPrice: 1900, normalCount: 15, normalPrice: 2300, eventCount: 5 };
 
 function chaveNome_(n) { return String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
@@ -217,12 +219,78 @@ function canonico_(nomes, roster) {
   });
   return out;
 }
-function planEventos_(comExcluidos) {
+/* Quem pode ser responsável/convocado (Fael, 07/12/2026): só quem está na Equipe Leite,
+ * os distritais (carteiras do login, Carteiras.gs) e a lista "Outros" (nome + departamento).
+ * Nomes antigos do GPT ("Peixoto", "Hermano"...) são trocados pelo nome completo quando batem
+ * com uma só pessoa; os que não batem com ninguém saem da tela. A planilha só muda quando
+ * o evento é salvo de novo. */
+function tituloNome_(n) {
+  var minus = { de: 1, da: 1, do: 1, dos: 1, das: 1, e: 1 };
+  return String(n || '').toLowerCase().split(/\s+/).filter(Boolean).map(function (w, i) {
+    return i && minus[w] ? w : w.charAt(0).toUpperCase() + w.slice(1);
+  }).join(' ');
+}
+function planListas_() {
+  var equipe = centralEquipe_().filter(function (p) { return p.status !== 'Inativo'; }).map(function (p) { return { name: p.name, role: p.role || '' }; });
+  var dist = [];
+  try {
+    if (typeof listasCarteira_ === 'function') dist = listasCarteira_().distrital
+      .filter(function (k) { return k === k.toUpperCase() && /^[A-ZÀ-Ü'´ ]+$/.test(k) && k.trim().split(/\s+/).length >= 2; })
+      .map(tituloNome_)
+      .filter(function (n) { return !equipe.some(function (p) { return chaveNome_(p.name) === chaveNome_(n); }); });
+  } catch (e) { dist = []; }
+  var outros = (kvGet_('planejamento', 'outros') || []).filter(function (o) { return o && o.name; });
+  return { equipe: equipe.sort(porNome_), distritais: dist.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }), outros: outros.sort(porNome_) };
+}
+function planTokens_(n) {
+  var fora = { de: 1, da: 1, do: 1, dos: 1, das: 1, e: 1 };
+  return chaveNome_(n).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function (t) { return t && !fora[t]; });
+}
+// Devolve o nome oficial (Equipe, Distrital ou Outros) para um nome antigo, ou '' se não bater com ninguém.
+function planResolvedor_(listas) {
   var roster = planPessoas_();
+  var todos = listas.equipe.map(function (p) { return p.name; }).concat(listas.distritais, listas.outros.map(function (o) { return o.name; }));
+  var cache = {};
+  function tenta(n) {
+    var k = chaveNome_(n); if (!k) return '';
+    var exato = todos.filter(function (t) { return chaveNome_(t) === k; })[0];
+    if (exato) return exato;
+    var tk = planTokens_(n);
+    if (tk.length > 1) {   // "Rayce Ferreira" = "Rayce Aparecida Ferreira"
+      var c = todos.filter(function (t) { var tt = planTokens_(t); return tt[0] === tk[0] && tk.every(function (x) { return tt.indexOf(x) >= 0; }); });
+      return c.length === 1 ? c[0] : '';
+    }
+    if (tk.length === 1 && tk[0].length >= 4) {   // apelido: "Peixoto", "Hermano", "Susi"
+      var w = tk[0], c1 = todos.filter(function (t) { return planTokens_(t).some(function (x) { return x === w || x.indexOf(w) === 0; }); });
+      return c1.length === 1 ? c1[0] : '';
+    }
+    return '';
+  }
+  return function (n) {
+    n = String(n || '').trim(); if (!n) return '';
+    if (cache[n] !== undefined) return cache[n];
+    var r = tenta(n);
+    if (!r) {   // tenta pelo nome padronizado do cadastro antigo (aliases do GPT)
+      var p = roster.filter(function (q) { return mesmoNome_(q, n); })[0];
+      if (p && p.name !== n) r = tenta(p.name);
+    }
+    return (cache[n] = r);
+  };
+}
+function planNomes_(nomes, resolve) {
+  var out = [];
+  (nomes || []).forEach(function (n) { var v = resolve(n); if (v && out.indexOf(v) < 0) out.push(v); });
+  return out;
+}
+function planEventos_(comExcluidos) {
+  var resolve = planResolvedor_(planListas_());
   return kvLista_('planejamento', 'events/').filter(function (x) { return comExcluidos || !x.deletedAt; }).map(function (x) {
-    var owners = canonico_(separaDonos_(x), roster), conv = canonico_(x.convocados || [], roster);
+    var owners = planNomes_(separaDonos_(x), resolve), conv = planNomes_(x.convocados || [], resolve);
     var o = {}; Object.keys(x).forEach(function (k) { o[k] = x[k]; });
     o.owners = owners; o.convocados = conv; o.owner = owners.join(' / ');
+    o.acoes = (x.acoes || []).map(function (a) {
+      var b = {}; Object.keys(a).forEach(function (k) { b[k] = a[k]; }); b.resp = planNomes_(a.resp || [], resolve); return b;
+    });
     return o;
   });
 }
@@ -245,6 +313,21 @@ function planRota_(rota, met, x) {
     if (met === 'GET') return R_(planEventos_(false));
     return comTrava_(function () { return planSalvar_(x); });
   }
+  if (rota === '/api/pessoas' && met === 'GET') return R_(planListas_());
+  if (rota === '/api/pessoas/outros' && met === 'POST') return comTrava_(function () {
+    var name = limpa_(x.name, 160), dept = limpa_(x.dept, 120), lista = kvGet_('planejamento', 'outros') || [];
+    if (!name) return R_({ error: 'Informe o nome.' }, 400);
+    var i = -1; lista.forEach(function (o, j) { if (chaveNome_(o.name) === chaveNome_(name)) i = j; });
+    if (x.remover) { if (i >= 0) lista.splice(i, 1); }
+    else {
+      var l = planListas_();
+      if (i < 0 && l.equipe.concat(l.distritais.map(function (d) { return { name: d }; })).some(function (p) { return chaveNome_(p.name) === chaveNome_(name); }))
+        return R_({ error: name + ' já está na lista da Equipe Leite ou dos distritais.' }, 400);
+      if (i >= 0) lista[i] = { name: name, dept: dept }; else lista.push({ name: name, dept: dept });
+    }
+    kvPut_('planejamento', 'outros', lista);
+    return R_(planListas_());
+  });
   if (rota === '/api/people') {
     if (met === 'GET') return R_(planPessoas_().sort(porNome_));
     return comTrava_(function () {
@@ -277,19 +360,30 @@ function planRota_(rota, met, x) {
   return R_({ error: 'Não encontrado.' }, 404);
 }
 function planSalvar_(x) {
-  var name = limpa_(x.name, 200), month = numOpc_(x.month, true), team = numOpc_(x.team, true), budget = numOpc_(x.budget), actualDate = limpa_(x.actualDate, 10);
-  if (!name || PLAN_STATUS.indexOf(x.status) < 0 || PLAN_CATEGORIAS.indexOf(x.category) < 0 || ['A definir', 'Alta', 'Média', 'Baixa'].indexOf(x.priority) < 0 ||
-    [month, team, budget].some(function (n) { return typeof n === 'number' && isNaN(n); }) || (month !== null && (month < 1 || month > 12)) || (actualDate && !/^2027-\d{2}-\d{2}$/.test(actualDate)))
-    return R_({ error: 'Confira os campos preenchidos. As datas devem ser de 2027.' }, 400);
+  var name = limpa_(x.name, 200), month = numOpc_(x.month, true), team = numOpc_(x.team, true), budget = numOpc_(x.budget), actualDate = limpa_(x.actualDate, 10),
+    endDate = limpa_(x.endDate, 10), category = limpa_(x.category, 80) || 'Outro', dataOk = function (d) { return !d || /^20\d{2}-\d{2}-\d{2}$/.test(d); };
+  if (!name || PLAN_STATUS.indexOf(x.status) < 0 || ['A definir', 'Alta', 'Média', 'Baixa'].indexOf(x.priority) < 0 ||
+    [month, team, budget].some(function (n) { return typeof n === 'number' && isNaN(n); }) || (month !== null && (month < 1 || month > 12)) || !dataOk(actualDate) || !dataOk(endDate))
+    return R_({ error: 'Confira os campos preenchidos.' }, 400);
+  if (endDate && !actualDate) { actualDate = endDate; }
+  if (endDate && endDate < actualDate) return R_({ error: 'A data de fim não pode ser antes da data de início.' }, 400);
+  if (endDate === actualDate) endDate = '';
   var id = limpa_(x.id, 80) || uuid_();
   if (x.id && !planEventos_(false).some(function (e) { return e.id === id; })) return R_({ error: 'Proposta não encontrada.' }, 404);
-  var roster = planPessoas_();
-  var owners = canonico_(Array.isArray(x.owners) ? x.owners : String(x.owner || '').split('/'), roster);
-  var conv = canonico_(Array.isArray(x.convocados) ? x.convocados : [], roster);
-  if (owners.concat(conv).some(function (n) { return !roster.some(function (p) { return p.name === n; }); })) return R_({ error: 'Selecione os nomes cadastrados na equipe.' }, 400);
-  var ev = { id: id, name: name, month: actualDate ? Number(actualDate.slice(5, 7)) : month, team: team, budget: budget, actualDate: actualDate,
-    place: limpa_(x.place, 180), category: x.category, audience: limpa_(x.audience, 200), bu: limpa_(x.bu, 120), owner: owners.join(' / '), owners: owners,
-    convocados: conv, status: x.status, priority: x.priority, notes: limpa_(x.notes, 3000), updatedAt: agoraIso_() };
+  var listas = planListas_(), validos = {};
+  listas.equipe.forEach(function (p) { validos[p.name] = 1; }); listas.distritais.forEach(function (d) { validos[d] = 1; }); listas.outros.forEach(function (o) { validos[o.name] = 1; });
+  var nomes = function (v) { var out = []; (Array.isArray(v) ? v : []).forEach(function (n) { n = limpa_(n, 160); if (n && out.indexOf(n) < 0) out.push(n); }); return out; };
+  var owners = nomes(x.owners), conv = nomes(x.convocados);
+  var acoes = (Array.isArray(x.acoes) ? x.acoes : []).slice(0, 80).map(function (a) {
+    a = a || {};
+    return { item: limpa_(a.item, 300), resp: nomes(a.resp), prazo: limpa_(a.prazo, 10), status: PLAN_ACAO_STATUS.indexOf(a.status) >= 0 ? a.status : 'A fazer', obs: limpa_(a.obs, 600) };
+  }).filter(function (a) { return a.item || a.resp.length || a.prazo || a.obs; });
+  if (acoes.some(function (a) { return !a.item || !dataOk(a.prazo); })) return R_({ error: 'No plano de ação, todo item precisa de descrição (e a data no formato certo).' }, 400);
+  var fora = owners.concat(conv).concat([].concat.apply([], acoes.map(function (a) { return a.resp; }))).filter(function (n) { return !validos[n]; });
+  if (fora.length) return R_({ error: 'Escolha os nomes nas listas (Equipe Leite, Distritais ou Outros): ' + fora.join(', ') + '.' }, 400);
+  var ev = { id: id, name: name, month: actualDate && actualDate.slice(0, 4) === '2027' ? Number(actualDate.slice(5, 7)) : month, team: team, budget: budget, actualDate: actualDate, endDate: endDate,
+    place: limpa_(x.place, 180), category: category, audience: limpa_(x.audience, 200), bu: limpa_(x.bu, 120), owner: owners.join(' / '), owners: owners,
+    convocados: conv, acoes: acoes, status: x.status, priority: x.priority, notes: limpa_(x.notes, 3000), updatedAt: agoraIso_() };
   kvPut_('planejamento', 'events/' + id, ev);
   return R_(ev);
 }
@@ -324,7 +418,9 @@ var VG_INTENCAO = ['Muito interessado', 'Tenho interesse, dependendo das condiç
 var VG_STATUS = ['Novo', 'Em contato', 'Aguardando definição', 'Confirmado', 'Não participará', 'Desistiu'];
 var VG_TEMAS = ['Genética e reprodução', 'Nutrição e alimentação', 'Cria e recria', 'Instalações e bem-estar', 'Tecnologia e gestão', 'Eficiência e escala produtiva'];
 var VG_DECISAO = ['Investimento total', 'Datas e duração da viagem', 'Programação técnica', 'Logística e deslocamento', 'Disponibilidade pessoal ou profissional', 'Nenhum fator específico'];
-var VG_DISPONIB = ['Tenho disponibilidade em março', 'Depende das datas exatas', 'Ainda não sei', 'Não tenho disponibilidade'];
+// Data da viagem mudou para a semana de 19/04/2027 (Fael, 07/12/2026). Quem respondeu "em março" conta como disponível.
+var VG_DISPONIB = ['Tenho disponibilidade na semana de 19/04', 'Depende das datas exatas', 'Ainda não sei', 'Não tenho disponibilidade'];
+var VG_DISPONIB_ANTIGA = { 'Tenho disponibilidade em março': 'Tenho disponibilidade na semana de 19/04' };
 var VG_UF = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO', 'Exterior'];
 var VG_GRUPO = ['Somente eu', 'Eu e mais 1 pessoa', 'Eu e mais 2 pessoas', 'Eu e mais 3 ou mais pessoas', 'Ainda não sei'];
 var VG_VINCULO = ['Familiar', 'Sócio(a)', 'Colaborador(a)', 'Consultor(a)', 'Parceiro(a)', 'Outro'];
@@ -335,6 +431,7 @@ function vgNormaliza_(r) {
   var legado = { 'Interessado': 'Novo', 'Recusado': 'Não participará', 'Convidado': 'Em contato', 'Prospectado': 'Novo' };
   var o = {}; Object.keys(r).forEach(function (k) { o[k] = r[k]; });
   o.status = legado[r.status] || r.status || 'Novo';
+  if (VG_DISPONIB_ANTIGA[o.availability]) o.availability = VG_DISPONIB_ANTIGA[o.availability];
   return o;
 }
 function vgInteiro_(v, max, obrig) {
@@ -350,7 +447,7 @@ function viagemEnviar_(x) {
     state = limpa_(x.state, 20), inviter = limpa_(x.inviter, 120), profile = limpa_(x.profile, 200), intent = limpa_(x.intent, 200), availability = limpa_(x.availability, 200);
   var nd = digitos_(phone).length;
   if (!x.consent || x.eventId !== VG_EVENTO || !name || !company || nd < 10 || nd > 15 || !/^\S+@\S+\.\S+$/.test(email) || !city || VG_UF.indexOf(state) < 0 || !inviter ||
-    VG_PERFIS.indexOf(profile) < 0 || VG_INTENCAO.indexOf(intent) < 0 || VG_DISPONIB.indexOf(availability) < 0)
+    VG_PERFIS.indexOf(profile) < 0 || VG_INTENCAO.indexOf(intent) < 0 || VG_DISPONIB.indexOf(VG_DISPONIB_ANTIGA[availability] || availability) < 0)
     return R_({ error: 'Confira os campos obrigatórios e seus dados de contato.' }, 400);
   if (VG_DECISAO.indexOf(x.decision) < 0) return R_({ error: 'Informe o principal fator que influencia sua decisão.' }, 400);
   if (VG_GRUPO.indexOf(x.travelParty) < 0) return R_({ error: 'Informe se pretende viajar com acompanhantes.' }, 400);
@@ -373,7 +470,7 @@ function viagemEnviar_(x) {
   var status = existente && vgEhResposta_(existente) ? vgNormaliza_(existente).status : 'Novo';
   var rec = {}; if (existente) Object.keys(existente).forEach(function (k) { rec[k] = existente[k]; });
   var novo = { id: id, eventId: VG_EVENTO, source: 'form', name: name, company: company, phone: phone, email: email, city: city, state: state, inviter: inviter, profile: profile,
-    lactating: lactating, farmsAssisted: farmsAssisted, cowsAssisted: cowsAssisted, role: role, intent: intent, availability: availability, topics: topics, decision: x.decision,
+    lactating: lactating, farmsAssisted: farmsAssisted, cowsAssisted: cowsAssisted, role: role, intent: intent, availability: VG_DISPONIB_ANTIGA[availability] || availability, topics: topics, decision: x.decision,
     travelParty: x.travelParty, companions: comp, passport: limpa_(x.passport, 120), notes: limpa_(x.notes, 700), consent: true,
     submittedAt: existente && existente.submittedAt || ts, updatedAt: ts, status: status, followup: existente && existente.followup || '' };
   Object.keys(novo).forEach(function (k) { if (novo[k] === undefined) delete rec[k]; else rec[k] = novo[k]; });

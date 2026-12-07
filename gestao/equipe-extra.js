@@ -2,9 +2,11 @@
  *  1) Excluir pessoa (no cadastro individual, com confirmação em 2 cliques).
  *  2) Organograma visual do Leite, de cima para baixo, e a lista de quem ainda
  *     está sem liderança, com um seletor para definir na hora.
- *  3) Foto de cada pessoa (no cadastro), nos cartões e no organograma, e o botão
- *     "Trazer fotos do Hub", que copia as fotos já salvas no Alta CRIA Hub.
+ *  3) Foto de cada pessoa (no cadastro), nos cartões e no organograma.
  *     Ao escolher ou ajustar a foto, abre um recorte para arrastar e dar zoom.
+ *     (O botão "Trazer fotos do Hub" saiu em 07/12/2026, pedido do Fael.)
+ *  6) Cartões (07/12/2026): clicar no NOME abre o cadastro; e-mail abre o e-mail e
+ *     telefone abre o WhatsApp.
  *  4) Local = Estado e depois Cidade (todas do Brasil, gestao/municipios.json, IBGE).
  *  5) Só leitura para quem não é gestor (Fael, 02/12/2026: Distrital vê a Equipe Leite,
  *     sem editar). A tela abre travada e só destrava quando o login confirma Gestor/Gerente.
@@ -20,7 +22,8 @@
   raiz.classList.add('gl-leitura');   // trava até confirmar que é gestor
   var cssL = document.createElement('style');
   cssL.textContent =
-    '.gl-leitura #add,.gl-leitura #glHub,.gl-leitura a[href="/api/backup"],.gl-leitura #members [data-edit],' +
+    '.gl-leitura #members .gl-nome{cursor:default;color:inherit !important;text-decoration:none !important}' +
+    '.gl-leitura #add,.gl-leitura a[href="/api/backup"],' +
     '.gl-leitura .gl-pend,.gl-leitura #editor,.gl-leitura #glExcluir{display:none !important}' +
     '.gl-leitura .gl-card{cursor:default}.gl-leitura .gl-card:hover{box-shadow:0 2px 8px rgba(16,61,112,.06);border-color:#dce6ef}' +
     // na barra do topo, só o Início e a Equipe (as outras ferramentas são só da gestão)
@@ -29,7 +32,7 @@
   // nada de abrir o cadastro (cartões e organograma) enquanto estiver só leitura
   document.addEventListener('click', function (e) {
     if (!raiz.classList.contains('gl-leitura')) return;
-    var alvo = e.target && e.target.closest && e.target.closest('[data-edit],[data-gl-abrir],#add,#glHub,a[href="/api/backup"]');
+    var alvo = e.target && e.target.closest && e.target.closest('[data-edit],[data-gl-abrir],#add,a[href="/api/backup"]');
     if (alvo) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   function aplicarPerfil(perfil) {
@@ -56,6 +59,8 @@
 
   var css = document.createElement('style');
   css.textContent =
+    '.person h3 .gl-nome{all:unset;cursor:pointer;color:#103d70;font-weight:700;font-size:17px;line-height:1.25}.person h3 .gl-nome:hover,.person h3 .gl-nome:focus-visible{color:#0875b7;text-decoration:underline}' +
+    '.person a.gl-ct{color:#0869a8;text-decoration:none;font-weight:600}.person a.gl-ct:hover{text-decoration:underline}.person a.gl-wa{color:#1f8a4c}' +
     '.gl-excluir{background:#fff !important;color:#b0413e !important;border:1px solid #e7b9b7 !important;margin-left:auto}' +
     '.gl-excluir.gl-confirma{background:#b0413e !important;color:#fff !important;border-color:#b0413e !important}' +
     /* Organograma: todos os cartões do mesmo tamanho. Topo -> quem responde direto ao topo, lado a lado ->
@@ -292,40 +297,6 @@
     if (t) t.onclick = function () { salvarFoto(p.id, '').then(function () { return fim('Foto de ' + p.name + ' removida.'); }).catch(erro); };
   }
 
-  // "Trazer fotos do Hub": usa a sessão do Alta CRIA Hub deste navegador (admin) e copia,
-  // por e-mail ou nome, as fotos de quem ainda não tem foto aqui.
-  var HUB_API = 'https://script.google.com/macros/s/AKfycbwRiEIMm6vdmcO4PW0G9Wke3DH4960vr8qWljWvK5EDuu81_TSBX_1figSTqlzRACZGDQ/exec';
-  function sessaoHub() { try { var s = JSON.parse(localStorage.getItem('altaCriaHub.session') || 'null'); return s && s.token && (!s.expires || s.expires > Date.now()) ? s : null; } catch (e) { return null; } }
-  var chave = function (v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
-  function botaoHub() {
-    if (document.getElementById('glHub')) return;
-    var add = document.getElementById('add'); if (!add) return;
-    var b = document.createElement('button'); b.id = 'glHub'; b.type = 'button'; b.className = 'btn secondary'; b.textContent = 'Trazer fotos do Hub';
-    b.title = 'Copia as fotos já salvas no Alta CRIA Hub para quem ainda não tem foto aqui';
-    add.parentNode.insertBefore(b, add);
-    b.onclick = function () {
-      var s = sessaoHub();
-      if (!s) { aviso('Entre no Alta CRIA Hub neste navegador (como admin) e volte aqui para trazer as fotos.'); return; }
-      b.disabled = true; b.textContent = 'Buscando no Hub…';
-      fetch(HUB_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'list_equipe', token: s.token }) })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (!d.ok) throw new Error(d.error === 'sessao' ? 'Sua sessão do Hub venceu. Entre no Hub de novo.' : (d.error || 'O Hub não respondeu.'));
-          var hub = (d.equipe || []).filter(function (h) { return /^data:image\//.test(h.foto || ''); });
-          var fila = dados.filter(function (p) { return !p.foto; }).map(function (p) {
-            var h = hub.filter(function (x) { return (p.email && chave(x.email) === chave(p.email)) || chave(x.nome) === chave(p.name); })[0];
-            return h ? { p: p, foto: h.foto } : null;
-          }).filter(Boolean);
-          if (!fila.length) return aviso('Nenhuma foto nova no Hub para quem está sem foto aqui.');
-          var feitos = 0;
-          return fila.reduce(function (pr, it) { return pr.then(function () { b.textContent = 'Copiando ' + (++feitos) + ' de ' + fila.length + '…'; return salvarFoto(it.p.id, it.foto); }); }, Promise.resolve())
-            .then(function () { return ctx.load(); }).then(function () { aviso(fila.length + ' foto(s) trazida(s) do Hub.'); });
-        })
-        .catch(function (e) { aviso(e.message); })
-        .then(function () { b.disabled = false; b.textContent = 'Trazer fotos do Hub'; });
-    };
-  }
-
   // Local: Estado primeiro, depois a Cidade (todas do Brasil). Grava em "city" como "Cidade - UF".
   var MUN = null, munP = null;
   function municipios() {
@@ -389,7 +360,6 @@
       var a = bt.closest('.person') && bt.closest('.person').querySelector('.avatar');
       if (p && p.foto && a) a.innerHTML = av(p);
     });
-    botaoHub();
     var el = document.getElementById('orgChart'); if (el) organograma(el);
   };
   document.addEventListener('click', function (e) { if (e.target && e.target.id === 'orgTab') setTimeout(caber, 0); });
