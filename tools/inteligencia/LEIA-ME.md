@@ -60,3 +60,14 @@ python3 tools/inteligencia/motor.py <PowerBI.xlsx> <Painel.html> <CRIA.html> <In
 ```
 `MarketShare.html` = HTML-fonte do Share (usa o seedData). `achados_asbia.json` = saída do `achados_asbia.py`.
 Cada cartão novo tem regra `se=` e sai da tela quando deixa de valer.
+
+## Onde agir: microrregiões (07/12/2026)
+
+Pedido do Fael: a inteligência tem que virar ação. `microrregioes.py` (chamado pelo `cruzamentos.py`) junta, por
+microrregião do IBGE: doses de leite do mercado ASBIA e share da Alta (o `munData` do Market Share), a **folga**
+(doses que a Alta ganharia com o share médio do Brasil) e a carteira do Power BI pelo município do cliente
+(R$ dos dois períodos, contas que não voltaram, fazendas com Neonatos e sem sêmen, fazendas R$ 20 mil+ com chance baixa).
+Na aba Mercado ASBIA (leite) aparece «Onde agir»: clique na microrregião para abrir os municípios e a lista de quem
+visitar (motivo, valor, distrital, vendedor, CSV). Na Visão geral, o cartão `x-micro` resume.
+Só doses por município (a ASBIA não tem R$ ali); nada estimado por proporção. Precisa de `ibge_municipios.json`
+(ao lado do script ou em `/mnt/project-files/dashs-leite/plataforma/tools/`).
