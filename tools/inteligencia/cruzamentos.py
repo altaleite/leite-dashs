@@ -131,7 +131,7 @@ def calcular(D, FIM, dados, ach, colostro_html, lyte_html, share_html, asbia_jso
     for ap in ('leite', 'corte'):   # os cartões vieram do Market Share: ajusta as referências
         for c in AS[ap]['cards']:
             for k in ('num_txt', 'porque', 'acao', 'como'):
-                c[k] = c[k].replace('na visão «Município» do Explorar market share', 'na visão «Município» do dash Market Share') \
+                c[k] = c[k].replace('visão «Município» do Explorar market share', 'visão «Microrregião» do dash Market Share (clique na microrregião para ver os municípios)') \
                            .replace('A lista de municípios (abaixo)', 'A lista de municípios (cartão Municípios)')
     md = AS['mes']; nd = MESC.index(md)              # doses ASBIA até
     mf = AS['mes_fat']                                # faturamento ASBIA até
@@ -373,6 +373,24 @@ def calcular(D, FIM, dados, ach, colostro_html, lyte_html, share_html, asbia_jso
         'neo_sem_semen' if 'neo_sem_semen' in listas else None, 'Fazendas com Neonatos e sem sêmen da Alta (R$ Neonatos 12m)',
         fontes='ASBIA × Power BI', se=neo_sem['baixo'] >= 30)))
 
+    # ---- onde agir: microrregiões (ASBIA por município × carteira Power BI) ----
+    import microrregioes as MR
+    mr = MR.calcular(D, FIM, dados, share_html)
+    top6 = [x for x in mr['lista'] if (x['folga'] or 0) > 0][:6]
+    if top6:
+        t1 = top6[0]
+        novos.append(('geral', card(
+            'x-micro', 'oportunidade', f'Metade do espaço de share está em {n_(mr["n50"])} microrregiões', n_(mr['n50']),
+            f'microrregiões concentram metade das {n_(mr["folga_tot"])} doses de leite que a Alta ganharia com o share médio do Brasil ({pc1(mr["shBR"])}) em cada uma ({per_as}/26)',
+            f'A primeira é {t1["n"]} ({t1["u"]}): {n_(t1["A"])} doses no mercado e share da Alta de {pc1(t1["sh"] or 0)}. '
+            f'Nessas {n_(len(top6))} primeiras, a carteira tem {n_(sum(x["perd_n"] for x in top6))} contas que não voltaram ({dinheiro(-sum(x["perd"] for x in top6))}) '
+            f'e {n_(sum(x["neo_sem"] for x in top6))} fazendas que compram Neonatos e não sêmen da Alta.',
+            'Começar o plano de 2027 pelas microrregiões do topo. Na aba Mercado ASBIA, em «Onde agir», cada microrregião abre os municípios e a lista de quem visitar, com motivo, distrital e vendedor.',
+            f'Mercado: INDEX ASBIA, doses de sêmen de leite mês a mês por município, {per_as}/26 (a mesma base do Market Share), somadas por microrregião do IBGE. Folga = doses do mercado × (share do Brasil − share da microrregião), só onde o mercado tem {n_(mr["lim"])} doses ou mais. Carteira: Power BI, Departamento, pelo município do cliente casado com a tabela do IBGE (ficaram sem casar {n_(mr["contas_sem_casar"])} contas, {dinheiro(mr["rs_sem_casar"])} de {per_b}). Só doses: a ASBIA não publica R$ por município.',
+            {'t': 'duo', 'fmt': 'txt', 'itens': [[x['n'] + ' (' + x['u'] + ')', x['folga'] / top6[0]['folga'], n_(x['folga']) + ' doses'] for x in top6]},
+            fontes='ASBIA × Power BI', se=mr['n50'] > 0)))
+    _micro = mr
+
     # ---- aplica a regra se= e coloca os cartões nas abas ----
     cruz = []
     for vid, c in novos:
@@ -409,7 +427,7 @@ def calcular(D, FIM, dados, ach, colostro_html, lyte_html, share_html, asbia_jso
         'id': 'asbia', 'nome': 'Mercado ASBIA', 'publico': 'Gestores e coordenadores', 'cor': 'asbia',
         'share': {'leite': [sh25, sh26], 'corte': [sum(v[1] for v in C.values()) / sum(v[0] for v in C.values()), dc and sum(v[3] for v in C.values()) / dc]},
         'mes': md, 'mes_fat': mf, 'fonte': AS.get('fonte'), 'leite': AS['leite']['cards'], 'corte': AS['corte']['cards'],
-        'manchete': '', 'achados': [], 'perguntas': []})
+        'manchete': '', 'achados': [], 'perguntas': [], 'micro': _micro})
     n_novos = len(cruz) + len(V['neo'].get('extra', []))
     ach['n_achados'] += n_novos
     ach['n_asbia'] = len(AS['leite']['cards']) + len(AS['corte']['cards'])

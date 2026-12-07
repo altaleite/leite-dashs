@@ -127,6 +127,8 @@ tbody tr.cl{cursor:pointer}tbody tr.cl:hover{background:#f4f8ff}
 .cruz .ach{border-top:4px solid var(--ac)}
 .tuf td{white-space:nowrap}.tuf td.uf{font-weight:700;white-space:nowrap}.tuf td .bar{display:inline-block;height:8px;border-radius:4px;background:var(--asb);vertical-align:middle;margin-right:6px}
 .tuf tr.sul td{background:#fff8ea}
+.tmic tr.mrow{cursor:pointer}.tmic tr.mrow a{color:var(--asb);text-decoration:underline dotted}.tmic .mtg{display:inline-block;width:12px;color:var(--asb)}.tmic tr.msub td{background:#f6f9fc;font-size:12px}.tmic tr.msub td.uf{padding-left:30px;font-weight:600}.tmic tr.msub.hit td.uf{font-weight:800}.tmic tr.mquem td{background:#fbfcfe;white-space:normal;padding:10px 14px 14px 30px}.tmic .qh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.tmic table.qt{width:100%;max-width:1100px;font-size:12px}.tmic table.qt td{white-space:normal}
+.mbar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.mbar select,.mbar input{font:inherit;padding:7px 10px;border:1px solid var(--linha);border-radius:8px}.mbar input{min-width:260px}.mkp{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 4px}.mkp div{display:flex;flex-direction:column;max-width:280px}.mkp b{font-size:22px}.mkp span{font-size:12px;color:var(--sub)}
 .seg{display:inline-flex;border:1px solid var(--alta);border-radius:10px;overflow:hidden}
 .seg button{all:unset;cursor:pointer;padding:7px 16px;font-weight:900;font-size:13px;color:var(--alta);background:#fff}
 .seg button.on{background:var(--alta);color:#fff}
@@ -335,6 +337,45 @@ function tabNeo(t){
  ${t.map(x=>`<tr class="${['PR','SC','RS'].includes(x.uf)?'sul':''}"><td class="uf">${esc(x.nome)}</td><td class="r" data-l="Doses de leite">${fmt(x.dl)}</td><td class="r" data-l="Colostro de leite">${x.col?Rk(x.col):'–'}</td><td class="r" data-l="R$ por mil doses de leite"><b>${x.col_mil!=null?'R$ '+fmt(x.col_mil):'–'}</b></td><td class="r" data-l="Doses de corte">${fmt(x.dc)}</td><td class="r" data-l="SOS Beef">${x.sos?Rk(x.sos):'–'}</td><td class="r" data-l="R$ por mil doses de corte"><b>${x.sos_mil!=null?'R$ '+fmt(x.sos_mil):'–'}</b></td><td class="r" data-l="AltaLYTE">${x.lyte?Rk(x.lyte):'–'}</td><td class="r" data-l="Neonatos sem sêmen">${fmt(x.sem_semen)}</td></tr>`).join('')}
  </tbody></table></div><div class="nota">Mercado: doses ASBIA jan–${VA?VA.mes:''}/26 (Market Share). Alta: Power BI no mesmo período, pelo estado do cliente; colostro de leite = pacote 470 g + balde 4,7 kg. <b>R$ por mil doses é só uma régua para comparar estados</b>, não é estimativa de mercado de Neonatos (para isso, dash Mercado Neonatos).</div>`;
 }
+/* ---------- Onde agir: microrregiões de leite (ASBIA × carteira), 07/12/2026 ---------- */
+let MO=new Set(),MUF='',MQ='';
+const nkM=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function microSec(v){
+ const M=v.micro;if(!M||!M.lista||!M.lista.length)return '';
+ const ufs=[...new Set(M.lista.map(x=>x.u))].sort();
+ let L=M.lista.filter(x=>(!MUF||x.u===MUF)&&(!MQ||nkM(x.n).includes(nkM(MQ))||x.muns.some(m=>nkM(m.n).includes(nkM(MQ)))));
+ const shC=x=>x==null?'–':pct(x);
+ const dpp=(a,b)=>a==null||b==null?'':`<span class="small ${a>=b?'up':'down'}">${a>=b?'+':'−'}${fmt(Math.abs(a-b)*100,1)} p.p.</span>`;
+ const var_=(a,b)=>!a?'–':`<span class="${b>=a?'up':'down'}">${sp(b/a-1)}</span>`;
+ const linha=(x,sub)=>`<td class="r" data-l="Doses no mercado">${fmt(x.A)}</td><td data-l="Share Alta"><b>${shC(x.A?x.Z/x.A:null)}</b> ${dpp(x.A?x.Z/x.A:null,x.A5?x.Z5/x.A5:null)}</td><td class="r" data-l="Folga (doses)">${sub?'':(x.folga>0?fmt(x.folga):'–')}</td><td class="r" data-l="Carteira">${x.r26?Rk(x.r26):'–'}</td><td class="r" data-l="x ano anterior">${var_(x.r25,x.r26)}</td><td class="r" data-l="Contas que não voltaram">${x.perd_n?fmt(x.perd_n)+' · '+Rk(-x.perd):'–'}</td><td class="r" data-l="Neonatos sem sêmen">${x.neo_sem?fmt(x.neo_sem):'–'}</td><td class="r" data-l="R$ 20 mil+ chance baixa">${x.baixa?fmt(x.baixa):'–'}</td>`;
+ let h=`<div class="sec" id="ondeAgir"><h2>Onde agir: microrregiões de leite</h2><span class="h">Mercado ASBIA × carteira do Power BI, por microrregião do IBGE. Clique na microrregião para abrir os municípios e a lista de quem visitar.</span></div>
+ <div class="kp mkp"><div><b>${fmt(M.n50)}</b><span>microrregiões fazem metade da folga de ${fmt(M.folga_tot)} doses</span></div><div><b>${pct(M.shBR)}</b><span>share médio da Alta no Brasil (jan–${M.mes}/26), a régua da folga</span></div><div><b>${fmt(M.n_pos)}</b><span>microrregiões com share abaixo da média e mercado relevante</span></div></div>
+ <div class="mbar"><select id="mUF"><option value="">Brasil (todos os estados)</option>${ufs.map(u=>`<option ${u===MUF?'selected':''}>${u}</option>`).join('')}</select><input id="mQ" type="search" placeholder="Buscar microrregião ou município" value="${esc(MQ)}"></div>
+ <div class="tbl-wrap mc tuf tmic"><table><thead><tr><th>Microrregião</th><th class="r">Doses de leite no mercado</th><th>Share Alta</th><th class="r">Folga (doses)</th><th class="r">Carteira ${A.periodo.b}</th><th class="r">x ${A.periodo.a}</th><th class="r">Contas que não voltaram</th><th class="r">Fazendas Neonatos sem sêmen</th><th class="r">Fazendas R$ 20 mil+ chance baixa</th></tr></thead><tbody>`;
+ if(!L.length)h+=`<tr><td colspan="9" class="vazio">Nenhuma microrregião neste recorte.</td></tr>`;
+ for(const x of L){const op=MO.has(x.k)||(MQ&&!nkM(x.n).includes(nkM(MQ)));
+  h+=`<tr class="mrow${['PR','SC','RS'].includes(x.u)?' sul':''}" data-mk="${esc(x.k)}"><td class="uf"><span class="mtg">${op?'▾':'▸'}</span> <a>${esc(x.n)}</a> <span class="small">${x.u} · ${x.muns.length} mun.</span></td>${linha(x)}</tr>`;
+  if(op){
+   h+=x.muns.map(m=>`<tr class="msub${MQ&&nkM(m.n).includes(nkM(MQ))?' hit':''}"><td class="uf">${esc(m.n)}</td>${linha(m,1)}</tr>`).join('');
+   h+=`<tr class="mquem"><td colspan="9"><div class="qh"><b>Quem visitar em ${esc(x.n)}</b> <span class="small">${x.quem.length} fazendas, maior valor primeiro</span>${x.quem.length?` <button class="btn" data-mcsv="${esc(x.k)}">Baixar CSV</button>`:''}</div>${x.quem.length?`<table class="qt"><thead><tr><th>Fazenda</th><th>Município</th><th>Por quê</th><th class="r">Valor</th><th>Distrital / vendedor</th></tr></thead><tbody>${x.quem.map(q=>`<tr><td>${esc(q.n)}</td><td>${esc(q.mu)}</td><td>${q.mot.map(esc).join('<br>')}</td><td class="r">${Rk(q.v)}</td><td class="small">${esc(q.di)}<br>${esc(q.ve)}</td></tr>`).join('')}</tbody></table>`:'<div class="small">Nenhuma fazenda da carteira com sinal nesta microrregião.</div>'}</td></tr>`;
+  }}
+ h+=`</tbody></table></div><div class="nota">Ordem: folga = doses de leite do mercado × (share médio do Brasil − share da microrregião), só onde o mercado tem ${fmt(M.lim)} doses ou mais (abaixo disso aparece –). Doses e share: INDEX ASBIA mês a mês por município, jan–${M.mes}/26 contra jan–${M.mes}/25, somados por microrregião do IBGE (a mesma base do Market Share). <b>Só doses</b>: a ASBIA não publica R$ nem preço por município. Carteira, contas que não voltaram, Neonatos sem sêmen e chance baixa: Power BI, Departamento de Leite, pelo município do cliente (${A.periodo.a} × ${A.periodo.b}); ${fmt(M.contas_sem_casar)} contas (${Rk(M.rs_sem_casar)} de ${A.periodo.b}) não casaram com a tabela do IBGE e ficam fora. O município do mercado é o da venda: cidades sede de cooperativa ou revenda concentram doses usadas em outras cidades. Quem visitar: fazendas (cliente final e cooperativa) que não voltaram (valor = compras de ${A.periodo.a}), que compram Neonatos e não sêmen (valor = Neonatos em 12 meses) e com chance baixa de compra em 90 dias (valor = compras de 2025, só R$ 20 mil+).</div>`;
+ return h;
+}
+function microCSV(x){
+ const q=v=>{v=String(v==null?'':v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+ const cab=['Microrregião','UF','Fazenda','Município','Por quê','Valor','Distrital','Vendedor'];
+ const linhas=x.quem.map(o=>[x.n,x.u,o.n,o.mu,o.mot.join(' | '),o.v,o.di,o.ve].map(q).join(';'));
+ const b=new Blob(['﻿'+[cab.join(';')].concat(linhas).join('\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=('Quem_visitar_'+x.n+'_'+x.u).normalize('NFD').replace(/[^\w ]/g,'').replace(/ +/g,'_')+'_'+D.meta.fechamento+'.csv';document.body.appendChild(a);a.click();a.remove();
+}
+function microBind(v){
+ const M=v.micro;if(!M)return;const re=()=>{const y=window.scrollY;rAsbia(v);window.scrollTo(0,y);};
+ const s=$('#mUF');if(s)s.onchange=e=>{MUF=e.target.value;re();};
+ const qi=$('#mQ');if(qi)qi.oninput=e=>{MQ=e.target.value;clearTimeout(microBind.t);microBind.t=setTimeout(()=>{re();const x=$('#mQ');x.focus();x.setSelectionRange(x.value.length,x.value.length);},300);};
+ document.querySelectorAll('tr.mrow').forEach(tr=>tr.onclick=()=>{const k=tr.dataset.mk;MO.has(k)?MO.delete(k):MO.add(k);re();});
+ document.querySelectorAll('[data-mcsv]').forEach(b=>b.onclick=e=>{e.stopPropagation();microCSV(M.lista.find(x=>x.k===b.dataset.mcsv));});
+}
 /* ---------- aba Mercado ASBIA (cartões que vinham do Market Share) ---------- */
 let MERC='leite';
 function hbars(v){
@@ -359,11 +400,13 @@ function rAsbia(v){
   <div class="kp"><div><b>${pct(sh[1])}</b><span>share da Alta em doses de ${nl}, jan–${v.mes}/26</span></div><div><b class="${sh[1]>=sh[0]?'up':'down'}">${sh[1]>=sh[0]?'+':'−'}${fmt(Math.abs(sh[1]-sh[0])*100,1)} p.p.</b><span>sobre ${pct(sh[0])} em jan–${v.mes}/25</span></div></div></div>
   <div class="bx"><div class="para" style="color:var(--sub)">Mercado</div><p style="margin:6px 0 10px">Os achados de sêmen da ASBIA, de janeiro a ${MS[v.mes]||v.mes} de 2026 contra o mesmo período de 2025. Leite e corte separados: escolha o mercado.</p>
   <div class="seg" role="tablist"><button data-merc="leite" class="${MERC==='leite'?'on':''}">Leite</button><button data-merc="corte" class="${MERC==='corte'?'on':''}">Corte</button></div></div></div>`;
+ if(MERC==='leite')h+=microSec(v);
  h+=`<div class="sec"><h2>O que o mercado de sêmen de ${nl} mostrou</h2><span class="h">${cards.length} achados · preço e faturamento até ${MS[v.mes_fat]||v.mes_fat}, último mês com faturamento na ASBIA</span></div><div class="achados asb">`;
  for(const c of cards){const z=c.viz?(c.viz.tipo==='tabela'?tabAs(c.viz):hbars(c.viz)):'';
   h+=`<article class="ach${c.viz&&c.viz.tipo==='tabela'?' top':''}" style="--ac:var(--asb)"><div class="cab"><span class="tag">${esc(c.tag)}</span></div><h3>${esc(c.titulo)}</h3><div class="big"><b>${esc(c.num)}</b><span>${esc(c.num_txt)}</span></div>${z}<p>${c.porque}</p><div class="faz"><b>O que fazer:</b> ${c.acao}</div><div class="rod"><details class="como"><summary>Como foi medido</summary>${c.como}</details></div></article>`;}
- h+=`</div><div class="nota">Só números da ASBIA (${esc(v.fonte||'INDEX ASBIA')}) e das vendas da Alta (as mesmas bases do Market Share e o Power BI): nada é estimado. A ASBIA não tem cliente: aqui é mercado por estado, raça, tipo e município. Para explorar mapa, microrregião e município, use o dash Market Share. Cruzamentos com a carteira estão na Visão geral; com Neonatos, na aba Neonatos.</div>`;
+ h+=`</div><div class="nota">Só números da ASBIA (${esc(v.fonte||'INDEX ASBIA')}) e das vendas da Alta (as mesmas bases do Market Share e o Power BI): nada é estimado. A ASBIA não tem cliente: aqui é mercado por estado, raça, tipo e município. Para explorar mapa e microrregião (com os municípios de cada uma), use o dash Market Share. Cruzamentos com a carteira estão na Visão geral; com Neonatos, na aba Neonatos.</div>`;
  $('#main').innerHTML=h;
+ if(MERC==='leite')microBind(v);
 }
 function VL0(cs){return cs&&cs[0]?cs[0].titulo:'';}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-merc]');if(b){MERC=b.dataset.merc;rAsbia(V.find(x=>x.id==='asbia'));}});
