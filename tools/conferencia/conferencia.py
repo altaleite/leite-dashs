@@ -16,6 +16,9 @@ sys.path.insert(0, '/mnt/project-files/dashs-leite/plataforma/tools'); import re
 
 bi_path, painel, deck, pasta_dashs, out = sys.argv[1:6]
 corte = sys.argv[sys.argv.index('--corte') + 1] if '--corte' in sys.argv else None
+# --manual <json>: meses que não vieram no Power BI e foram informados à mão (ex.: out/nov/26 de assinatura
+# Cow Watch, MyDC e Dairy Comp, Fael 08/12/2026). Entram como diferença explicada Power BI x Painel.
+MANUAL = json.load(open(sys.argv[sys.argv.index('--manual') + 1], encoding='utf8')) if '--manual' in sys.argv else None
 os.makedirs(out, exist_ok=True)
 MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 br = lambda x, d=0: f'{x:,.{d}f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
@@ -93,6 +96,17 @@ P_tot = ps(lambda a, i: i not in ('acw_sub', 'acw_direct'))
 linhas, diverg, explicadas = [], [], []
 # diferenças já entendidas (valor em R$, motivo). Se o valor mudar, volta a aparecer como divergência.
 EXPLICADAS = {('Reprodução & Transição (Alta ID + Cal24)', 2025, 'abr'): (803.25, 'o Painel conta o canudo Temp Assurance Straw (731296, R$ 803) como Alta ID; só abr/25, não afeta 2026')}
+MAN_TOT = 0.0; MAN_MES = set()
+if MANUAL:
+    LMAP = {'acw_sub': ['Alta Cow Watch (equipamento + assinatura)', 'Cow Watch: só assinatura'],
+            'mydc': ['VAS Software (Dairy Comp + MYDC)'], 'dairy_comp': ['VAS Software (Dairy Comp + MYDC)']}
+    soma = {}
+    for ln, meses in MANUAL['linhas'].items():
+        for mes, v in meses.items():
+            MAN_TOT += v
+            for k in LMAP[ln]:
+                soma[(k, 2026, MESES[int(mes) - 1])] = soma.get((k, 2026, MESES[int(mes) - 1]), 0) + v; MAN_MES.add((k, MESES[int(mes) - 1]))
+    for key, v in soma.items(): EXPLICADAS[key] = (v, MANUAL['motivo'])
 for k in L:
     for y in (2025, 2026):
         nm = 12 if y == 2025 else cut
@@ -118,6 +132,7 @@ for k in L:
     for m in range(cut):
         ant = [x for x in f26[max(0, m - 6):m] if x > 0]
         base = sum(ant) / len(ant) if ant else 0
+        if (k, MESES[m]) in MAN_MES: continue   # mês informado à mão (fora do Power BI): já explicado acima
         if len(ant) >= 3 and f26[m] <= 0:
             alertas.append(dict(linha=k, mes=f'{MESES[m]}/26', tipo='zerado', valor=f26[m], media6=base, ly=f25[m],
                                 texto=f'{k}: {MESES[m]}/26 sem venda (média dos meses anteriores {mi(base)}; mesmo mês de 2025 {mi(f25[m])})'))
@@ -178,7 +193,9 @@ for nome in ('CRIA', 'Integra', 'Cashback'):
     v, _ = json.JSONDecoder().raw_decode(t, m.end())
     tot = sum(v['2026'][:cut])
     motivo = ''
-    if nome == 'Cashback' and abs(tot - dep_painel - herc) < 1:
+    if MANUAL and abs(tot - (dep_painel - MAN_TOT) - (herc if nome == 'Cashback' else 0)) < 1:
+        motivo = f'o dash usa só o Power BI; o Painel soma R$ {br(MAN_TOT)} informados à mão (sem cliente: ' + MANUAL['curto'] + ')' + (f' · e o Cashback mantém Hércules/Herói no Leite (R$ {br(herc)})' if nome == 'Cashback' else '')
+    elif nome == 'Cashback' and abs(tot - dep_painel - herc) < 1:
         motivo = f'diferença = Hércules Porangaba sexado e Herói Bompasto (R$ {br(herc)}), que o Cashback mantém no Leite para não mexer no saldo de clientes no meio do resgate (decisão 03/12)'
     dashs.append(dict(dash=nome, arquivo=os.path.basename(fs[-1]), stamp=stamp.group(1) if stamp else '', dep=tot, dif=tot - dep_painel,
                       ok=abs(tot - dep_painel) < 1 or bool(motivo), motivo=motivo))
@@ -186,12 +203,12 @@ for nome in ('CRIA', 'Integra', 'Cashback'):
 # ---------- 5. Números-chave para conferência humana ----------
 sem = next(x for x in linhas if x['linha'] == 'Sêmen leite (total)')
 chave = [
-    dict(n='Faturamento Leite jan–nov/26', v=mi(dep_painel), quem='Finanças / gerente', como='Total do Power BI do departamento, com a regra da Genex'),
+    dict(n='Faturamento Leite jan–nov/26', v=mi(dep_painel), quem='Finanças / gerente', como='Total do Power BI do departamento, com a regra da Genex' + (f' + R$ {br(MAN_TOT)} informados à mão (' + MANUAL['curto'] + ')' if MANUAL else '')),
     dict(n='Doses de sêmen leite jan–nov/26', v=br(sum(x['doses_painel'] for x in linhas if x['linha'] in ('Sêmen Leite Europeu', 'Sêmen Leite Tropical'))),
          quem='Gerentes Europeu e Tropical', como=f"Europeu + Tropical no Power BI (com os búfalos: {br(sem['doses_painel'])})"),
     dict(n='Sêmen leite jan–nov/26', v=mi(sem['painel']), quem='Gerentes Europeu e Tropical', como='Faturamento de sêmen no Power BI'),
     dict(n='Colostro jan–nov/26', v=mi(next(x for x in linhas if x['linha'].startswith('Colostro'))['painel']), quem='Coordenação de Programas', como='Relatório do sistema sem doações'),
-    dict(n='Alta Cow Watch jan–nov/26', v=mi(next(x for x in linhas if x['linha'].startswith('Alta Cow'))['painel']), quem='Gerente de Pecuária de Precisão', como='Equipamento + assinatura; conferir meses de assinatura'),
+    dict(n='Alta Cow Watch jan–nov/26', v=mi(next(x for x in linhas if x['linha'].startswith('Alta Cow'))['painel']), quem='Gerente de Pecuária de Precisão', como='Equipamento + assinatura' + ('; out e nov/26 informados à mão' if MANUAL else '; conferir meses de assinatura')),
 ]
 for x in deck_info:
     m = re.search(r'falta líquida (R\$ [\d,]+ mi)', x)
