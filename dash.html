@@ -12,6 +12,7 @@
 <script src="somente-leitura.js"></script>
 <script src="notas-dados.js"></script>
 <script src="clientes-extra.js"></script>
+<script src="filtro-unico.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
   html,body{margin:0;height:100%;background:#0d1e3d;font:500 14px/1.4 Lato,system-ui,sans-serif;color:#dbe6f5}
@@ -84,6 +85,7 @@
       msg.textContent = 'Montando o dash…';
       try { if (window.NotasDados) html = NotasDados.aplicar(html, id); } catch (x) { console.warn('Notas', x); }
       try { if (window.ClientesExtra) html = ClientesExtra.aplicar(html, id); } catch (x) { console.warn('Clientes extra', x); }
+      try { if (window.FiltroUnico) html = FiltroUnico.aplicar(html, id); } catch (x) { console.warn('Filtro único', x); }
       try { if (window.PadraoAlta) html = PadraoAlta.aplicar(html, id); } catch (x) { console.warn('Padrão Alta', x); }
       try { if (window.SomenteLeitura) html = SomenteLeitura.aplicar(html, id); } catch (x) { console.warn('Só leitura', x); }
       var fr = document.getElementById('fr');

@@ -170,3 +170,10 @@ A cada atualização (Power BI, Painel ou deck novo):
 2. `python3 tools/conferencia/painel_conferencia.py <Painel.html> <saida>/conferencia.json <Leite_Alta_Painel_AAAAMMDD.html>` (depois do `painel_layout.py`), e o `gerar.py`.
 3. Deck: `python3 tools/conferencia/slide_conferencia.py <deck.pptx> <saida>/conferencia.json <deck_novo.pptx>` (2 slides de anexo ocultos no fim; troca os anteriores).
 Diferença já entendida vai no dicionário `EXPLICADAS` do conferencia.py (volta a aparecer se o valor mudar).
+
+## Filtro único no CRIA e no Integra — 08/12/2026
+Pedido do Fael: um filtro só, no topo, valendo para todas as abas. `filtro-unico.js` (aplicado pelo `dash.html` ao abrir,
+depois do `clientes-extra.js`) mostra o filtro do topo em Clientes cadastrados, Prospectos, Budget e Novos clientes e tira
+os filtros próprios dessas abas (Técnico, Gerente distrital, Regional, "Todos os técnicos"). Ficam as buscas por nome e o
+Ordenar por. Budget passa a seguir o filtro do topo; Novos clientes segue Distrital e Regional do topo. Sem filtro, os números
+são os mesmos de antes; carteiras e acessos não mudam.
