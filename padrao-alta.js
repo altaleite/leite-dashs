@@ -72,6 +72,110 @@
     }
   };
 
+  // ---------------------------------------------------------------------------
+  // MOLDURA no padrão da Plataforma Azul (08/12/2026):
+  // fundo cinza-claro, cabeçalho do dash como um cartão azul em gradiente com
+  // cantos arredondados, abas em pílula num cartão branco e filtros em cartão.
+  // A barra branca com a logo e o botão "← Dashs Leite" ficam no dash.html.
+  // Só visual: nenhum dado, filtro, login ou botão muda de função.
+  var PA = {
+    fundo: '#f5f7fb',
+    hero: 'linear-gradient(112deg,#17305c 0%,#295097 62%,#4a7fd4 100%)',
+    sombra: '0 12px 30px rgba(23,48,92,.16)',
+    borda: '#e3e8f0',
+    sombraCartao: '0 2px 8px rgba(23,48,92,.05)'
+  };
+  var HERO = 'background:' + PA.hero + ' !important;border-radius:12px !important;box-shadow:' + PA.sombra + ' !important;border:0 !important;';
+  var CARTAO = 'background:#fff !important;border:1px solid ' + PA.borda + ' !important;border-radius:12px !important;box-shadow:' + PA.sombraCartao + ' !important;';
+  function pilulas(sel, ativa) {
+    return sel + '{color:#33445e !important;border-radius:8px !important;font-weight:700 !important;border:0 !important;box-shadow:none !important;background:transparent !important}' +
+      sel + ':hover{background:#eef2f9 !important}' +
+      ativa + '{background:#153D88 !important;color:#fff !important}' +
+      sel + '::after,' + sel + '::before{display:none !important}';
+  }
+  // Colostro/AltaLYTE: o cabeçalho deixa de ser fixo; filtros e abas continuam
+  // fixos, um logo abaixo do outro (a altura dos filtros muda com a tela).
+  var JS_PILHA_VENDAS =
+    '(function(){function f(){var a=document.querySelector(".filtros"),t=document.querySelector(".tabs");' +
+    'if(a)a.style.top="0px";if(a&&t)t.style.top=a.offsetHeight+"px";}' +
+    'window.addEventListener("resize",f);document.addEventListener("DOMContentLoaded",f);window.addEventListener("load",f);setTimeout(f,800);})();';
+
+  // Neonatos e Market Share: a faixa azul de cima sai (a barra branca já mostra
+  // Alta e o nome) e a apresentação (.intro) vira o cartão azul.
+  var MOLDURA_INTRO = {
+    css:
+      'html body{background:' + PA.fundo + ' !important}' +
+      'header.top{display:none !important}' +
+      '.wrap > .intro{' + HERO + 'padding:26px 30px !important;margin-bottom:18px !important;color:#fff !important}' +
+      '.wrap > .intro h1,.wrap > .intro p,.wrap > .intro b,.wrap > .intro span{color:#fff !important}' +
+      '.wrap > .intro .eyebrow{color:rgba(255,255,255,.75) !important}' +
+      '.wrap > .intro .asof{background:rgba(255,255,255,.1) !important;border:1px solid rgba(255,255,255,.22) !important;box-shadow:none !important;color:#fff !important}' +
+      '.wrap > .intro .asof small,.wrap > .intro .asof strong{color:#fff !important}' +
+      '.wrap > .intro .asof small{color:rgba(255,255,255,.7) !important}' +
+      '.filters,.vtabs{' + CARTAO + '}' +
+      '.vtabs{padding:6px !important}' +
+      pilulas('.vtabs > button', '.vtabs > button.on') + '.vtabs > button{padding:8px 14px !important}'
+  };
+
+  var MOLDURA = {
+    // Painel Executivo: <header> vira o cartão azul; abas num cartão branco.
+    painel: {
+      css:
+        'html body{background:' + PA.fundo + ' !important}' +
+        'body > header{' + HERO + 'margin:16px 24px 0 !important;padding:10px 8px 4px !important}' +
+        'body > header .hbar > img:first-child{display:none !important}' +
+        'body > header .scope-bar{background:rgba(255,255,255,.07) !important;border-top:1px solid rgba(255,255,255,.12) !important;margin:6px -8px -4px !important;border-radius:0 0 12px 12px}' +
+        '#businessNav{background:transparent !important;box-shadow:none !important;border:0 !important;padding:12px 24px 0 !important}' +
+        '#businessNav #tabs{' + CARTAO + 'padding:6px !important;gap:4px !important}' +
+        pilulas('#businessNav #tabs .tab', '#businessNav #tabs .tab.on') +
+        '#businessNav #tabs .tab{font-size:13.5px !important;padding:8px 14px !important}' +
+        'body > details.sobre-dados,#neoBaseSistema{margin-left:24px !important;margin-right:24px !important;border-radius:10px !important}' +
+        'body > main{padding-left:24px !important;padding-right:24px !important}'
+    },
+    // CRIA, Integra e Cashback (mesma base): faixa de cima vira o cartão azul,
+    // abas e filtros em cartões brancos logo abaixo (o bloco continua fixo).
+    cria: null, integra: null, cashback: null,
+    colostro: {
+      css:
+        'html body{background:' + PA.fundo + ' !important}' +
+        '.hdr{position:relative !important;top:auto !important;' + HERO + 'margin:16px 24px 10px !important}' +
+        '.hdr-brand img,.hdr-brand i{display:none !important}' +
+        '.filtros{' + CARTAO + 'margin:0 24px !important}' +
+        '.tabs{' + CARTAO + 'margin:10px 24px 0 !important;padding:6px !important}' +
+        pilulas('.tabs .tab', '.tabs .tab.active') +
+        '.tabs .tab{margin-right:2px;padding:8px 14px !important}' +
+        'details.sobre-dados{margin:10px 24px 0 !important;border-radius:10px !important}',
+      js: JS_PILHA_VENDAS
+    },
+    altalyte: null,
+    neonatos: MOLDURA_INTRO,
+    share: MOLDURA_INTRO,
+    // Inteligência: o cabeçalho escuro vira o cartão azul; as abas (com o
+    // número embaixo) ficam num cartão branco dentro dele.
+    intel: {
+      css:
+        'html body{background:' + PA.fundo + ' !important}' +
+        'body > .hdr{' + HERO + 'margin:16px 24px 0 !important;padding:20px 22px 14px !important}' +
+        'body > .hdr #tabs{' + CARTAO + 'padding:5px !important;margin-top:14px !important;gap:4px;box-shadow:none !important}' +
+        pilulas('body > .hdr #tabs > *', 'body > .hdr #tabs > .on') +
+        'body > .hdr #tabs > .on *{color:#fff !important}' +
+        'body > .hdr #tabs > * small,body > .hdr #tabs > * span{opacity:.85}' +
+        'body > main{padding-left:24px !important;padding-right:24px !important}'
+    }
+  };
+  MOLDURA.altalyte = MOLDURA.colostro;
+  MOLDURA.cria = MOLDURA.integra = MOLDURA.cashback = {
+    css:
+      'html body{background:' + PA.fundo + ' !important}' +
+      '.topwrap{background:' + PA.fundo + ' !important;padding:12px 24px 6px !important;box-shadow:none !important}' +
+      '.topwrap header.top{background:none !important;padding:0 !important;box-shadow:none !important;border:0 !important}' +
+      '.topwrap .top-row{' + HERO + 'padding:12px 18px !important}' +
+      '.topwrap .brand-mark img.logo{display:none !important}' +
+      '.topwrap .tabs-shell{' + CARTAO + 'padding:5px 6px !important;margin-top:8px !important}' +
+      pilulas('.topwrap .tabs-shell .tab', '.topwrap .tabs-shell .tab.active') +
+      '.topwrap .filters{' + CARTAO + 'margin-top:8px !important}'
+  };
+
   // Gráficos (Chart.js): a fonte padrão é definida no instante em que a
   // biblioteca carrega, antes de qualquer gráfico ser criado.
   var JS_GRAFICOS =
@@ -88,12 +192,14 @@
       '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
       '<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">' +
       '<script>' + JS_GRAFICOS + '<\/script>';
-    var estilo = '<style id="padrao-alta">' + CSS_BASE + (aj.css || '') + '</style>';
+    var mo = MOLDURA[id] || {};
+    if (mo.js) head += '<script>' + mo.js + '<\/script>';
+    var estilo = '<style id="padrao-alta">' + CSS_BASE + (aj.css || '') + (mo.css || '') + '</style>';
     // fonte e script no começo do <head>; o estilo no fim, para vencer o CSS do dash
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + html;
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, estilo + '</head>') : estilo + html;
     return html;
   }
 
-  g.PadraoAlta = { aplicar: aplicar, FONTE: FONTE, CORES: CORES };
+  g.PadraoAlta = { aplicar: aplicar, FONTE: FONTE, CORES: CORES, MOLDURA: MOLDURA };
 })(window);
