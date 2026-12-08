@@ -149,8 +149,10 @@ a.dash.hub{background:rgba(232,137,43,.08)}
           ['balanco', 'Balanço 2026', 'Respostas da equipe: SWOT, notas, palavras e prioridades para 2027.', '#2E7D32'],
           ['viagem', 'Viagem México 2027', 'Interessados pelo convite e acompanhamento de cada um.', '#E8740C'],
           ['avaliacoes', 'Avaliação dos encontros técnicos', 'Notas de temas, apresentadores, organização e hospedagem de cada alinhamento, treinamento ou evento. Uma aba por encontro.', '#7B4FA0']
+          ,['acessos', 'Acessos aos Dashs', 'Quem entra no portal, quantas vezes, quais dashs abre e quem não está acessando.', '#0F7C8C']
         ];
-        if (pasta) G = G.filter(function(g){ return g[0] !== 'balanco' && g[0] !== 'avaliacoes'; });
+        // Acessos aos Dashs (Fael, 08/12/2026): só Gestor e Coordenador(a); o servidor também barra.
+        if (pasta) G = G.filter(function(g){ return g[0] !== 'balanco' && g[0] !== 'avaliacoes' && g[0] !== 'acessos'; });
         document.getElementById('gridGestao').innerHTML = G.map(function(g){
           return '<a class="dash" style="--c:' + g[3] + '" href="gestao/' + g[0] + '.html"><b>' + g[1] + '</b><span>' + g[2] + '</span></a>'; }).join('') +
           '<div class="dash" style="--c:#7B4FA0"><b>Links dos formulários</b><span>Para mandar à equipe e aos convidados:</span>' +

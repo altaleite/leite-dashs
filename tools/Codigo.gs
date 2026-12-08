@@ -55,6 +55,7 @@ function doGet(e) {
       case 'verify':       return json_({ ok: !!sessaoValida_(p.email, p.token, p.expires) });
       case 'dash_keys':    return json_(chavesDashs_(p.email, p.token, p.expires));
       case 'hub_cria':     return json_(hubCriaDash_(p.email, p.token, p.expires));
+      case 'uso':          return json_(registrarUso_(p.email, p.token, p.expires, p.d));   // Acessos.gs (08/12/2026)
       default:             return json_({ ok: false, error: 'ação desconhecida' });
     }
   } catch (err) {

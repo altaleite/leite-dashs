@@ -61,6 +61,7 @@
     if (window.Ajustes && Ajustes.DASHS[id]) ajustes = Ajustes.buscar(id);
     var key = d.dashs && d.dashs[id];
     if (!key) return falha('Seu usuário não tem acesso a ' + info.nome + '. Fale com o Rafael.');
+    try { LeiteAuth.registrarUso(id); } catch (x) {}   // painel de acessos da Gestão
     msg.textContent = 'Baixando ' + info.nome + '…';
     LeiteDashs.decrypt(id, key, function(got, tot){
       if (tot) pb.style.width = Math.round(100 * got / tot) + '%';
