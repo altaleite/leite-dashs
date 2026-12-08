@@ -8,10 +8,11 @@
  * O que é salvo em cada dash:
  *   painel   -> phasing do Budget 2027 (motor de phasing, tools/painel/phasing.js)
  *   cria     -> % de budget, regras e tabelas do cashback, quantidade de VIPs
- *   integra  -> % de budget, regras e tabelas do cashback
+ *   integra  -> % de budget, regras e tabelas do cashback, cadastro de clientes (salva sozinho)
  *   cashback -> % de budget, regras e tabelas do cashback, junção de clientes
- * Cadastro de cliente NÃO é salvo aqui: cliente novo só entra pelo formulário / Alta CRIA Hub.
- * No Integra o cadastro fica só de consulta (igual ao CRIA).
+ * CRIA: cadastro de cliente NÃO é salvo aqui (o dono é o Alta CRIA Hub; hub-cria.js).
+ * Integra (Fael, 08/12/2026): o Integra não tem Hub nem formulário; o cadastro dele (ficha,
+ * tirar do projeto, prospectos, saídas) é salvo aqui, sozinho, a cada alteração de quem pode editar.
  *
  * Fluxo: dash.html chama Ajustes.buscar(id) junto com o download, Ajustes.aplicar(html, id, d)
  * antes de abrir e Ajustes.montarBotao(id, iframe, d) depois. */
@@ -21,7 +22,6 @@
     phasing_2027: 'phasing do Budget 2027', budget: '% de budget', cash_params: 'regras do cashback',
     cash_tabelas: 'tabelas de preço e estoque do cashback', vip: 'quantidade de VIPs', cash_merge: 'junção de clientes do cashback'
   };
-  var HUB_URL = 'https://altaleite.github.io/cadastro-alta-cria/hub/';
 
   function pedir(corpo) {
     var s = (g.LeiteAuth && LeiteAuth.getSession()) || {};
@@ -56,7 +56,8 @@
     // chave do navegador -> chave salva no servidor
     var MAPA = [[/^alta_cashback_params_v3_/, 'cash_params'], [/^alta_cashback_tabelas_v2_/, 'cash_tabelas'],
       [/_vipcfg_v1$/, 'vip'], [/^alta_cash26_merge$/, 'cash_merge']];
-    var SO_MARCA = /_budget_v1$/;   // % de budget: só marca que mudou (o valor vem do BASE_BUDGET)
+    var SO_MARCA = /_budget_v1$/;
+    var CAD_LS = /^alta_integra_2026_(clients|cand|saidas)_v1$/;   // % de budget: só marca que mudou (o valor vem do BASE_BUDGET)
     A.mexeu = {}; A.local = {};
     function logica(k) { for (var i = 0; i < MAPA.length; i++) if (MAPA[i][0].test(k)) return MAPA[i][1]; return null; }
     function lerReal(k) { try { return real ? real.getItem(k) : null; } catch (e) { return null; } }
@@ -77,6 +78,7 @@
     if (A.ok && real) try {
       var falso = {
         getItem: function (k) {
+          if (A.dash === 'integra' && CAD_LS.test(String(k))) return null;   // cadastro do Integra vem do servidor
           var ch = logica(String(k));
           if (!ch) return real.getItem(k);
           return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : inicial(ch, k);
@@ -115,6 +117,7 @@
     };
     // depois de "Salvar alteração": o que foi salvo passa a ser a versão do servidor
     window.AJUSTES_SALVOU = function (v) {
+      try { if (v && v.cadastro && window.ajCadSalvou) window.ajCadSalvou(); } catch (e) {}
       Object.keys(v || {}).forEach(function (k) { V[k] = v[k]; });
       A.mexeu = {}; A.local = {};
     };
@@ -131,6 +134,7 @@
       } catch (e) {}
       try { if (A.dash === 'cria' && typeof vipCfg !== 'undefined') o.vip = { limit: vipCfg.limit }; } catch (e) {}
       try { if (A.dash === 'cashback' && typeof cashMerge !== 'undefined') o.cash_merge = cashMerge.groups; } catch (e) {}
+      try { if (A.dash === 'integra' && A.mexeu.cadastro && window.ajCadColetar) { var cx = window.ajCadColetar(); if (cx) o.cadastro = cx.cad; } } catch (e) {}
       return o;
     };
 
@@ -153,25 +157,112 @@
     }
   }
 
-  // Integra: cadastro só de consulta (cliente novo só entra pelo formulário / Alta CRIA Hub).
-  function integraSoConsulta() {
-    var W = window;
-    function aviso(oque) { alert('O cadastro do Alta Integra é só para consulta aqui. Para ' + oque + ', use o formulário de cadastro ou o Alta CRIA Hub:\n' + W.AJ_HUB_URL); }
-    var trocas = {
-      clCommit: function () { aviso('mudar a ficha do cliente'); },
-      clSaveCurrent: function () { aviso('mudar a ficha do cliente'); },
-      clSaveOut: function () { aviso('registrar a saída do cliente'); },
-      clDelOut: function () { aviso('mudar a saída do cliente'); },
-      clToOut: function () { aviso('registrar a saída do cliente'); },
-      clAddProspect: function () { aviso('incluir um cliente novo'); return false; },
-      clRemoveProspect: function () { aviso('mudar a lista de prospectos'); },
-      clRemoveInt: function () { aviso('tirar um cliente do programa'); },
-      clReinclude: function () { aviso('incluir um cliente de volta'); },
-      clBlankClient: function () { aviso('incluir um cliente novo'); return null; },
-      clFichaDirty: function () { return false; }
+  /* Integra: cadastro de clientes salvo no servidor (Fael, 08/12/2026).
+   * O Integra não tem Hub nem formulário: o cadastro é do próprio dash. Quem pode editar
+   * (Gestor, Gerente, Coordenação) muda a ficha, tira do projeto, inclui de volta ou mexe nos
+   * prospectos, e a alteração é gravada sozinha no servidor (chave "cadastro"), valendo para todos.
+   * O que fica gravado é só o que mudou, por cliente: {c: {NOME: {onde, r, antes}}}, onde
+   * onde = 'int' (no programa), 'out' (saiu), 'cand' (prospecto) ou '' (apagado).
+   * Roda no <head> do dash: ajCadAplicar entra logo depois de BASE_CLIENTS/BASE_CAND/BASE_SAIDAS. */
+  function integraCadastro() {
+    var W = window, A = W.AJUSTES || { valores: {}, mexeu: {} }, V = A.valores || (A.valores = {});
+    W.AJ_CAD_SERV = !!A.ok;          // não usa o cadastro antigo guardado no navegador
+    function nk(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
+    function aviso(t) { try { if (typeof lyToast === 'function') { lyToast(t); return; } } catch (e) {} }
+
+    W.ajCadAplicar = function (BC, BCand, BS) {
+      var c = V.cadastro && V.cadastro.c;
+      if (!c) return;
+      var alvo = { int: BC, cand: BCand, out: BS };
+      [BC, BCand, BS].forEach(function (arr) {
+        for (var i = arr.length - 1; i >= 0; i--) if (Object.prototype.hasOwnProperty.call(c, nk(arr[i].cliente))) arr.splice(i, 1);
+      });
+      Object.keys(c).forEach(function (k) { var e = c[k]; if (e && e.onde && e.r && alvo[e.onde]) alvo[e.onde].push(e.r); });
     };
-    Object.keys(trocas).forEach(function (k) { if (typeof W[k] === 'function') W[k] = trocas[k]; });
-    if (typeof W.skOpen === 'function') { var sk = W.skOpen; W.skOpen = function (obj, editable, onChange) { return sk(obj, false, onChange); }; }
+
+    function mapa() {
+      var o = {};
+      [['int', state.clients], ['out', state.saidas], ['cand', state.cand]].forEach(function (l) {
+        (l[1] || []).forEach(function (c) { var k = nk(c.cliente); if (k) o[k] = { onde: l[0], c: c }; });
+      });
+      return o;
+    }
+    function resumo(m) {
+      var o = {};
+      Object.keys(m).forEach(function (k) { var c = m[k].c; o[k] = { onde: m[k].onde, tecnico: c.tecnico || '', distrital: c.distrital || '', regional: c.regional || '' }; });
+      return o;
+    }
+    var BASE = null, mexidos = {};
+    W.ajCadColetar = function () {
+      if (!BASE) return null;
+      var agora = mapa(), ant = (V.cadastro && V.cadastro.c) || {}, c = {}, ks = {};
+      Object.keys(ant).forEach(function (k) { c[k] = ant[k]; });
+      Object.keys(mexidos).forEach(function (k) { ks[k] = 1; });
+      Object.keys(BASE).forEach(function (k) { if (!agora[k] || agora[k].onde !== BASE[k].onde) ks[k] = 1; });
+      Object.keys(agora).forEach(function (k) { if (!BASE[k]) ks[k] = 1; });
+      Object.keys(ks).forEach(function (k) {
+        var b = agora[k], x = BASE[k] || (b && { tecnico: b.c.tecnico || '', distrital: b.c.distrital || '', regional: b.c.regional || '' }) || {};
+        var e = { onde: b ? b.onde : '', antes: (c[k] && c[k].antes) || { tecnico: x.tecnico || '', distrital: x.distrital || '', regional: x.regional || '' } };
+        if (b) e.r = JSON.parse(JSON.stringify(b.c));
+        c[k] = e;
+      });
+      return { cad: { v: 1, c: c }, base: resumo(agora), ks: ks };
+    };
+    var ultimo = null;
+    W.ajCadSalvou = function () {
+      if (!ultimo) return;
+      BASE = ultimo.base; Object.keys(ultimo.ks).forEach(function (k) { delete mexidos[k]; });
+      try { state.dirtyCad = false; if (typeof idbMeta === 'function') idbMeta(false); var el = document.getElementById('clDirty'); if (el) el.style.display = 'none'; } catch (e) {}
+    };
+
+    var tmr = null, salvando = false, denovo = false;
+    function agendar() { clearTimeout(tmr); tmr = setTimeout(salvarAgora, 700); }
+    function salvarAgora() {
+      if (salvando) { denovo = true; return; }
+      var x = W.ajCadColetar();
+      if (!x) return;
+      salvando = true; ultimo = x;
+      parent.Ajustes.salvar('integra', { cadastro: x.cad }).then(function (r) {
+        V.cadastro = x.cad; delete A.mexeu.cadastro; W.ajCadSalvou();
+        aviso('<b>Cadastro salvo.</b> Já vale para todos que abrem o Alta Integra.');
+        try { if (parent.Ajustes.mostrarInfo) parent.Ajustes.mostrarInfo({ em: r.em, por: r.por }); } catch (e) {}
+      }).catch(function (e) {
+        alert('Não foi possível salvar o cadastro no servidor: ' + (e && e.message || e) +
+          '\n\nA alteração ficou só neste navegador. Tente de novo pelo botão "Salvar alteração" no topo.');
+      }).then(function () { salvando = false; if (denovo) { denovo = false; agendar(); } });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      if (A.ok && A.pode) {
+        try { BASE = resumo(mapa()); } catch (e) { BASE = {}; }
+        var md = W.clMarkDirty;
+        if (typeof md === 'function') W.clMarkDirty = function () {
+          var r = md.apply(this, arguments);
+          try { var ed = typeof clState !== 'undefined' && clState.ed; if (ed && ed.orig) mexidos[nk(ed.orig.cliente)] = 1; } catch (e) {}
+          A.mexeu.cadastro = 1; agendar();
+          return r;
+        };
+        // stakeholding aberto pelo Painel clientes (fora da ficha)
+        if (typeof W.skOpen === 'function') { var sk0 = W.skOpen; W.skOpen = function (obj, editable, onChange) {
+          return sk0(obj, editable, function () { try { if (obj && obj.cliente) mexidos[nk(obj.cliente)] = 1; } catch (e) {} return onChange && onChange.apply(this, arguments); });
+        }; }
+        return;
+      }
+      // Sem permissão (ou servidor fora do ar): cadastro só para consulta.
+      var msg = A.ok ? 'Só Gestor, Gerente ou Coordenação pode mudar o cadastro do Alta Integra. Peça a um deles para ' :
+        'O servidor não respondeu agora, então o cadastro do Alta Integra está só para consulta. Recarregue a página para ';
+      function bloq(oque, volta) { return function () { alert(msg + oque + '.'); return volta; }; }
+      var trocas = {
+        clCommit: bloq('mudar a ficha do cliente'), clSaveCurrent: bloq('mudar a ficha do cliente'),
+        clSaveOut: bloq('registrar a saída do cliente'), clDelOut: bloq('mudar a saída do cliente'),
+        clToOut: bloq('registrar a saída do cliente'), clAddProspect: bloq('incluir um prospecto', false),
+        clRemoveProspect: bloq('mudar a lista de prospectos', false), clRemoveInt: bloq('tirar um cliente do projeto'),
+        clReinclude: bloq('incluir um cliente de volta'), clBlankClient: bloq('incluir um cliente novo', null),
+        clFichaDirty: function () { return false; }
+      };
+      Object.keys(trocas).forEach(function (k) { if (typeof W[k] === 'function') W[k] = trocas[k]; });
+      if (typeof W.skOpen === 'function') { var sk = W.skOpen; W.skOpen = function (obj, editable, onChange) { return sk(obj, false, onChange); }; }
+    });
   }
 
   function aplicar(html, id, d) {
@@ -183,8 +274,15 @@
       // o phasing.js do Painel lê window.AJUSTES e tem o próprio botão de salvar
       bloco = '<script>window.AJUSTES=' + dados + ';window.AJUSTES.salvar=function(v){return parent.Ajustes.salvar("painel",v);};<\/script>';
     } else {
-      bloco = '<script>window.AJ_HUB_URL=' + JSON.stringify(HUB_URL) + ';(' + dentroCria.toString() + ')(' + dados + ');' +
-        (id === 'integra' ? integraSoConsulta.toString() + "document.addEventListener('DOMContentLoaded',integraSoConsulta);" : '') + '<\/script>';
+      bloco = '<script>(' + dentroCria.toString() + ')(' + dados + ');' +
+        (id === 'integra' ? '(' + integraCadastro.toString() + ')();' : '') + '<\/script>';
+      if (id === 'integra') {
+        // cadastro salvo no servidor entra logo depois das listas publicadas (ativos, prospectos, saídas)
+        var ib = html.indexOf(';\nconst BASE_DESC=');
+        if (ib >= 0) html = html.slice(0, ib) + ';\ntry{window.ajCadAplicar&&ajCadAplicar(BASE_CLIENTS,BASE_CAND,BASE_SAIDAS);}catch(e){console.warn("ajCadAplicar",e);}' + html.slice(ib + 1);
+        else console.warn('Ajustes: gancho do cadastro do Integra não encontrado');
+        html = html.replace('if(!m||!res[LS.clients]){idbStatus();return;}', 'if(window.AJ_CAD_SERV||!m||!res[LS.clients]){idbStatus();return;}');
+      }
       // % de budget salvo entra no lugar do publicado; o navegador não sobrepõe
       html = html.replace(/const BASE_BUDGET=\{/, 'const BASE_BUDGET=window.AJUSTES_BUDGET||{');
       html = html.replace('if(res[LS.budget]&&(res[LS.budget].pct||res[LS.budget].years))', 'if(!window.AJUSTES_BUDGET_TRAVA&&res[LS.budget]&&(res[LS.budget].pct||res[LS.budget].years))');
@@ -209,6 +307,7 @@
     info.style.cssText = 'color:rgba(255,255,255,.8);font-size:12px;white-space:nowrap';
     function mostrarInfo(u) { info.textContent = u && u.em ? 'Alteração salva em ' + quando(u.em) + (u.por ? ' por ' + u.por : '') : ''; info.title = 'Vale para todos que abrem este dash'; }
     mostrarInfo(d.ultimo);
+    g.Ajustes.mostrarInfo = mostrarInfo;
     topo.appendChild(info);
     if (!d.ok || !d.pode) return;
     var b = document.createElement('button');

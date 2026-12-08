@@ -54,13 +54,14 @@ e todo mundo que abrir o dash já vê. Os demais só veem (no Painel podem simul
 |---|---|
 | Painel Executivo | phasing do Budget 2027 (motor de phasing) |
 | Alta CRIA | % de budget, regras e tabelas do cashback, quantidade de VIPs |
-| Alta Integra | % de budget, regras e tabelas do cashback |
+| Alta Integra | % de budget, regras e tabelas do cashback, cadastro de clientes (salva sozinho) |
 | Cashback 2026 | % de budget, regras e tabelas do cashback, junção de clientes |
 - Portal: `ajustes.js` (aplicado pelo `dash.html`). Servidor: `tools/Ajustes.gs` (arquivo "Ajustes" no Apps Script do login), chamado pelo doPost do `Gestao.gs` (acao `ajustes`).
 - Dados: aba "Ajustes dos dashs" da planilha de acessos (criada sozinha) e histórico em "Ajustes (histórico)". Valor `null` apaga e volta ao publicado.
 - Só vai para o servidor o que mudou na tela (ou estava mudado no navegador e ainda não foi salvo), para não congelar o que vem nas atualizações mensais.
 - Junção de clientes do Cashback tem nome de cliente: só vai para quem recebe a versão completa.
-- Cadastro de cliente não é salvo aqui: cliente novo só entra pelo formulário / Alta CRIA Hub. O Integra ficou só de consulta no cadastro (igual ao CRIA).
+- Alta CRIA: cadastro de cliente não é salvo aqui; o dono é o Alta CRIA Hub (cliente novo só pelo formulário).
+- Alta Integra (08/12/2026): o Integra não tem Hub nem formulário, o cadastro é do próprio dash. Gestor, Gerente e Coordenação mudam a ficha, tiram do projeto, incluem de volta e mexem em prospectos e saídas; cada alteração vai sozinha para o servidor (chave `cadastro`, só o que mudou, por cliente) e vale para todos. Quem tem versão de carteira recebe só os clientes da carteira (mesma regra do recortar.py). Os demais perfis só consultam o cadastro. Ao gerar um Integra novo, o que está salvo no servidor continua valendo por cima das listas publicadas.
 - Painel: `PHASING_2027_OFICIAL` (painel_layout.py --phasing) continua opcional; o phasing salvo no servidor vale mais.
 - Colostro, AltaLYTE, Neonatos, Market Share e o motor de drivers do Painel seguem só leitura (regra de 02/12): dados novos chegam pela atualização.
 
