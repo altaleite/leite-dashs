@@ -1,6 +1,6 @@
 """Onde agir: microrregiões de leite (ASBIA × Power BI), 07/12/2026.
 
-Pedido do Fael: a inteligência tem que virar ação. Este módulo junta, por microrregião do IBGE:
+Pedido do Fael: a inteligência tem que virar ação. Este módulo junta, por microrregião (Região Geográfica Imediata do IBGE, 2017):
   - mercado ASBIA de sêmen de leite (doses, mês a mês por município, o mesmo do Market Share);
   - share da Alta e folga (doses que a Alta ganharia com o share médio do Brasil), só doses;
     Alta = Power BI pelo município do cliente em 2025 e 2026 (Fael 08/12/2026, vem pronto no munData do Share):
@@ -30,12 +30,13 @@ def mun_data(share_html):
 
 
 def tabela_ibge(path=IBGE):
-    """(uf, nome normalizado) -> (nome do município, uf, chave da microrregião, nome da microrregião)."""
+    """(uf, nome normalizado) -> (nome do município, uf, chave da microrregião).
+    Microrregião = Região Geográfica Imediata do IBGE (2017), a mesma do Market Share e da planilha da equipe (Fael 08/12/2026)."""
     cod = {}
     for x in json.load(open(path, encoding='utf8')):
-        mr = x.get('microrregiao') or {}
-        uf = (mr.get('mesorregiao') or {}).get('UF', {}).get('sigla') or x['regiao-imediata']['regiao-intermediaria']['UF']['sigla']
-        cod[(uf, kn(x['nome']))] = (x['nome'], uf, (uf, mr.get('nome')) if mr else None)
+        ri = x['regiao-imediata']
+        uf = ri['regiao-intermediaria']['UF']['sigla']
+        cod[(uf, kn(x['nome']))] = (x['nome'], uf, (uf, ri['nome'].replace('\u00bf', '\u2013')))
     return cod
 
 
@@ -59,7 +60,7 @@ def calcular(D, FIM, dados, share_html, ibge=IBGE, top=40, n_lista=25):
     mk = {}                                              # chave -> agregados
     def chave_mi(i):
         u, n, mc = L['mun'][i]
-        return (u, micro[mc][1]) if mc >= 0 else (u, n + ' (sem microrregião no IBGE)')
+        return (u, micro[mc][1]) if mc >= 0 else (u, n + ' (sem região imediata no IBGE)')
     for mi_, b, s, y, a, z in L['rows']:
         k = chave_mi(mi_)
         e = mk.setdefault(k, {'A': 0, 'Z': 0, 'A5': 0, 'Z5': 0, 'mun': {}})
