@@ -1,46 +1,63 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#153D88"><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#071427"><meta name="robots" content="noindex,nofollow">
 <title>Dashs Leite Alta</title>
 <link rel="icon" type="image/png" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--alta:#153D88;--deep:#0d1e3d;--cyan:#6fd8ff;--paper:#f5f7fb;--ink:#14213d;--muted:#5d6b82;--line:#dfe5ef}
+:root{--alta:#153D88;--deep:#0d1e3d;--cyan:#6fd8ff;--gold:#d7c36e;--paper:#f5f7fb;--ink:#14213d;--muted:#5d6b82;--line:#dfe5ef}
 *{box-sizing:border-box}html,body{margin:0}
 body{font-family:Lato,system-ui,sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
 #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;
   background:linear-gradient(120deg,rgba(7,20,39,.92),rgba(13,30,61,.7)),url(fundo-plataforma-v2.jpg) center/cover}
 #gate.hidden{display:none}
 .card{width:min(400px,100%);background:rgba(10,23,45,.88);border:1px solid rgba(111,216,255,.25);border-radius:16px;padding:32px 28px;color:#dbe6f5}
-.card img{height:34px}.card h1{font-size:26px;margin:18px 0 4px;color:#fff}.card h1 span{color:var(--cyan)}
+.card img{height:34px}.card h1{font-size:26px;margin:18px 0 4px;color:#fff}.card h1 span{color:var(--gold)}
 .card p.sub{margin:0 0 22px;color:#9fb3d1;font-size:14px}
 .form{display:flex;flex-direction:column;gap:10px}
 .form input{padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit}
-.btn{padding:12px;border:0;border-radius:10px;background:var(--cyan);color:#06203f;font:900 14px Lato,sans-serif;cursor:pointer}
+.btn{padding:12px;border:0;border-radius:100px;background:var(--gold);color:#1c2b45;font:900 14px Lato,sans-serif;cursor:pointer}
 .btn:disabled{opacity:.6}.link{background:none;border:0;color:#9fb3d1;cursor:pointer;font:inherit;text-decoration:underline}
 #gateMsg{min-height:20px;font-size:13px;color:#ffb4a8;margin:12px 0 0}#gateMsg.ok{color:#9be7b5}
 .foot{font-size:12px;color:#7f93b3;margin-top:14px}
 #app{display:none}#app.visible{display:block}
-header{background:var(--alta);color:#fff}
-.top{max-width:1080px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.top img{height:28px;vertical-align:middle}.top h2{display:inline;font-size:18px;margin:0 0 0 12px;vertical-align:middle}
-.user{font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.user button{background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
-main{max-width:1080px;margin:0 auto;padding:28px 16px 48px}
-main h3{margin:0 0 4px;font-size:22px}main .sub{color:var(--muted);margin:0 0 22px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.dash{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;text-decoration:none;color:inherit;border-top:5px solid var(--c);transition:box-shadow .15s,transform .15s}
-a.dash:hover{box-shadow:0 10px 26px rgba(16,43,88,.12);transform:translateY(-2px)}
-.dash b{font-size:17px;display:block;margin-bottom:6px}
-.dash img.marca{display:block;height:24px;width:auto;margin:0 0 9px}.dash .marca-hub{display:flex;align-items:center;gap:10px;margin:0 0 9px}.dash .marca-hub img.marca{margin:0}.dash .marca-hub b{margin:0;font-size:19px;color:#E8892B}.dash span{color:var(--muted);font-size:14px}
-.empty{color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:14px;padding:20px}
-.ver{color:var(--muted);font-size:12px;margin-top:28px}
-.sec{margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
-.sec h3 small{display:inline-block;margin-left:8px;font:700 11px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9a5a12;background:#fdf1e3;border:1px solid #f3d3ae;border-radius:99px;padding:3px 9px;vertical-align:middle}
-.dash .st a{color:inherit}
-a.dash.hub{background:linear-gradient(135deg,#fff 60%,#fdf4ea)}
-.dash .st{display:block;margin-top:12px;font:700 12px Lato,sans-serif;color:#9a5a12}
+/* Tela inicial no padrão da Plataforma Azul (08/12/2026): fundo azul-noite, faixa com a foto,
+   cada grupo num cartão escuro com o marcador colorido e os dashs como itens com seta. */
+body:has(#app.visible){background:#071427}
+header{background:#0a1730 url(fundo-plataforma-v2.jpg) 68% 42%/cover no-repeat;color:#fff;position:relative;overflow:hidden;border-bottom:1px solid rgba(111,216,255,.16)}
+header::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,rgba(5,16,31,.96) 0%,rgba(5,16,31,.88) 50%,rgba(5,16,31,.70) 100%);pointer-events:none}
+.top{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:22px 6vw 26px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.top img{height:30px;vertical-align:middle}.top h2{display:inline;font-size:23px;font-weight:900;margin:0 0 0 14px;vertical-align:middle}.top h2 span{color:var(--gold)}
+.user{font-size:13px;color:#b9c9e4;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.user button{background:none;border:1px solid rgba(111,216,255,.28);color:#cfe0f5;border-radius:100px;padding:6px 14px;cursor:pointer;font:inherit;font-size:12px}
+.user button:hover{background:rgba(111,216,255,.12);border-color:rgba(111,216,255,.5)}
+main{max-width:1280px;margin:0 auto;padding:48px 6vw 90px}
+.intro{margin-bottom:34px}.intro h1{font-size:clamp(22px,3vw,29px);font-weight:900;color:#eaf1fb;margin:0 0 6px}.intro p{margin:0;font-size:14px;color:#7f95b8}
+.areas{display:flex;flex-direction:column;gap:26px}
+.area{position:relative;border-radius:14px;background:linear-gradient(180deg,#102340,#0a172d);border:1px solid rgba(120,160,215,.16);padding:26px 22px 20px;transition:border-color .2s}
+.area:hover{border-color:rgba(111,216,255,.34)}
+.area[hidden]{display:none}
+.area::before{content:'';position:absolute;top:-7px;left:22px;width:13px;height:13px;border-radius:50%;background:#071427;border:2px solid var(--stage);box-shadow:0 0 0 4px #071427,0 0 14px -2px var(--stage)}
+.area#secAcoes{--stage:#6fd8ff}.area#secCria{--stage:#E8892B}.area#secGestao{--stage:#d7c36e}
+.area .etapa{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--stage);font-weight:700;margin-bottom:8px}
+.area h3{margin:0 0 6px;font-size:21px;font-weight:900;color:#f0f5fc}
+.area h3 small{display:inline-block;margin-left:8px;font:700 10.5px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--stage);border:1px solid color-mix(in srgb,var(--stage) 45%,transparent);border-radius:99px;padding:3px 9px;vertical-align:middle}
+.area .sub{margin:0 0 18px;font-size:13.5px;color:#8ea6c9;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dash{position:relative;display:block;background:rgba(255,255,255,.045);border:1px solid transparent;border-left:3px solid var(--c);border-radius:10px;padding:15px 40px 15px 16px;text-decoration:none;color:#dbe6f5;transition:background .15s,border-color .15s}
+a.dash::after{content:'→';position:absolute;right:16px;top:15px;color:var(--stage,#6fd8ff);opacity:.65;transition:transform .15s,opacity .15s}
+a.dash:hover{background:rgba(255,255,255,.09);border-color:rgba(111,216,255,.3);border-left-color:var(--c)}
+a.dash:hover::after{transform:translateX(3px);opacity:1}
+.dash b{font-size:15.5px;font-weight:900;display:block;margin-bottom:5px;color:#fff}
+.dash img.marca{display:block;height:22px;width:auto;margin:0 0 9px;background:#fff;border-radius:6px;padding:4px 8px;box-sizing:content-box}
+.dash .marca-hub{display:flex;align-items:center;gap:10px;margin:0 0 9px}.dash .marca-hub img.marca{margin:0}.dash .marca-hub b{margin:0;font-size:17px;color:#f5b26b}
+.dash span{color:#8ea6c9;font-size:13px;line-height:1.5}
+a.dash.hub{background:rgba(232,137,43,.08)}
+.dash .st{display:block;margin-top:10px;font:700 12px Lato,sans-serif;color:#f5c98f}
+.dash .st a{color:#f5c98f}
+.empty{color:#8ea6c9;background:rgba(255,255,255,.045);border:1px dashed rgba(120,160,215,.3);border-radius:10px;padding:16px}
+.ver{color:#5f7598;font-size:12px;margin-top:40px;text-align:center}
 </style></head><body>
 <div id="gate"><div class="card">
   <img src="logo-alta-branca.png" alt="Alta">
@@ -58,16 +75,21 @@ a.dash.hub{background:linear-gradient(135deg,#fff 60%,#fdf4ea)}
   <p class="foot">Sem acesso? Fale com o Rafael.</p>
 </div></div>
 <div id="app">
-  <header><div class="top"><div><img src="logo-alta-branca.png" alt="Alta"><h2>Dashs Leite</h2></div>
+  <header><div class="top"><div><img src="logo-alta-branca.png" alt="Alta"><h2>Dashs <span>Leite</span></h2></div>
     <div class="user"><span id="userEmail"></span><span id="perfil"></span><button id="logoutBtn" type="button">Sair</button></div></div></header>
-  <main><h3>Ações comerciais</h3><p class="sub" id="subt">Clique para abrir. O período de cada dash aparece no topo dele.</p>
-    <div class="grid" id="grid"></div>
-    <section class="sec" id="secCria" hidden><h3>Programa Alta CRIA <small>acesso da equipe</small></h3>
-      <p class="sub" id="subCria">Gestão do programa: cadastro e fila de novos clientes, fichas, equipe e financeiro no Hub, e os resultados no dash.</p>
-      <div class="grid" id="gridCria"></div></section>
-    <section class="sec" id="secGestao" hidden><h3>Gestão do Leite <small>só gestores</small></h3>
-      <p class="sub">Equipe, planejamento 2027, balanço 2026, viagem ao México e avaliação dos encontros técnicos. Você pode editar; as respostas dos formulários chegam aqui.</p>
-      <div class="grid" id="gridGestao"></div></section>
+  <main>
+    <div class="intro"><h1>Dashs do departamento de Leite</h1><p>Clique para abrir. Cada dash mostra no topo o período e a fonte dos dados.</p></div>
+    <div class="areas">
+      <section class="area" id="secAcoes"><span class="etapa">Vendas e mercado</span><h3>Ações comerciais</h3>
+        <p class="sub" id="subt">Faturamento, clientes, programas, produtos e mercado.</p>
+        <div class="grid" id="grid"></div></section>
+      <section class="area" id="secCria" hidden><span class="etapa">Programa</span><h3>Programa Alta CRIA <small>acesso da equipe</small></h3>
+        <p class="sub" id="subCria">Gestão do programa: cadastro e fila de novos clientes, fichas, equipe e financeiro no Hub, e os resultados no dash.</p>
+        <div class="grid" id="gridCria"></div></section>
+      <section class="area" id="secGestao" hidden><span class="etapa">Equipe e planejamento</span><h3>Gestão do Leite <small>só gestores</small></h3>
+        <p class="sub">Equipe, planejamento 2027, balanço 2026, viagem ao México e avaliação dos encontros técnicos. Você pode editar; as respostas dos formulários chegam aqui.</p>
+        <div class="grid" id="gridGestao"></div></section>
+    </div>
     <p class="ver" id="ver"></p></main>
 </div>
 <script src="auth.js"></script>
@@ -90,7 +112,7 @@ a.dash.hub{background:linear-gradient(135deg,#fff 60%,#fdf4ea)}
     LeiteDashs.getKeys(function(e, d){
       if (e) { grid.innerHTML = '<div class="empty">' + e + '</div>'; return; }
       if (d.perfil) document.getElementById('perfil').textContent = '· ' + d.perfil + (d.carteira ? ' · carteira ' + d.carteira : '');
-      if (d.carteira) document.getElementById('subt').textContent = 'Clique para abrir. Nos dashs de clientes você vê só a sua carteira; os totais de mercado continuam completos.';
+      if (d.carteira) document.getElementById('subt').textContent = 'Nos dashs de clientes você vê só a sua carteira; os totais de mercado continuam completos.';
       var card = function(k){ var c = LeiteDashs.CATALOGO[k];
         return '<a class="dash" style="--c:' + c.cor + '" href="dash.html?d=' + k + '">' + (c.logo ? '<img class="marca" src="' + c.logo + '" alt="' + c.nome + '"' + (c.logoAlt ? ' style="height:' + c.logoAlt + 'px"' : '') + '>' : '<b>' + c.nome + '</b>') + '<span>' + c.desc + '</span></a>'; };
       var ids = Object.keys(LeiteDashs.CATALOGO).filter(function(k){ return d.dashs && d.dashs[k] && k !== 'cria'; });
