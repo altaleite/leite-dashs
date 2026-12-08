@@ -1,0 +1,37 @@
+{
+ "fonte": "Fael, 08/12/2026 (fora do Power BI)",
+ "linhas": {
+  "acw_sub": {
+   "10": 213199.07,
+   "11": 223633.75
+  },
+  "mydc": {
+   "10": 15851.43,
+   "11": 21136.08
+  },
+  "dairy_comp": {
+   "10": 30097.6,
+   "11": 7200.0
+  }
+ },
+ "cow_watch_total_informado": {
+  "10": 269073.54,
+  "11": 534471.55
+ },
+ "motivo": "out e nov/26 informados à mão pelo Fael em 08/12/2026 (não vieram no Power BI): assinatura do Alta Cow Watch = total informado − equipamento do Power BI; MyDC e Dairy Comp",
+ "curto": "assinatura Alta Cow Watch, MyDC e Dairy Comp de out e nov/26",
+ "textos": [
+  [
+   "Departamento Leite jan–nov/26 = R$ 90,32 mi, o mesmo valor dos dashs Alta CRIA, Integra e Cashback e da apresentação Q1 2027.</li>",
+   "Departamento Leite jan–nov/26 = R$ 90,83 mi, o mesmo valor da apresentação Q1 2027: R$ 90,32 mi do Power BI (o mesmo total dos dashs Alta CRIA, Integra e Cashback) + R$ 0,51 mi de outubro e novembro informados à mão (item abaixo).</li><li><b>Informado à mão (out e nov/26):</b> a assinatura do Alta Cow Watch, o MyDC e o Dairy Comp não vieram no Power BI em outubro e novembro. Os valores foram passados pelo Fael em 08/12/2026. Alta Cow Watch (equipamento + assinatura): R$ 269.073,54 em out e R$ 534.471,55 em nov; a assinatura é esse total menos o equipamento que está no Power BI (R$ 213.199,07 e R$ 223.633,75). MyDC: R$ 15.851,43 e R$ 21.136,08. Dairy Comp: R$ 30.097,60 e R$ 7.200,00. Total: R$ 511.117,93, sem cliente (por isso não aparece nos dashs Alta CRIA, Integra e Cashback). Quando o Power BI trouxer esses meses, eles saem daqui.</li>"
+  ],
+  [
+   "Projeção do ano R$ 96,74 mi = forecast R$ 96,23 mi + R$ 0,51 mi que R&amp;T e Alta Cow Watch já venderam acima. Para o Leite chegar ao forecast faltam R$ 5,91 mi (as linhas abaixo do forecast somam R$ 6,42 mi).",
+   "Projeção do ano R$ 97,18 mi = forecast R$ 96,23 mi + R$ 0,95 mi que R&amp;T e Alta Cow Watch já venderam acima. Para o Leite chegar ao forecast faltam R$ 5,40 mi (as linhas abaixo do forecast somam R$ 6,35 mi)."
+  ],
+  [
+   "133059.31499999994",
+   "58774.20499999994"
+  ]
+ ]
+}

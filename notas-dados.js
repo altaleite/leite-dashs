@@ -21,7 +21,9 @@
       '<b>Fonte:</b> Power BI da empresa (faturamento líquido, com devoluções), jan/2025 ' + ate +
         '. É a mesma base e o mesmo corte do Painel Executivo e do Cashback. 2024 fica fora.',
       '<b>Totais do departamento:</b> "Produtos do departamento Leite" e "Participação no departamento Leite" usam o total corporativo do Leite no Power BI, ' +
-        'com Direct Sales e exportação: é o mesmo total do Painel Executivo. "Faturamento da empresa" é o total corporativo de todos os departamentos.',
+        'com Direct Sales e exportação. "Faturamento da empresa" é o total corporativo de todos os departamentos.',
+      '<b>Diferença para o Painel Executivo:</b> out e nov/26 da assinatura do Alta Cow Watch, do MyDC e do Dairy Comp não vieram no Power BI e foram ' +
+        'informados à mão (R$ 0,51 mi, sem cliente). O Painel e o deck somam esse valor (Leite jan–nov/26 R$ 90,83 mi); este dash mostra só o Power BI (R$ 90,32 mi).',
       '<b>Genex:</b> só as compras de sêmen (leite e corte) entram; colostro, serviços e materiais vendidos à Genex ficam fora, também do budget.',
       '<b>Classificação:</b> segue o cadastro do Power BI. Simental Leiteiro, Hércules Porangaba e Herói Bompasto contam como corte.',
       '<b>Carteira:</b> técnico, distrital e regional veem só os clientes da própria carteira; os totais do departamento continuam os da Alta.'
