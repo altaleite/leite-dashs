@@ -13,6 +13,8 @@
  *  - LER: quem tem o dash liberado (mesma regra do dash_keys). Ajuste que tem nome de
  *    cliente (junção de clientes do Cashback) só vai para quem recebe a versão completa.
  *  - SALVAR: Gestor, Gerente e Coordenador(a) (papel 'total').
+ *  - Cadastro de clientes do Alta Integra (08/12/2026): quem tem a versão completa recebe tudo;
+ *    quem tem versão de carteira (técnico, distrital, regional) recebe só os clientes da carteira.
  *
  * Onde fica: aba "Ajustes dos dashs" da planilha de acessos (criada sozinha), colunas
  *   dash | chave | parte | valor (JSON) | atualizado | por
@@ -21,10 +23,11 @@
  */
 
 // Chaves que cada dash pode salvar. cliente: 1 = tem nome de cliente (só versão completa).
+// carteira: 1 = com nome de cliente, mas quem tem versão de carteira recebe a parte da carteira dele.
 var AJUSTES_DASHS = {
   painel:   { phasing_2027: {} },
   cria:     { budget: {}, cash_params: {}, cash_tabelas: {}, vip: {} },
-  integra:  { budget: {}, cash_params: {}, cash_tabelas: {} },
+  integra:  { budget: {}, cash_params: {}, cash_tabelas: {}, cadastro: { cliente: 1, carteira: 1 } },
   cashback: { budget: {}, cash_params: {}, cash_tabelas: {}, cash_merge: { cliente: 1 } }
 };
 var AJUSTES_EDITA = { total: 1 };          // Gestor, Gerente, Coordenador(a)
@@ -44,7 +47,7 @@ function ajustesRotear_(x) {
   if (!esc) return { ok: false, error: 'Seu usuário não tem acesso a este dash.' };
   var pode = !!AJUSTES_EDITA[papel_(u)];
 
-  if (x.op === 'ler') return ajustesLer_(dash, conf, esc === 'todos', pode);
+  if (x.op === 'ler') return ajustesLer_(dash, conf, esc, pode);
   if (x.op === 'salvar') {
     if (!pode) return { ok: false, error: 'Só gestor, gerente ou coordenação pode salvar alterações.' };
     var l = LockService.getScriptLock();
@@ -68,12 +71,13 @@ function ajustesLinhas_() {
   return { aba: a, linhas: v.slice(1) };
 }
 
-function ajustesLer_(dash, conf, completo, pode) {
+function ajustesLer_(dash, conf, esc, pode) {
+  var completo = esc === 'todos';
   var L = ajustesLinhas_().linhas, junta = {}, info = {};
   L.forEach(function (r) {
     if (String(r[0]) !== dash) return;
     var ch = String(r[1]);
-    if (!conf[ch] || (conf[ch].cliente && !completo)) return;
+    if (!conf[ch] || (conf[ch].cliente && !completo && !conf[ch].carteira)) return;
     (junta[ch] = junta[ch] || [])[Number(r[2]) || 0] = String(r[3]);
     var em = r[4] instanceof Date ? r[4].getTime() : 0;
     if (!info[ch] || em > info[ch].em) info[ch] = { em: em, por: String(r[5] || '') };
@@ -81,6 +85,7 @@ function ajustesLer_(dash, conf, completo, pode) {
   var valores = {}, ultimo = null;
   Object.keys(junta).forEach(function (ch) {
     try { valores[ch] = JSON.parse(junta[ch].join('')); } catch (e) { return; }
+    if (conf[ch].carteira && !completo) valores[ch] = ajustesDaCarteira_(valores[ch], esc);
     if (!ultimo || info[ch].em > ultimo.em) ultimo = info[ch];
   });
   return { ok: true, dash: dash, valores: valores, info: info, ultimo: ultimo, pode: pode };
@@ -115,6 +120,53 @@ function ajustesSalvar_(u, dash, conf, valores) {
   h.getRange(hl, 1, hist.length, 6).setValues(hist);
   registrar_(u.email, 'salvou ajuste: ' + dash + ' (' + chaves.join(', ') + ')');
   return { ok: true, salvo: chaves, em: quando.getTime(), por: quem };
+}
+
+/* ---------- cadastro do Integra: só os clientes da carteira ----------
+ * Mesma regra do tools/recortar.py: técnico pela coluna tecnico (nome oficial), distrital pela
+ * coluna distrital, regional pela coluna regional. Vale a carteira de antes OU de depois da
+ * alteração (assim o cliente que saiu da carteira também some da versão dela). */
+var AJ_TECNICOS = {
+  'Alexandre Scarpa': ['Alexandre Scarpa'],
+  'Alice Nasser Arantes': ['Alice Nasser', 'Alice Arantes', 'Alice Nasser Arantes'],
+  'Ana Luiza Resende': ['Ana Luiza Resende'],
+  'Bianca Ribeiro de Souza': ['Bianca Souza', 'Bianca Ribeiro de Souza'],
+  'Fábio Nogueira Fogaça': ['Fábio Fogaça', 'Fabio Fogaca', 'Fábio Nogueira Fogaça'],
+  'Gustavo Sousa Gonçalves': ['Gustavo Gonçalves', 'Gustavo Sousa Gonçalves'],
+  'Itamar Aguiar': ['Itamar Aguiar'],
+  'Paula Marques Tiveron': ['Paula Tiveron', 'Paula Marques Tiveron'],
+  'Rafael Azevedo': ['Rafael Azevedo'],
+  'Rayce Aparecida Ferreira': ['Rayce Ferreira', 'Rayce Aparecida Ferreira'],
+  'Ricardo Bertola Barra': ['Ricardo Bertola', 'Ricardo Bertola Barra'],
+  'Timótheo Silveira': ['Timotheo Silveira', 'Timótheo Silveira']
+};
+var AJ_DIST_ALIAS = { 'TIMOTHEO SILVEIRA': 'TIMOTHEO SOUZA SILVEIRA' };
+
+function ajNorm_(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
+}
+function ajTec_(s) {
+  var n = ajNorm_(s);
+  for (var k in AJ_TECNICOS) if (AJ_TECNICOS[k].concat([k]).some(function (v) { return ajNorm_(v) === n; })) return ajNorm_(k);
+  return '';
+}
+function ajDist_(s) { var n = ajNorm_(s); return AJ_DIST_ALIAS[n] || n; }
+
+function ajustesDaCarteira_(cad, esc) {
+  if (!cad || !cad.c) return cad;
+  var tec = String(esc).indexOf('T:') === 0, alvo = tec ? ajTec_(String(esc).slice(2)) : ajNorm_(esc);
+  if (!alvo) return { v: cad.v, c: {} };
+  function daCarteira(x) {
+    if (!x) return false;
+    if (tec) return ajTec_(x.tecnico) === alvo;
+    return ajDist_(x.distrital) === ajDist_(alvo) || ajNorm_(x.regional) === alvo;
+  }
+  var c = {};
+  Object.keys(cad.c).forEach(function (k) {
+    var e = cad.c[k];
+    if (e && (daCarteira(e.r) || daCarteira(e.antes))) c[k] = e;
+  });
+  return { v: cad.v, c: c };
 }
 
 /* ---------- conferência: rode no editor e veja o registro (Ver > Registros) ---------- */
