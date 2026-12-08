@@ -45,8 +45,48 @@
   // vai gravada no próprio dash na hora de gerar (tools/painel/metas_do_painel.js + tools/metas_colyte.py),
   // sempre lida do Painel: mudou o Budget no Painel, as metas de Colostro e AltaLYTE mudam juntas.
 
+  // Colostro e AltaLYTE: com o mês corrente parcial (ex.: dezembro até 04/12), o ano anterior entra só até o
+  // mesmo dia (até 04/12/2025), com dado real, sem proporção. Era assim desde o PR #70 (07/12/2026), mas a
+  // regeração do PR #74 voltou a comparar com o mês inteiro de 2025 (Colostro −1% em vez de +3%). O portal
+  // aplica a regra na hora de abrir, em todas as versões (completa, distritais e regionais). Se o HTML de
+  // origem já trouxer a regra, nada muda; se não achar o trecho do código, não mexe e avisa no console.
+  var PARCIAL_JS =
+    'function __npParcial(f,anoOv){if(anoOv===undefined||anoOv!==f.ano-1)return null;' +
+    'var u=(typeof DB!=="undefined"&&DB&&DB.ultima_data)||"",m=/^(\\d{4})-(\\d{2})-(\\d{2})/.exec(u);if(!m)return null;' +
+    'var A=+m[1],M=+m[2],D=+m[3];if(f.ano!==A||!(f.de<=M&&f.ate>=M))return null;' +
+    'if(D>=new Date(A,M,0).getDate())return null;' +
+    'return{mes:M,dia:D,rot:(D<10?"0":"")+D+"/"+(M<10?"0":"")+M};}\n' +
+    'function __npAnt(rows,f,anoOv){var p=__npParcial(f,anoOv);if(!p)return rows;' +
+    'return rows.filter(function(r){if(r.mes!==p.mes)return true;var d=r.data?+String(r.data).slice(8,10):0;return !d||d<=p.dia;});}\n';
+
+  function compararParcial(html, id) {
+    if (html.indexOf('__npParcial') >= 0 || /vs \d{4} \(at[ée]/.test(html)) return html;
+    var trocas = [
+      ['function filtrar(f,anoOv,op){',
+        PARCIAL_JS + 'function filtrar(f,anoOv,op){return __npAnt(__npFiltrar(f,anoOv,op),f,anoOv);}\nfunction __npFiltrar(f,anoOv,op){'],
+      ['function delta(a,b,ano){',
+        'function delta(a,b,ano){var __r=__npDelta(a,b,ano);try{var __p=__npParcial(getFiltros(),ano-1);' +
+        'if(__p&&__r.txt!=="--")__r.txt+=" (até "+__p.rot+")";}catch(e){}return __r;}\nfunction __npDelta(a,b,ano){']
+    ];
+    if (html.indexOf('function filtrarLiquido(f,anoOv){') >= 0) trocas.push(['function filtrarLiquido(f,anoOv){',
+      'function filtrarLiquido(f,anoOv){return __npAnt(__npFiltrarLiq(f,anoOv),f,anoOv);}\nfunction __npFiltrarLiq(f,anoOv){']);
+    var falta = trocas.filter(function (t) { return html.indexOf(t[0]) < 0; });
+    if (falta.length) { console.warn('NotasDados (' + id + '): comparação do mês parcial não aplicada', falta.map(function (t) { return t[0]; })); return html; }
+    trocas.forEach(function (t) { html = html.replace(t[0], function () { return t[1]; }); });
+    // aviso no quadro "Sobre estes dados"
+    var m = html.match(/"ultima_data":"(\d{4})-(\d{2})-(\d{2})"/);
+    if (m) {
+      var li = '<li><b>Comparação com ' + (+m[1] - 1) + ':</b> com o mês ' + m[2] + '/' + m[1] + ' parcial, o ano anterior entra só até o mesmo dia (até ' +
+        m[3] + '/' + m[2] + '/' + (+m[1] - 1) + '), com dado real, sem proporção. Os cartões mostram «vs ' + (+m[1] - 1) + ' (até ' + m[3] + '/' + m[2] + ')». ' +
+        'Escolhendo só meses fechados, a comparação é com os mesmos meses inteiros do ano anterior.</li>';
+      html = html.replace(/(<details class="sobre-dados"><summary>[^<]*<\/summary><ul>[\s\S]*?)(<\/ul><\/details>)/, function (x, a, b) { return a + li + b; });
+    }
+    return html;
+  }
+
   function aplicar(html, id) {
-    if (id === 'colostro') return corrigirColostro(html);
+    if (id === 'altalyte') return compararParcial(html, id);
+    if (id === 'colostro') return compararParcial(corrigirColostro(html), id);
     if (!NOMES[id] || /class="sobre-dados"/.test(html)) return html;
     var m = html.match(/base Power BI at[ée] (\d{2}\/\d{2}\/\d{4})/i);
     var box = '<!--SOBRE-DADOS-->' + CSS + '<details class="sobre-dados"><summary>ⓘ Sobre estes dados: fonte, escopo e data de corte</summary><ul>' +
