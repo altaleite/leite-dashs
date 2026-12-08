@@ -32,7 +32,7 @@ tr.pes{cursor:pointer}tr.pes:hover td{background:#f6f9fd}
 .chip{display:inline-block;background:#eef3fa;color:var(--navy);border-radius:7px;padding:1px 7px;margin:1px 3px 1px 0;font-size:12.5px;font-weight:700;white-space:nowrap}
 .bar{display:flex;align-items:center;gap:8px}.bar i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--navy);min-width:2px}
 .chart{position:relative;height:190px;display:flex;align-items:flex-end;gap:2px;padding:8px 0 0;border-bottom:1px solid #c9d6e2}
-.chart .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:default;min-width:3px}
+.chart{justify-content:space-around}.chart .c{flex:1;max-width:46px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:default;min-width:3px}
 .chart .c i{display:block;background:var(--navy);border-radius:4px 4px 0 0;min-height:0}
 .chart .c.fds i{background:#8fa6cc}.chart .c:hover i{background:#2a63c4}
 .eixo{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
@@ -72,6 +72,9 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
   var num = function(n){ return Number(n || 0).toLocaleString('pt-BR'); };
   var pct = function(a, b){ return b ? Math.round(100 * a / b) + '%' : '–'; };
   var nomeDe = function(p){ return p.nome || p.email; };
+  var chave = function(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+  // Carteira do técnico costuma ser o próprio nome: só mostra quando diz algo a mais.
+  var cart = function(p){ return p.carteira && chave(p.carteira) !== chave(p.nome) ? '<small>' + esc(p.carteira) + '</small>' : ''; };
 
   function api(){
     return fetch('/api/admin/acessos').then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d && d.error || 'Erro ' + r.status); return d; }); });
@@ -142,7 +145,7 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
     var funcs = {}; ativos.forEach(function(p){ var f = p.perfil || '(sem função)'; var x = funcs[f] = funcs[f] || { t: 0, e: 0 }; x.t++; if (p.ult) x.e++; });
     h += '<div class="gr"><div class="panel"><h2>Quem não entrou no período</h2><p class="sub">Pessoas com acesso liberado (ativo = SIM) que não entraram nos ' + rotPer + '.</p>' +
       (semAcesso.length ? '<table><thead><tr><th>Pessoa</th><th>Função</th><th>Último acesso</th></tr></thead><tbody>' + semAcesso.map(function(p){
-        return '<tr class="pes" data-e="' + esc(p.email) + '"><td><b>' + esc(nomeDe(p)) + '</b>' + (p.carteira ? '<small>' + esc(p.carteira) + '</small>' : '') + '</td><td>' + esc(p.perfil) + '</td><td>' +
+        return '<tr class="pes" data-e="' + esc(p.email) + '"><td><b>' + esc(nomeDe(p)) + '</b>' + cart(p) + '</td><td>' + esc(p.perfil) + '</td><td>' +
           (p.ultTudo ? dataBr(p.ultTudo) + '<small>' + haDias(p.ultTudo) + '</small>' : '<span class="st bad">✕ Nunca entrou</span>') + '</td></tr>'; }).join('') + '</tbody></table>'
         : '<div class="vazio">Todos entraram no período. ✓</div>') + '</div>' +
       '<div class="panel"><h2>Adesão por função</h2><p class="sub">Quantos de cada função entraram no período.</p><table><thead><tr><th>Função</th><th class="n">Liberados</th><th class="n">Entraram</th><th>Adesão</th></tr></thead><tbody>' +
@@ -153,7 +156,7 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
     // Dashs e telas
     var antes = ini < INICIO_DASH ? ' A abertura de cada dash começou a ser registrada em 08/12/2026; antes disso só existe a entrada no portal.' : '';
     h += '<div class="gr">' + tabUso('Dashs mais abertos', 'Quantas vezes cada dash foi aberto e por quantas pessoas.' + antes, porDash, nomeDe, nomeDash) +
-      tabUso('Telas da Gestão do Leite', 'Aberturas das telas de gestão (inclui esta).' + antes, porTela, nomeDe, function(k){ return TELAS[k] || k; }) + '</div>';
+      tabUso('Telas da Gestão do Leite', 'Aberturas das telas de gestão (inclui esta).' + (antes ? ' A abertura das telas começou a ser registrada em 08/12/2026.' : ''), porTela, nomeDe, function(k){ return TELAS[k] || k; }) + '</div>';
 
     // Por pessoa
     var lista = pessoas.slice();
