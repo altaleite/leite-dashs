@@ -46,9 +46,10 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
 </style></head><body>
 <main>
   <div class="hero"><h1>Acessos aos Dashs Leite</h1>
-    <p>Quem entra no portal, quantas vezes, quais dashs e telas abre e quem não está acessando. Só gerência e coordenação veem esta tela.</p></div>
+    <p>Quem entra no portal, quantas vezes, quais dashs e telas abre e quem não está acessando. Só gerência e coordenação veem esta tela.</p>
+    <p id="desde" style="margin-top:8px;font-weight:700;color:#fff"></p></div>
   <div class="barra">
-    <div class="pilulas" id="per"><button data-d="7">7 dias</button><button data-d="30" class="on">30 dias</button><button data-d="90">90 dias</button><button data-d="0">Tudo</button></div>
+    <div class="pilulas" id="per"><button data-d="0" class="on" id="bDesde">Desde o início</button><button data-d="7">7 dias</button><button data-d="30">30 dias</button><button data-d="90">90 dias</button></div>
     <select id="fPerfil" aria-label="Função"><option value="">Todas as funções</option></select>
     <label class="chk"><input type="checkbox" id="fInat"> Mostrar quem está bloqueado (ativo = NÃO)</label>
   </div>
@@ -64,7 +65,7 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
   var CAT = (window.LeiteDashs && LeiteDashs.CATALOGO) || {};
   var TELAS = { equipe: 'Equipe Leite', planejamento: 'Planejamento 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacoes: 'Avaliação dos encontros', acessos: 'Acessos' };
   var MODS = { central: 'Equipe Leite', planejamento: 'Planejamento 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacao: 'Avaliação dos encontros' };
-  var D = null, dias = 30, perfil = '', inat = false, ordem = { col: 'ult', desc: true };
+  var D = null, dias = 0, perfil = '', inat = false, ordem = { col: 'ult', desc: true };
   var nomeDash = function(id){ return CAT[id] ? CAT[id].nome : id; };
   var diaKey = function(ms){ return new Date(ms).toLocaleDateString('en-CA', { timeZone: TZ }); };
   var dataBr = function(ms){ return new Date(ms).toLocaleDateString('pt-BR', { timeZone: TZ }); };
@@ -238,6 +239,12 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
   document.getElementById('fInat').onchange = function(){ inat = this.checked; if (D) montar(); };
   api().then(function(d){
     D = d;
+    // Primeiro registro de entrada = quando o controle começou a valer (30/11/2026).
+    var p0 = d.eventos.reduce(function(m, e){ return Math.min(m, e[0]); }, Infinity);
+    if (p0 < Infinity) {
+      document.getElementById('bDesde').textContent = 'Desde ' + dataBr(p0).slice(0, 5);
+      document.getElementById('desde').textContent = 'Controle de entrada valendo desde ' + horaBr(p0).replace(',', ' às') + ' (' + Math.floor((d.agora - p0) / DIA) + ' dias).';
+    }
     var fs = {}; d.pessoas.forEach(function(p){ if (p.perfil) fs[p.perfil] = 1; });
     document.getElementById('fPerfil').innerHTML += Object.keys(fs).sort(function(a, b){ return a.localeCompare(b, 'pt-BR'); }).map(function(f){ return '<option>' + esc(f) + '</option>'; }).join('');
     montar();
