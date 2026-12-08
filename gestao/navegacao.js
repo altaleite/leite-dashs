@@ -1,7 +1,7 @@
 /* Gestão do Leite — barra do topo em todas as telas: volta ao início do portal
  * e troca entre as ferramentas. Substitui o botão flutuante "Dashs Leite". */
 (function () {
-  var ITENS = [['equipe', 'Equipe'], ['planejamento', 'Planejamento 2027'], ['balanco', 'Balanço 2026'], ['viagem', 'Viagem México'], ['avaliacoes', 'Avaliação dos encontros']];
+  var ITENS = [['equipe', 'Equipe'], ['planejamento', 'Planejamento 2027'], ['balanco', 'Balanço 2026'], ['viagem', 'Viagem México'], ['avaliacoes', 'Avaliação dos encontros'], ['acessos', 'Acessos']];
   var atual = (location.pathname.match(/([a-z]+)\.html$/) || [])[1];
   var css = document.createElement('style');
   // Mesmo topo do dash.html no padrão da Plataforma Azul (08/12/2026): barra branca com a logo azul,
@@ -37,6 +37,8 @@
     var v = document.createElement('a'); v.id = 'gl-voltar'; v.href = '../'; v.textContent = '← Dashs Leite'; document.body.appendChild(v);
   }
   if (document.body) montar(); else document.addEventListener('DOMContentLoaded', montar);
+  // Painel de acessos: registra que a pessoa abriu esta tela (auth.js).
+  try { if (atual && window.LeiteAuth && LeiteAuth.registrarUso) LeiteAuth.registrarUso('g:' + atual); } catch (e) {}
 })();
 
 /* Aviso ao sair sem salvar (pedido do Fael, 07/12/2026). Vale para todas as telas da Gestão do Leite.

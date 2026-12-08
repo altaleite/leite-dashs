@@ -51,6 +51,8 @@ function gestaoRotear_(x) {
   var corpo = x.corpo && typeof x.corpo === 'object' ? x.corpo : {};
   // Avaliação dos encontros técnicos (arquivo Avaliacao.gs, no mesmo projeto).
   if (mod === 'avaliacao') return avaliacaoRota_(rota, met, corpo, x);
+  // Painel de acessos (arquivo Acessos.gs, no mesmo projeto; só Gestor e Coordenador(a), 08/12/2026).
+  if (mod === 'acessos') return acessosRota_(rota, met, corpo, x);
   if (GESTAO_MODULOS.indexOf(mod) < 0) return R_({ error: 'Módulo desconhecido.' }, 404);
 
   // Rotas públicas (só envio de resposta).

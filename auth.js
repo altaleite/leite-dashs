@@ -207,6 +207,19 @@
     clearSession();
   }
 
+  // Painel de acessos (08/12/2026): avisa o servidor que a pessoa abriu um dash ou uma tela
+  // da Gestão do Leite. Recarregar a mesma tela em menos de 10 minutos não conta de novo.
+  function registrarUso(d) {
+    var s = getSession();
+    if (!s || !d) return;
+    var k = 'leiteUso.' + d;
+    try { if (Number(sessionStorage.getItem(k) || 0) > Date.now() - 10 * 60e3) return; sessionStorage.setItem(k, String(Date.now())); } catch (e) {}
+    try {
+      fetch(APPS_SCRIPT_URL + '?action=uso&d=' + encodeURIComponent(d) + '&email=' + encodeURIComponent(s.email) +
+        '&token=' + encodeURIComponent(s.token) + '&expires=' + encodeURIComponent(s.expires), { keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+
   global.LeiteAuth = {
     getSession: getSession,
     verifySession: verifySession,
@@ -214,6 +227,7 @@
     requestCode: requestCode,
     verifyCode: verifyCode,
     logout: logout,
+    registrarUso: registrarUso,
     APPS_SCRIPT_URL: APPS_SCRIPT_URL
   };
 })(window);
