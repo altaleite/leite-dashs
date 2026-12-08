@@ -168,7 +168,7 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
       '<table id="tabP"><thead><tr>' + th('nome', 'Pessoa') + th('perfil', 'Função') + th('ult', 'Último acesso') + th('dias', 'Dias com acesso', 1) + th('ent', 'Entradas no portal', 1) + th('dash', 'Dashs abertos', 1) + '<th>Mais abertos</th>' + th('ed', 'Alterações', 1) + '<th>Situação</th></tr></thead><tbody>' +
       lista.map(function(p){
         var top = Object.keys(p.dashs).sort(function(a, b){ return p.dashs[b] - p.dashs[a]; }).slice(0, 3);
-        return '<tr class="pes" data-e="' + esc(p.email) + '"><td><b>' + esc(nomeDe(p)) + '</b><small>' + esc(p.email) + '</small></td><td>' + esc(p.perfil) + (p.carteira ? '<small>' + esc(p.carteira) + '</small>' : '') + '</td>' +
+        return '<tr class="pes" data-e="' + esc(p.email) + '"><td><b>' + esc(nomeDe(p)) + '</b><small>' + esc(p.email) + '</small></td><td>' + esc(p.perfil) + cart(p) + '</td>' +
           '<td>' + (p.ultTudo ? horaBr(p.ultTudo) + '<small>' + haDias(p.ultTudo) + '</small>' : '–') + '</td>' +
           '<td class="n">' + Object.keys(p.diasSet).length + '</td><td class="n">' + p.entradas + '</td><td class="n">' + soma(p.dashs) + '</td>' +
           '<td>' + (top.map(function(k){ return '<span class="chip">' + esc(nomeDash(k)) + ' · ' + p.dashs[k] + '</span>'; }).join('') || '<small>–</small>') + '</td>' +
