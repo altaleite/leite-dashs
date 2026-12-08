@@ -144,7 +144,7 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
 
     // Quem não acessa + por função
     var funcs = {}; ativos.forEach(function(p){ var f = p.perfil || '(sem função)'; var x = funcs[f] = funcs[f] || { t: 0, e: 0 }; x.t++; if (p.ult) x.e++; });
-    h += '<div class="gr"><div class="panel"><h2>Quem não entrou no período</h2><p class="sub">Pessoas com acesso liberado (ativo = SIM) que não entraram nos ' + rotPer + '.</p>' +
+    h += '<div class="gr"><div class="panel"><h2>Quem não entrou no período</h2><p class="sub">Pessoas com acesso liberado (ativo = SIM) que não entraram no período (' + rotPer + ').</p>' +
       (semAcesso.length ? '<table><thead><tr><th>Pessoa</th><th>Função</th><th>Último acesso</th></tr></thead><tbody>' + semAcesso.map(function(p){
         return '<tr class="pes" data-e="' + esc(p.email) + '"><td><b>' + esc(nomeDe(p)) + '</b>' + cart(p) + '</td><td>' + esc(p.perfil) + '</td><td>' +
           (p.ultTudo ? dataBr(p.ultTudo) + '<small>' + haDias(p.ultTudo) + '</small>' : '<span class="st bad">✕ Nunca entrou</span>') + '</td></tr>'; }).join('') + '</tbody></table>'
@@ -165,7 +165,7 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
       dias: function(p){ return Object.keys(p.diasSet).length; }, ent: function(p){ return p.entradas; }, dash: function(p){ return soma(p.dashs); }, ed: function(p){ return p.edicoes; } };
     lista.sort(function(a, b){ var x = val[ordem.col](a), y = val[ordem.col](b); var r = x < y ? -1 : x > y ? 1 : 0; return ordem.desc ? -r : r; });
     var th = function(c, t, n){ return '<th data-c="' + c + '"' + (n ? ' class="n"' : '') + '>' + t + (ordem.col === c ? (ordem.desc ? ' ▾' : ' ▴') : '') + '</th>'; };
-    h += '<div class="panel"><h2>Acesso por pessoa</h2><p class="sub">Números dos ' + rotPer + '. Clique no título da coluna para ordenar e na pessoa para ver o histórico.</p>' +
+    h += '<div class="panel"><h2>Acesso por pessoa</h2><p class="sub">Números do período (' + rotPer + '). Clique no título da coluna para ordenar e na pessoa para ver o histórico.</p>' +
       '<table id="tabP"><thead><tr>' + th('nome', 'Pessoa') + th('perfil', 'Função') + th('ult', 'Último acesso') + th('dias', 'Dias com acesso', 1) + th('ent', 'Entradas no portal', 1) + th('dash', 'Dashs abertos', 1) + '<th>Mais abertos</th>' + th('ed', 'Alterações', 1) + '<th>Situação</th></tr></thead><tbody>' +
       lista.map(function(p){
         var top = Object.keys(p.dashs).sort(function(a, b){ return p.dashs[b] - p.dashs[a]; }).slice(0, 3);
