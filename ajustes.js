@@ -155,6 +155,22 @@
         try { var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(travar, 40); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
       });
     }
+
+    // Aviso no topo das abas (Clientes cadastrados, VIP, Budget): o dash ainda dizia "Salvamento no
+    // navegador ativo" / "Salvo no navegador às…", do tempo em que tudo ficava só no navegador.
+    // Com o servidor respondendo, o aviso passa a dizer como a alteração vale para todos (08/12/2026).
+    if (A.ok) document.addEventListener('DOMContentLoaded', function () {
+      var txt = !A.pode ? 'Só consulta: vale a versão salva pela gestão'
+        : A.dash === 'integra' ? 'Cadastro salva sozinho no servidor (vale para todos) · % de budget e cashback: «Salvar alteração» no topo'
+        : A.dash === 'cria' ? 'Cadastro: só no Alta CRIA Hub · % de budget, cashback e VIPs: «Salvar alteração» no topo'
+        : 'Para valer para todos: «Salvar alteração» no topo';
+      var html = '<span style="color:#64748b">' + txt + '</span>';
+      window.idbStatus = function () {
+        var es = document.querySelectorAll('.cl-save-stat,#clSaveStat');
+        for (var i = 0; i < es.length; i++) es[i].innerHTML = html;
+      };
+      try { window.idbStatus(); } catch (e) {}
+    });
   }
 
   /* Integra: cadastro de clientes salvo no servidor (Fael, 08/12/2026).

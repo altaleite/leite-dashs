@@ -3,6 +3,15 @@
 (function () {
   var ITENS = [['equipe', 'Equipe'], ['planejamento', 'Planejamento 2027'], ['balanco', 'Balanço 2026'], ['viagem', 'Viagem México'], ['avaliacoes', 'Avaliação dos encontros'], ['acessos', 'Acessos']];
   var atual = (location.pathname.match(/([a-z]+)\.html$/) || [])[1];
+  // A barra mostra só as telas que a pessoa pode abrir (o servidor já bloqueia as outras; 08/12/2026):
+  // Gestor de pasta sem Balanço 2026, Avaliação e Acessos; Distrital só a Equipe (leitura).
+  // O perfil vem da liberação que o portal já guardou nesta sessão; sem ela, mostra tudo como antes.
+  try {
+    var lib = JSON.parse(sessionStorage.getItem('leiteDashs.chaves.v2') || 'null');
+    var perfil = String((lib && lib.data && lib.data.perfil) || '').trim();
+    if (/^gestor(a)?\s+de\s+pasta/i.test(perfil)) ITENS = ITENS.filter(function (i) { return ['balanco', 'avaliacoes', 'acessos'].indexOf(i[0]) < 0; });
+    else if (/^distrital/i.test(perfil)) ITENS = ITENS.filter(function (i) { return i[0] === 'equipe'; });
+  } catch (e) {}
   var css = document.createElement('style');
   // Mesmo topo do dash.html no padrão da Plataforma Azul (08/12/2026): barra branca com a logo azul,
   // as ferramentas em pílulas e o botão flutuante "← Dashs Leite". O cabeçalho "Alta | Departamento
