@@ -48,6 +48,12 @@
     if (id === 'integra') html = trocar(html, "const rows=(state.clients||[]).map(c=>{const f=[];if(!(+c.vacasLact>0))",
       "const rows=(state.clients||[]).filter(anPassFilters).map(c=>{const f=[];if(!(+c.vacasLact>0))", log);
 
+    // atalhos VIP e Ficha incompleta também contam só quem passa no filtro do topo
+    html = trocar(html, "const nInc=state.clients.filter(c=>clMissing(c).length).length;",
+      "const nInc=state.clients.filter(c=>anPassFilters(c)&&clMissing(c).length).length;", log);
+    if (id === 'cria') html = trocar(html, "data-vipf=\"1\">★ VIP (${state.clients.filter(c=>c.vip==='SIM').length})",
+      "data-vipf=\"1\">★ VIP (${state.clients.filter(c=>anPassFilters(c)&&c.vip==='SIM').length})", log);
+
     /* 3) Budget segue o filtro do topo; sai o "Todos os técnicos" */
     html = trocar(html, "const W=bdWin(),by=W.by,cl=state.clients;", "const W=bdWin(),by=W.by,cl=state.clients.filter(anPassFilters);", log);
     html = trocar(html, "['Clientes ativos',fmtNum(state.clients.length),", "['Clientes ativos',fmtNum(R.cs.length),", log);
