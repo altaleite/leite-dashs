@@ -2,7 +2,8 @@
 
 Pedido do Fael: a inteligência tem que virar ação. Este módulo junta, por microrregião do IBGE:
   - mercado ASBIA de sêmen de leite (doses, mês a mês por município, o mesmo do Market Share);
-  - share da Alta e folga (doses que a Alta ganharia com o share médio do Brasil), só doses:
+  - share da Alta e folga (doses que a Alta ganharia com o share médio do Brasil), só doses;
+    Alta = Power BI pelo município do cliente em 2025 e 2026 (Fael 08/12/2026, vem pronto no munData do Share):
     a ASBIA não publica R$ nem preço por município;
   - carteira do Departamento no Power BI pelo município do cliente: R$ dos dois períodos,
     contas que não voltaram, fazendas que compram Neonatos e não sêmen, fazendas grandes com chance baixa;
