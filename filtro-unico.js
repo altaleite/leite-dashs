@@ -81,6 +81,20 @@
     }
     html = trocar(html, "r=anTableClients(state.saidas,O,", "r=anTableClients(state.saidas.filter(anPassFilters),O,", log);
 
+    /* 6) Cashback: cliente escolhido no topo aparece mesmo sem cash (com R$ 0), e a carteira
+     *    nunca fica com a lista de um filtro anterior quando o filtro não acha nada */
+    html = trocar(html, "const rows=Object.values(C).filter(c=>c.bY!==0||c.eY!==0);",
+      "const rows=Object.values(C).filter(c=>c.bY!==0||c.eY!==0||(f.cliente&&c.nome===f.cliente));\n" +
+      "  if(f.cliente&&!rows.some(c=>c.nome===f.cliente)){const cad=(state.clients||[]).find(c=>c.cliente===f.cliente)||{};" +
+      "rows.push({nome:f.cliente,cad,tecnico:cad.tecnico||'—',distrital:cad.distrital||'—',estado:cad.estado||'—',bY:0,eY:0,ePd:0,bulls:{},hist:{},semVenda:true});}", log);
+    html = trocar(html, "const act=rows.filter(c=>c.cash>0);",
+      "const act=rows.filter(c=>c.cash>0||(f.cliente&&c.nome===f.cliente));", log);
+    html = trocar(html,
+      "<p>Importe a base de vendas ou ajuste os filtros.</p></div>';document.getElementById('cashCalc').innerHTML='';return;}",
+      "<p>Importe a base de vendas ou ajuste os filtros.</p></div>';document.getElementById('cashCalc').innerHTML='';" +
+      "try{cashList=[];cashSt.sel='';document.getElementById('cashTbl').innerHTML='<tbody><tr><td colspan=\"2\" class=\"cc-empty\">Nenhum cliente com esses filtros.</td></tr></tbody>';" +
+      "document.getElementById('cashListSub').textContent='0 clientes';document.getElementById('cashFlt').innerHTML='';}catch(e){}return;}", log);
+
     /* 5) Distrital e Regional do topo trazem também quem só está na base de vendas (prospecção) */
     html = trocar(html,
       "fill('fRegional',uniq(cl.filter(c=>cPass(c,'regional')).map(c=>c.regional)));",
