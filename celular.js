@@ -180,8 +180,8 @@
       function(){ prompt('Copie o link:', link); }); };
     var semHub = S.papel === 'distrital' || S.papel === 'regional';
     var hubAc = semHub ? '' :
-      '<a class="acao" href="' + HUB_URL + '" target="_blank" rel="noopener"><span class="ic" style="background:#fde9d6">📝</span><b>Registrar visita ou reunião</b><span>No Alta CRIA Hub, na ficha do cliente.</span></a>' +
-      '<a class="acao" href="' + HUB_URL + '" target="_blank" rel="noopener"><span class="ic" style="background:#fde9d6">📅</span><b>Meu dia no Hub</b><span>Pendências e próximos contatos.</span></a>';
+      '<a class="acao" href="' + HUB_URL + '" target="_blank" rel="noopener"><span class="ic" style="background:#fde9d6">📅</span><b>Meu dia no Hub</b><span>Pendências e próximos contatos.</span></a>' +
+      '<a class="acao" href="' + HUB_URL + '" target="_blank" rel="noopener"><span class="ic" style="background:#fde9d6">📋</span><b>Fichas no Hub</b><span>Cadastro, VIP e histórico do cliente.</span></a>';
     $('cadAcoes').innerHTML = hubAc || '<div class="vazio" style="grid-column:1/-1">O Alta CRIA Hub é usado pelos técnicos e pela gestão do programa.</div>';
     var ids = Object.keys(LeiteDashs.CATALOGO).filter(function(k){ return d.dashs && d.dashs[k]; });
     $('dashsLista').innerHTML = ids.map(function(k){ var c = LeiteDashs.CATALOGO[k];
@@ -190,7 +190,7 @@
     $('atalhos').innerHTML =
       '<button class="acao" type="button" data-ir="clientes"><span class="ic">🔎</span><b>Consultar cliente</b><span>Cash, compras e contato.</span></button>' +
       '<a class="acao" href="' + FORM_URL + '" target="_blank" rel="noopener"><span class="ic" style="background:#fde9d6">➕</span><b>Novo cliente</b><span>Formulário do Alta CRIA.</span></a>' +
-      (semHub ? '' : '<a class="acao larga" href="' + HUB_URL + '" target="_blank" rel="noopener"><span class="ic" style="background:#fde9d6">📝</span><span class="tx"><b>Registrar visita ou reunião</b><br><span>Abre o Alta CRIA Hub.</span></span></a>');
+      (semHub ? '' : '<a class="acao larga" href="' + HUB_URL + '" target="_blank" rel="noopener"><span class="ic" style="background:#fde9d6">📋</span><span class="tx"><b>Alta CRIA Hub</b><br><span>Fichas, VIP e meu dia.</span></span></a>');
     // escopo: técnico escolhe carteira x todos; gestor/coordenação filtra por distrital
     var escHtml = '';
     if (S.papel === 'tecnico' && d.carteira) escHtml = '<div class="escopo"><button type="button" data-esc="meus">Minha carteira</button><button type="button" data-esc="todos">Todos os clientes</button></div>';
@@ -293,8 +293,8 @@
       (c.tours && c.tours.length ? '<h2 class="sec"><span>Touros que mais comprou</span><span style="text-transform:none;letter-spacing:0;font-weight:700">' + c.nt + ' no total</span></h2><div class="linhas"><ul class="touros">' +
         c.tours.map(function(t){ return '<li><b>' + esc(t[0]) + '</b><span>' + t[1].toLocaleString('pt-BR') + ' doses · ' + brl(t[2]) + '</span></li>'; }).join('') + '</ul></div>' : '');
     var acoes = '<div class="btns" style="margin-top:16px">' +
-      (c.hid && S.papel !== 'distrital' && S.papel !== 'regional' ? '<a class="btn cl" target="_blank" rel="noopener" href="' + HUB_URL + '#ficha=' + encodeURIComponent(c.hid) + '">Ficha no Hub</a>' +
-        '<a class="btn cl" target="_blank" rel="noopener" href="' + HUB_URL + '#acao=' + encodeURIComponent(c.hid) + '">Registrar visita</a>' : '') +
+      (c.hid && S.papel !== 'distrital' && S.papel !== 'regional' ? '<a class="btn cl" target="_blank" rel="noopener" href="' + HUB_URL + '#ficha=' + encodeURIComponent(c.hid) + '" style="grid-column:1/-1">Abrir a ficha no Hub</a>' +
+        '' : '') +
       (c.cash > 0 ? '<a class="btn cl" href="dash.html?d=cashback" style="grid-column:1/-1">Simular pedido no Cashback completo</a>' : '') + '</div>';
     $('fichaFolha').innerHTML = '<div class="puxa"></div><div class="cab"><h3 id="fichaNome">' + esc(c.n) +
       (c.vip ? ' <span class="tag vip">VIP</span>' : '') + (c.cria ? '<span class="tag cria">CRIA</span>' : '') + (c.integ ? '<span class="tag int">INTEGRA</span>' : '') + (c.saida ? '<span class="tag" style="background:#fde2df;color:#9b2c1f">SAÍDA</span>' : '') + '</h3>' +
