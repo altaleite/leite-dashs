@@ -42,6 +42,10 @@ DASHS = {
     # Inteligência de Mercado: só a versão completa ('todos'). Quem recebe a chave (Fael, 06/12/2026):
     # Gestor, Gestor de pasta e Coordenador(a) (escopo_ em Codigo.gs). Os achados ASBIA saíram do Share e vieram para cá.
     'intel':    ('Leite_Alta_Inteligencia_*.html', ()),
+    # Metas 2027 por carteira (Fael, 09/12/2026; tools/metas/gerar_metas.py): Gestor, Gestor de pasta e
+    # Coordenador(a) veem tudo com o ranking; técnico e distrital só a própria carteira e a própria
+    # posição no ranking, sem nomes nem números dos outros.
+    'metas':    ('Leite_Alta_Metas_*.html', ('metas',)),
 }
 
 
@@ -93,6 +97,29 @@ def main(src, site, keyfile):
                 chaves[did][nome] = e
             for nome in lista_gs('TECNICOS'):
                 chaves[did]['T:' + nome] = e
+            manifest['dashs'][did] = info
+            continue
+        if 'metas' in recorta:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'metas'))
+            import gerar_metas as GM
+            for tipo, nome in [('Técnico', n) for n in lista_gs('TECNICOS')] + [('Distrital', n) for n in lista_gs('DISTRITAIS')]:
+                r = GM.recortar(t, tipo, nome)
+                if not r:
+                    continue
+                h, vaz = r
+                if vaz:
+                    raise SystemExit(f'metas {nome}: nomes de fora no arquivo: {vaz[:5]}')
+                escopo = 'T:' + nome if tipo == 'Técnico' else nome
+                e = entrada(chaves, did, escopo); usados.add(e['f'])
+                info['versoes'][escopo] = cifrar(did, h, e, site)
+                print(did, escopo, flush=True)
+            # resumo semanal por e-mail (tools/ResumoSemanal.gs): data/metas/resumo.bin, chave em chaves['metas_resumo']
+            import resumo_semanal as RS
+            D = json.loads(GM.DATA_RE.search(t).group(2))
+            er = chaves.setdefault('metas_resumo', {}).setdefault('todos', {'k': base64.b64encode(os.urandom(32)).decode(), 'f': 'resumo'})
+            open(os.path.join(site, 'data', did, 'resumo.bin'), 'wb').write(RS.cifrar(RS.montar(D), base64.b64decode(er['k'])))
+            usados.add('resumo')
+            print(did, 'resumo semanal', flush=True)
             manifest['dashs'][did] = info
             continue
         if 'distrital_vendas' in recorta:

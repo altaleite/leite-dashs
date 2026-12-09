@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metas 2027 por carteira · Leite Alta</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--az:#153D88;--esc:#0d1e3d;--tinta:#14213d;--cinza:#5b6b82;--linha:#e3e8f0;--fundo:#f4f6fa;--verde:#1e8e4f;--verm:#c0392b;--amar:#b7791f}
+*{box-sizing:border-box}
+body{margin:0;font:400 14px/1.45 Lato,system-ui,sans-serif;color:var(--tinta);background:var(--fundo)}
+.hdr{background:linear-gradient(112deg,var(--esc),var(--az) 70%,#1d4fa8);color:#fff;padding:18px 24px 14px}
+.hdr h1{margin:0;font-size:22px;font-weight:900}
+.hdr .sub{opacity:.85;font-size:13px;margin-top:2px}
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 24px;background:#fff;border-bottom:1px solid var(--linha);position:sticky;top:0;z-index:5}
+.barra label{font-size:12px;color:var(--cinza);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+select,input[type=search]{font:inherit;padding:7px 10px;border:1px solid #cdd5e1;border-radius:8px;background:#fff;color:var(--tinta)}
+.abas{display:flex;gap:4px}
+.abas button{font:700 13px Lato,sans-serif;border:1px solid #cdd5e1;background:#fff;color:var(--az);padding:7px 14px;border-radius:8px;cursor:pointer}
+.abas button.on{background:var(--az);color:#fff;border-color:var(--az)}
+main{padding:18px 24px 80px;max-width:1280px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:12px 14px}
+.kpi .t{font-size:11px;color:var(--cinza);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.kpi .v{font-size:22px;font-weight:900;margin-top:4px}
+.kpi .s{font-size:12px;color:var(--cinza)}
+.card{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:900;color:var(--az)}
+.card h2 small{font-weight:400;color:var(--cinza);font-size:12px;margin-left:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#eef2f8;color:var(--tinta);font-weight:700;text-align:right;padding:7px 8px;border-bottom:1px solid var(--linha);white-space:nowrap;position:sticky;top:0}
+th:first-child,td:first-child,th.nm,td.nm{text-align:left}
+td{padding:6px 8px;border-bottom:1px solid #eef1f6;text-align:right;white-space:nowrap}
+tr.grp td{background:#f7f9fc;font-weight:700}
+tr.tot td{background:#dce6f2;font-weight:900}
+tr.clic{cursor:pointer}tr.clic:hover td{background:#f0f5ff}
+.pos{color:var(--verde);font-weight:700}.neg{color:var(--verm);font-weight:700}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;background:#fdecea;color:var(--verm)}
+.tag.ok{background:#e6f4ec;color:var(--verde)}
+.barrinha{display:inline-block;height:8px;border-radius:4px;background:var(--az);vertical-align:middle}
+.wrap{overflow:auto;max-height:560px}
+.leg{display:flex;gap:16px;font-size:12px;color:var(--cinza);margin-top:6px;flex-wrap:wrap}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.sobre{font-size:12px;color:var(--cinza)}
+.sobre li{margin:3px 0}
+.posicao{font-size:28px;font-weight:900;color:var(--az)}
+.nota{font-size:12px;color:var(--cinza);margin:4px 0 0}
+@media (max-width:640px){main{padding:12px}.barra{padding:10px 12px}.hdr{padding:14px}.kpi .v{font-size:18px}}
+@media print{.barra{position:static}.wrap{max-height:none}}
+</style></head><body>
+<div class="hdr"><h1>Metas 2027 por carteira</h1><div class="sub" id="sub"></div></div>
+<div class="barra" id="barra"></div>
+<main id="main"></main>
+<script>
+const METAS_DATA = /*METAS_DATA*/{};//FIM_METAS_DATA
+(function(){
+var D = METAS_DATA, L = D.linhas, IDS = L.map(function(l){return l.id;});
+var corte = new Date(D.corte + 'T12:00:00'), anoC = corte.getFullYear(), mesC = corte.getMonth();
+var MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+var completo = D.escopo === 'todos';
+var st = { aba: completo ? 'ranking' : 'carteira', idx: 0, ano: anoC, busca: '', soAlerta: false };
+function $(id){return document.getElementById(id);}
+function brl(v){ if(v==null||isNaN(v)) return '–'; var a=Math.abs(v);
+  if(a>=1e6) return 'R$ '+(v/1e6).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' mi';
+  if(a>=1e3) return 'R$ '+(v/1e3).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' mil';
+  return 'R$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:0}); }
+function num(v){ return v==null?'–':Math.round(v).toLocaleString('pt-BR'); }
+function pct(v,sinal){ if(v==null||!isFinite(v)) return '–'; var s=(v*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%'; return sinal&&v>0?'+'+s:s; }
+function cls(v){ return v==null?'':(v>=0?'pos':'neg'); }
+function dt(s){ var p=s.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function soma(a,n){ var t=0; for(var i=0;i<(n==null?a.length:n);i++) t+=a[i]||0; return t; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+// meses fechados no ano escolhido (ano do corte: até o mês do corte)
+function mesesAte(ano){ return ano < anoC ? 12 : (ano === anoC ? mesC + 1 : 0); }
+function real(c, ano, l, campo){ var r=c.real[String(ano)]; return r && r[l] ? r[l][campo||'f'] : new Array(12).fill(0); }
+function metaMes(c, l, campo){ var m=c.meta[l]||{f:0,d:0}, ph=D.phasing2027[l]; return ph.map(function(p){return (m[campo||'f']||0)*p;}); }
+function totLinhas(fn){ var o=new Array(12).fill(0); IDS.forEach(function(l){ fn(l).forEach(function(v,i){o[i]+=v;}); }); return o; }
+
+function resumo(c, ano){
+  var n = mesesAte(ano);
+  var r = totLinhas(function(l){return real(c,ano,l);}), ra = totLinhas(function(l){return real(c,ano-1,l);});
+  var o = { real: soma(r,n), ant: soma(ra,n), n: n, rMes: r, aMes: ra };
+  o.cresc = o.ant ? o.real/o.ant - 1 : null;
+  if (ano === D.ano_meta) {
+    var mm = totLinhas(function(l){return metaMes(c,l);});
+    o.metaAno = soma(mm); o.metaAc = soma(mm,n); o.mMes = mm;
+    o.ating = o.metaAc ? o.real/o.metaAc : null;
+  }
+  return o;
+}
+
+function barra(){
+  var h = '';
+  if (completo) h += '<div class="abas"><button data-a="ranking">Ranking</button><button data-a="carteira">Carteira</button></div>';
+  if (completo) {
+    h += '<label>Carteira</label><select id="selC">';
+    ['Técnico','Distrital'].forEach(function(t){
+      h += '<optgroup label="'+t+'s">';
+      D.carteiras.forEach(function(c,i){ if(c.tipo===t) h += '<option value="'+i+'">'+esc(c.nome)+'</option>'; });
+      h += '</optgroup>'; });
+    h += '</select>';
+  }
+  h += '<label>Ano</label><select id="selA">';
+  [D.ano_meta, anoC, anoC-1].filter(function(a,i,s){return s.indexOf(a)===i;}).sort().reverse().forEach(function(a){
+    h += '<option value="'+a+'">'+a+(a===D.ano_meta?' (meta)':'')+'</option>'; });
+  h += '</select>';
+  $('barra').innerHTML = h;
+  if (completo) {
+    Array.prototype.forEach.call(document.querySelectorAll('.abas button'), function(b){
+      b.onclick = function(){ st.aba = b.dataset.a; desenhar(); }; });
+    $('selC').onchange = function(){ st.idx = +this.value; st.aba = 'carteira'; desenhar(); };
+  }
+  $('selA').value = st.ano;
+  $('selA').onchange = function(){ st.ano = +this.value; desenhar(); };
+}
+
+function grafico(o, ano){
+  var W=900,H=240,P=40, mx=1, ser=[o.rMes.slice(0,o.n), o.aMes, o.mMes||[]];
+  ser.forEach(function(s){ s.forEach(function(v){ if(v>mx) mx=v; }); });
+  var bw=(W-P*2)/12, y=function(v){return H-24-(v/mx)*(H-44);};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Vendas mês a mês">';
+  for(var i=0;i<12;i++){
+    var x=P+i*bw;
+    if(i<o.n){ var v=o.rMes[i]; s+='<rect x="'+(x+bw*.2)+'" y="'+y(v)+'" width="'+(bw*.6)+'" height="'+(H-24-y(v))+'" rx="3" fill="#153D88"><title>'+MES[i]+'/'+ano+': '+brl(v)+'</title></rect>'; }
+    s+='<text x="'+(x+bw/2)+'" y="'+(H-6)+'" font-size="12" text-anchor="middle" fill="#5b6b82">'+MES[i]+'</text>';
+  }
+  function linha(a,cor,tr){ var p=a.map(function(v,i){return (P+i*bw+bw/2)+','+y(v);}).join(' ');
+    return '<polyline points="'+p+'" fill="none" stroke="'+cor+'" stroke-width="2.5"'+(tr?' stroke-dasharray="6 4"':'')+'/>'+
+      a.map(function(v,i){return '<circle cx="'+(P+i*bw+bw/2)+'" cy="'+y(v)+'" r="3" fill="'+cor+'"><title>'+MES[i]+': '+brl(v)+'</title></circle>';}).join(''); }
+  s+=linha(o.aMes,'#9aa7ba',true);
+  if(o.mMes) s+=linha(o.mMes,'#E8892B',false);
+  s+='</svg><div class="leg"><span><i style="background:#153D88"></i>Realizado '+ano+'</span><span><i style="background:#9aa7ba"></i>'+(ano-1)+'</span>'+(o.mMes?'<span><i style="background:#E8892B"></i>Meta '+ano+'</span>':'')+'</div>';
+  return s;
+}
+
+function vCarteira(){
+  var c = D.carteiras[completo ? st.idx : 0], ano = st.ano, o = resumo(c, ano), mt = resumo(c, D.ano_meta);
+  var h = '<div class="kpis">';
+  h += '<div class="kpi"><div class="t">'+esc(c.tipo)+'</div><div class="v" style="font-size:17px">'+esc(c.nome)+'</div><div class="s">'+(c.n_cad!=null?c.n_cad+' clientes na carteira · ':'')+c.n_compra+' com compra desde 2025</div></div>';
+  h += '<div class="kpi"><div class="t">Meta '+D.ano_meta+' (ano)</div><div class="v">'+brl(mt.metaAno)+'</div><div class="s">Q1: '+brl(soma(mt.mMes,3))+'</div></div>';
+  if (o.n) {
+    h += '<div class="kpi"><div class="t">Realizado '+ano+(o.n<12?' até '+MES[o.n-1]:'')+'</div><div class="v">'+brl(o.real)+'</div><div class="s">'+(ano-1)+' mesmo período: '+brl(o.ant)+' <span class="'+cls(o.cresc)+'">'+pct(o.cresc,1)+'</span></div></div>';
+    if (o.metaAc!=null) h += '<div class="kpi"><div class="t">% da meta até '+MES[o.n-1]+'</div><div class="v '+(o.ating>=1?'pos':'neg')+'">'+pct(o.ating)+'</div><div class="s">meta acumulada '+brl(o.metaAc)+'</div></div>';
+  } else h += '<div class="kpi"><div class="t">Realizado '+ano+'</div><div class="v">–</div><div class="s">ainda sem vendas de '+ano+' na base</div></div>';
+  if (!completo && D.ranking && D.ranking.proprio) { var p=D.ranking.proprio;
+    h += '<div class="kpi"><div class="t">Sua posição entre os '+(c.tipo==='Técnico'?'técnicos':'distritais')+'</div><div class="posicao">'+p.pos+'º <small style="font-size:14px;color:#5b6b82">de '+p.de+'</small></div><div class="s">'+(p.tipo_valor==='meta'?'% da meta':'crescimento sobre '+(anoC-1))+': '+pct(p.valor,p.tipo_valor!=='meta')+'</div></div>'; }
+  h += '</div>';
+  h += '<div class="card"><h2>Mês a mês <small>todas as linhas, R$</small></h2>'+grafico(o, ano)+'</div>';
+  // por linha
+  h += '<div class="card"><h2>Por produto <small>'+(o.n?'realizado '+ano+' até '+MES[Math.max(o.n-1,0)]:'')+'</small></h2><div class="wrap"><table><tr><th>Produto</th><th>Realizado '+ano+'</th><th>'+(ano-1)+' mesmo período</th><th>Var.</th><th>Meta '+D.ano_meta+' ano</th><th>Meta doses</th><th>Crescimento da meta</th>'+(ano===D.ano_meta?'<th>Meta acumulada</th><th>% da meta</th><th>Falta no ano</th>':'')+'</tr>';
+  var T={r:0,a:0,m:0,mac:0};
+  L.forEach(function(l){
+    var r=soma(real(c,ano,l.id),o.n), a=soma(real(c,ano-1,l.id),o.n), m=(c.meta[l.id]||{}).f||0, md=(c.meta[l.id]||{}).d||0, mac=soma(metaMes(c,l.id),o.n);
+    T.r+=r;T.a+=a;T.m+=m;T.mac+=mac; var v=a?r/a-1:null;
+    h+='<tr><td>'+esc(l.nome)+'</td><td>'+brl(r)+'</td><td>'+brl(a)+'</td><td class="'+cls(v)+'">'+pct(v,1)+'</td><td>'+brl(m)+'</td><td>'+(l.doses?num(md):'')+'</td><td>'+pct(D.crescimento[l.id]-1,1)+'</td>'+
+      (ano===D.ano_meta?'<td>'+brl(mac)+'</td><td class="'+(mac&&r>=mac?'pos':'neg')+'">'+(mac?pct(r/mac):'–')+'</td><td>'+brl(Math.max(m-r,0))+'</td>':'')+'</tr>';
+  });
+  var vt=T.a?T.r/T.a-1:null;
+  h+='<tr class="tot"><td>Total</td><td>'+brl(T.r)+'</td><td>'+brl(T.a)+'</td><td class="'+cls(vt)+'">'+pct(vt,1)+'</td><td>'+brl(T.m)+'</td><td></td><td></td>'+(ano===D.ano_meta?'<td>'+brl(T.mac)+'</td><td>'+(T.mac?pct(T.r/T.mac):'–')+'</td><td>'+brl(Math.max(T.m-T.r,0))+'</td>':'')+'</tr></table></div></div>';
+  // meta mês a mês
+  h += '<div class="card"><h2>Meta '+D.ano_meta+' mês a mês <small>R$, phasing oficial do Budget</small></h2><div class="wrap"><table><tr><th>Produto</th>'+MES.map(function(m){return '<th>'+m+'</th>';}).join('')+'<th>Ano</th></tr>';
+  L.forEach(function(l){ var mm=metaMes(c,l.id); h+='<tr><td>'+esc(l.nome)+'</td>'+mm.map(function(v){return '<td>'+brl(v)+'</td>';}).join('')+'<td><b>'+brl(soma(mm))+'</b></td></tr>'; });
+  h += '<tr class="tot"><td>Total</td>'+mt.mMes.map(function(v){return '<td>'+brl(v)+'</td>';}).join('')+'<td>'+brl(mt.metaAno)+'</td></tr></table></div></div>';
+  // clientes
+  h += '<div class="card"><h2>Clientes da carteira <small>meta de cada cliente = compra no período base × crescimento do produto</small></h2>';
+  h += '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><input type="search" id="busca" placeholder="Buscar cliente" value="'+esc(st.busca)+'"><label style="font-size:13px;text-transform:none;letter-spacing:0;color:#14213d;font-weight:400"><input type="checkbox" id="soAl"'+(st.soAlerta?' checked':'')+'> só quem está sem compra há mais de '+D.dias_alerta+' dias</label></div>';
+  h += '<div class="wrap" id="tabCli"></div></div>';
+  return h;
+}
+
+function tabClientes(){
+  var c = D.carteiras[completo ? st.idx : 0], ano = st.ano, n = mesesAte(ano), b = st.busca.toUpperCase();
+  var lim = new Date(corte.getTime() - D.dias_alerta*864e5);
+  var rows = c.clientes.map(function(k){
+    var m=0; for (var l in (k.m||{})) m+=k.m[l];
+    var r=soma(k[String(ano)]||[],n), a=soma(k[String(ano-1)]||[],n), ult=new Date(k.u+'T12:00:00');
+    var ph=0; for (var l2 in (k.m||{})) ph+=k.m[l2]*soma(D.phasing2027[l2],n);
+    return {c:k.c, m:m, r:r, a:a, u:k.u, al: ult < lim && (a>0 || m>0), mac: ph};
+  }).filter(function(x){ return (!b || x.c.toUpperCase().indexOf(b)>=0) && (!st.soAlerta || x.al); });
+  rows.sort(function(x,y){return y.m-x.m || y.r-x.r;});
+  var h='<table><tr><th>Cliente</th><th>Meta '+D.ano_meta+'</th><th>Realizado '+ano+'</th><th>'+(ano-1)+' mesmo período</th><th>Var.</th>'+(ano===D.ano_meta?'<th>% da meta</th>':'')+'<th>Última compra</th><th></th></tr>';
+  rows.slice(0,600).forEach(function(x){ var v=x.a?x.r/x.a-1:null;
+    h+='<tr><td>'+esc(x.c)+'</td><td>'+brl(x.m)+'</td><td>'+brl(x.r)+'</td><td>'+brl(x.a)+'</td><td class="'+cls(v)+'">'+pct(v,1)+'</td>'+(ano===D.ano_meta?'<td>'+(x.mac?pct(x.r/x.mac):'–')+'</td>':'')+'<td>'+dt(x.u)+'</td><td>'+(x.al?'<span class="tag">sem compra há +'+D.dias_alerta+' dias</span>':'')+'</td></tr>'; });
+  h+='</table>'+(rows.length>600?'<p class="nota">Mostrando 600 de '+rows.length+' clientes. Use a busca.</p>':'');
+  $('tabCli').innerHTML = h;
+}
+
+function vRanking(){
+  var ano = st.ano, n = mesesAte(ano), h = '';
+  h += '<div class="card"><h2>Como o ranking é feito</h2><p class="nota">'+(ano===D.ano_meta?'Ordem pelo % da meta acumulada até o último mês com vendas.':'Em '+ano+' ainda não há meta: a ordem é pelo crescimento sobre '+(ano-1)+' no mesmo período. A partir de janeiro/'+D.ano_meta+' passa a ser pelo % da meta.')+' Técnicos e distritais ficam separados, porque o mesmo cliente pode estar nas duas carteiras. Técnicos e distritais veem só a própria posição, sem os números dos outros.</p></div>';
+  ['Técnico','Distrital'].forEach(function(t){
+    var lst = [];
+    D.carteiras.forEach(function(c,i){ if(c.tipo!==t) return; var o=resumo(c,ano); if(!o.real&&!o.ant&&!o.metaAno) return;
+      o.i=i; o.c=c; o.k = ano===D.ano_meta ? o.ating : o.cresc; lst.push(o); });
+    lst.sort(function(a,b){ return (b.k==null?-9:b.k)-(a.k==null?-9:a.k); });
+    var mx = Math.max.apply(null, lst.map(function(o){return Math.abs(o.k||0);}).concat([0.01]));
+    h += '<div class="card"><h2>'+t+'s <small>'+(n?ano+' até '+MES[n-1]:ano)+' · clique para abrir a carteira</small></h2><div class="wrap"><table><tr><th>#</th><th class="nm">'+t+'</th><th>Realizado '+ano+'</th><th>'+(ano-1)+' mesmo período</th><th>Crescimento</th><th>Meta '+D.ano_meta+' ano</th>'+(ano===D.ano_meta?'<th>Meta acumulada</th><th>% da meta</th>':'')+'<th style="width:160px"></th></tr>';
+    lst.forEach(function(o,j){
+      h += '<tr class="clic" data-i="'+o.i+'"><td>'+(j+1)+'º</td><td class="nm">'+esc(o.c.nome)+'</td><td>'+brl(o.real)+'</td><td>'+brl(o.ant)+'</td><td class="'+cls(o.cresc)+'">'+pct(o.cresc,1)+'</td><td>'+brl(resumo(o.c,D.ano_meta).metaAno)+'</td>'+(ano===D.ano_meta?'<td>'+brl(o.metaAc)+'</td><td class="'+(o.ating>=1?'pos':'neg')+'">'+pct(o.ating)+'</td>':'')+
+        '<td style="text-align:left"><span class="barrinha" style="width:'+Math.round(Math.abs(o.k||0)/mx*150)+'px;background:'+((o.k||0)>=(ano===D.ano_meta?1:0)?'#1e8e4f':'#c0392b')+'"></span></td></tr>';
+    });
+    h += '</table></div></div>';
+  });
+  // conferência: soma das metas x Budget
+  h += '<div class="card"><h2>Conferência: meta dividida x Budget '+D.ano_meta+'</h2><div class="wrap"><table><tr><th>Produto</th><th>Venda no período base</th><th>Budget '+D.ano_meta+'</th><th>Crescimento</th><th>Soma dos técnicos</th><th>Soma dos distritais</th></tr>';
+  L.forEach(function(l){ var st_=0, sd=0; D.carteiras.forEach(function(c){ var v=(c.meta[l.id]||{}).f||0; if(c.tipo==='Técnico') st_+=v; else sd+=v; });
+    h += '<tr><td>'+esc(l.nome)+'</td><td>'+brl((D.base_total[l.id]||{}).f)+'</td><td>'+brl(D.budget2027[l.id].f)+'</td><td>'+pct(D.crescimento[l.id]-1,1)+'</td><td>'+brl(st_)+'</td><td>'+brl(sd)+'</td></tr>'; });
+  h += '</table></div><p class="nota">A soma dos distritais fica perto do Budget: fica um pouco abaixo quando há venda sem distrital da lista e um pouco acima quando um cliente teve devolução maior que a compra no período base (ele fica sem meta, em vez de meta negativa). Os técnicos cobrem só os clientes CRIA/Integra.</p></div>';
+  return h;
+}
+
+function sobre(){
+  return '<div class="card sobre"><h2>Sobre os dados</h2><ul>'+
+    '<li>Vendas até '+dt(D.corte)+' (gerado em '+D.gerado+').</li>'+
+    '<li>Período base da meta: '+dt(D.base_meta.ini)+' a '+dt(D.base_meta.fim)+'.</li>'+
+    D.fontes.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+
+    (completo?'':'<li>Esta versão mostra só a sua carteira. Do ranking, aparece só a sua posição.</li>')+
+    '</ul></div>';
+}
+
+function desenhar(){
+  Array.prototype.forEach.call(document.querySelectorAll('.abas button'), function(b){ b.classList.toggle('on', b.dataset.a===st.aba); });
+  if (completo) $('selC').value = st.idx;
+  $('main').innerHTML = (st.aba==='ranking' ? vRanking() : vCarteira()) + sobre();
+  if (st.aba==='ranking') Array.prototype.forEach.call(document.querySelectorAll('tr.clic'), function(r){ r.onclick=function(){ st.idx=+r.dataset.i; st.aba='carteira'; desenhar(); window.scrollTo(0,0); }; });
+  else { tabClientes(); $('busca').oninput=function(){ st.busca=this.value; tabClientes(); }; $('soAl').onchange=function(){ st.soAlerta=this.checked; tabClientes(); }; }
+}
+$('sub').textContent = (completo ? 'Todas as carteiras' : D.carteiras[0].tipo+': '+D.carteiras[0].nome) + ' · vendas até ' + dt(D.corte);
+barra(); desenhar();
+})();
+</script>
+</body></html>
