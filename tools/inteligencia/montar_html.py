@@ -11,7 +11,9 @@ def main(dados, saida):
     d = open(dados, encoding='utf8').read()
     json.loads(d)  # valida
     d = d.replace('</', '<\\/')
-    open(saida, 'w', encoding='utf8').write(t.replace('__DADOS__', d))
+    geo = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'geo_regioes_imediatas.json')   # malha IBGE das regiões imediatas (mapa de oportunidades)
+    g = open(geo, encoding='utf8').read() if os.path.exists(geo) else 'null'
+    open(saida, 'w', encoding='utf8').write(t.replace('__DADOS__', d).replace('__GEO__', g))
     print('ok', saida, os.path.getsize(saida) // 1024, 'KB')
 
 if __name__ == '__main__':

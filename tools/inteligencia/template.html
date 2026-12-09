@@ -128,6 +128,18 @@ tbody tr.cl{cursor:pointer}tbody tr.cl:hover{background:#f4f8ff}
 .tuf td{white-space:nowrap}.tuf td.uf{font-weight:700;white-space:nowrap}.tuf td .bar{display:inline-block;height:8px;border-radius:4px;background:var(--asb);vertical-align:middle;margin-right:6px}
 .tuf tr.sul td{background:#fff8ea}
 .tmic tr.mrow{cursor:pointer}.tmic tr.mrow a{color:var(--asb);text-decoration:underline dotted}.tmic .mtg{display:inline-block;width:12px;color:var(--asb)}.tmic tr.msub td{background:#f6f9fc;font-size:12px}.tmic tr.msub td.uf{padding-left:30px;font-weight:600}.tmic tr.msub.hit td.uf{font-weight:800}.tmic tr.mquem td{background:#fbfcfe;white-space:normal;padding:10px 14px 14px 30px}.tmic .qh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.tmic table.qt{width:100%;max-width:1100px;font-size:12px}.tmic table.qt td{white-space:normal}
+.mapa{display:grid;grid-template-columns:minmax(320px,1.15fr) minmax(280px,1fr);gap:18px;align-items:start;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px 16px;margin:8px 0 6px}
+@media(max-width:880px){.mapa{grid-template-columns:1fr}}
+.mapa svg{width:100%;height:auto;max-height:620px;display:block}.mapa svg path{vector-effect:non-scaling-stroke;stroke:#fff;stroke-width:.5;cursor:pointer;transition:opacity .15s}.mapa svg path:hover{stroke:var(--tinta);stroke-width:1.2}
+.mapa svg path.sel{stroke:#000;stroke-width:2}.mapa svg path.fora{opacity:.22}.mapa svg g.ufb path{fill:none;stroke:#7b879b;stroke-width:.7;pointer-events:none}
+.mapa .mtop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.mapa .mleg{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);margin-top:8px}
+.mapa .mleg>span{display:flex;align-items:center;gap:7px}.mapa .mleg i{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}.mapa .mleg b{color:var(--tinta)}
+.mapa .grad{height:10px;border-radius:5px;background:linear-gradient(90deg,#fde6d2,#b3261e);max-width:260px}
+.mdv h3{margin:0 0 2px;font-size:18px}.mdv .badge{display:inline-block;font-size:11px;font-weight:900;padding:3px 8px;border-radius:6px;color:#fff;margin:4px 0 8px}
+.mdv .g{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:8px 0 10px}.mdv .g b{display:block;font-size:19px;font-weight:900;color:var(--tinta);font-variant-numeric:tabular-nums}.mdv .g span{font-size:11.5px;color:var(--sub)}
+.mdv .cart{font-size:12.5px;margin:6px 0}.mdv .cart div{margin:3px 0}.mdv .cart em{font-style:normal;color:var(--sub)}
+.mdv ol{margin:4px 0 10px;padding-left:20px;font-size:12.5px}.mdv ol li{margin:3px 0}.mdv ol a,.mdv a.lk{color:var(--asb);cursor:pointer;text-decoration:underline dotted}
+.mapa .tipm{position:fixed;pointer-events:none;background:var(--tinta);color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;z-index:30;display:none;max-width:260px}
 .mbar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.mbar select,.mbar input{font:inherit;padding:7px 10px;border:1px solid var(--linha);border-radius:8px}.mbar input{min-width:260px}.mkp{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 4px}.mkp div{display:flex;flex-direction:column;max-width:280px}.mkp b{font-size:22px}.mkp span{font-size:12px;color:var(--sub)}
 .seg{display:inline-flex;border:1px solid var(--alta);border-radius:10px;overflow:hidden}
 .seg button{all:unset;cursor:pointer;padding:7px 16px;font-weight:900;font-size:13px;color:var(--alta);background:#fff}
@@ -174,6 +186,7 @@ tbody tr.cl{cursor:pointer}tbody tr.cl:hover{background:#f4f8ff}
 <div id="ficha" class="gav"><div class="bg"></div><div class="pn" role="dialog" aria-modal="true"><div class="ph"><button class="x" aria-label="Fechar">×</button><h2 id="fiN"></h2><div class="m" id="fiM"></div></div><div class="bd" id="fiB"></div></div></div>
 <div class="tip" id="tip"></div>
 <script id="dados" type="application/json">__DADOS__</script>
+<script id="geo" type="application/json">__GEO__</script>
 <script>
 (function(){
 const D=JSON.parse(document.getElementById('dados').textContent);
@@ -337,6 +350,64 @@ function tabNeo(t){
  ${t.map(x=>`<tr class="${['PR','SC','RS'].includes(x.uf)?'sul':''}"><td class="uf">${esc(x.nome)}</td><td class="r" data-l="Doses de leite">${fmt(x.dl)}</td><td class="r" data-l="Colostro de leite">${x.col?Rk(x.col):'–'}</td><td class="r" data-l="R$ por mil doses de leite"><b>${x.col_mil!=null?'R$ '+fmt(x.col_mil):'–'}</b></td><td class="r" data-l="Doses de corte">${fmt(x.dc)}</td><td class="r" data-l="SOS Beef">${x.sos?Rk(x.sos):'–'}</td><td class="r" data-l="R$ por mil doses de corte"><b>${x.sos_mil!=null?'R$ '+fmt(x.sos_mil):'–'}</b></td><td class="r" data-l="AltaLYTE">${x.lyte?Rk(x.lyte):'–'}</td><td class="r" data-l="Neonatos sem sêmen">${fmt(x.sem_semen)}</td></tr>`).join('')}
  </tbody></table></div><div class="nota">Mercado: doses ASBIA jan–${VA?VA.mes:''}/26 (Market Share). Alta: Power BI no mesmo período, pelo estado do cliente; colostro de leite = pacote 470 g + balde 4,7 kg. <b>R$ por mil doses é só uma régua para comparar estados</b>, não é estimativa de mercado de Neonatos (para isso, dash Mercado Neonatos).</div>`;
 }
+/* ---------- Mapa de oportunidades: ASBIA × fazendas ativas × carteiras, por região imediata (09/12/2026) ---------- */
+const GEO=(()=>{try{return JSON.parse(document.getElementById('geo').textContent);}catch(e){return null;}})();
+let MSEL=null,MCOR='cl';
+const CLCOR={pouca:'#b3261e',fraca:'#e8590c',abaixo:'#f5c04a',acima:'#153D88',peq:'#d5dbe5'};
+function folgaCor(f,mx){if(!(f>0))return '#eef1f6';const t=Math.sqrt(f/mx),a=[253,230,210],b=[179,38,30];return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`;}
+function mCor(x,M){if(!x)return '#f4f6fa';if(MCOR==='cl')return CLCOR[x.cl];return folgaCor(x.folga,M._mx);}
+const mPct=l=>l.map(o=>`${esc(o[0])} <em>${pct(o[1])}</em>`).join(' · ');
+function mDet(M){
+ const x=MSEL&&M._by[MSEL];
+ if(!x){
+  const top=M.mapa.filter(x=>x.folga>0&&(!MUF||x.u===MUF)).sort((a,b)=>b.folga-a.folga).slice(0,8);
+  const pc=M.mapa.filter(x=>x.cl==='pouca'&&(!MUF||x.u===MUF)).sort((a,b)=>b.A-a.A);
+  return `<div class="mdv"><h3>Onde está o espaço${MUF?' em '+esc(MUF):''}</h3><p class="small" style="margin:2px 0 8px">Clique numa região do mapa (ou nos nomes abaixo) para ver mercado, share, fazendas ativas e quem atende.</p>
+  <b style="font-size:13px">Maior folga de doses</b><ol>${top.map(x=>`<li><a data-msel="${x.id}">${esc(x.n)}</a> <span class="small">${x.u} · ${fmt(x.folga)} doses · share ${pct(x.sh)}</span></li>`).join('')||'<li class="small">Nenhuma região abaixo do Brasil neste recorte.</li>'}</ol>
+  <b style="font-size:13px">Pouca presença (até ${M.pouca} fazendas ativas)</b><ol>${pc.map(x=>`<li><a data-msel="${x.id}">${esc(x.n)}</a> <span class="small">${x.u} · ${fmt(x.A)} doses no mercado · ${fmt(x.at)} fazenda${x.at===1?'':'s'}</span></li>`).join('')||'<li class="small">Nenhuma neste recorte.</li>'}</ol></div>`;
+ }
+ const C=M.classes.find(c=>c[0]===x.cl),d=x.sh!=null&&x.sh5!=null?(x.sh-x.sh5)*100:null,naLista=M.lista.some(l=>l.k===x.k);
+ return `<div class="mdv"><a class="lk small" data-msel="">← voltar ao resumo</a><h3>${esc(x.n)}</h3><div class="small">${x.u} · região intermediária ${esc(x.it||'')}</div>
+ <span class="badge" style="background:${CLCOR[x.cl]};${x.cl==='abaixo'||x.cl==='peq'?'color:var(--tinta)':''}">${esc(C?C[1]:'')}</span>
+ <div class="g"><div><b>${fmt(x.A)}</b><span>doses de leite no mercado, jan–${M.mes}/26</span></div>
+ <div><b>${x.sh==null?'–':pct(x.sh)}</b><span>share Alta ${d==null?'':`<span class="${d>=0?'up':'down'}">${d>=0?'+':'−'}${fmt(Math.abs(d),1)} p.p.</span>`} (Brasil ${pct(M.shBR)})</span></div>
+ <div><b>${x.folga>0?fmt(x.folga):'–'}</b><span>folga: doses a mais com o share do Brasil</span></div>
+ <div><b>${fmt(x.at)}</b><span>fazendas ativas da Alta (12 meses)${x.out?` + ${fmt(x.out)} revenda${x.out===1?'':'s'}/outros`:''}</span></div>
+ <div><b>${x.r12?Rk(x.r12):'–'}</b><span>carteira em 12 meses (Departamento)</span></div>
+ <div><b>${x.r26?Rk(x.r26):'–'}</b><span>carteira ${A.periodo.b}</span></div></div>
+ <div class="cart">${x.reg.length?`<div><b>Regional:</b> ${mPct(x.reg)}</div><div><b>Distrital:</b> ${mPct(x.dist)}</div><div><b>Vendedor:</b> ${mPct(x.ve)}</div><div class="small">% = parte do R$ de 12 meses da região.</div>`:`<div><b>Sem venda nos últimos 12 meses.</b></div>${x.prox.length?`<div><b>Regionais que mais vendem na mesma região intermediária:</b> ${mPct(x.prox)}</div>`:''}`}</div>
+ ${naLista?`<a class="lk" data-mtab="${esc(x.k)}">Abrir na tabela «Onde agir» (municípios e quem visitar) ↓</a>`:'<div class="small">Esta região não está na tabela «Onde agir» (lista as de maior folga, as de carteira R$ 1 mi+ e as de pouca presença).</div>'}</div>`;
+}
+function mapaSec(v){
+ const M=v.micro;if(!M||!M.mapa||!GEO)return '';
+ if(!M._by){M._by=Object.fromEntries(M.mapa.map(x=>[x.id,x]));M._mx=Math.max(...M.mapa.map(x=>x.folga||0));}
+ const C=Object.fromEntries(M.classes.map(c=>[c[0],c[2]])),zero=M.mapa.filter(x=>x.A>=M.lim&&x.at===0).length;
+ const paths=Object.entries(GEO.ri).map(([id,d])=>{const x=M._by[id];return `<path d="${d}" data-ri="${id}" fill="${mCor(x,M)}" class="${MSEL===id?'sel':''}${MUF&&(!x||x.u!==MUF)?' fora':''}"></path>`;}).join('');
+ const ufb=Object.entries(GEO.uf).map(([c,d])=>`<path d="${d}" data-uf="${c}"></path>`).join('');
+ const leg=MCOR==='cl'?M.classes.map(c=>`<span><i style="background:${CLCOR[c[0]]}"></i><span><b>${esc(c[1])}</b>: ${fmt(c[2].n)} regiões · ${fmt(c[2].A)} doses${c[2].folga>0?` · folga ${fmt(c[2].folga)}`:''}</span></span>`).join('')
+  :`<span>Folga de doses (com o share do Brasil, ${pct(M.shBR)})</span><div class="grad"></div><span style="justify-content:space-between;max-width:260px"><em>0</em><em>${fmt(M._mx)} doses</em></span>`;
+ return `<div class="sec" id="mapaOp"><h2>Mapa de oportunidades: mercado × atuação da Alta</h2><span class="h">Cada região imediata do IBGE com o mercado de sêmen de leite (ASBIA), o share da Alta, as fazendas ativas e quem atende (Power BI).</span></div>
+ <div class="kp mkp"><div><b>${fmt(C.fraca.n)}</b><span>regiões com share abaixo da metade do Brasil: ${fmt(C.fraca.folga)} doses de folga (${pct(C.fraca.folga/M.folga_tot)} do total)</span></div>
+ <div><b>${fmt(C.pouca.n)}</b><span>regiões com mercado relevante e até ${M.pouca} fazendas ativas da Alta (${fmt(C.pouca.A)} doses no mercado)</span></div>
+ <div><b>${fmt(zero)}</b><span>regiões com mercado de ${fmt(M.lim)} doses ou mais e nenhuma fazenda ativa: o espaço está no share, onde a Alta já atua</span></div>
+ <div><b>${pct(C.acima.A/M.TA)}</b><span>do mercado está em ${fmt(C.acima.n)} regiões onde a Alta já passa o share do Brasil (defender)</span></div></div>
+ <div class="mapa"><div><div class="mtop"><div class="seg"><button data-mcor="cl" class="${MCOR==='cl'?'on':''}">Oportunidade</button><button data-mcor="folga" class="${MCOR==='folga'?'on':''}">Folga (doses)</button></div><span class="small">${MUF?'Estado: '+esc(MUF)+' (troque no filtro abaixo)':'Use o filtro de estado abaixo para aproximar'}</span></div>
+ <svg id="mSvg" viewBox="0 0 ${GEO.w} ${GEO.h}" role="img" aria-label="Mapa das regiões imediatas">${paths}<g class="ufb">${ufb}</g></svg><div class="mleg">${leg}</div></div>
+ <div id="mDet">${mDet(M)}</div><div class="tipm" id="mTip"></div></div>
+ <div class="nota">Regiões imediatas do IBGE (2017), a mesma divisão da planilha «ASBIA por município» da equipe. Mercado e share: INDEX ASBIA, doses de sêmen de leite jan–${M.mes}/26 (Alta = Power BI pelo município do cliente), como na tabela abaixo. <b>Fazenda ativa</b> = cliente final ou cooperativa com compra no Departamento de Leite nos 12 meses até ${esc(D.meta.fechamento.split('-').reverse().join('/'))} (Power BI, pelo município do cliente); revendas, consultorias e órgãos públicos contam à parte. <b>Regional, distrital e vendedor</b> = os do cadastro do cliente no Power BI, com o peso do R$ de 12 meses na região. Classes, só onde o mercado tem ${fmt(M.lim)} doses ou mais (abaixo disso, «Mercado pequeno»): pouca presença = até ${M.pouca} fazendas ativas; depois share abaixo da metade do Brasil, abaixo do Brasil e igual ou acima. Folga = doses do mercado × (share do Brasil − share da região). Nada estimado: são somas das linhas das bases. Malha: IBGE (API de malhas), simplificada para a tela.</div>`;
+}
+function mapaBind(v){
+ const M=v.micro;if(!M||!M.mapa||!GEO)return;const svg=$('#mSvg');if(!svg)return;const tip=$('#mTip');
+ if(MUF){const x=M.mapa.find(x=>x.u===MUF);const p=x&&svg.querySelector(`g.ufb path[data-uf="${x.id.slice(0,2)}"]`);if(p){const b=p.getBBox(),m=Math.max(b.width,b.height)*.06;svg.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+2*m} ${b.height+2*m}`);}}
+ const sel=id=>{MSEL=id||null;svg.querySelectorAll('path.sel').forEach(p=>p.classList.remove('sel'));if(MSEL){const p=svg.querySelector(`path[data-ri="${MSEL}"]`);if(p){p.classList.add('sel');p.parentNode.insertBefore(p,svg.querySelector('g.ufb'));}}$('#mDet').innerHTML=mDet(M);};
+ svg.onclick=e=>{const p=e.target.closest('path[data-ri]');if(p&&M._by[p.dataset.ri])sel(p.dataset.ri===MSEL?null:p.dataset.ri);};
+ svg.onmousemove=e=>{const p=e.target.closest('path[data-ri]'),x=p&&M._by[p.dataset.ri];if(!x){tip.style.display='none';return;}
+  tip.innerHTML=`<b>${esc(x.n)}</b> · ${x.u}<br>${fmt(x.A)} doses · share ${x.sh==null?'–':pct(x.sh)}<br>${fmt(x.at)} fazendas ativas${x.folga>0?'<br>folga '+fmt(x.folga)+' doses':''}`;tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';};
+ svg.onmouseleave=()=>tip.style.display='none';
+ $('#mDet').onclick=e=>{const a=e.target.closest('[data-msel]');if(a){sel(a.dataset.msel);return;}
+  const t=e.target.closest('[data-mtab]');if(t){MO.add(t.dataset.mtab);MQ='';const y=window.scrollY;rAsbia(v);window.scrollTo(0,y);const r=document.querySelector(`tr.mrow[data-mk="${CSS.escape(t.dataset.mtab)}"]`);if(r)r.scrollIntoView({behavior:'smooth',block:'center'});}};
+ document.querySelectorAll('[data-mcor]').forEach(b=>b.onclick=()=>{MCOR=b.dataset.mcor;const y=window.scrollY;rAsbia(v);window.scrollTo(0,y);});
+}
 /* ---------- Onde agir: microrregiões de leite (ASBIA × carteira), 07/12/2026 ---------- */
 let MO=new Set(),MUF='',MQ='';
 const nkM=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -400,13 +471,13 @@ function rAsbia(v){
   <div class="kp"><div><b>${pct(sh[1])}</b><span>share da Alta em doses de ${nl}, jan–${v.mes}/26</span></div><div><b class="${sh[1]>=sh[0]?'up':'down'}">${sh[1]>=sh[0]?'+':'−'}${fmt(Math.abs(sh[1]-sh[0])*100,1)} p.p.</b><span>sobre ${pct(sh[0])} em jan–${v.mes}/25</span></div></div></div>
   <div class="bx"><div class="para" style="color:var(--sub)">Mercado</div><p style="margin:6px 0 10px">Os achados de sêmen da ASBIA, de janeiro a ${MS[v.mes]||v.mes} de 2026 contra o mesmo período de 2025. Leite e corte separados: escolha o mercado.</p>
   <div class="seg" role="tablist"><button data-merc="leite" class="${MERC==='leite'?'on':''}">Leite</button><button data-merc="corte" class="${MERC==='corte'?'on':''}">Corte</button></div></div></div>`;
- if(MERC==='leite')h+=microSec(v);
+ if(MERC==='leite')h+=mapaSec(v)+microSec(v);
  h+=`<div class="sec"><h2>O que o mercado de sêmen de ${nl} mostrou</h2><span class="h">${cards.length} achados · preço e faturamento até ${MS[v.mes_fat]||v.mes_fat}, último mês com faturamento na ASBIA</span></div><div class="achados asb">`;
  for(const c of cards){const z=c.viz?(c.viz.tipo==='tabela'?tabAs(c.viz):hbars(c.viz)):'';
   h+=`<article class="ach${c.viz&&c.viz.tipo==='tabela'?' top':''}" style="--ac:var(--asb)"><div class="cab"><span class="tag">${esc(c.tag)}</span></div><h3>${esc(c.titulo)}</h3><div class="big"><b>${esc(c.num)}</b><span>${esc(c.num_txt)}</span></div>${z}<p>${c.porque}</p><div class="faz"><b>O que fazer:</b> ${c.acao}</div><div class="rod"><details class="como"><summary>Como foi medido</summary>${c.como}</details></div></article>`;}
- h+=`</div><div class="nota">Só números da ASBIA (${esc(v.fonte||'INDEX ASBIA')}) e das vendas da Alta (as mesmas bases do Market Share e o Power BI): nada é estimado. A ASBIA não tem cliente: aqui é mercado por estado, raça, tipo e município. Para explorar mapa e microrregião (com os municípios de cada uma), use o dash Market Share. Cruzamentos com a carteira estão na Visão geral; com Neonatos, na aba Neonatos.</div>`;
+ h+=`</div><div class="nota">Só números da ASBIA (${esc(v.fonte||'INDEX ASBIA')}) e das vendas da Alta (as mesmas bases do Market Share e o Power BI): nada é estimado. A ASBIA não tem cliente: aqui é mercado por estado, raça, tipo e município. O mapa de oportunidades e «Onde agir» ficam no topo desta aba (leite); para explorar o share por estado e microrregião, use o dash Market Share. Cruzamentos com a carteira estão na Visão geral; com Neonatos, na aba Neonatos.</div>`;
  $('#main').innerHTML=h;
- if(MERC==='leite')microBind(v);
+ if(MERC==='leite'){microBind(v);mapaBind(v);}
 }
 function VL0(cs){return cs&&cs[0]?cs[0].titulo:'';}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-merc]');if(b){MERC=b.dataset.merc;rAsbia(V.find(x=>x.id==='asbia'));}});
