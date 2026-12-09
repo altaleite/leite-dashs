@@ -2,7 +2,7 @@
 <link rel="icon" type="image/png" href="../icons/icon-32.png"><link rel="stylesheet" href="../padrao-alta.css">
 <script src="../auth.js"></script><script>LeiteAuth.guard({ hubUrl: '../' });</script>
 <script src="../dashs.js"></script>
-<script>window.PONTE_MODULO='acessos';</script><script src="ponte.js?v=25dcf925"></script><script src="navegacao.js?v=e2681a1e"></script>
+<script>window.PONTE_MODULO='acessos';</script><script src="ponte.js?v=25dcf925"></script><script src="navegacao.js?v=39ef00c6"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Acessos aos Dashs Leite | Alta Leite</title>
 <style>
 :root{--navy:#153D88;--ink:#17334f;--muted:#61788d;--line:#dce6ee;--bg:#f2f6fa;--ok:#147755;--mid:#a86a00;--bad:#b3261e}
@@ -63,8 +63,8 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
   var TZ = 'America/Sao_Paulo', DIA = 864e5;
   var INICIO_DASH = Date.UTC(2026, 11, 8, 12, 0);   // abertura de cada dash/tela registrada a partir de 08/12/2026
   var CAT = (window.LeiteDashs && LeiteDashs.CATALOGO) || {};
-  var TELAS = { equipe: 'Equipe Leite', planejamento: 'Planejamento 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacoes: 'Avaliação dos encontros', acessos: 'Acessos' };
-  var MODS = { central: 'Equipe Leite', planejamento: 'Planejamento 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacao: 'Avaliação dos encontros' };
+  var TELAS = { equipe: 'Equipe Leite', planejamento: 'Calendário 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacoes: 'Avaliação dos encontros', acessos: 'Acessos' };
+  var MODS = { central: 'Equipe Leite', planejamento: 'Calendário 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacao: 'Avaliação dos encontros' };
   var D = null, dias = 0, perfil = '', inat = false, ordem = { col: 'ult', desc: true };
   var nomeDash = function(id){ return CAT[id] ? CAT[id].nome : id; };
   var diaKey = function(ms){ return new Date(ms).toLocaleDateString('en-CA', { timeZone: TZ }); };
