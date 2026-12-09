@@ -178,3 +178,18 @@ depois do `clientes-extra.js`) mostra o filtro do topo em Clientes cadastrados, 
 os filtros próprios dessas abas (Técnico, Gerente distrital, Regional, "Todos os técnicos"). Ficam as buscas por nome e o
 Ordenar por. Budget passa a seguir o filtro do topo; Novos clientes segue Distrital e Regional do topo. Sem filtro, os números
 são os mesmos de antes; carteiras e acessos não mudam.
+
+## Metas 2027 por carteira e resumo semanal — 09/12/2026
+Pedido do Fael: meta 2027 até o cliente, técnico e distrital, com acompanhamento mês a mês, ranking e e-mail semanal.
+- Regra da meta (Fael, 09/12/2026): o Budget 2027 de cada produto (Painel) se divide entre os clientes com o mesmo
+  percentual. Meta do cliente = o que ele comprou do produto no período base × (Budget 2027 ÷ venda total do produto
+  no período base). Meta do técnico/distrital = soma dos clientes da carteira. Mês a mês = phasing oficial do Budget.
+  Meta é sempre do cliente (uma só), nunca "do CRIA" ou "do Integra".
+- Produtos: Europeu conv./sexado, Tropical conv./sexado (Power BI, regra do Painel), Colostro + SOS Beef e Alta LYTE
+  (relatório do sistema, sem doação).
+- Fonte do dash: `python3 tools/metas/gerar_metas.py --bi ... --corte AAAA-MM-DD ...` gera Leite_Alta_Metas_*.html;
+  o `tools/gerar.py` cifra a versão completa (Gestor, Gestor de pasta, Coordenador(a)) e uma por técnico ('T:nome') e
+  distrital (só a carteira e a própria posição no ranking) e grava `data/metas/resumo.bin` para o e-mail.
+- E-mail: `tools/ResumoSemanal.gs` (arquivo "ResumoSemanal" no Apps Script do login). Chave RESUMO_KEY nas
+  propriedades do script. `enviarResumoTeste` manda 3 exemplos só para o dono; `instalarGatilhoResumo` liga toda
+  segunda às 7h. Regional ainda não recebe.
