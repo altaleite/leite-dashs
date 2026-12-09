@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leite Alta">
+<title>Leite no celular · Alta</title>
+<link rel="icon" type="image/png" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<!-- Versão celular (Fael, 09/12/2026): o essencial para o técnico no campo, sem abrir o dash inteiro.
+     Cashback e consulta de clientes vêm do PRÓPRIO dash Cashback (mesma chave, mesmas regras salvas no
+     servidor), calculados num quadro escondido; o cadastro vem do Alta CRIA Hub. Nada novo fica publicado. -->
+<script src="auth.js"></script>
+<script>LeiteAuth.guard({ hubUrl: location.href.replace(/celular\.html.*$/, '') });</script>
+<script src="dashs.js"></script>
+<script src="hub-cria.js"></script>
+<script src="ajustes.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--alta:#153D88;--deep:#0d1e3d;--ink:#18263a;--muted:#5b6b82;--line:#e3e8f0;--paper:#f3f6fb;--gold:#C9A227;--cria:#E8892B;
+  --ok:#1E7D5A;--warn:#E0A21E;--bad:#D9602B;--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font:400 15px/1.45 Lato,system-ui,sans-serif;color:var(--ink);background:var(--paper);min-height:100vh;padding-bottom:calc(74px + var(--safe-b))}
+#pa-back{display:none !important}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--alta)}
+/* moldura Plataforma Azul: barra branca com a logo azul */
+#topo{position:sticky;top:0;z-index:30;height:56px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line)}
+#topo img{height:22px;display:block}
+#topo .sep{width:1px;height:22px;background:#d5dce8}
+#topo .onde{font-weight:700;font-size:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topo .sair{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--muted)}
+/* hero em gradiente azul arredondado */
+.hero{margin:14px 14px 0;border-radius:18px;padding:18px 18px 16px;color:#fff;background:linear-gradient(135deg,#153D88 0%,#0d1e3d 100%);position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(111,216,255,.10)}
+.hero small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9fc3ff;font-weight:700}
+.hero h1{margin:4px 0 2px;font-size:22px;font-weight:900;line-height:1.2}
+.hero p{margin:0;color:#c9d8f0;font-size:13px}
+.hero .resg{display:inline-flex;align-items:center;gap:10px;margin-top:12px;background:rgba(255,255,255,.12);border-radius:12px;padding:8px 12px}
+.hero .resg b{font-size:24px;font-weight:900;color:#f3d36b;line-height:1}
+.hero .resg span{font-size:12.5px;color:#e2ebf8;line-height:1.3}
+main{padding:0 14px}
+h2.sec{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:22px 4px 10px;font-weight:900;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2.sec a,h2.sec button{font-size:12.5px;letter-spacing:0;text-transform:none;font-weight:700;background:none;border:0;color:var(--alta);padding:0;cursor:pointer}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi small{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.kpi b{display:block;font-size:21px;font-weight:900;margin-top:3px;line-height:1.15}
+.kpi span{font-size:12px;color:var(--muted)}
+.kpi.gold{border-top:3px solid var(--gold)}
+/* cartões de cliente */
+.lista{display:flex;flex-direction:column;gap:8px}
+.cli{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;cursor:pointer;text-align:left;width:100%}
+.cli:active{background:#f6f8fc}
+.cli .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.cli .mid{flex:1;min-width:0}
+.cli .nm{font-weight:900;font-size:14.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cli .sub{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cli .val{text-align:right;flex:none}
+.cli .val b{display:block;font-size:15px;font-weight:900;color:var(--ink)}
+.cli .val span{font-size:11px;color:var(--muted)}
+.tag{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.04em;border-radius:99px;padding:2px 7px;margin-left:4px;vertical-align:1px}
+.tag.vip{background:#fff4d6;color:#8a6a00}.tag.cria{background:#fde9d6;color:#9a4f0a}.tag.int{background:#e1f1fb;color:#1c6a96}
+.mais{display:block;width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px dashed #c4cfe0;background:none;color:var(--alta);font-weight:700}
+/* busca e filtros */
+.busca{position:sticky;top:56px;z-index:20;background:var(--paper);padding:12px 0 8px}
+.busca input{width:100%;padding:12px 14px 12px 40px;border-radius:12px;border:1px solid #cfd8e6;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%235b6b82' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") 13px 50%/18px no-repeat;font-size:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid #cfd8e6;background:#fff;border-radius:99px;padding:7px 13px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.chip.on{background:var(--alta);border-color:var(--alta);color:#fff}
+.escopo{display:flex;background:#e6ebf3;border-radius:12px;padding:3px;margin-top:12px}
+.escopo button{flex:1;border:0;background:none;border-radius:9px;padding:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.escopo button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(13,30,61,.12)}
+select.sel{width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid #cfd8e6;background:#fff;font-size:15px}
+/* barra de segmentos do cashback */
+.segs{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.segbar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#eef2f7}
+.segleg{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px;font-size:12px;color:var(--muted)}
+.segleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.segleg b{color:var(--ink)}
+/* atalhos / cadastro */
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acao{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink);min-height:108px}
+.acao .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:#eaf0fa}
+.acao b{font-size:14.5px;font-weight:900;line-height:1.2}
+.acao span{font-size:12px;color:var(--muted);line-height:1.35}
+.acao.larga{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:12px}
+.acao.larga .tx{flex:1}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.card p{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 14px;font-weight:900;font-size:14px;text-decoration:none;cursor:pointer;width:100%}
+.btn.az{background:var(--alta);color:#fff}.btn.wa{background:#1FA855;color:#fff}.btn.cl{background:#eef2f8;color:var(--alta)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.nota{font-size:12px;color:var(--muted);margin:14px 4px 0;line-height:1.5}
+.vazio{background:#fff;border:1px dashed #c4cfe0;border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13.5px}
+/* carregando */
+#carga{margin:16px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+#carga .t{font-size:13.5px;color:var(--muted);margin-bottom:10px}
+#carga .bar{height:6px;border-radius:6px;background:#e6ebf3;overflow:hidden}
+#carga .bar i{display:block;height:100%;width:0;background:var(--alta);transition:width .2s}
+#carga.erro .t{color:#b3261e}
+/* barra de abas embaixo */
+nav#abas{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + var(--safe-b))}
+nav#abas button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:11px;font-weight:700;color:#7b879a;border-radius:10px}
+nav#abas button svg{width:22px;height:22px}
+nav#abas button.on{color:var(--alta)}
+nav#abas button.on svg{stroke:var(--alta)}
+.vista{display:none}.vista.on{display:block}
+/* ficha do cliente (folha de baixo) */
+#ficha{position:fixed;inset:0;z-index:60;background:rgba(7,20,39,.45);display:none;align-items:flex-end}
+#ficha.on{display:flex}
+#ficha .folha{background:var(--paper);width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:8px 14px calc(20px + var(--safe-b));animation:sobe .2s ease-out}
+@keyframes sobe{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#ficha .folha{animation:none}}
+#ficha .puxa{width:40px;height:5px;border-radius:3px;background:#c4cfe0;margin:4px auto 10px}
+#ficha .cab{display:flex;gap:10px;align-items:flex-start}
+#ficha .cab h3{margin:0;font-size:18px;font-weight:900;line-height:1.25;flex:1}
+#ficha .x{border:0;background:#e6ebf3;border-radius:50%;width:32px;height:32px;font-size:18px;line-height:1;color:var(--muted);flex:none}
+#ficha .loc{font-size:13px;color:var(--muted);margin:4px 0 0}
+.linhas{background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:12px}
+.linhas div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid #eef2f7;font-size:13.5px}
+.linhas div:first-child{border-top:0}
+.linhas div span{color:var(--muted)}.linhas div b{text-align:right}
+.touros{margin:0;padding:0;list-style:none}
+.touros li{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid #eef2f7;font-size:13px}
+.touros li:first-child{border-top:0}
+.touros li span{color:var(--muted);white-space:nowrap}
+.medidor{height:8px;border-radius:6px;background:#eef2f7;overflow:hidden;margin-top:8px}
+.medidor i{display:block;height:100%}
+@media (min-width:720px){main,.hero,#carga{max-width:640px;margin-left:auto;margin-right:auto}.hero{margin-top:14px}}
+</style></head><body>
+<div id="topo"><a href="./" title="Ir para a tela inicial dos Dashs Leite"><img src="logo-alta-azul.png" alt="Alta"></a><span class="sep"></span>
+  <span class="onde">Leite no celular</span><button class="sair" id="sair" type="button">Sair</button></div>
+
+<div class="hero" id="hero"><small id="heroPerfil">Dashs Leite</small><h1 id="heroOla">Olá!</h1><p id="heroSub">Carregando sua liberação…</p><div id="heroResg"></div></div>
+<div id="carga"><div class="t" id="cargaT">Verificando sua liberação…</div><div class="bar"><i id="cargaB"></i></div></div>
+
+<main>
+  <!-- INÍCIO -->
+  <section class="vista on" data-v="inicio">
+    <div class="kpis" id="kpis"></div>
+    <h2 class="sec"><span>Ligar hoje</span><button type="button" data-ir="cash" data-flt="ligar">ver todos</button></h2>
+    <div class="lista" id="ligarHoje"><div class="vazio">Carregando…</div></div>
+    <h2 class="sec"><span>Atalhos</span></h2>
+    <div class="acoes" id="atalhos"></div>
+    <p class="nota" id="notaFonte"></p>
+  </section>
+
+  <!-- CLIENTES -->
+  <section class="vista" data-v="clientes">
+    <div class="busca"><input id="q" type="search" placeholder="Buscar cliente, fazenda, cidade ou CNPJ" autocomplete="off" enterkeyhint="search">
+      <div class="chips" id="chipsCli"></div></div>
+    <div id="escopoCli"></div>
+    <div class="lista" id="listaCli" style="margin-top:8px"></div>
+  </section>
+
+  <!-- CASHBACK -->
+  <section class="vista" data-v="cash">
+    <div id="escopoCash"></div>
+    <h2 class="sec"><span>Quanto do cash vai ser usado</span></h2>
+    <div class="segs" id="segs"></div>
+    <div class="chips" id="chipsCash" style="margin-top:6px"></div>
+    <div class="lista" id="listaCash" style="margin-top:8px"></div>
+    <p class="nota" id="notaCash"></p>
+  </section>
+
+  <!-- CADASTRO -->
+  <section class="vista" data-v="cad">
+    <h2 class="sec"><span>Novo cliente no Alta CRIA</span></h2>
+    <div class="card"><p>Cliente novo entra só pelo formulário. Mande o link para o produtor preencher, ou preencha junto com ele aqui no celular. Depois a aprovação é feita no Hub.</p>
+      <a class="btn az" href="https://altaleite.github.io/cadastro-alta-cria/" target="_blank" rel="noopener">Abrir o formulário</a>
+      <div class="btns"><a class="btn wa" id="waForm" target="_blank" rel="noopener">WhatsApp</a><button class="btn cl" id="copiaForm" type="button">Copiar link</button></div></div>
+    <h2 class="sec"><span>Visitas, reuniões e fichas</span></h2>
+    <div class="acoes" id="cadAcoes"></div>
+    <h2 class="sec"><span>Dashs completos</span></h2>
+    <div class="acoes" id="dashsLista"></div>
+    <p class="nota">Para ter este app na tela do celular: no Chrome, menu ⋮ → <b>Adicionar à tela inicial</b>; no iPhone, Safari → Compartilhar → <b>Adicionar à Tela de Início</b>.</p>
+  </section>
+</main>
+
+<nav id="abas">
+  <button type="button" data-v="inicio" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
+  <button type="button" data-v="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.6"/></svg>Clientes</button>
+  <button type="button" data-v="cash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M6 10v5M18 10v5"/></svg>Cashback</button>
+  <button type="button" data-v="cad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Cadastro</button>
+</nav>
+
+<div id="ficha" role="dialog" aria-modal="true" aria-labelledby="fichaNome"><div class="folha" id="fichaFolha"></div></div>
+
+<script src="celular.js"></script>
+<script>LeiteCelular.iniciar();</script>
+</body></html>
