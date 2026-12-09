@@ -92,6 +92,7 @@ email | nome | perfil | dashs | ativo | carteira — todas com lista suspensa (f
 
 ## Atualização mensal (Claude)
 `python3 tools/gerar.py <pasta_htmls> <repo> _segredo_nao_publicar/chaves.json` e publicar. As chaves se mantêm; só muda o Apps Script se surgir técnico ou distrital novo.
+Depois do gerar.py, rode `python3 -I tools/c360/gerar_c360.py _segredo_nao_publicar/chaves.json .` (Ficha 360°, abaixo).
 Arquivos de entrada: Leite_Alta_{Painel,CRIA,Integra,Cashback,Colostro,AltaLYTE,Neonatos,MarketShare}_*.html. Dash sem arquivo novo na pasta mantém a versão publicada.
 As chaves dos 4 dashs novos estão em chaves_novos.json (fora do GitHub); junte ao chaves.json antes da próxima atualização.
 
@@ -178,3 +179,19 @@ depois do `clientes-extra.js`) mostra o filtro do topo em Clientes cadastrados, 
 os filtros próprios dessas abas (Técnico, Gerente distrital, Regional, "Todos os técnicos"). Ficam as buscas por nome e o
 Ordenar por. Budget passa a seguir o filtro do topo; Novos clientes segue Distrital e Regional do topo. Sem filtro, os números
 são os mesmos de antes; carteiras e acessos não mudam.
+
+## Ficha 360° do cliente — 09/12/2026
+Pedido do Fael: tudo de um cliente numa tela só (`ficha.html`, card "Ficha 360° do cliente" no início).
+Mostra compras mês a mês 2026 × 2025, mix por linha de produto, Cow Watch (assinatura e equipamentos),
+Colostro e AltaLYTE, cashback gerado, Alta CRIA (cadastro ao vivo do Hub) e Alta Integra, produtos que
+mais comprou, contatos e oportunidades (sem compra há +90 dias, queda, linha que parou, sem Cow Watch/
+Colostro/AltaLYTE, pouco sexado). Botões: copiar resumo (WhatsApp), copiar link (`ficha.html#c=NOME`), imprimir/PDF.
+- Dados: `data/c360/<dash>/<id>.bin` = resumo por cliente de CADA versão publicada de CRIA, Integra, Cashback,
+  Colostro e AltaLYTE, cifrado com a MESMA chave da versão (AAD `c360/<dash>`). Quem recebe a chave de uma versão
+  recebe o resumo dela e só dela: carteira e perfis valem sozinhos (técnico só a carteira e sem Colostro/AltaLYTE,
+  distrital/regional só a carteira). Nada muda no Apps Script.
+- Gerar: `python3 -I tools/c360/gerar_c360.py <chaves.json> <repo>` depois do `gerar.py` (uns 50 s). Usa
+  `tools/c360/extrair.js` (Node), que roda a classificação de produto do próprio dash, então os números batem.
+- Cashback do resumo: % da regra do dash Cashback sobre as compras da janela (padrão 5%, mar–jul, sem Cow Watch e VAS);
+  se houver regra salva no servidor ("Salvar alteração" do Cashback), a ficha usa a salva.
+- Clientes com mais de um nome no cadastro do CRIA/Integra (nome2, nome3) são somados numa ficha só.
