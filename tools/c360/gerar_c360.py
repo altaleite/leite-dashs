@@ -16,6 +16,9 @@ import os, sys, json, glob, gzip, base64, subprocess, tempfile
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(AQUI))
+from registro_regional import conferir_painel, protege_painel, registro
+
 DASHS = ['cria', 'integra', 'cashback', 'colostro', 'altalyte']   # cria antes do integra
 
 
@@ -36,12 +39,24 @@ def cifrar(site, did, e, dados):
 
 def main(keyfile, site):
     chaves = json.load(open(keyfile))
-    tmp = tempfile.mkdtemp(prefix='c360_')
+    with tempfile.TemporaryDirectory(prefix='c360_') as tmp:
+        gerar_fichas(chaves, site, tmp)
+
+
+def gerar_fichas(chaves, site, tmp):
+    publicados = registro()
+    ids = {did: protege_painel(publicados, did) for did in DASHS}
+    bloqueados = {
+        did: conferir_painel(site, did, chaves.get(did, {}), ids[did])
+        for did in DASHS
+    }
     extratos_cria = {}
     resumo = {}
     for did in DASHS:
-        feitos, usados = {}, set()
+        feitos, usados = {}, set(ids[did].values())
         for escopo, e in sorted(chaves.get(did, {}).items()):
+            if escopo in bloqueados[did]:
+                continue
             if not os.path.exists(os.path.join(site, 'data', did, e['f'] + '.bin')):
                 continue
             if e['f'] in feitos:          # mesma versão entregue com outro nome de escopo
@@ -64,7 +79,7 @@ def main(keyfile, site):
         for p in glob.glob(os.path.join(site, 'data', 'c360', did, '*.bin')):
             if os.path.splitext(os.path.basename(p))[0] not in usados:
                 os.remove(p)
-        resumo[did] = len(usados)
+        resumo[did] = sum(os.path.exists(os.path.join(site, 'data', 'c360', did, f + '.bin')) for f in usados)
     print('versões por dash:', resumo)
 
 
