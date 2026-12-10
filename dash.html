@@ -59,7 +59,7 @@
     if (e) return falha(e);
     if (id === 'cria' && window.HubCria) hub = HubCria.buscar(d.perfil);
     // Alterações salvas no servidor (botão "Salvar alteração"), valem para todos: ajustes.js
-    if (window.Ajustes && Ajustes.DASHS[id]) ajustes = Ajustes.buscar(id);
+    if (window.Ajustes && Ajustes.DASHS[id]) ajustes = Ajustes.buscar(id, !!(d.dashs && d.dashs.painel));
     var key = d.dashs && d.dashs[id];
     if (!key) return falha('Seu usuário não tem acesso a ' + info.nome + '. Fale com o Rafael.');
     try { LeiteAuth.registrarUso(id); } catch (x) {}   // painel de acessos da Gestão
