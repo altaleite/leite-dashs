@@ -26,6 +26,67 @@
 
   var SEM_DATA = "['fAno','fMesIni','fMesFim','fCategoria','fLinha']";
 
+  // Executada dentro do dash, sobre o campo que já representa "Envio de dados".
+  function tipoEnvio(cliente) {
+    var texto = String((cliente && cliente.software) || '').trim().replace(/\s+/g, ' ');
+    var chave = texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!chave || /^(na|naoinformado|seminformacao)$/.test(chave)) return 'Não informado';
+    if (chave.indexOf('ideagri') >= 0) return 'Ideagri';
+    if (chave.indexOf('excel') >= 0) return 'Excel';
+    if (/^(dcu|dcunlimited|dc305|dairycomp.*)$/.test(chave)) return 'DairyComp';
+    if (chave === 'mydc') return 'MyDC';
+    if (chave === 'appaltacriacampo') return 'App Alta CRIA Campo';
+    return texto;
+  }
+
+  function aplicarEnvio(html, log) {
+    var pendentes = [];
+    var filtros = /\bfunction (applyFilters|buildFilterOptions|anPassFilters)\([^)]*\)\s*\{/g;
+    var encontrados = new Set();
+    html.replace(filtros, function (_, nome) { encontrados.add(nome); return _; });
+    if (encontrados.size !== 3) {
+      log.push('funções do filtro de tipo de envio');
+      return html;
+    }
+    var out = trocar(html, '<button class="fclear" id="fClear"',
+      '<div class="fgroup"><label for="fEnvio">Tipo de envio</label><select id="fEnvio"><option value="">Todos</option></select></div>\n  <button class="fclear" id="fClear"', pendentes);
+    out = trocar(out, "'fRegional','fEstado','fDistrital','fTecnico','fCliente'].forEach(id=>",
+      "'fRegional','fEstado','fDistrital','fTecnico','fCliente','fEnvio'].forEach(id=>", pendentes);
+    out = trocar(out, "if(exc!=='tecnico'&&f.tecnico&&c.tecnico!==f.tecnico)return false;",
+      "if(exc!=='envio'&&f.envio&&tipoEnvio(c.clientRef||c)!==f.envio)return false;\n    if(exc!=='tecnico'&&f.tecnico&&c.tecnico!==f.tecnico)return false;", pendentes);
+    out = trocar(out, "const cl=state.clients.length?state.clients:state.records;",
+      "const cl=state.clients.length?state.clients:state.records;\n" +
+      "  const envios=uniq(cl.concat(state.saidas||[],state.cand||[]).filter(c=>cPass(c,'envio')).map(c=>tipoEnvio(c.clientRef||c)));\n" +
+      "  if(f.envio&&!envios.includes(f.envio))envios.push(f.envio);\n" +
+      "  envios.sort((a,b)=>a==='Não informado'?1:b==='Não informado'?-1:a.localeCompare(b,'pt-BR'));\n" +
+      "  const envioSel=document.getElementById('fEnvio');\n" +
+      "  envioSel.replaceChildren(new Option('Todos',''),...envios.map(v=>new Option(v,v)));\n" +
+      "  envioSel.value=f.envio||'';", pendentes);
+    // As tabelas de clientes e as vendas têm o mesmo filtro geográfico, mas vendas
+    // guardam o cadastro da fazenda em clientRef.
+    [["(!f.tecnico||c.tecnico===f.tecnico)", "f", "c"],
+     ["(!fF.tecnico||c.tecnico===fF.tecnico)", "fF", "c"],
+     ["(!f.tecnico||r.tecnico===f.tecnico)", "f", "r.clientRef||r"]].forEach(function (p) {
+      out = trocar(out, p[0], "(!" + p[1] + ".envio||tipoEnvio(" + p[2] + ")===" + p[1] + ".envio)&&" + p[0], pendentes);
+    });
+    if (pendentes.length) {
+      log.push.apply(log, pendentes);
+      return html;
+    }
+    out = out.replace(/\bfunction applyFilters\(/, tipoEnvio.toString() + '\nfunction applyFilters(');
+    out = out.replace('__soGeo=!f.estado', '__soGeo=!f.envio&&!f.estado');
+    out = out.replace("if(f.cliente&&!rows.some(c=>c.nome===f.cliente))",
+      "if(f.cliente&&!rows.some(c=>c.nome===f.cliente)&&(!f.envio||state.clients.some(c=>c.cliente===f.cliente&&tipoEnvio(c)===f.envio)))");
+    out = out.replace("hidden=n00-list.length;",
+      "if(state.filters.envio)list=list.filter(o=>{const cad=clFindOwner(o.k);return cad&&tipoEnvio(cad.c)===state.filters.envio;});\n  hidden=n00-list.length;");
+    out = out.replace("if(f.tecnico)bits.push('Técnico: '+f.tecnico);",
+      "if(f.tecnico)bits.push('Técnico: '+f.tecnico);\n  if(f.envio)bits.push('Tipo de envio: '+f.envio);");
+    out = out.replace(/(const LBL=\{categoria:'Categoria')/, "$1,envio:'Tipo de envio'");
+    out = out.replace("Filtre pelo topo (Regional, Estado, Distrital, Técnico, Cliente)",
+      "Filtre pelo topo (Regional, Estado, Distrital, Técnico, Cliente, Tipo de envio)");
+    return out;
+  }
+
   function comum(html, id, log) {
     /* 1) O filtro do topo aparece nas abas que o escondiam */
     html = trocar(html, "clientes:'all',cliint:'all',budget:'all',detalhes:'all',",
@@ -111,6 +172,7 @@
     if (id !== 'cria' && id !== 'integra') return html;
     var log = [];
     var out = comum(html, id, log);
+    if (id === 'cria') out = aplicarEnvio(out, log);
     if (log.length) console.warn('FiltroUnico (' + id + '): trechos não encontrados', log);
     return out;
   }
