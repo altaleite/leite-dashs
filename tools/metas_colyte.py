@@ -39,13 +39,16 @@ def trocar(t, chave, valor):
             if n == 0: return t[:a] + novo + t[j + 1:]
     raise ValueError('fim de ' + chave)
 
-def gravar(src, dst, m26, m27, campo, anuais):
+def gravar(src, dst, m26, m27, campo, anuais, rf26=None):
     t = open(src, encoding='utf8').read()
     t = trocar(t, 'metas', m26)
     if '"metas_2027":{' in t[t.index('var DB = {'):]: t = trocar(t, 'metas_2027', m27)
     else: t = t.replace('var DB = {', 'var DB = {"metas_2027":' + json.dumps(m27, separators=(',', ':')) + ',', 1)
     if '"metas_2027_anuais":{' in t[t.index('var DB = {'):]: t = trocar(t, 'metas_2027_anuais', anuais)
     else: t = t.replace('var DB = {', 'var DB = {"metas_2027_anuais":' + json.dumps(anuais, separators=(',', ':')) + ',', 1)
+    if rf26 is not None:
+        if '"real_forecast_2026":{' in t[t.index('var DB = {'):]: t = trocar(t, 'real_forecast_2026', rf26)
+        else: t = t.replace('var DB = {', 'var DB = {"real_forecast_2026":' + json.dumps(rf26, separators=(',', ':')) + ',', 1)
     open(dst, 'w', encoding='utf8').write(t)
     print(dst.split('/')[-1], '2026 jan–nov R$ %.2f · ano R$ %.2f · 2027 R$ %.2f' % (
         sum(m26[str(k)][campo] for k in range(1, 12)), sum(v[campo] for v in m26.values()), sum(v[campo] for v in m27.values())))
@@ -59,5 +62,5 @@ if __name__ == '__main__':
         ca['fat_'+k] = sum(b[id]['fat'])
         ca['kg_'+k] = sum(b[id]['d']) * kg
     la = {'fat_total':sum(b['alta_lyte']['fat']), 'uni_total':sum(b['alta_lyte']['d'])}
-    gravar(col, col_o, colostro(M['b2026']), colostro(b), 'fat_total', ca)
-    gravar(ly, ly_o, lyte(M['b2026']), lyte(b), 'fat_total', la)
+    gravar(col, col_o, colostro(M['b2026']), colostro(b), 'fat_total', ca, colostro(M['a2026']) if 'a2026' in M else None)
+    gravar(ly, ly_o, lyte(M['b2026']), lyte(b), 'fat_total', la, lyte(M['a2026']) if 'a2026' in M else None)
