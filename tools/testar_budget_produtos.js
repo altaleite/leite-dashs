@@ -1,7 +1,7 @@
 /* Teste de regressão sem dados reais ou credenciais.
    Uso: node tools/testar_budget_produtos.js (a partir da raiz do repositório).
    Simula o DOM e o Apps Script. Não substitui homologação autenticada. */
-async function run(front,server) {
+async function run(front,server,loginServer) {
   const assert=(ok,msg)=>{if(!ok)throw new Error(msg)};
   const close=(a,b)=>Math.abs(a-b)<0.00001;
   const sum=(m,k)=>Object.values(m).reduce((a,b)=>a+b[k],0);
@@ -14,7 +14,7 @@ async function run(front,server) {
   const cfg={pcts:{alta_lyte:pct,colostro:pct,sos_beef:pct,eu_conv:pct},annual:{alta_lyte:{units:1200,price:23}},ref2026:ref};
   const d={ok:true,ultimo:{em:1700000000000},valores:{phasing_2027:cfg}};
   const fakeConsole={warn(){}};
-  let calls=[],role="distrital";
+  let calls=[],role="distrital",connectionDown=false;
   const endpoint=(req)=>{
     calls.push(req.dash);
     if(req.dash==="painel")return d;
@@ -28,7 +28,10 @@ async function run(front,server) {
   };
   const win={addEventListener(){},LeiteAuth:{getSession(){return{}},APPS_SCRIPT_URL:"test"}};
   const a=new Function("window","console","LeiteAuth","fetch","setTimeout",front+";return window.Ajustes;")(
-    win,fakeConsole,win.LeiteAuth,async (url,opt)=>({json:async()=>endpoint(JSON.parse(opt.body))}),()=>{}
+    win,fakeConsole,win.LeiteAuth,async (url,opt)=>{
+      if(connectionDown)throw new Error("sem rede");
+      return {json:async()=>endpoint(JSON.parse(opt.body))};
+    },()=>{}
   );
   const legacy="function getFiltros(){return filters;} function metaAcum(campo,de,ate){var f=getFiltros();if(f.dist!=='todos'||f.reg!=='todos'||f.uf!=='todos')return 0;var tot=0;for(var m=de;m<=ate;m++){if(DB.metas[m]&&DB.metas[m][campo])tot+=DB.metas[m][campo];}return tot;}function render(){var f=getFiltros();return f.ano===2026?metaAcum('fat_total',1,12):0;}";
   const html=(db)=>'<html><head></head><body><div class="tabs"><div data-tab="painel" class="tab active">Painel Executivo</div></div><div class="content"><section id="tab-painel" class="sec active"></section></div><script>var DB = '+JSON.stringify(db)+';\n'+legacy+'</script></body></html>';
@@ -69,17 +72,56 @@ async function run(front,server) {
   assert(calls.join()==="altalyte,painel"&&Object.keys(full.valores.phasing_2027.ref2026.products).join()==="altalyte","Compatibilidade com acesso autorizado ao Painel");
   calls=[];role="offline";const off=await a.buscar("altalyte",false);
   assert(!off.ok&&calls.join()==="altalyte","Sem fallback não autorizado");
+  connectionDown=true;calls=[];
+  const disconnected=await a.buscar("altalyte",false);
+  assert(!disconnected.ok&&disconnected.erro==="sem conexão"&&calls.length===0,"Falha de rede sinalizada");
+  const offlineHtml=a.aplicar(html(lyDB),"altalyte",disconnected,false);
+  assert(offlineHtml.includes("Não foi possível consultar")&&JSON.stringify(extract(offlineHtml).metas_2027)===JSON.stringify(ly),"Fallback mantém as metas publicadas");
   const auth=new Function(server+"\n"+
     "ajustesLer_=()=>("+JSON.stringify(d)+");"+
     "sessaoValida_=()=>({dashs:'altalyte'});"+
     "escopo_=()=> 'X'; papel_=()=> 'distrital';"+
     "return {other:ajustesRotear_({dash:'colostro',op:'ler'}),write:ajustesRotear_({dash:'altalyte',op:'salvar'})};")();
   assert(!auth.other.ok&&!auth.write.ok,"Servidor bloqueia leitura indevida e edição");
-  return {status:"OK",testes:["12 meses e fechamento anual","Preço médio ponderado","Preservação de 2026 e vendas","Montagem das duas abas","Comparativo privado e prioridade da série nativa","Totais por formato de Colostro","Avisos de indisponibilidade","Autorização e fallback"]};
+
+  // Usa as regras reais de papel e escopo. Só a sessão e as fontes de dados são simuladas.
+  const rotas=new Function("ajuste",loginServer+"\n"+server+`
+    var usuario;
+    sessaoValida_=()=>usuario;
+    ajustesLer_=()=>ajuste;
+    chaves_=()=>({
+      painel:{todos:{f:'nacional'}},
+      altalyte:{todos:{f:'nacional'},DISTRITAL_TESTE:{f:'distrital'},REGIONAL_TESTE:{f:'regional'}},
+      colostro:{todos:{f:'nacional'},DISTRITAL_TESTE:{f:'distrital'},REGIONAL_TESTE:{f:'regional'}}
+    });
+    registrar_=()=>{};
+    return {
+      executar(u,dash,op){usuario=u;return ajustesRotear_({dash,op});},
+      listar(u){usuario=u;return chavesDashs_();}
+    };
+  `)(d);
+  for(const [perfil,carteira,arquivo] of [["Gestor","","nacional"],["Distrital","DISTRITAL_TESTE","distrital"],["Regional","REGIONAL_TESTE","regional"]]){
+    const user={perfil,carteira,dashs:"todos"};
+    const arquivos=rotas.listar(user).dashs;
+    assert(!!arquivos.painel===(perfil==="Gestor"),perfil+": autorização do Executivo");
+    assert(rotas.executar(user,"painel","ler").ok===(perfil==="Gestor"),perfil+": ajustes do Executivo");
+    for(const [dash,lines] of [["altalyte","alta_lyte"],["colostro","colostro,sos_beef"]]){
+      const result=rotas.executar(user,dash,"ler");
+      const product=result.valores.phasing_2027;
+      assert(arquivos[dash].f===arquivo&&arquivos[dash].carteira===(perfil!=="Gestor"),perfil+": arquivo na carteira correta");
+      assert(result.ok&&!result.pode&&Object.keys(product.pcts).join()===lines,perfil+": phasing do produto solicitado");
+      assert(Object.keys(product.ref2026.products).join()===dash,perfil+": referência só do produto solicitado");
+      assert(!rotas.executar(user,dash,"salvar").ok,perfil+": meta do produto em somente leitura");
+    }
+  }
+  assert(!rotas.executar(null,"altalyte","ler").ok,"Sessão inválida sem acesso à referência");
+  assert(!rotas.executar({perfil:"Regional",carteira:"REGIONAL_TESTE",dashs:"colostro"},"altalyte","ler").ok,"Restrição individual da lista de painéis");
+  return {status:"OK",testes:["12 meses e fechamento anual","Preço médio ponderado","Preservação de 2026 e vendas","Montagem das duas abas","Comparativo privado e prioridade da série nativa","Totais por formato de Colostro","Falha de rede e preservação da base","Gestor, distrital e regional com o escopo do servidor","Sessão inválida e restrição individual"]};
 }
 
 if (require.main===module) {
   const fs=require('fs'),path=require('path');
   const root=path.resolve(__dirname,'..');
-  run(fs.readFileSync(path.join(root,'ajustes.js'),'utf8'),fs.readFileSync(path.join(root,'tools','Ajustes.gs'),'utf8')).then(r=>console.log(r)).catch(e=>{console.error(e);process.exitCode=1;});
+  run(fs.readFileSync(path.join(root,'ajustes.js'),'utf8'),fs.readFileSync(path.join(root,'tools','Ajustes.gs'),'utf8'),fs.readFileSync(path.join(root,'tools','Codigo.gs'),'utf8')).then(r=>console.log(r)).catch(e=>{console.error(e);process.exitCode=1;});
 }
+
