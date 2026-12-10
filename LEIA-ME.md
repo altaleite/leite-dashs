@@ -212,3 +212,8 @@ Colostro/AltaLYTE, pouco sexado). Botões: copiar resumo (WhatsApp), copiar link
 - AltaLYTE e Colostro recebem a aba Budget 2027 pelo portal, dentro do HTML autenticado. Nenhum dado comercial novo no GitHub. Metas corporativas, independentes do filtro de carteira; Colostro possui seleção própria de embalagem/SOS.
 - A aba mostra faturamento, volume, preço médio, phasing mensal e trimestral, comparativos e realizado até o corte quando a versão for completa. Não compara vendas regionais com uma meta nacional. Dados ausentes aparecem como traço, nunca previsão inventada.
 - A geração mensal agora incorpora também `DB.real_forecast_2026`, lido de `a2026` do Painel; arquivos publicados antes dessa geração exibem Budget 2026 e realizado até o corte, sem inventar forecast. Não exige mudança adicional no Apps Script para a interface.
+
+
+### Referência comparativa 2026 (10/12/2026)
+
+Se `DB.real_forecast_2026` não estiver incorporado, a aba Budget 2027 pode usar a referência privada `phasing_2027.ref2026`, extraída do Painel com data explícita. O servidor retorna apenas `products[<dash autorizado>]`; a série incorporada pelo gerador tem prioridade. Não modifica vendas nem Budget 2026 e não representa realizado atualizado. O reset do phasing apaga também essa referência de contingência; a geração regular continua sendo a fonte preferencial. Para distribuir a referência a usuários sem acesso ao Painel, reimplantar `tools/Ajustes.gs` na implantação existente. Gestores já autorizados ao Painel usam o caminho de compatibilidade enquanto isso.
