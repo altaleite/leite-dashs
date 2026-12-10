@@ -17,7 +17,7 @@
  * Fluxo: dash.html chama Ajustes.buscar(id) junto com o download, Ajustes.aplicar(html, id, d)
  * antes de abrir e Ajustes.montarBotao(id, iframe, d) depois. */
 (function (g) {
-  var DASHS = { painel: 1, cria: 1, integra: 1, cashback: 1 };
+  var DASHS = { painel: 1, cria: 1, integra: 1, cashback: 1, altalyte: 1, colostro: 1 };
   var NOMES = {
     phasing_2027: 'phasing do Budget 2027', budget: '% de budget', cash_params: 'regras do cashback',
     cash_tabelas: 'tabelas de preço e estoque do cashback', vip: 'quantidade de VIPs', cash_merge: 'junção de clientes do cashback'
@@ -32,7 +32,7 @@
   }
 
   // Nunca falha: sem servidor, o dash abre com a versão publicada.
-  function buscar(id) {
+  function buscarComum(id) {
     if (!DASHS[id]) return Promise.resolve(null);
     var t = new Promise(function (ok) { setTimeout(function () { ok({ ok: false, error: 'tempo' }); }, 20000); });
     return Promise.race([pedir({ op: 'ler', dash: id }), t]).then(function (d) {
@@ -40,6 +40,111 @@
       // Apps Script ainda sem o Ajustes.gs: segue como antes (só no navegador).
       return { ok: false, valores: {}, pode: false, erro: (d && (d.error || (d.body && d.body.error))) || 'sem resposta' };
     }, function () { return { ok: false, valores: {}, pode: false, erro: 'sem conexão' }; });
+  }
+
+
+  // Produtos só recebem o próprio recorte das metas, sem linhas de outras pastas.
+  var META_IDS = { altalyte: ['alta_lyte'], colostro: ['colostro','sos_beef'] };
+  function projetarMetas(id, d) {
+    if (!d || !d.ok) return {ok:false, pode:false, valores:{}, erro:(d && (d.error || d.erro)) || 'sem conexão'};
+    var p = d.valores && d.valores.phasing_2027 || {};
+    var v = {pcts:{}};
+    META_IDS[id].forEach(function(k){if(p.pcts && Array.isArray(p.pcts[k])) v.pcts[k]=p.pcts[k].slice();});
+    if(id==='altalyte' && p.annual && p.annual.alta_lyte) {
+      v.annual={alta_lyte:{units:p.annual.alta_lyte.units,price:p.annual.alta_lyte.price}};
+    }
+    return {ok:true,dash:id,pode:false,valores:{phasing_2027:v},ultimo:d.ultimo||null,metas:true};
+  }
+  function buscarMetas(id, temPainel) {
+    // Compatibilidade durante a transição: só usuários já autorizados ao Painel podem usar o caminho antigo.
+    return buscarComum(id).then(function(d){
+      if(d.ok) return projetarMetas(id,d);
+      if(temPainel) return buscarComum('painel').then(function(a){return projetarMetas(id,a);});
+      return projetarMetas(id,d);
+    });
+  }
+  function buscar(id, temPainel) {
+    return META_IDS[id] ? buscarMetas(id,temPainel) : buscarComum(id);
+  }
+
+  // Extrai apenas o objeto de metas do DB JSON, sem carregar ou tocar nas vendas.
+  function campoMetas(html, nome) {
+    var start=html.indexOf('var DB = {');
+    if(start<0) throw new Error('DB não encontrado');
+    var re=new RegExp('"'+nome+'"\\s*:\\s*\\{','g'); re.lastIndex=start;
+    var m=re.exec(html); if(!m) return null;
+    var a=re.lastIndex-1, n=0, str=false, esc=false;
+    for(var i=a;i<html.length;i++){
+      var c=html[i];
+      if(str){if(esc)esc=false;else if(c==='\\')esc=true;else if(c==='"')str=false;continue;}
+      if(c==='"'){str=true;continue;} if(c==='{')n++;else if(c==='}'&&--n===0)
+        return {a:a,b:i+1,obj:JSON.parse(html.slice(a,i+1))};
+    }
+    throw new Error('Objeto de metas incompleto');
+  }
+  function distribuirMetas(id, base, cfg, exatos) {
+    var p=cfg.pcts||{}, r=JSON.parse(JSON.stringify(base)), meses=Array.from({length:12},function(_,i){return String(i+1);});
+    var sum=function(a){return a.reduce(function(s,v){return s+v;},0);};
+    var valid=function(a){return Array.isArray(a)&&a.length===12&&a.every(function(x){return Number.isFinite(x)&&x>=0;})&&Math.abs(sum(a)-1)<1e-6;};
+    var round=function(x){return Math.round((x+Number.EPSILON)*100)/100;};
+    if(!meses.every(function(m){return r[m]&&typeof r[m]==='object';})) throw new Error('Metas publicadas sem 12 meses');
+    function annual(campo) {
+      if(exatos&&Number.isFinite(exatos[campo]))return exatos[campo];
+      var vals=meses.map(function(m){return r[m][campo];});
+      if(!vals.every(function(x){return Number.isFinite(x)&&x>=0;}))throw new Error('Meta anual indisponível: '+campo);
+      return sum(vals);
+    }
+    // Mesma proporção do Painel; fechamento em centavos preserva o total anual arredondado.
+    function split(campo, total, pct) {
+      var cents=Math.round(total*100), n=sum(pct), raw=pct.map(function(x){return cents*x/n;});
+      var arr=raw.map(Math.floor), resto=cents-sum(arr);
+      var order=raw.map(function(x,i){return {i:i,frac:x-arr[i]};}).sort(function(a,b){return b.frac-a.frac||a.i-b.i;});
+      for(var j=0;j<resto;j++)arr[order[j].i]++;
+      meses.forEach(function(m,i){r[m][campo]=arr[i]/100;});
+    }
+    if(id==='altalyte'){
+      var a=cfg.annual&&cfg.annual.alta_lyte;
+      if(a&&(!Number.isSafeInteger(a.units)||a.units<=0||!Number.isFinite(a.price)||a.price<=0))throw new Error('Meta anual Alta LYTE inválida');
+      if(!p.alta_lyte){if(a)throw new Error('Phasing Alta LYTE ausente');return r;}
+      if(!valid(p.alta_lyte))throw new Error('Phasing Alta LYTE inválido');
+      var u=a?a.units:annual('uni_total'), fat=a?u*a.price:annual('fat_total');
+      split('uni_total',u,p.alta_lyte);split('fat_total',fat,p.alta_lyte);
+      meses.forEach(function(m){r[m].pm_meta=r[m].uni_total?r[m].fat_total/r[m].uni_total:0;});
+    } else {
+      [['colostro','pacote'],['colostro','balde'],['sos_beef','sos']].forEach(function(pair){
+        var pct=p[pair[0]];if(!pct)return;
+        if(!valid(pct))throw new Error('Phasing inválido: '+pair[0]);
+        ['fat_','kg_'].forEach(function(prefix){var campo=prefix+pair[1];split(campo,annual(campo),pct);});
+      });
+      meses.forEach(function(m){
+        ['fat_','kg_'].forEach(function(prefix){
+          var vals=['pacote','balde','sos'].map(function(k){return r[m][prefix+k];});
+          if(!vals.every(Number.isFinite))throw new Error('Composição do colostro incompleta');
+          r[m][prefix+'total']=round(sum(vals));
+        });
+      });
+    }
+    return r;
+  }
+  function aplicarMetasProduto(html,id,d) {
+    var notice='', c=d.valores&&d.valores.phasing_2027||{}, p=c.pcts||{};
+    if(!d.ok) notice='Não foi possível consultar as metas gerenciais vigentes. Exibindo a última base publicada; confira antes de usar.';
+    else if(!Object.keys(p).length) notice='Metas do Painel Executivo: base publicada, sem revisão de phasing vigente para este produto.';
+    else try {
+      var b=campoMetas(html,'metas_2027'), ex=campoMetas(html,'metas_2027_anuais');
+      if(!b)throw new Error('A versão deste dash não contém DB.metas_2027');
+      var novo=distribuirMetas(id,b.obj,c,ex&&ex.obj);
+      html=html.slice(0,b.a)+JSON.stringify(novo)+html.slice(b.b);
+      notice='Metas 2027 sincronizadas com o phasing gerencial do Painel Executivo.'+
+        (id==='colostro'&&!ex?' Totais anuais da base publicada; conferir na próxima atualização.':'');
+    } catch(e) {
+      notice='Metas 2027 NÃO sincronizadas: '+e.message+'. Exibindo a base publicada.';
+      console.warn('Metas produto',id,e);
+    }
+    var safe=notice.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    var warning=!d.ok||notice.indexOf('NÃO sincronizadas')>=0||notice.indexOf('conferir na próxima')>=0;
+    var banner='<div role="status" style="margin:8px 16px;padding:9px 12px;border-radius:6px;background:'+(warning?'#fff3cd;color:#633f00':'#edf5ff;color:#153D88')+';font:600 13px system-ui">'+safe+'</div>';
+    return html.replace(/<body\b[^>]*>/i,function(m){return m+banner;});
   }
 
   function salvar(id, valores) {
@@ -321,6 +426,7 @@
 
   function aplicar(html, id, d) {
     if (!DASHS[id] || !d) return html;
+    if (META_IDS[id]) return aplicarMetasProduto(html,id,d);
     var A = { dash: id, ok: !!d.ok, valores: d.valores || {}, pode: !!(d.ok && d.pode), ultimo: d.ultimo || null };
     var dados = JSON.stringify(A).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     var bloco;
@@ -356,7 +462,7 @@
   // Botão no topo do portal (só para quem pode editar) e o aviso de "última alteração salva".
   function montarBotao(id, fr, d) {
     var topo = document.getElementById('topo');
-    if (!topo || !DASHS[id] || !d) return;
+    if (!topo || !DASHS[id] || !d || META_IDS[id]) return;
     var info = document.createElement('span');
     info.id = 'ajInfo';
     info.style.cssText = 'color:rgba(255,255,255,.8);font-size:12px;white-space:nowrap';
