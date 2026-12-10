@@ -53,14 +53,28 @@
     if(id==='altalyte' && p.annual && p.annual.alta_lyte) {
       v.annual={alta_lyte:{units:p.annual.alta_lyte.units,price:p.annual.alta_lyte.price}};
     }
+    var ref=p.ref2026;
+    if(ref&&ref.products&&ref.products[id]&&typeof ref.source==='string'){
+      v.ref2026={source:ref.source.slice(0,180),products:{}};
+      v.ref2026.products[id]=ref.products[id];
+    }
     return {ok:true,dash:id,pode:false,valores:{phasing_2027:v},ultimo:d.ultimo||null,metas:true};
   }
   function buscarMetas(id, temPainel) {
     // Compatibilidade durante a transição: só usuários já autorizados ao Painel podem usar o caminho antigo.
     return buscarComum(id).then(function(d){
-      if(d.ok) return projetarMetas(id,d);
-      if(temPainel) return buscarComum('painel').then(function(a){return projetarMetas(id,a);});
-      return projetarMetas(id,d);
+      var own=projetarMetas(id,d);
+      var cfg=own.valores&&own.valores.phasing_2027;
+      if(d.ok&&cfg&&cfg.ref2026)return own;
+      // Durante a transição, a referência só pode vir do Painel para quem já tem acesso a ele.
+      if(temPainel)return buscarComum('painel').then(function(a){
+        var backup=projetarMetas(id,a);
+        if(!own.ok)return backup;
+        var ref=backup.valores&&backup.valores.phasing_2027&&backup.valores.phasing_2027.ref2026;
+        if(ref&&cfg)cfg.ref2026=ref;
+        return own;
+      });
+      return own;
     });
   }
   function buscar(id, temPainel) {
@@ -191,6 +205,11 @@
       try{
         if(typeof DB==='undefined'||!DB){section.innerHTML='<div class="bp27-card">Base indisponível nesta versão.</div>';return;}
         var b27=parseMeta(DB.metas_2027,activeKind), b26=parseMeta(DB.metas,activeKind), rf26=parseMeta(DB.real_forecast_2026,activeKind);
+        var rfOrigem=rf26?'Série incorporada à base pelo Painel Executivo':null;
+        if(!rf26&&status&&status.ref2026&&status.ref2026.products){
+          rf26=parseMeta(status.ref2026.products[id],activeKind);
+          if(rf26)rfOrigem=status.ref2026.source;
+        }
         var a26=atual(2026,activeKind), a27=atual(2027,activeKind), ix=meses.map(function(_,i){return i;});
         var y27=total(b27,ix),y26=total(b26,ix),yrf=total(rf26,ix),ya26=sumAvailable(a26),ya27=sumAvailable(a27);
         var stamp=status&&status.em?new Date(status.em):null;
@@ -205,7 +224,8 @@
         var comp=yrf||y26, label=yrf?'vs. real + forecast 2026':'vs. budget 2026';
         function kpi(l,v,g){return '<div class="bp27-kpi"><span>'+l+'</span><strong>'+v+'</strong><small>'+g+'</small></div>';}
         h+='<div class="bp27-kpis">'+kpi('Faturamento 2027',money(y27.fat),percent(comp?diff(y27.fat,comp.fat):null)+' '+label)+kpi('Volume 2027 ('+unit+')',number(y27.vol),percent(comp?diff(y27.vol,comp.vol):null)+' '+label)+kpi('Preço médio / '+unit,money(pm(y27)),percent(diff(pm(y27),pm(comp)))+' '+label)+kpi('Budget 2026',money(y26&&y26.fat),'Base de comparação oficial')+'</div>';
-        if(!rf26)h+='<p class="bp27-note">Realizado + forecast 2026 do Painel não está incorporado nesta versão; o comparativo anual utiliza Budget 2026. O realizado de 2026 abaixo é somente até o corte da base, sem projeção.</p>';
+        if(rf26)h+='<p class="bp27-note">Referência do realizado + forecast 2026: '+esc(rfOrigem)+'. Esta série não é o realizado comercial atualizado do dashboard.</p>';
+        else h+='<p class="bp27-note">Realizado + forecast 2026 do Painel não está incorporado nesta versão; o comparativo anual utiliza Budget 2026. O realizado de 2026 abaixo é somente até o corte da base, sem projeção.</p>';
         h+='<div class="bp27-card"><h3>Phasing de faturamento mensal</h3><div class="bp27-legend"><span><i class="bp27-l26"></i>Budget 2026</span><span><i class="bp27-l27"></i>Budget 2027</span>'+(rf26?'<span><i class="bp27-lrf"></i>Real + forecast 2026</span>':'')+'</div>';
         var max=Math.max(1,...b27.map(function(r){return r.fat;}),...(b26||[]).map(function(r){return r.fat;}),...(rf26||[]).map(function(r){return r.fat;}));
         h+='<div class="bp27-chart-scroll"><div class="bp27-chart">'+meses.map(function(m,i){
@@ -308,7 +328,7 @@
     var banner='<div role="status" style="margin:8px 16px;padding:9px 12px;border-radius:6px;background:'+(warning?'#fff3cd;color:#633f00':'#edf5ff;color:#153D88')+';font:600 13px system-ui">'+safe+'</div>';
     html = html.replace(/<body\b[^>]*>/i,function(m){return m+banner;});
     html=integrarMetasAno(html,carteira);
-    return injetarBudgetProduto(html,id,{notice:notice,warning:warning,em:d.ultimo&&d.ultimo.em},carteira);
+    return injetarBudgetProduto(html,id,{notice:notice,warning:warning,em:d.ultimo&&d.ultimo.em,ref2026:c.ref2026||null},carteira);
   }
 
   function salvar(id, valores) {
