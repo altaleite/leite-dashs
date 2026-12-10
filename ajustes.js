@@ -281,12 +281,51 @@
     });
   }
 
+  // Compatibilidade do Painel criptografado com ajustes anuais privados.
+  // Os valores comerciais vêm exclusivamente do servidor autenticado.
+  function adaptarPhasing(html) {
+    var init = 'if (PH_SALVO || PHASING_2027_OFICIAL) {';
+    var boot = 'try { phAplicarPcts(PH_SALVO || PHASING_2027_OFICIAL); trocarNegocio(negocioAtual, true); }';
+    var collect = 'const pcts = {}; PH.linhas.forEach(l => { pcts[l.id] = l.pct.map(x => Math.round(x * 1e8) / 1e8); });';
+    var ret = 'return { phasing_2027: { pcts, linhas: PH.linhas.map(l => ({ id: l.id, lab: l.lab, base: l.base })) } };';
+    var save = 'phRestaurarPublicado(); phAplicarPcts(pcts);';
+    var keys = [init, boot, collect, ret, save, 'const PH_SALVO = PH_AJ'];
+    if (!keys.every(function(k){return html.indexOf(k)>=0;})) {
+      console.warn('Painel: motor de phasing não reconhecido; conferir versão.');
+      return html;
+    }
+    var meta = [
+      'function phAplicarMetaAnual() {',
+      '  const cfg = PH_AJ && PH_AJ.valores && PH_AJ.valores.phasing_2027;',
+      '  const m = cfg && cfg.annual && cfg.annual.alta_lyte;',
+      '  if (!m) return;',
+      '  const o = phObj("neo","b2027","alta_lyte"), pct = cfg.pcts && cfg.pcts.alta_lyte;',
+      '  const ok = o && Array.isArray(o.d) && o.d.length === 12 && !o.m && (Array.isArray(o.p) || Array.isArray(o.f)) && Number.isSafeInteger(m.units) && m.units > 0 && Number.isFinite(m.price) && m.price > 0 && Array.isArray(pct) && pct.length === 12 && pct.every(x => Number.isFinite(x) && x >= 0) && Math.abs(phSoma(pct)-1) < 1e-6;',
+      '  if (!ok) throw new Error("Meta anual Alta LYTE inválida ou formato de dados incompatível.");',
+      '  const total = m.units, preco = m.price, t = phSoma(pct);',
+      '  o.d = pct.map(x => total*x/t);',
+      '  if (Array.isArray(o.p)) o.p = pct.map(() => preco);',
+      '  if (Array.isArray(o.f)) o.f = o.d.map(x => x*preco);',
+      '  if (typeof scopeCache !== "undefined") try { scopeCache = new WeakMap(); } catch(e) {}',
+      '}'
+    ].join('\n');
+    return html.replace('const PH_SALVO = PH_AJ','let PH_SALVO = PH_AJ')
+      .replace(init,meta+'\n'+init)
+      .replace(boot,'try { phAplicarMetaAnual(); phAplicarPcts(PH_SALVO || PHASING_2027_OFICIAL); trocarNegocio(negocioAtual, true); }')
+      .replace(collect,'const anterior = (PH_AJ && PH_AJ.valores && PH_AJ.valores.phasing_2027) || {}; const pcts = Object.assign({}, anterior.pcts || {}); PH.linhas.filter(phMudou).forEach(l => { pcts[l.id] = l.pct.map(x => Math.round(x * 1e8) / 1e8); });')
+      .replace(ret,'return { phasing_2027: Object.assign({}, anterior, { pcts, linhas: PH.linhas.filter(l => Object.prototype.hasOwnProperty.call(pcts,l.id)).map(l => ({ id: l.id, lab: l.lab, base: l.base })) }) };')
+      .replace(save,'const delta = {}; PH.linhas.filter(phMudou).forEach(l => { delta[l.id] = pcts[l.id]; }); phRestaurarPublicado(); phAplicarPcts(delta); if (PH_AJ && PH_AJ.valores) PH_AJ.valores.phasing_2027 = v.phasing_2027; PH_SALVO = pcts;')
+      .replace('Apagar o phasing salvo e voltar ao phasing original do Budget 2027 para todos?', 'Apagar os ajustes salvos e voltar ao phasing e às metas anuais originais do Budget 2027 para todos?')
+      .replace("(x * 100).toFixed(1).replace('.', ',')","(x * 100).toFixed(2).replace('.', ',')");
+  }
+
   function aplicar(html, id, d) {
     if (!DASHS[id] || !d) return html;
     var A = { dash: id, ok: !!d.ok, valores: d.valores || {}, pode: !!(d.ok && d.pode), ultimo: d.ultimo || null };
     var dados = JSON.stringify(A).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     var bloco;
     if (id === 'painel') {
+      html = adaptarPhasing(html);
       // o phasing.js do Painel lê window.AJUSTES e tem o próprio botão de salvar
       bloco = '<script>window.AJUSTES=' + dados + ';window.AJUSTES.salvar=function(v){return parent.Ajustes.salvar("painel",v);};<\/script>';
     } else {
