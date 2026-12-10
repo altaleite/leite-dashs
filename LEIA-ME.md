@@ -195,3 +195,13 @@ Colostro/AltaLYTE, pouco sexado). Botões: copiar resumo (WhatsApp), copiar link
 - Cashback do resumo: % da regra do dash Cashback sobre as compras da janela (padrão 5%, mar–jul, sem Cow Watch e VAS);
   se houver regra salva no servidor ("Salvar alteração" do Cashback), a ficha usa a salva.
 - Clientes com mais de um nome no cadastro do CRIA/Integra (nome2, nome3) são somados numa ficha só.
+
+
+## Sincronização de metas 2027 entre Painel, Colostro e AltaLYTE (10/12/2026)
+
+- Fonte gerencial privada: registro `painel / phasing_2027` em Ajustes dos dashs. Nenhum valor comercial novo é colocado no repositório.
+- O portal consulta o ajuste de cada produto ao abrir. O Apps Script verifica a sessão e o escopo do próprio dash; Colostro recebe somente seus percentuais e SOS Beef, AltaLYTE somente seus percentuais e eventual meta anual. Os dois endpoints são somente leitura. Quem já tem acesso ao Painel usa a leitura autorizada do Painel como compatibilidade enquanto o Apps Script não for reimplantado. Outros perfis veem aviso explícito de base publicada se a consulta falhar.
+- **Implantação necessária**: atualizar o arquivo Ajustes do Apps Script vinculado à planilha de acessos com `tools/Ajustes.gs` e criar nova versão da implantação web existente, mantendo URL, sessão e permissões atuais. Não criar acesso público à planilha.
+- O ajuste é aplicado exclusivamente em `DB.metas_2027`; realizado e `DB.metas` (2026) permanecem iguais. Colostro preserva os totais anuais da base publicada e redistribui R$ e kg por formato; AltaLYTE aplica revisão anual se houver. Se o HTML não contiver metas 2027, avisa e não inventa dados.
+- A geração mensal continua obrigatória quando Finanças ou as bases mudam: extrair o Budget do Painel e gerar ambas as versões em conjunto, com `metas_colyte.py` (que agora guarda totais anuais sem arredondamento em `DB.metas_2027_anuais`). As versões antigas usam os totais mensais publicados; a próxima geração elimina a diferença potencial de arredondamento.
+- Antes de considerar a publicação validada, comparar os 12 meses e o ano de cada formato e do AltaLYTE com o Painel autenticado, em todos os perfis aplicáveis. O Budget oficial de Finanças é referência independente, não sobrescrever com revisão gerencial. CRIA, Integra e Cashback mantêm budgets de carteira.
