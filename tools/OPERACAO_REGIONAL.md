@@ -1,12 +1,12 @@
 # RS PORTO ALEGRE · Dashs Leite Alta
 
-O pacote contém cinco recortes cifrados e cinco arquivos cifrados da Ficha 360°. A lista `tools/regionais.txt` inclui Porto Alegre na atualização mensal. O manifesto em `manifesto_porto_alegre.json` traz a assinatura SHA-256 dos dez arquivos.
+O pacote contém cinco recortes cifrados e cinco arquivos cifrados da Ficha 360°. A lista `tools/regionais.txt` inclui Porto Alegre na atualização mensal. O arquivo `manifesto_porto_alegre.json`, incluído no pacote de entrega, contém os hashes SHA-256 dos dez arquivos.
 
 ## Publicação do lote preparado
 
 1. Copie os arquivos de `data/` e `tools/` para o repositório `altaleite/leite-dashs`, mantendo os caminhos. Se a lista `tools/regionais.txt` mudou desde a preparação, acrescente apenas `RS PORTO ALEGRE` à lista atual.
 2. Publique os dez arquivos e a lista em um único merge no branch `main`. Os demais arquivos de `data/` continuam no repositório.
-3. Depois que o GitHub Pages servir os dez arquivos, execute `concluirPortoAlegre` no arquivo `PublicacaoRegional.gs` do Apps Script de login. As chaves deste lote já estão preparadas nas propriedades do projeto. A função mede o SHA-256 de cada arquivo publicado antes de registrar as versões regionais.
+3. Depois que o GitHub Pages servir os dez arquivos, confira os hashes SHA-256 dos downloads contra o manifesto. Execute `concluirPortoAlegre` no arquivo `PublicacaoRegional.gs` do Apps Script de login para registrar o lote conferido. A função valida os IDs do lote com as entradas preparadas nas propriedades do projeto.
 4. Abra a plataforma com o acesso regional já cadastrado. Abra CRIA, Integra, Cashback, Colostro e AltaLYTE. Consulte a Ficha 360° de um cliente da carteira e confirme que um cliente de outra regional não aparece. Confira também o acesso habitual de gestor.
 
 O aviso na planilha é removido apenas nas linhas cujo perfil é Regional e cuja carteira é RS PORTO ALEGRE. Os valores das células de acesso são preservados.
@@ -36,4 +36,6 @@ Se a atualização mensal ainda usa um `chaves.json` local, acrescente ao regist
 - Desserialização da Ficha 360° e descriptografia autenticada dos dez arquivos locais.
 - Fluxo de commit testado em repositório temporário.
 - Fluxo de ativação simulado com validação do operador e dos checksums, preservação de outras carteiras e reexecução.
-- A configuração da API executável e a validação com um perfil regional no portal dependem da publicação de produção.
+- Após o deploy do [PR #93](https://github.com/altaleite/leite-dashs/pull/93), os hashes SHA-256 dos dez arquivos servidos pelo GitHub Pages coincidiram com o manifesto.
+- A execução de `verificarPortoAlegre` confirmou os cinco painéis para o perfil regional ativo e conferiu os escopos de gestor e de outra regional.
+- A abertura dos painéis com a conta regional e a configuração da API executável permanecem pendentes.
