@@ -26,6 +26,8 @@
 // carteira: 1 = com nome de cliente, mas quem tem versão de carteira recebe a parte da carteira dele.
 var AJUSTES_DASHS = {
   painel:   { phasing_2027: {} },
+  altalyte: {}, // leitura exclusiva de metas do produto
+  colostro: {}, // leitura exclusiva de metas do produto
   cria:     { budget: {}, cash_params: {}, cash_tabelas: {}, vip: {} },
   integra:  { budget: {}, cash_params: {}, cash_tabelas: {}, cadastro: { cliente: 1, carteira: 1 } },
   cashback: { budget: {}, cash_params: {}, cash_tabelas: {}, cash_merge: { cliente: 1 } }
@@ -45,6 +47,10 @@ function ajustesRotear_(x) {
   var liberado = u.dashs === 'todos' || u.dashs.split(',').indexOf(dash) >= 0;
   var esc = liberado ? escopo_(u, dash) : null;
   if (!esc) return { ok: false, error: 'Seu usuário não tem acesso a este dash.' };
+  if (dash === 'altalyte' || dash === 'colostro') {
+    if (x.op !== 'ler') return {ok:false,error:'Metas do produto: somente leitura.'};
+    return ajustesMetasProduto_(dash);
+  }
   var pode = !!AJUSTES_EDITA[papel_(u)];
 
   if (x.op === 'ler') return ajustesLer_(dash, conf, esc, pode);
@@ -56,6 +62,18 @@ function ajustesRotear_(x) {
     finally { l.releaseLock(); }
   }
   return { ok: false, error: 'Operação desconhecida.' };
+}
+
+// A autorização do dash foi verificada em ajustesRotear_. Não envia a configuração das demais linhas.
+function ajustesMetasProduto_(dash) {
+  var a = ajustesLer_('painel', AJUSTES_DASHS.painel, 'todos', false);
+  var p = a.valores.phasing_2027 || {};
+  var v = {pcts:{}};
+  var ids = dash === 'altalyte' ? ['alta_lyte'] : ['colostro','sos_beef'];
+  ids.forEach(function(id){if(p.pcts && Array.isArray(p.pcts[id]))v.pcts[id]=p.pcts[id].slice();});
+  if(dash === 'altalyte' && p.annual && p.annual.alta_lyte)
+    v.annual = {alta_lyte:{units:p.annual.alta_lyte.units,price:p.annual.alta_lyte.price}};
+  return {ok:true,dash:dash,pode:false,valores:{phasing_2027:v},ultimo:a.ultimo,metas:true};
 }
 
 function ajustesAba_(nome, cab) {
