@@ -80,7 +80,7 @@
     }).then(function(html){
       if (!ajustes) return html;
       msg.textContent = 'Buscando as alterações salvas…';
-      return ajustes.then(function(a){ aj = a; try { return Ajustes.aplicar(html, id, a); } catch (x) { console.warn('Ajustes', x); return html; } });
+      return ajustes.then(function(a){ aj = a; try { return Ajustes.aplicar(html, id, a, !!key.carteira); } catch (x) { console.warn('Ajustes', x); return html; } });
     }).then(function(html){
       msg.textContent = 'Montando o dash…';
       try { if (window.NotasDados) html = NotasDados.aplicar(html, id); } catch (x) { console.warn('Notas', x); }
