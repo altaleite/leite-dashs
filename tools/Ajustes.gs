@@ -73,6 +73,12 @@ function ajustesMetasProduto_(dash) {
   ids.forEach(function(id){if(p.pcts && Array.isArray(p.pcts[id]))v.pcts[id]=p.pcts[id].slice();});
   if(dash === 'altalyte' && p.annual && p.annual.alta_lyte)
     v.annual = {alta_lyte:{units:p.annual.alta_lyte.units,price:p.annual.alta_lyte.price}};
+  // Retorna somente a referência corporativa do produto autorizado.
+  var ref=p.ref2026;
+  if(ref&&ref.products&&ref.products[dash]&&typeof ref.source==='string'){
+    v.ref2026={source:ref.source.slice(0,180),products:{}};
+    v.ref2026.products[dash]=ref.products[dash];
+  }
   return {ok:true,dash:dash,pode:false,valores:{phasing_2027:v},ultimo:a.ultimo,metas:true};
 }
 
