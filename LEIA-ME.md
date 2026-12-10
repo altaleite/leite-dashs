@@ -205,3 +205,10 @@ Colostro/AltaLYTE, pouco sexado). Botões: copiar resumo (WhatsApp), copiar link
 - O ajuste é aplicado exclusivamente em `DB.metas_2027`; realizado e `DB.metas` (2026) permanecem iguais. Colostro preserva os totais anuais da base publicada e redistribui R$ e kg por formato; AltaLYTE aplica revisão anual se houver. Se o HTML não contiver metas 2027, avisa e não inventa dados.
 - A geração mensal continua obrigatória quando Finanças ou as bases mudam: extrair o Budget do Painel e gerar ambas as versões em conjunto, com `metas_colyte.py` (que agora guarda totais anuais sem arredondamento em `DB.metas_2027_anuais`). As versões antigas usam os totais mensais publicados; a próxima geração elimina a diferença potencial de arredondamento.
 - Antes de considerar a publicação validada, comparar os 12 meses e o ano de cada formato e do AltaLYTE com o Painel autenticado, em todos os perfis aplicáveis. O Budget oficial de Finanças é referência independente, não sobrescrever com revisão gerencial. CRIA, Integra e Cashback mantêm budgets de carteira.
+
+
+## Abas Budget 2027 dos produtos (10/12/2026)
+
+- AltaLYTE e Colostro recebem a aba Budget 2027 pelo portal, dentro do HTML autenticado. Nenhum dado comercial novo no GitHub. Metas corporativas, independentes do filtro de carteira; Colostro possui seleção própria de embalagem/SOS.
+- A aba mostra faturamento, volume, preço médio, phasing mensal e trimestral, comparativos e realizado até o corte quando a versão for completa. Não compara vendas regionais com uma meta nacional. Dados ausentes aparecem como traço, nunca previsão inventada.
+- A geração mensal agora incorpora também `DB.real_forecast_2026`, lido de `a2026` do Painel; arquivos publicados antes dessa geração exibem Budget 2026 e realizado até o corte, sem inventar forecast. Não exige mudança adicional no Apps Script para a interface.
