@@ -71,16 +71,33 @@
   function campoMetas(html, nome) {
     var start=html.indexOf('var DB = {');
     if(start<0) throw new Error('DB não encontrado');
-    var re=new RegExp('"'+nome+'"\\s*:\\s*\\{','g'); re.lastIndex=start;
-    var m=re.exec(html); if(!m) return null;
-    var a=re.lastIndex-1, n=0, str=false, esc=false;
-    for(var i=a;i<html.length;i++){
+    var root=start+'var DB = '.length, depth=0, a=-1, match=null;
+    // Só propriedades de primeiro nível do DB; nunca dados aninhados ou código posterior.
+    for(var i=root;i<html.length;i++){
       var c=html[i];
-      if(str){if(esc)esc=false;else if(c==='\\')esc=true;else if(c==='"')str=false;continue;}
-      if(c==='"'){str=true;continue;} if(c==='{')n++;else if(c==='}'&&--n===0)
-        return {a:a,b:i+1,obj:JSON.parse(html.slice(a,i+1))};
+      if(c==='"'){
+        var j=i+1;
+        for(;j<html.length;j++){if(html[j]==='\\'){j++;continue;}if(html[j]==='"')break;}
+        if(j>=html.length)throw new Error('String incompleta no DB');
+        if(depth===1){
+          var k=j+1;while(/\s/.test(html[k]||''))k++;
+          if(html[k]===':'&&JSON.parse(html.slice(i,j+1))===nome){
+            k++;while(/\s/.test(html[k]||''))k++;
+            if(html[k]!=='{')throw new Error('Formato inválido de '+nome);
+            if(a>=0||match)throw new Error('Campo de metas duplicado');
+            a=k;
+          }
+        }
+        i=j;continue;
+      }
+      if(c==='{'||c==='[')depth++;
+      else if(c==='}'||c===']'){
+        depth--;
+        if(depth===1&&a>=0){match={a:a,b:i+1,obj:JSON.parse(html.slice(a,i+1))};a=-1;}
+        if(depth===0)return match;
+      }
     }
-    throw new Error('Objeto de metas incompleto');
+    throw new Error('DB incompleto');
   }
   function distribuirMetas(id, base, cfg, exatos) {
     var p=cfg.pcts||{}, r=JSON.parse(JSON.stringify(base)), meses=Array.from({length:12},function(_,i){return String(i+1);});
@@ -163,7 +180,7 @@
       DB.rows.forEach(function(r){
         if(+r.ano!==ano||!(r.op==='V'||r.op==='D')||(!lyte&&kind!=='total'&&r.prod!==nomes[kind]))return;
         var x=a[+r.mes-1], v=lyte?r.qtd:r.kg;
-        if(x&&Number.isFinite(+r.fat)&&Number.isFinite(+v)){x.fat+=+r.fat;x.vol+=+v;}
+        if(x&&r.fat!=null&&v!=null&&Number.isFinite(+r.fat)&&Number.isFinite(+v)){x.fat+=+r.fat;x.vol+=+v;}
       });
       return a;
     }
@@ -217,7 +234,12 @@
     function montar(){
       if(document.getElementById('tab-budget2027'))return;
       var nav=document.querySelector('.tabs'),content=document.querySelector('.content');
-      if(!nav||!content||typeof rfns==='undefined'||typeof tabAtiva==='undefined')return;
+      if(!nav||!content||typeof rfns==='undefined'||typeof tabAtiva==='undefined'){
+        var aviso=document.createElement('div');aviso.setAttribute('role','alert');
+        aviso.style.cssText='padding:12px;margin:10px 16px;background:#fff3cd;color:#684700;border-radius:8px';
+        aviso.textContent='Não foi possível montar a aba Budget 2027 nesta versão do dashboard. As demais abas foram preservadas.';
+        document.body.insertBefore(aviso,document.body.firstChild);return;
+      }
       tab=document.createElement('div');tab.className='tab';tab.dataset.tab='budget2027';tab.setAttribute('role','button');tab.tabIndex=0;tab.textContent='Budget 2027';
       var painel=nav.querySelector('[data-tab="painel"]');if(painel)painel.after(tab);else nav.appendChild(tab);
       section=document.createElement('section');section.id='tab-budget2027';section.className='sec bp27';content.appendChild(section);
@@ -241,15 +263,40 @@
     return at<0?html+css+script:html.slice(0,at)+css+script+html.slice(at);
   }
 
+
+  function integrarMetasAno(html, carteira){
+    var start=html.indexOf('function getFiltros()');
+    if(start<0||html.indexOf('function bp27MetaBase(')>=0)return html;
+    var stop=html.indexOf('</script>',start);
+    if(stop<0)return html;
+    var src=html.slice(start,stop);
+    if(src.indexOf('function metaAcum(campo,de,ate)')<0)return html;
+    if(!/\bf\.ano\s*===\s*2026\b/.test(src))return html;
+    var helpers='function bp27MetaDisponivel(f){return !!(f&&f.ano===2027&&!'+(carteira?'true':'false')+'&&f.dist==="todos"&&f.reg==="todos"&&f.uf==="todos"&&DB.metas_2027&&typeof DB.metas_2027==="object"&&Array.from({length:12},function(_,i){return String(i+1);}).every(function(m){return DB.metas_2027[m]&&Number.isFinite(DB.metas_2027[m].fat_total); }));}\n'+
+      'function bp27MetaBase(f){return f&&f.ano===2027?(bp27MetaDisponivel(f)?DB.metas_2027:{}):(DB.metas||{});}\n';
+    src=src.replace(/\bf\.ano\s*===\s*2026\b/g,'(f.ano===2026||bp27MetaDisponivel(f))')
+      .replace(/\bf\.ano\s*!==\s*2026\b/g,'(f.ano!==2026&&!bp27MetaDisponivel(f))')
+      .replace(/\bDB\.metas(?=\[m\])/g,'bp27MetaBase(getFiltros())')
+      .replace(/\bvar mKg\s*=\s*DB\.metas\s*;/g,'var mKg=bp27MetaBase(getFiltros());')
+      .replace('Metas disponíveis apenas para 2026','Metas disponíveis para 2026 e 2027 na visão nacional, quando cadastradas');
+    return html.slice(0,start)+helpers+src+html.slice(stop);
+  }
+
   function aplicarMetasProduto(html,id,d,carteira) {
     var notice='', c=d.valores&&d.valores.phasing_2027||{}, p=c.pcts||{};
     if(!d.ok) notice='Não foi possível consultar as metas gerenciais vigentes. Exibindo a última base publicada; confira antes de usar.';
-    else if(!Object.keys(p).length) notice='Metas do Painel Executivo: base publicada, sem revisão de phasing vigente para este produto.';
+    else if(!Object.keys(p).length&&!(c.annual&&c.annual.alta_lyte)) notice='Metas do Painel Executivo: base publicada, sem revisão de phasing vigente para este produto.';
     else try {
       var b=campoMetas(html,'metas_2027'), ex=campoMetas(html,'metas_2027_anuais');
-      if(!b)throw new Error('A versão deste dash não contém DB.metas_2027');
-      var novo=distribuirMetas(id,b.obj,c,ex&&ex.obj);
-      html=html.slice(0,b.a)+JSON.stringify(novo)+html.slice(b.b);
+      if(!b){
+        if(id!=='altalyte'||!c.annual||!c.annual.alta_lyte)throw new Error('A versão deste dash não contém DB.metas_2027');
+        var vazio={};for(var m=1;m<=12;m++)vazio[m]={};
+        var novo=distribuirMetas(id,vazio,c,null);
+        html=html.replace('var DB = {',function(){return 'var DB = {"metas_2027":'+JSON.stringify(novo)+',';});
+      }else{
+        var novo=distribuirMetas(id,b.obj,c,ex&&ex.obj);
+        html=html.slice(0,b.a)+JSON.stringify(novo)+html.slice(b.b);
+      }
       notice='Metas 2027 sincronizadas com o phasing gerencial do Painel Executivo.'+
         (id==='colostro'&&!ex?' Totais anuais da base publicada; conferir na próxima atualização.':'');
     } catch(e) {
@@ -260,6 +307,7 @@
     var warning=!d.ok||notice.indexOf('NÃO sincronizadas')>=0||notice.indexOf('conferir na próxima')>=0;
     var banner='<div role="status" style="margin:8px 16px;padding:9px 12px;border-radius:6px;background:'+(warning?'#fff3cd;color:#633f00':'#edf5ff;color:#153D88')+';font:600 13px system-ui">'+safe+'</div>';
     html = html.replace(/<body\b[^>]*>/i,function(m){return m+banner;});
+    html=integrarMetasAno(html,carteira);
     return injetarBudgetProduto(html,id,{notice:notice,warning:warning,em:d.ultimo&&d.ultimo.em},carteira);
   }
 
