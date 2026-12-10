@@ -20,12 +20,14 @@ from uuid import uuid4
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from registro_regional import ARQUIVO_REGISTRO, registro
 
 PAINEIS = ('cria', 'integra', 'cashback', 'colostro', 'altalyte')
 PAGINAS = 'https://altaleite.github.io/leite-dashs/'
 DEPENDENCIAS = (
     'Codigo.gs', 'regionais.txt', 'gerar.py', 'gerar_regional.py',
-    'recortar.py', 'recortar_vendas.py', 'c360/gerar_c360.py', 'c360/extrair.js',
+    'recortar.py', 'recortar_vendas.py', 'registro_regional.py', ARQUIVO_REGISTRO,
+    'c360/gerar_c360.py', 'c360/extrair.js',
 )
 
 
@@ -53,6 +55,14 @@ def gerar_pacote(arquivos, chaves, regional, destino):
             caminho = isolado / arquivo
             caminho.parent.mkdir(parents=True, exist_ok=True)
             caminho.write_bytes(arquivos(arquivo.as_posix()))
+        registro_relativo = 'tools/' + ARQUIVO_REGISTRO
+        registro_isolado = isolado / registro_relativo
+        publicadas = registro(registro_isolado)
+        for nome, ids in publicadas.items():
+            if normalizar(nome) == normalizar(regional):
+                for painel, identificador in ids.items():
+                    relativo = f'data/{painel}/{identificador}.bin'
+                    (isolado / relativo).write_bytes(arquivos(relativo))
 
         credenciais = isolado / 'chaves.json'
         fechado(credenciais, json.dumps({p: chaves[p] for p in PAINEIS}).encode())
@@ -66,6 +76,9 @@ def gerar_pacote(arquivos, chaves, regional, destino):
         efetivas = json.loads(credenciais.read_text())
         canonica = next(nome for nome in efetivas['cria'] if normalizar(nome) == normalizar(regional))
         recortes = {p: {canonica: efetivas[p][canonica]} for p in PAINEIS}
+        registro_completo = registro_isolado.read_bytes()
+        registro_atualizado = json.loads(registro_completo)
+        registro_isolado.write_text(json.dumps({canonica: registro_atualizado[canonica]}), encoding='utf-8')
         cred_regionais = isolado / 'chaves-regionais.json'
         fechado(cred_regionais, json.dumps(recortes).encode())
         temporarios_ficha = isolado / 'ficha-temp'
@@ -99,6 +112,7 @@ def gerar_pacote(arquivos, chaves, regional, destino):
             alvo = destino / relativo
             alvo.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(isolado / relativo, alvo)
+        (destino / registro_relativo).write_bytes(registro_completo)
         return canonica, manifesto, recortes
 
 
@@ -198,7 +212,7 @@ def main():
     if args.chaves:
         fechado(destino / 'chaves-regionais.json', json.dumps(recortes, indent=2).encode())
     else:
-        commit = publicar(repo, base, destino, [*manifesto, 'tools/regionais.txt'])
+        commit = publicar(repo, base, destino, [*manifesto, 'tools/regionais.txt', 'tools/' + ARQUIVO_REGISTRO])
         print(f'Commit: {commit}', flush=True)
         aguardar_paginas(manifesto)
         resultado = executar_apps_script(
