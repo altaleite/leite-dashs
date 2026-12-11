@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="icons/icon-32.png">
 <script src="auth.js"></script>
 <script>LeiteAuth.guard({ hubUrl: location.href.replace(/dash\.html.*$/, '') });</script>
-<script src="dashs.js"></script>
+<script src="dashs.js?v=20261211"></script>
 <script src="hub-cria.js"></script>
 <script src="ajustes.js"></script>
 <script src="padrao-alta.js"></script>
@@ -83,17 +83,20 @@
       return ajustes.then(function(a){ aj = a; try { return Ajustes.aplicar(html, id, a, !!key.carteira); } catch (x) { console.warn('Ajustes', x); return html; } });
     }).then(function(html){
       msg.textContent = 'Montando o dash…';
+      if (id !== 'margem') {
       try { if (window.NotasDados) html = NotasDados.aplicar(html, id); } catch (x) { console.warn('Notas', x); }
       try { if (window.ClientesExtra) html = ClientesExtra.aplicar(html, id); } catch (x) { console.warn('Clientes extra', x); }
       try { if (window.FiltroUnico) html = FiltroUnico.aplicar(html, id); } catch (x) { console.warn('Filtro único', x); }
       try { if (window.PadraoAlta) html = PadraoAlta.aplicar(html, id); } catch (x) { console.warn('Padrão Alta', x); }
       try { if (window.SomenteLeitura) html = SomenteLeitura.aplicar(html, id); } catch (x) { console.warn('Só leitura', x); }
+      }
       var fr = document.getElementById('fr');
-      fr.src = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-      fr.onload = function(){ document.getElementById('load').style.display = 'none'; fr.style.display = 'block';
+      var source = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      fr.onload = function(){ URL.revokeObjectURL(source); document.getElementById('load').style.display = 'none'; fr.style.display = 'block';
         try { if (aj) Ajustes.montarBotao(id, fr, aj); } catch (x) { console.warn('Ajustes', x); } };
+      fr.src = source;
     }).catch(function(x){ falha('Falha ao abrir os dados (' + (x && x.message || x) + ').'); });
-  });
+  }, id === 'margem');
 })();
 </script>
 </body></html>
