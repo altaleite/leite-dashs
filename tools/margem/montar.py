@@ -22,6 +22,7 @@ MODELO = re.compile(r"(?m)^const (M|C5)=(\{[^\n]*\});$")
 SEMENTE = re.compile(r"^(?:011|511)(HO|JE|BS|GL|GO|SD|GT|GU|GZ)\d+[A-Z]*$")
 EUROPEU = {"HO", "JE", "BS"}
 MARCA = "margem-fontes-v1"
+ESCALA_COMERCIAL = 1_000_000
 
 
 def texto(valor):
@@ -124,7 +125,8 @@ def ler_bi(arquivo, produtos, inicio):
         entrada = quantidades[pid, dia[:7], uf]
         entrada[0] += 1
         entrada[1] += qtd
-        entrada[2] += receita
+        # Somar a precisão do export antes de arredondar o período para centavos.
+        entrada[2] += round(preco * qtd * ESCALA_COMERCIAL)
         if preco > 0 and qtd > 0:
             perfil = tuple(texto(x).upper() for x in r[7:12])
             if r[12] in (None, ""):
@@ -282,7 +284,7 @@ def gerar(modelo, bi, fiscais):
         "identidades_divergentes": sum(antigas[k] != novas[k] for k in antigas.keys() & novas.keys()),
         "identidades_ausentes": len(antigas.keys() - novas.keys()), "identidades_novas": len(novas.keys() - antigas.keys()),
     }
-    m["meta"].update({"precoOriginal": m["meta"]["asof"], "asof": fiscal_ate, "biAte": c["asof"], "fiscalAte": fiscal_ate,
+    m["meta"].update({"precoOriginal": m["meta"]["asof"], "asof": fiscal_ate, "biAte": c["asof"], "escalaComercial": ESCALA_COMERCIAL, "fiscalAte": fiscal_ate,
                       "motor": MARCA, "geradoEm": datetime.now(timezone.utc).isoformat(),
                       "stats": stats, "scope": len(d), "base": len(d), "excluded": 0, "quarantine": 0})
     m["pendencias"] = pendencias

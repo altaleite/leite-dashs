@@ -34,10 +34,10 @@ function biResumo() {
   const linhas = [...soma.values()].sort((a, b) => b[0].localeCompare(a[0]) || a[2].localeCompare(b[2]));
   const total = linhas.reduce((a, r) => a + r[5], 0);
   return panel('Realizado comercial · Power BI',
-    `<div class="cards">${kpi('Faturamento no escopo', linhas.length ? R(total / 100) : '—', 'Fonte comercial')}</div>`
+    `<div class="cards">${kpi('Faturamento no escopo', linhas.length ? R(total / M.meta.escalaComercial) : '—', 'Fonte comercial')}</div>`
     + table(['Mês', 'Área', 'Produto', 'Quantidade', 'Faturamento', 'Preço médio/un.'],
       linhas.map(([mes, area, produto, , q, receita]) =>
-        [E(mes), E(area), E(produto), n(q), R(receita / 100), R(q > 0 ? receita / (100 * q) : null, 2)]))
+        [E(mes), E(area), E(produto), n(q), R(receita / M.meta.escalaComercial), R(q > 0 ? receita / (M.meta.escalaComercial * q) : null, 2)]))
     + '<p class="muted">Preço médio ponderado pela quantidade de cada produto. Custos, impostos, comissões e contribuição são exibidos na amostra fiscal abaixo. As receitas das fontes têm coberturas distintas e são apresentadas separadamente.</p>');
 }
 
