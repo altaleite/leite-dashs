@@ -2,11 +2,9 @@
 var MARGEM_V10_LISTA='1JBtcyqoB5uItjynrUzD8Kk9wuMjiKTVJC8dZJF74oV8';
 var MARGEM_V10_AREAS=['Leite Europeu','Leite Tropical','Neonatos','Transição e Reprodução'];
 function margemV10Pode_(u) {
-  if (!u || !u.ativo || !/^(gestora?|gerente)(?:\s|\(|$)/i.test(u.perfil.trim())
-      || ['total', 'pasta'].indexOf(papel_(u)) < 0) return false;
+  if (!u || !u.ativo || papel_(u) !== 'total') return false;
   if (u.dashs !== 'todos' && u.dashs.split(',').indexOf('margem') < 0) return false;
-  var permitido = PropertiesService.getScriptProperties().getProperty('MARGEM_USUARIOS') || '';
-  return permitido.split(',').map(norm_).indexOf(u.email) >= 0;
+  return PropertiesService.getScriptProperties().getProperty('MARGEM_ATIVA') === 'SIM';
 }
 
 function margemV10User_(x) {

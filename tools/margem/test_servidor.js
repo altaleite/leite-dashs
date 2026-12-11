@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 const root = __dirname;
-const props = new Map([['MARGEM_USUARIOS', 'gestor@example.invalid,tecnico@example.invalid']]);
+const props = new Map([['MARGEM_ATIVA', 'SIM']]);
 const rows = [['colunas']];
 const kv = {};
 const base = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2])) : null;
@@ -58,7 +58,12 @@ const pedido = {...gestor,op:'save',area,kind:'params',revision:0,value:{target:
 globalThis.resultados = [
   margemV10Route_({op:'load'}).ok,
   margemV10Route_({...tecnico,op:'load'}).ok,
-  margemV10Route_({...gestor,email:'gerente@example.invalid',op:'load'}).ok,
+  margemV10Route_({...gestor,email:'coordenador@example.invalid',op:'load'}).ok,
+  escopo_({perfil:'Gestor de pasta',ativo:true,dashs:'todos'}, 'margem'),
+  escopo_({perfil:'Administrativo',ativo:true,dashs:'todos'}, 'margem'),
+  escopo_({perfil:'Gestor',ativo:false,dashs:'todos'}, 'margem'),
+  escopo_({perfil:'Coordenador(a)',ativo:true,dashs:'painel'}, 'margem'),
+  escopo_({perfil:'Coordenador(a)',ativo:true,dashs:'painel,margem'}, 'margem'),
   escopo_({email:gestor.email,perfil:'Gestor',ativo:true,dashs:'todos'}, 'margem'),
   escopo_({email:tecnico.email,perfil:'Técnico',ativo:true,dashs:'todos'}, 'margem'),
   escopo_({email:tecnico.email,perfil:'Técnico',ativo:true,dashs:'todos',carteira:'Carteira'}, 'cria'),
@@ -70,8 +75,11 @@ globalThis.resultados = [
   margemV10Route_({...gestor,op:'load'}).actions[area][0].result
 ];
 `, ctx);
-assert.deepEqual(Array.from(ctx.resultados), [false, false, false, 'todos', null, 'T:Carteira', 1, false, 30, 2, 1, 'Acompanhado']);
+assert.deepEqual(Array.from(ctx.resultados), [false, false, true, null, null, null, null, 'todos', 'todos', null, 'T:Carteira', 1, false, 30, 2, 1, 'Acompanhado']);
 assert.equal(Object.keys(kv).length, 3);
+props.delete('MARGEM_ATIVA');
+assert.equal(vm.runInContext("margemV10Route_({...gestor,op:'load'}).ok", ctx), false);
+props.set('MARGEM_ATIVA', 'SIM');
 if (base) {
   const captura = ctx.margemV10LoadPrices_(true);
   assert.equal(captura.ok, true);
