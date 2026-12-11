@@ -3,6 +3,7 @@
  * O Apps Script devolve só as chaves dos dashs liberados para o e-mail. */
 (function (g) {
   var CATALOGO = {
+    margem:   { nome: 'Margem de Produtos Leite', desc: 'Rentabilidade, precificação e planos de ação por área.', cor: '#153D88' },
     painel:   { nome: 'Painel Executivo', desc: 'Faturamento, budget e forecast do Leite por produto e regional.', cor: '#153D88' },
     cria:     { nome: 'Alta CRIA',        desc: 'Clientes, produtos e penetração do programa CRIA.',            cor: '#E8892B', logo: 'logos/alta-cria.png', logoAlt: 38 },
     integra:  { nome: 'Alta Integra',     desc: 'Clientes, produtos e municípios do programa Integra.',         cor: '#3AA6DD', logo: 'logos/alta-integra.png' },
@@ -23,10 +24,10 @@
 
   // Pede ao Apps Script as chaves liberadas para esta sessão.
   // Guarda só em sessionStorage (some ao fechar o navegador).
-  function getKeys(cb) {
+  function getKeys(cb, fresh) {
     try {
       var c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-      if (c && c.ate > Date.now()) return cb(null, c.data);
+      if (!fresh && c && c.ate > Date.now()) return cb(null, c.data);
     } catch (e) {}
     var s = LeiteAuth.getSession();
     if (!s) return cb('sem sessão');
@@ -35,7 +36,9 @@
       '&expires=' + encodeURIComponent(s.expires);
     fetch(url).then(function (r) { return r.json(); }).then(function (d) {
       if (!d.ok) return cb(d.error || 'acesso negado');
-      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ate: Date.now() + 30 * 60e3, data: d })); } catch (e) {}
+      var cache = Object.assign({}, d, { dashs: Object.assign({}, d.dashs) });
+      delete cache.dashs.margem;
+      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ate: Date.now() + 30 * 60e3, data: cache })); } catch (e) {}
       cb(null, d);
     }).catch(function () { cb('falha de rede ao buscar a liberação'); });
   }
