@@ -141,14 +141,17 @@
     var cli = (S.cash && S.cash.cli || []).map(function(c){ return Object.assign({}, c); });
     var porDoc = {}, porNome = {};
     cli.forEach(function(c){ if (c.doc) porDoc[c.doc] = c; porNome[norm(c.n)] = c; });
+    // Hub = cadastro único do programa (02/12/2026): com o Hub carregado, "no CRIA" = cliente ativo no Hub
+    // (o mesmo número do "Meu dia" do Hub); quem saiu continua na lista, com a etiqueta SAÍDA.
+    if (S.hub && S.hub.length) cli.forEach(function(c){ c.cria = false; });
     (S.hub || []).forEach(function(h){
       if (h.status === 'excluido' || h.status === 'candidato') return;
       var doc = dig(h.cpfCnpj), c = (doc && porDoc[doc]) || porNome[norm(h.cliente)];
       var x = { hid: h.id, faz: h.fazenda || '', vip: /^(sim|s|true|1)$/i.test(String(h.vip || '')), contato: limpo(h.contato1), tel: limpo(h.tel1), tel2: limpo(h.tel2),
         contato2: limpo(h.contato2), email: limpo(h.email), hubTec: h.tecnico || '', saida: h.status === 'saida' };
-      if (c) { Object.assign(c, x); c.cria = true; }
+      if (c) { Object.assign(c, x); c.cria = h.status === 'ativo'; }
       else { c = Object.assign({ n: h.cliente || '(sem nome)', t: h.tecnico || '', d: '', r: h.regional || '', uf: h.estado || '', m: h.municipio || '', doc: doc,
-        cria: true, cash: 0, need: 0, oc: 0, bY: 0, seg: '', ult: -1, tours: [], nt: 0, soHub: true }, x); cli.push(c); porNome[norm(c.n)] = c; }
+        cria: h.status === 'ativo', cash: 0, need: 0, oc: 0, bY: 0, seg: '', ult: -1, tours: [], nt: 0, soHub: true }, x); cli.push(c); porNome[norm(c.n)] = c; }
     });
     (S.integ || []).forEach(function(x){
       var c = porNome[norm(x.n)];

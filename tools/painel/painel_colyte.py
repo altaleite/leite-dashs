@@ -63,7 +63,8 @@ def main():
         r, ult = base(p); ates.append(ult)
         for (ln, m), (f, q) in r.items():
             meses.setdefault(ln, {})[m] = [round(f, 2), round(q, 2)]
-    dados = {'ate': min(a for a in ates if a), 'meses': meses}
+    # data de corte de cada base (Colostro e AltaLYTE podem ter cortes diferentes; 14/12/2026)
+    dados = {'ate': min(a for a in ates if a), 'ates': {'colostro': ates[0], 'alta_lyte': ates[1]}, 'meses': meses}
     js = open(__file__.replace('painel_colyte.py', 'painel_colyte.js'), encoding='utf8').read()
     bloco = (INI + '<div id="neoBaseSistema" class="no-print" style="display:none"></div><script>const NEO_BASE_SISTEMA=' +
              json.dumps(dados, ensure_ascii=False, separators=(',', ':')) + ';\n' + js + '</script>' + FIM)
@@ -76,7 +77,7 @@ def main():
         t = t[:i] + bloco + t[i:]
     open(out, 'w', encoding='utf8').write(t)
     tot = lambda ln, ano, ate=12: sum(v[0] for m, v in meses.get(ln, {}).items() if m.startswith(str(ano)) and int(m[5:]) <= ate)
-    print('base até', dados['ate'])
+    print('base até', dados['ate'], dados['ates'])
     for ln in ('colostro', 'sos_beef', 'alta_lyte'):
         print('  %-9s 2026 jan–nov R$ %14s · dez parcial R$ %12s' % (ln, '{:,.2f}'.format(tot(ln, 2026, 11)), '{:,.2f}'.format(tot(ln, 2026) - tot(ln, 2026, 11))))
 

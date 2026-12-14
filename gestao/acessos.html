@@ -81,7 +81,8 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
   // Gráfico de linhas por pessoa: quem está no gráfico (e-mails; '*' = equipe toda), cor fixa de cada um e agrupamento.
   var CORES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17'], MAX_LIN = CORES.length;
   var cmp = null, corDe = {}, gran = '', LIN = null;
-  var nomeDash = function(id){ return CAT[id] ? CAT[id].nome : id; };
+  var EXTRA_DASH = { ficha: 'Ficha 360° do cliente' };
+  var nomeDash = function(id){ return CAT[id] ? CAT[id].nome : (EXTRA_DASH[id] || id); };
   var diaKey = function(ms){ return new Date(ms).toLocaleDateString('en-CA', { timeZone: TZ }); };
   var dataBr = function(ms){ return new Date(ms).toLocaleDateString('pt-BR', { timeZone: TZ }); };
   var horaBr = function(ms){ return new Date(ms).toLocaleString('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
