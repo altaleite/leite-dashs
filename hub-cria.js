@@ -73,10 +73,12 @@
       var id = String(h.id || '').trim(); if (!id) return;
       if (FORA[h.status]) { if (tira(clients, id)) fora++; tira(saidas, id); ci = idx(clients); si = idx(saidas); return; }
       var extra = {}; try { extra = JSON.parse(h.dados || '{}') || {}; } catch (e) {}
-      delete extra.formulario; delete extra.linhaFormulario;
       var antes = ci[id] != null ? clients[ci[id]] : (si[id] != null ? saidas[si[id]] : null);
+      var envio = (extra.formulario && extra.formulario['Envio de dados']) || extra.software;
+      delete extra.formulario; delete extra.linhaFormulario;
       var x = Object.assign({}, extra, antes || {});
       CAMPOS.forEach(function (k) { if (k in h) x[k] = h[k] == null ? '' : h[k]; });
+      if (String(envio || '').trim()) x.software = String(envio).trim();
       if (Array.isArray(extra.stake) && extra.stake.length) x.stake = extra.stake;   // stakeholders do Hub valem
       x.codigo = id; x.vacasLact = num(h.vacasLact); x.leiteDia = num(h.leiteDia);
       if (typeof x.vacasLact === 'number' && typeof x.leiteDia === 'number' && x.vacasLact) x.mediaVaca = x.leiteDia / x.vacasLact;

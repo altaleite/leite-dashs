@@ -92,6 +92,7 @@ email | nome | perfil | dashs | ativo | carteira — todas com lista suspensa (f
 
 ## Atualização mensal (Claude)
 `python3 tools/gerar.py <pasta_htmls> <repo> _segredo_nao_publicar/chaves.json` e publicar. As chaves se mantêm; só muda o Apps Script se surgir técnico ou distrital novo.
+Depois do gerar.py, rode `python3 -I tools/c360/gerar_c360.py _segredo_nao_publicar/chaves.json .` (Ficha 360°, abaixo).
 Arquivos de entrada: Leite_Alta_{Painel,CRIA,Integra,Cashback,Colostro,AltaLYTE,Neonatos,MarketShare}_*.html. Dash sem arquivo novo na pasta mantém a versão publicada.
 As chaves dos 4 dashs novos estão em chaves_novos.json (fora do GitHub); junte ao chaves.json antes da próxima atualização.
 
@@ -178,6 +179,44 @@ depois do `clientes-extra.js`) mostra o filtro do topo em Clientes cadastrados, 
 os filtros próprios dessas abas (Técnico, Gerente distrital, Regional, "Todos os técnicos"). Ficam as buscas por nome e o
 Ordenar por. Budget passa a seguir o filtro do topo; Novos clientes segue Distrital e Regional do topo. Sem filtro, os números
 são os mesmos de antes; carteiras e acessos não mudam.
+
+## Ficha 360° do cliente — 09/12/2026
+Pedido do Fael: tudo de um cliente numa tela só (`ficha.html`, card "Ficha 360° do cliente" no início).
+Mostra compras mês a mês 2026 × 2025, mix por linha de produto, Cow Watch (assinatura e equipamentos),
+Colostro e AltaLYTE, cashback gerado, Alta CRIA (cadastro ao vivo do Hub) e Alta Integra, produtos que
+mais comprou, contatos e oportunidades (sem compra há +90 dias, queda, linha que parou, sem Cow Watch/
+Colostro/AltaLYTE, pouco sexado). Botões: copiar resumo (WhatsApp), copiar link (`ficha.html#c=NOME`), imprimir/PDF.
+- Dados: `data/c360/<dash>/<id>.bin` = resumo por cliente de CADA versão publicada de CRIA, Integra, Cashback,
+  Colostro e AltaLYTE, cifrado com a MESMA chave da versão (AAD `c360/<dash>`). Quem recebe a chave de uma versão
+  recebe o resumo dela e só dela: carteira e perfis valem sozinhos (técnico só a carteira e sem Colostro/AltaLYTE,
+  distrital/regional só a carteira). Nada muda no Apps Script.
+- Gerar: `python3 -I tools/c360/gerar_c360.py <chaves.json> <repo>` depois do `gerar.py` (uns 50 s). Usa
+  `tools/c360/extrair.js` (Node), que roda a classificação de produto do próprio dash, então os números batem.
+- Cashback do resumo: % da regra do dash Cashback sobre as compras da janela (padrão 5%, mar–jul, sem Cow Watch e VAS);
+  se houver regra salva no servidor ("Salvar alteração" do Cashback), a ficha usa a salva.
+- Clientes com mais de um nome no cadastro do CRIA/Integra (nome2, nome3) são somados numa ficha só.
+
+
+## Sincronização de metas 2027 entre Painel, Colostro e AltaLYTE (10/12/2026)
+
+- Fonte gerencial privada: registro `painel / phasing_2027` em Ajustes dos dashs. Nenhum valor comercial novo é colocado no repositório.
+- O portal consulta o ajuste de cada produto ao abrir. O Apps Script verifica a sessão e o escopo do próprio dash; Colostro recebe somente seus percentuais e SOS Beef, AltaLYTE somente seus percentuais e eventual meta anual. Os dois endpoints são somente leitura. Quem já tem acesso ao Painel usa a leitura autorizada do Painel como compatibilidade enquanto o Apps Script não for reimplantado. Outros perfis veem aviso explícito de base publicada se a consulta falhar.
+- **Implantação necessária**: atualizar o arquivo Ajustes do Apps Script vinculado à planilha de acessos com `tools/Ajustes.gs` e criar nova versão da implantação web existente, mantendo URL, sessão e permissões atuais. Não criar acesso público à planilha.
+- O ajuste é aplicado exclusivamente em `DB.metas_2027`; realizado e `DB.metas` (2026) permanecem iguais. Colostro preserva os totais anuais da base publicada e redistribui R$ e kg por formato; AltaLYTE aplica revisão anual se houver. Se o HTML não contiver metas 2027, avisa e não inventa dados.
+- A geração mensal continua obrigatória quando Finanças ou as bases mudam: extrair o Budget do Painel e gerar ambas as versões em conjunto, com `metas_colyte.py` (que agora guarda totais anuais sem arredondamento em `DB.metas_2027_anuais`). As versões antigas usam os totais mensais publicados; a próxima geração elimina a diferença potencial de arredondamento.
+- Antes de considerar a publicação validada, comparar os 12 meses e o ano de cada formato e do AltaLYTE com o Painel autenticado, em todos os perfis aplicáveis. O Budget oficial de Finanças é referência independente, não sobrescrever com revisão gerencial. CRIA, Integra e Cashback mantêm budgets de carteira.
+
+
+## Abas Budget 2027 dos produtos (10/12/2026)
+
+- AltaLYTE e Colostro recebem a aba Budget 2027 pelo portal, dentro do HTML autenticado. Nenhum dado comercial novo no GitHub. Metas corporativas, independentes do filtro de carteira; Colostro possui seleção própria de embalagem/SOS.
+- A aba mostra faturamento, volume, preço médio, phasing mensal e trimestral, comparativos e realizado até o corte quando a versão for completa. Não compara vendas regionais com uma meta nacional. Dados ausentes aparecem como traço, nunca previsão inventada.
+- A geração mensal agora incorpora também `DB.real_forecast_2026`, lido de `a2026` do Painel; arquivos publicados antes dessa geração exibem Budget 2026 e realizado até o corte, sem inventar forecast. Não exige mudança adicional no Apps Script para a interface.
+
+
+### Referência comparativa 2026 (10/12/2026)
+
+Se `DB.real_forecast_2026` não estiver incorporado, a aba Budget 2027 pode usar a referência privada `phasing_2027.ref2026`, extraída do Painel com data explícita. O servidor retorna apenas `products[<dash autorizado>]`; a série incorporada pelo gerador tem prioridade. Não modifica vendas nem Budget 2026 e não representa realizado atualizado. O reset do phasing apaga também essa referência de contingência; a geração regular continua sendo a fonte preferencial. Para distribuir a referência a usuários sem acesso ao Painel, reimplantar `tools/Ajustes.gs` na implantação existente. Gestores já autorizados ao Painel usam o caminho de compatibilidade enquanto isso.
 
 ## Metas 2027 por carteira e resumo semanal — 09/12/2026
 Pedido do Fael: meta 2027 até o cliente, técnico e distrital, com acompanhamento mês a mês, ranking e e-mail semanal.

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Ficha 360° do cliente · Dashs Leite Alta</title>
+<link rel="icon" type="image/png" href="icons/icon-32.png">
+<script src="auth.js"></script>
+<script>LeiteAuth.guard({ hubUrl: location.href.replace(/ficha\.html.*$/, '') });</script>
+<script src="dashs.js"></script>
+<script src="hub-cria.js"></script>
+<script src="ajustes.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<!-- Ficha 360° do cliente (pedido do Fael, 09/12/2026): tudo de um cliente numa tela só.
+     Os dados vêm dos resumos data/c360/<dash>/<id>.bin, cifrados com a MESMA chave da versão do
+     dash que a pessoa já recebe (tools/c360/gerar_c360.py). Logo, cada um vê aqui só o que veria
+     nos dashs: técnico, distrital e regional só a própria carteira; técnico sem Colostro/AltaLYTE. -->
+<style>
+:root{--azul:#153D88;--escuro:#0d1e3d;--fundo:#f3f6fb;--linha:#e3e8f0;--txt:#18263a;--sub:#5b6b82;
+  --cria:#E8892B;--integra:#3AA6DD;--colostro:#2E7D32;--lyte:#E8740C;--cash:#C9A227;--cow:#0F7C8C;--ok:#1f8a4c;--ruim:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fundo);color:var(--txt);font:400 14px/1.45 Lato,system-ui,sans-serif}
+b,strong{font-weight:700}
+#topo{position:sticky;top:0;height:60px;z-index:10;display:flex;align-items:center;gap:16px;padding:0 24px;background:#fff;border-bottom:1px solid var(--linha)}
+#topo img{height:26px;display:block}#topo .sep{width:1px;height:24px;background:#d5dce8}
+#topo .onde{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topo .quem{color:var(--sub);font-size:12.5px;white-space:nowrap}
+#voltar{position:fixed;left:16px;bottom:16px;z-index:20;display:inline-flex;align-items:center;gap:8px;background:var(--escuro);color:#fff;font:700 14px Lato,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 6px 18px rgba(13,30,61,.35)}
+#voltar:hover{background:var(--azul)}
+#load{max-width:520px;margin:90px auto;text-align:center;color:var(--sub)}
+#load .bar{height:6px;border-radius:6px;background:#dfe6f1;overflow:hidden;margin:14px auto 0;width:280px}
+#load .bar i{display:block;height:100%;width:0;background:var(--azul);transition:width .2s}
+#load .err{color:var(--ruim);margin-top:14px}
+#app{display:none;max-width:1440px;margin:0 auto;padding:22px 24px 90px;gap:22px;grid-template-columns:340px minmax(0,1fr)}
+#app.on{display:grid}
+/* busca */
+#busca{position:sticky;top:82px;align-self:start;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:16px;max-height:calc(100vh - 104px);display:flex;flex-direction:column}
+#busca h2{margin:0 0 2px;font-size:18px;font-weight:900}
+#busca p.s{margin:0 0 12px;color:var(--sub);font-size:12.5px}
+#q{width:100%;padding:11px 14px;border:1px solid #cfd8e6;border-radius:10px;font:inherit;font-size:14px;outline:0}
+#q:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(21,61,136,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.chip{border:1px solid #cfd8e6;background:#fff;border-radius:99px;padding:5px 11px;font:700 12px Lato,sans-serif;color:var(--sub);cursor:pointer}
+.chip.on{background:var(--azul);border-color:var(--azul);color:#fff}
+#lista{overflow:auto;margin:4px -6px 0;padding:0 6px}
+#lista .it{display:block;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:9px 10px;cursor:pointer;font:inherit;color:inherit;border-left:3px solid transparent}
+#lista .it:hover{background:#f1f5fb}#lista .it.on{background:#e8eef9;border-left-color:var(--azul)}
+#lista .it b{display:block;font-size:13.5px;line-height:1.3}
+#lista .it span{display:block;color:var(--sub);font-size:12px}
+#lista .it i{font-style:normal;float:right;font-weight:700;color:var(--txt);font-size:12px;margin-left:8px}
+#lista .vazio{color:var(--sub);padding:12px 4px;font-size:13px}
+#conta{color:var(--sub);font-size:11.5px;margin-top:8px}
+/* ficha */
+#ficha{min-width:0}
+.boas{background:#fff;border:1px dashed #cfd8e6;border-radius:14px;padding:40px;text-align:center;color:var(--sub)}
+.boas h1{color:var(--txt);font-size:24px;font-weight:900;margin:0 0 8px}
+.hero{position:relative;border-radius:16px;padding:26px 28px 22px;color:#fff;background:linear-gradient(120deg,#0d1e3d 0%,#153D88 62%,#2a5fc0 100%);overflow:hidden}
+.hero::after{content:'';position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hero .tit{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;position:relative;z-index:1}
+.hero h1{margin:0;font-size:clamp(20px,2.4vw,28px);font-weight:900;line-height:1.15}
+.hero .loc{color:#c9d8f2;margin-top:6px;font-size:14px}
+.hero .acoes{display:flex;gap:8px;flex-wrap:wrap}
+.hero .acoes button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:99px;padding:7px 14px;font:700 12.5px Lato,sans-serif;cursor:pointer}
+.hero .acoes button:hover{background:rgba(255,255,255,.22)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;position:relative;z-index:1}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 11px;font:700 12px Lato,sans-serif;background:rgba(255,255,255,.14);color:#fff}
+.tag::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c,#fff)}
+.tag.off{opacity:.55}
+.resp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px;margin-top:18px;position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.16);padding-top:14px}
+.resp small{display:block;color:#9fb6dd;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.resp span{font-weight:700;font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+.kpi{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:14px 16px;border-top:3px solid var(--c,var(--azul))}
+.kpi small{display:block;color:var(--sub);font-size:12px}
+.kpi b{display:block;font-size:22px;font-weight:900;margin:3px 0 2px;letter-spacing:-.01em}
+.kpi em{font-style:normal;font-size:12px;color:var(--sub)}
+.up{color:var(--ok)!important;font-weight:700}.down{color:var(--ruim)!important;font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:18px 20px;margin-bottom:16px;min-width:0}
+.card h3{margin:0 0 3px;font-size:16px;font-weight:900;display:flex;align-items:center;gap:8px}
+.card h3 .pt{width:10px;height:10px;border-radius:50%;background:var(--c,var(--azul))}
+.card .s{color:var(--sub);font-size:12.5px;margin:0 0 12px}
+.card .vazio{color:var(--sub);font-size:13px;background:#f7f9fc;border-radius:10px;padding:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--sub);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--linha);padding:6px 8px}
+td{padding:7px 8px;border-bottom:1px solid #f0f3f8}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:900;border-top:2px solid var(--linha)}
+.barra{height:6px;border-radius:4px;background:var(--azul);opacity:.85}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.mini div{background:#f7f9fc;border-radius:10px;padding:10px 12px}
+.mini small{display:block;color:var(--sub);font-size:11.5px}.mini b{font-size:16px;font-weight:900}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.dl dt{color:var(--sub)}.dl dd{margin:0;font-weight:700}
+.ops{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ops li{display:flex;gap:10px;align-items:flex-start;background:#f7f9fc;border-radius:10px;padding:10px 12px;border-left:3px solid var(--c,var(--azul))}
+.ops li b{display:block}.ops li span{color:var(--sub);font-size:12.5px}
+.ops .ic{font-size:18px;line-height:1.1}
+svg text{font-family:Lato,sans-serif}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--sub);margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.sobre{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:16px 20px;font-size:12.5px;color:var(--sub)}
+.sobre b{color:var(--txt)}.sobre ul{margin:6px 0 0;padding-left:18px}
+.link{color:var(--azul);font-weight:700;text-decoration:none}.link:hover{text-decoration:underline}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--escuro);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;display:none;z-index:30}
+@media (max-width:1000px){#app.on{grid-template-columns:1fr}#busca{position:static;max-height:none}#lista{max-height:320px}.grid2{grid-template-columns:1fr}}
+@media (max-width:560px){#topo{padding:0 14px}#topo .quem,#topo .sep{display:none}#app{padding:14px 12px 90px}.hero{padding:20px}}
+@media print{
+  #topo,#voltar,#busca,.hero .acoes,#toast{display:none!important}
+  body{background:#fff}#app.on{display:block;padding:0}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card,.kpi{break-inside:avoid}.card{border-color:#d9dfe8}
+}
+</style></head><body>
+<div id="topo"><a href="./" title="Voltar para a tela inicial"><img src="logo-alta-azul.png" alt="Alta"></a><span class="sep"></span>
+  <span class="onde">Dashs Leite — Ficha 360° do cliente</span><span class="quem" id="quem"></span></div>
+<a id="voltar" href="./" title="Voltar para a tela inicial">← Dashs Leite</a>
+<div id="load"><div id="msg">Verificando sua liberação…</div><div class="bar"><i id="pb"></i></div><div class="err" id="err"></div></div>
+<div id="app">
+  <aside id="busca">
+    <h2>Buscar cliente</h2>
+    <p class="s" id="buscaSub">Nome, fazenda ou município.</p>
+    <input id="q" type="search" placeholder="Digite para buscar…" autocomplete="off">
+    <div class="chips" id="chips"></div>
+    <div id="lista"></div>
+    <div id="conta"></div>
+  </aside>
+  <section id="ficha"></section>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+'use strict';
+var FONTES = ['cria', 'integra', 'colostro', 'altalyte', 'cashback'];
+var NOME_G = {'LEITE EUROPEU CONVENCIONAL':'Sêmen Leite Europeu conv.','LEITE EUROPEU SEXADO':'Sêmen Leite Europeu sexado','LEITE TROPICAL CONVENCIONAL':'Sêmen Leite Tropical conv.','LEITE TROPICAL SEXADO':'Sêmen Leite Tropical sexado','CORTE ZEBU':'Sêmen Corte zebu','CORTE TAURINO':'Sêmen Corte taurino','CORTE PENDENTE':'Sêmen Corte (raça pendente)','BUFALOS':'Sêmen Búfalos','EMBRIAO':'Embrião','COLOSTRO':'Colostro','ALTA LYTE':'AltaLYTE','ALTA ID':'Alta ID','CAL 24':'Cal 24','VAS':'VAS (softwares)','COWWATCH SUBSCRIPTION':'Cow Watch assinatura','COWWATCH EQUIPAMENTOS':'Cow Watch equipamentos','ACESSORIOS NEONATOS':'Acessórios de neonatos','EQUIPAMENTOS':'Equipamentos','OUTROS DAIRY':'Outros Dairy','OUTROS':'Outros'};
+var COR_G = {'COWWATCH SUBSCRIPTION':'#0F7C8C','COWWATCH EQUIPAMENTOS':'#0F7C8C','COLOSTRO':'#2E7D32','ALTA LYTE':'#E8740C'};
+var COW = ['COWWATCH SUBSCRIPTION', 'COWWATCH EQUIPAMENTOS'];
+var MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+var N = function(s){ return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').trim().replace(/\s+/g, ' ').toUpperCase(); };
+var brl = function(v, d){ return 'R$ ' + (Math.round(v) || 0).toLocaleString('pt-BR'); };
+var brlK = function(v){ var a = Math.abs(v); return a >= 1e6 ? 'R$ ' + (v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' mi' : a >= 1e3 ? 'R$ ' + (v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1}) + ' mil' : brl(v); };
+var int = function(v){ return (Math.round(v) || 0).toLocaleString('pt-BR'); };
+var dataBR = function(s){ return s ? s.slice(8,10) + '/' + s.slice(5,7) + '/' + s.slice(0,4) : '—'; };
+var pctTxt = function(a, b){ if (!b) return a > 0 ? '<span class="up">novo</span>' : '—'; var p = (a - b) / Math.abs(b) * 100; return '<span class="' + (p >= 0 ? 'up' : 'down') + '">' + (p >= 0 ? '+' : '') + p.toLocaleString('pt-BR',{maximumFractionDigits:0}) + '%</span>'; };
+function falha(t){ $('msg').textContent = 'Não foi possível abrir'; $('err').innerHTML = esc(t) + '<br><br><a class="link" href="./">Voltar ao início</a>'; }
+function toast(t){ var e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.style.display = 'none'; }, 2200); }
+
+var S = { perfil: '', carteira: '', fontes: {}, C: {}, lista: [], corte: '', cash: null, cashServ: false, hub: null, filtro: 'todos', sel: null };
+
+LeiteDashs.getKeys(function(e, d){
+  if (e) return falha(e);
+  S.perfil = d.perfil || ''; S.carteira = d.carteira || '';
+  $('quem').textContent = (S.perfil || '') + (S.carteira ? ' · carteira ' + S.carteira : '');
+  var tem = FONTES.filter(function(k){ return d.dashs && d.dashs[k]; });
+  if (!tem.some(function(k){ return k !== 'cashback'; })) return falha('A ficha usa os dashs de clientes (Alta CRIA, Alta Integra, Colostro ou AltaLYTE), e o seu usuário não tem nenhum deles. Fale com o Rafael.');
+  try { LeiteAuth.registrarUso('ficha'); } catch (x) {}
+  var feitos = 0;
+  $('msg').textContent = 'Baixando os dados dos seus clientes…';
+  // Cadastro ao vivo do Alta CRIA Hub (mesma ação do dash CRIA, já cortada pela carteira).
+  var hubP = (d.dashs.cria && window.HubCria) ? HubCria.buscar(S.perfil).catch(function(){ return null; }) : Promise.resolve(null);
+  // Regras do cashback salvas no servidor ("Salvar alteração" do dash Cashback).
+  var ajP = (d.dashs.cashback && window.Ajustes) ? Ajustes.buscar('cashback').catch(function(){ return null; }) : Promise.resolve(null);
+  Promise.all(tem.map(function(k){
+    return LeiteDashs.decrypt('c360/' + k, d.dashs[k]).then(function(txt){
+      S.fontes[k] = JSON.parse(txt); feitos++; $('pb').style.width = Math.round(100 * feitos / tem.length) + '%';
+    }).catch(function(x){ console.warn('ficha', k, x); });
+  })).then(function(){
+    if (!Object.keys(S.fontes).length) throw new Error('os resumos ainda não foram publicados');
+    return Promise.all([hubP, ajP]);
+  }).then(function(r){
+    S.hub = r[0]; var aj = r[1];
+    if (S.fontes.cashback && S.fontes.cashback.regras) {
+      S.cash = Object.assign({}, S.fontes.cashback.regras);
+      var cp = aj && aj.ok && aj.valores && aj.valores.cash_params;
+      if (cp) { ['pct','cap','mi','mf'].forEach(function(k){ if (isFinite(cp[k])) S.cash[k] = +cp[k]; }); if (Array.isArray(cp.excl)) S.cash.excl = cp.excl; S.cashServ = true; }
+    }
+    montar(); iniciar();
+  }).catch(function(x){ falha('Falha ao abrir os dados (' + (x && x.message || x) + ').'); });
+});
+
+/* ---------- junta as fontes num cliente só ---------- */
+function cli(nome){
+  var k = N(nome); if (!k) return null;
+  return S.C[k] || (S.C[k] = { k: k, n: nome, s: {}, p26: [], p25: [], prog: {}, col: null, lyte: null, d: '', rg: '', uf: '', mu: '', ve: '', ult: '' });
+}
+function geo(c, x){ ['d','rg','uf','mu','ve'].forEach(function(f){ if (!c[f] && x[f]) c[f] = x[f]; }); if ((x.ult || '') > c.ult) c.ult = x.ult; }
+function montar(){
+  ['cria','integra'].forEach(function(k){
+    var F = S.fontes[k]; if (!F) return;
+    if (F.corte > S.corte) S.corte = F.corte;
+    (F.clientes || []).forEach(function(x){
+      var c = cli(x.n); if (!c || Object.keys(c.s).length) return;   // vendas já vieram do outro dash
+      geo(c, x);
+      Object.keys(x.s).forEach(function(gi){ var g = F.G[gi], o = c.s[g] = {}; x.s[gi].forEach(function(r){ o[r[0]] = [r[1], r[2], r[3]]; }); });
+      var pg = function(l){ return (l || []).map(function(p){ return [p[0], F.G[p[1]], p[2], p[3]]; }); };
+      c.p26 = pg(x.p26); c.p25 = pg(x.p25);
+    });
+  });
+  // Programas: CRIA (Hub ao vivo quando disponível) e Integra (cadastro publicado no dash)
+  var progs = { cria: progCria(), integra: S.fontes.integra ? { ativos: S.fontes.integra.prog || [], saidas: S.fontes.integra.saidas || [] } : null };
+  Object.keys(progs).forEach(function(p){
+    var P = progs[p]; if (!P) return;
+    [['ativos', false], ['saidas', true]].forEach(function(par){
+      (P[par[0]] || []).forEach(function(r){
+        var nomes = [r.cliente, r.nome2, r.nome3].filter(function(v){ return v && v !== '.'; });
+        var c = null;
+        nomes.some(function(nm){ var k = N(nm); if (S.C[k]) { c = S.C[k]; return true; } });
+        if (!c) c = cli(r.cliente || nomes[0]);
+        // Mesma fazenda com mais de um nome na base de vendas (cliente, nome2, nome3 do cadastro):
+        // junta tudo numa ficha só, como o dash faz.
+        if (c) nomes.forEach(function(nm){ var k = N(nm), o = S.C[k]; if (!o || o === c) return; juntar(c, o); S.C[k] = c; });
+        if (!c || (c.prog[p] && !c.prog[p].saiu && par[1])) return;
+        c.prog[p] = Object.assign({ saiu: par[1] }, r);
+        if (!c.d && r.distrital) c.d = r.distrital; if (!c.rg && r.regional) c.rg = r.regional;
+        if (!c.uf && r.estado) c.uf = r.estado; if (!c.mu && r.municipio) c.mu = r.municipio;
+      });
+    });
+  });
+  [['colostro','col'],['altalyte','lyte']].forEach(function(par){
+    var F = S.fontes[par[0]]; if (!F) return;
+    S['corte_' + par[1]] = F.corte;
+    (F.clientes || []).forEach(function(x){ var c = cli(x.n); if (!c) return; if (c[par[1]]) { var t = { s: {}, p26: [], p25: [], prog: {}, n: x.n }; t[par[1]] = x; juntar(c, t); } else c[par[1]] = x; geo(c, x); });
+  });
+  if (!S.corte) S.corte = S.corte_col || S.corte_lyte || '';
+  S.M = S.corte ? +S.corte.slice(5,7) : 12; S.A = S.corte ? +S.corte.slice(0,4) : 2026;
+  var vistos = new Set();
+  S.lista = Object.keys(S.C).map(function(k){ return S.C[k]; }).filter(function(c){ if (vistos.has(c)) return false; vistos.add(c); resumo(c); return true; });
+  S.lista.sort(function(a, b){ return b.f26 - a.f26 || a.n.localeCompare(b.n); });
+}
+function juntar(c, o){
+  Object.keys(o.s).forEach(function(g){ var d = c.s[g] || (c.s[g] = {}); Object.keys(o.s[g]).forEach(function(k){ var v = d[k] || (d[k] = [0, 0, 0]); o.s[g][k].forEach(function(x, i){ v[i] += x; }); }); });
+  c.p26 = c.p26.concat(o.p26).sort(function(a, b){ return b[3] - a[3]; }).slice(0, 10);
+  c.p25 = c.p25.concat(o.p25).sort(function(a, b){ return b[3] - a[3]; }).slice(0, 10);
+  ['col', 'lyte'].forEach(function(f){ if (!o[f]) return; if (!c[f]) { c[f] = o[f]; return; }
+    var m = {}; c[f].m.concat(o[f].m).forEach(function(r){ var v = m[r[0]] || (m[r[0]] = [r[0], 0, 0, 0]); v[1] += r[1]; v[2] += r[2]; v[3] += r[3]; });
+    var pr = Object.assign({}, c[f].pr); Object.keys(o[f].pr || {}).forEach(function(k){ pr[k] = (pr[k] || 0) + o[f].pr[k]; });
+    c[f] = Object.assign({}, c[f], { m: Object.keys(m).sort().map(function(k){ return m[k]; }), pr: pr, ult: (o[f].ult > c[f].ult ? o[f].ult : c[f].ult) }); });
+  if ((o.ult || '') > c.ult) c.ult = o.ult;
+  c.outros = (c.outros || []).concat([o.n], o.outros || []);
+  Object.keys(o.prog).forEach(function(p){ if (!c.prog[p]) c.prog[p] = o.prog[p]; });
+}
+function progCria(){
+  var F = S.fontes.cria; if (!F) return null;
+  var ativos = (F.prog || []).slice(), saidas = (F.saidas || []).slice(), H = S.hub;
+  S.hubOk = !!(H && H.status === 'ok' && H.clientes);
+  if (!S.hubOk) return { ativos: ativos, saidas: saidas };
+  // mesma regra do hub-cria.js: o Hub manda no cadastro; Excluído/Candidato não aparecem.
+  var porId = {}; ativos.concat(saidas).forEach(function(c){ porId[String(c.codigo)] = c; });
+  var A = [], Sd = [];
+  H.clientes.forEach(function(h){
+    var id = String(h.id || '').trim(); if (!id || h.status === 'excluido' || h.status === 'candidato') return;
+    var extra = {}; try { extra = JSON.parse(h.dados || '{}') || {}; } catch (e) {}
+    var x = Object.assign({}, extra, porId[id] || {});
+    ['cliente','fazenda','municipio','estado','regional','tecnico','vip','altaIntegra','contato1','tel1','cargo1','contato2','tel2','cargo2','email','entrada','obs'].forEach(function(k){ if (k in h) x[k] = h[k] == null ? '' : h[k]; });
+    if (h.vacasLact !== undefined) x.vacasLact = h.vacasLact; if (h.leiteDia !== undefined) x.leiteDia = h.leiteDia;
+    x.codigo = id;
+    if (h.status === 'saida') { x.saidaEm = h.saidaEm || x.saidaEm || ''; x.motivo = h.motivoSaida || x.motivo || ''; Sd.push(x); } else A.push(x);
+  });
+  return { ativos: A, saidas: Sd };
+}
+
+/* ---------- números de um cliente ---------- */
+function soma(c, filtro, ano, ate){
+  var t = [0, 0, 0];
+  Object.keys(c.s).forEach(function(g){ if (filtro && !filtro(g)) return; var o = c.s[g];
+    Object.keys(o).forEach(function(k){ var a = Math.floor(k / 100), m = k % 100; if (a === ano && m <= (ate || 12)) { t[0] += o[k][0]; t[1] += o[k][1]; t[2] += o[k][2]; } }); });
+  return t;
+}
+function resumo(c){
+  c.f26 = soma(c, null, S.A, S.M)[0]; c.f25p = soma(c, null, S.A - 1, S.M)[0]; c.f25 = soma(c, null, S.A - 1, 12)[0];
+  c.cow = COW.some(function(g){ return c.s[g]; });
+  // Colostro/AltaLYTE: compra se aparece na extração do sistema OU na base de vendas (Power BI)
+  c.temCol = !!c.col || soma(c, function(g){ return g === 'COLOSTRO'; }, S.A - 1, 12)[0] + soma(c, function(g){ return g === 'COLOSTRO'; }, S.A, 12)[0] > 0;
+  c.temLyte = !!c.lyte || soma(c, function(g){ return g === 'ALTA LYTE'; }, S.A - 1, 12)[0] + soma(c, function(g){ return g === 'ALTA LYTE'; }, S.A, 12)[0] > 0;
+  c.dias = c.ult ? Math.round((new Date(S.corte || Date.now()) - new Date(c.ult)) / 864e5) : null;
+  c.busca = N([c.n, c.mu, c.uf, c.prog.cria && c.prog.cria.fazenda, c.prog.integra && c.prog.integra.fazenda, c.prog.cria && c.prog.cria.nome2, c.prog.integra && c.prog.integra.nome2].join(' '));
+}
+function cashback(c){
+  var P = S.cash; if (!P) return null;
+  var ex = {}; (P.excl || []).forEach(function(g){ ex[g] = 1; });
+  var base = soma(c, function(g){ return !ex[g]; }, S.A, 12), janela = 0;
+  Object.keys(c.s).forEach(function(g){ if (ex[g]) return; var o = c.s[g];
+    Object.keys(o).forEach(function(k){ var a = Math.floor(k / 100), m = k % 100 - 1; if (a === S.A && m >= Math.min(P.mi, P.mf) && m <= Math.max(P.mi, P.mf)) janela += o[k][0]; }); });
+  return { compras: janela, gerado: Math.max(0, janela) * P.pct / 100, ano: base[0] };
+}
+
+/* ---------- busca ---------- */
+var FILTROS = [
+  ['todos', 'Todos', function(){ return true; }],
+  ['cria', 'Alta CRIA', function(c){ return c.prog.cria && !c.prog.cria.saiu; }],
+  ['integra', 'Alta Integra', function(c){ return c.prog.integra && !c.prog.integra.saiu; }],
+  ['cow', 'Cow Watch', function(c){ return c.cow; }],
+  ['queda', 'Comprando menos', function(c){ return c.f25p > 5000 && c.f26 < c.f25p * 0.8; }],
+  ['parado', 'Sem compra há +90 dias', function(c){ return c.f25 > 0 && c.dias !== null && c.dias > 90; }]
+];
+function iniciar(){
+  $('load').style.display = 'none'; $('app').classList.add('on');
+  if (S.carteira) $('buscaSub').textContent = 'Sua carteira: ' + S.carteira + '. Nome, fazenda ou município.';
+  $('chips').innerHTML = FILTROS.map(function(f){ return '<button class="chip' + (f[0] === S.filtro ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('');
+  $('chips').onclick = function(ev){ var b = ev.target.closest('.chip'); if (!b) return; S.filtro = b.dataset.f; [].forEach.call($('chips').children, function(x){ x.classList.toggle('on', x === b); }); listar(); };
+  var tq; $('q').oninput = function(){ clearTimeout(tq); tq = setTimeout(listar, 120); };
+  $('lista').onclick = function(ev){ var b = ev.target.closest('.it'); if (b) abrir(b.dataset.k, true); };
+  window.addEventListener('hashchange', deHash);
+  listar();
+  if (!deHash()) $('ficha').innerHTML = '<div class="boas"><h1>Ficha 360° do cliente</h1><p>Escolha um cliente ao lado para ver, numa tela só, compras, mix de produtos, Cow Watch, Colostro, AltaLYTE, cashback, programas e oportunidades.</p><p>' + int(S.lista.length) + ' clientes disponíveis para você.</p></div>' + sobre();
+}
+function deHash(){ var m = /[#&]c=([^&]+)/.exec(location.hash); if (!m) return false; var k = N(decodeURIComponent(m[1])); if (S.C[k]) { abrir(k, false); return true; } return false; }
+function listar(){
+  var q = N($('q').value), f = FILTROS.filter(function(x){ return x[0] === S.filtro; })[0][2];
+  var partes = q ? q.split(' ') : [];
+  var r = S.lista.filter(function(c){ return f(c) && partes.every(function(p){ return c.busca.indexOf(p) >= 0; }); });
+  $('conta').textContent = int(r.length) + ' cliente' + (r.length === 1 ? '' : 's') + (r.length > 80 ? ' · mostrando os 80 que mais compraram em ' + S.A : '');
+  $('lista').innerHTML = r.length ? r.slice(0, 80).map(function(c){
+    var tg = (c.prog.cria && !c.prog.cria.saiu ? 'CRIA · ' : '') + (c.prog.integra && !c.prog.integra.saiu ? 'Integra · ' : '');
+    return '<button class="it' + (S.sel === c.k ? ' on' : '') + '" data-k="' + esc(c.k) + '"><i>' + (c.f26 ? brlK(c.f26) : '') + '</i><b>' + esc(c.n) + '</b><span>' + esc(tg + [c.mu, c.uf].filter(Boolean).join(' / ')) + '</span></button>';
+  }).join('') : '<div class="vazio">Nenhum cliente encontrado.</div>';
+}
+
+/* ---------- ficha ---------- */
+function abrir(k, porClique){
+  var c = S.C[k]; if (!c) return; S.sel = k;
+  [].forEach.call(document.querySelectorAll('#lista .it'), function(b){ b.classList.toggle('on', b.dataset.k === k); });
+  if (porClique) history.replaceState(null, '', '#c=' + encodeURIComponent(c.n));
+  document.title = c.n + ' · Ficha 360° · Dashs Leite Alta';
+  var pc = c.prog.cria, pi = c.prog.integra, prog = pc || pi || {};
+  var cb = cashback(c);
+  var sem26 = soma(c, function(g){ return /^(LEITE|CORTE|BUFALOS)/.test(g); }, S.A, S.M)[1], sem25 = soma(c, function(g){ return /^(LEITE|CORTE|BUFALOS)/.test(g); }, S.A - 1, S.M)[1];
+  var grupos26 = Object.keys(c.s).filter(function(g){ return soma(c, function(x){ return x === g; }, S.A, 12)[0] > 0; });
+  var periodo = 'jan–' + MES[S.M - 1] + '/' + S.A;
+  var tag = function(on, nome, cor, extra){ return '<span class="tag' + (on ? '' : ' off') + '" style="--c:' + cor + '">' + nome + (extra ? ' · ' + extra : '') + '</span>'; };
+  var h = '';
+  h += '<div class="hero"><div class="tit"><div><h1>' + esc(c.n) + '</h1><div class="loc">' + esc([prog.fazenda && 'Fazenda ' + prog.fazenda, [c.mu || prog.municipio, c.uf || prog.estado].filter(Boolean).join(' / ')].filter(Boolean).join(' · ') || '—') + '</div>' + (c.outros && c.outros.length ? '<div class="loc" style="font-size:12.5px">Também na base como: ' + esc(c.outros.join(' · ')) + '</div>' : '') + '</div>' +
+    '<div class="acoes"><button data-a="copiar">Copiar resumo</button><button data-a="link">Copiar link</button><button data-a="imprimir">Imprimir / PDF</button></div></div>';
+  h += '<div class="tags">' +
+    (pc ? tag(!pc.saiu, 'Alta CRIA', '#E8892B', pc.saiu ? 'saiu ' + (pc.saidaEm || '') : (String(pc.vip).toUpperCase() === 'SIM' ? 'VIP' : 'ativo')) : '') +
+    (pi ? tag(!pi.saiu, 'Alta Integra', '#3AA6DD', pi.saiu ? 'saiu' : 'ativo') : '') +
+    tag(c.cow, 'Cow Watch', '#6fd8ff', c.cow ? (c.s['COWWATCH SUBSCRIPTION'] ? 'assinante' : 'equipamento') : 'não usa') +
+    (S.fontes.colostro ? tag(c.temCol, 'Colostro', '#7bd389', c.temCol ? 'compra' : 'não compra') : '') +
+    (S.fontes.altalyte ? tag(c.temLyte, 'AltaLYTE', '#f5a25d', c.temLyte ? 'compra' : 'não compra') : '') +
+    (prog.perfil ? tag(true, prog.perfil, '#c9d8f2') : '') + '</div>';
+  h += '<div class="resp">' + [['Técnico', prog.tecnico], ['Distrital', c.d || prog.distrital], ['Regional', c.rg || prog.regional], ['Vendedor', c.ve || prog.vendedor]]
+    .map(function(x){ return '<div><small>' + x[0] + '</small><span>' + esc(x[1] || '—') + '</span></div>'; }).join('') + '</div></div>';
+  // KPIs
+  h += '<div class="kpis">' +
+    kpi('Faturamento ' + periodo, brl(c.f26), pctTxt(c.f26, c.f25p) + ' vs mesmo período de ' + (S.A - 1), '#153D88') +
+    kpi('Faturamento ' + (S.A - 1) + ' (ano todo)', brl(c.f25), 'base de comparação', '#5b6b82') +
+    kpi('Doses de sêmen ' + periodo, int(sem26), pctTxt(sem26, sem25) + ' vs ' + (S.A - 1), '#3AA6DD') +
+    kpi('Última compra', c.ult ? dataBR(c.ult) : '—', c.dias !== null ? 'há ' + int(c.dias) + ' dias' : 'sem compra desde 2025', c.dias > 90 ? '#c0392b' : '#1f8a4c') +
+    (cb ? kpi('Cashback ' + S.A + ' gerado', brl(cb.gerado), S.cash.pct + '% sobre ' + brl(cb.compras) + ' (' + MES[Math.min(S.cash.mi, S.cash.mf)] + '–' + MES[Math.max(S.cash.mi, S.cash.mf)] + ')', '#C9A227') : '') +
+    kpi('Linhas de produto em ' + S.A, int(grupos26.length), 'de ' + Object.keys(c.s).length + ' compradas desde 2025', '#0F7C8C') + '</div>';
+  // gráfico + oportunidades
+  h += '<div class="grid2"><div class="card"><h3><span class="pt"></span>Compras mês a mês</h3><p class="s">Faturamento (R$) de ' + S.A + ' contra ' + (S.A - 1) + ', devoluções descontadas.</p>' + grafico(c) + '</div>';
+  h += '<div class="card"><h3><span class="pt" style="--c:#C9A227"></span>Oportunidades</h3><p class="s">Pontos para a próxima conversa, calculados com os dados desta ficha.</p>' + oportunidades(c, cb) + '</div></div>';
+  // mix
+  h += '<div class="card"><h3><span class="pt"></span>Mix de produtos</h3><p class="s">' + periodo + ' contra o mesmo período de ' + (S.A - 1) + '. Doses só para sêmen; demais produtos em unidades.</p>' + mix(c) + '</div>';
+  // Cow Watch, Colostro, AltaLYTE
+  h += '<div class="grid2">' + cowCard(c) + (S.fontes.colostro || S.fontes.altalyte ? prodCard(c) : '') + '</div>';
+  // programas + cashback
+  h += '<div class="grid2">' + progCard(c) + cashCard(c, cb) + '</div>';
+  // top produtos + contatos
+  h += '<div class="grid2">' + topCard(c) + contatoCard(c) + '</div>';
+  h += sobre();
+  $('ficha').innerHTML = h;
+  $('ficha').querySelector('.acoes').onclick = function(ev){ var b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.a === 'imprimir') window.print();
+    if (b.dataset.a === 'copiar') copiar(textoResumo(c, cb), 'Resumo copiado. Cole no WhatsApp ou no e-mail.');
+    if (b.dataset.a === 'link') copiar(location.origin + location.pathname + '#c=' + encodeURIComponent(c.n), 'Link copiado. Só abre para quem tem acesso a este cliente.'); };
+  if (porClique) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function kpi(t, v, s, cor){ return '<div class="kpi" style="--c:' + cor + '"><small>' + t + '</small><b>' + v + '</b><em>' + s + '</em></div>'; }
+function mensal(c, ano, filtro){ var a = []; for (var m = 1; m <= 12; m++) a.push(0);
+  Object.keys(c.s).forEach(function(g){ if (filtro && !filtro(g)) return; var o = c.s[g]; Object.keys(o).forEach(function(k){ if (Math.floor(k / 100) === ano) a[k % 100 - 1] += o[k][0]; }); }); return a; }
+function grafico(c){
+  var a = mensal(c, S.A), b = mensal(c, S.A - 1), W = 560, H = 210, pl = 46, pb = 24, pt = 10;
+  var mx = Math.max.apply(null, a.concat(b).map(function(v){ return Math.max(v, 0); })) || 1;
+  var mn = Math.min(0, Math.min.apply(null, a.concat(b)));
+  var y = function(v){ return pt + (H - pt - pb) * (1 - (v - mn) / (mx - mn)); }, bw = (W - pl) / 12;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Compras mês a mês">';
+  [0, .5, 1].forEach(function(f){ var v = mn + (mx - mn) * f; s += '<line x1="' + pl + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#e3e8f0"/><text x="' + (pl - 6) + '" y="' + (y(v) + 4) + '" font-size="10" text-anchor="end" fill="#5b6b82">' + brlK(v).replace('R$ ', '') + '</text>'; });
+  for (var i = 0; i < 12; i++) {
+    var x = pl + i * bw, w = bw * .34, fut = i >= S.M;
+    [[b[i], x + bw * .14, '#c9d3e3', S.A - 1], [a[i], x + bw * .14 + w + 2, fut ? '#e3e8f0' : '#153D88', S.A]].forEach(function(p){
+      var y0 = y(0), y1 = y(p[0]); s += '<rect x="' + p[1] + '" y="' + Math.min(y0, y1) + '" width="' + w + '" height="' + Math.max(1, Math.abs(y1 - y0)) + '" rx="2" fill="' + p[2] + '"><title>' + MES[i] + '/' + p[3] + ': ' + brl(p[0]) + '</title></rect>'; });
+    s += '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" font-size="10.5" text-anchor="middle" fill="#5b6b82">' + MES[i] + '</text>';
+  }
+  return s + '</svg><div class="leg"><span><i style="background:#153D88"></i>' + S.A + '</span><span><i style="background:#c9d3e3"></i>' + (S.A - 1) + '</span><span>Dados até ' + dataBR(S.corte) + '</span></div>';
+}
+function mix(c){
+  var linhas = Object.keys(c.s).map(function(g){ var f = function(x){ return x === g; };
+    var a = soma(c, f, S.A, S.M), b = soma(c, f, S.A - 1, S.M); return { g: g, a: a, b: b }; })
+    .filter(function(l){ return l.a[0] || l.b[0]; }).sort(function(x, y){ return y.a[0] - x.a[0] || y.b[0] - x.b[0]; });
+  if (!linhas.length) return '<div class="vazio">Sem compras em ' + (S.A - 1) + ' e ' + S.A + ' na base de vendas.</div>';
+  var mx = Math.max.apply(null, linhas.map(function(l){ return Math.max(l.a[0], l.b[0]); })) || 1, ta = 0, tb = 0;
+  var r = '<table><thead><tr><th>Linha</th><th class="r">' + (S.A - 1) + '</th><th class="r">' + S.A + '</th><th class="r">Var.</th><th class="r">Qtd ' + S.A + '</th><th style="width:22%"></th></tr></thead><tbody>';
+  linhas.forEach(function(l){ ta += l.a[0]; tb += l.b[0]; var q = l.a[1] || l.a[2];
+    r += '<tr><td>' + esc(NOME_G[l.g] || l.g) + '</td><td class="r">' + brl(l.b[0]) + '</td><td class="r"><b>' + brl(l.a[0]) + '</b></td><td class="r">' + pctTxt(l.a[0], l.b[0]) + '</td><td class="r">' + (q ? int(q) + (l.a[1] ? ' doses' : ' un') : '—') + '</td>' +
+      '<td><div class="barra" style="width:' + Math.max(0, l.a[0] / mx * 100) + '%;background:' + (COR_G[l.g] || '#153D88') + '"></div></td></tr>'; });
+  return r + '<tr class="tot"><td>Total</td><td class="r">' + brl(tb) + '</td><td class="r">' + brl(ta) + '</td><td class="r">' + pctTxt(ta, tb) + '</td><td></td><td></td></tr></tbody></table>';
+}
+function oportunidades(c, cb){
+  var o = [], ad = function(ic, cor, t, s){ o.push('<li style="--c:' + cor + '"><span class="ic">' + ic + '</span><div><b>' + t + '</b><span>' + s + '</span></div></li>'); };
+  if (c.dias !== null && c.dias > 90) ad('⏰', '#c0392b', 'Sem compra há ' + int(c.dias) + ' dias', 'Última compra em ' + dataBR(c.ult) + '. Vale uma visita ou ligação.');
+  if (c.f25p > 0 && c.f26 < c.f25p * 0.8) ad('📉', '#c0392b', 'Comprando ' + Math.round((1 - c.f26 / c.f25p) * 100) + '% menos que em ' + (S.A - 1), brl(c.f26) + ' contra ' + brl(c.f25p) + ' no mesmo período.');
+  var perdidas = Object.keys(c.s).filter(function(g){ var f = function(x){ return x === g; }; return soma(c, f, S.A - 1, 12)[0] > 1000 && soma(c, f, S.A, 12)[0] <= 0; });
+  if (perdidas.length) ad('🔁', '#E8892B', 'Parou de comprar ' + perdidas.length + ' linha' + (perdidas.length > 1 ? 's' : ''), perdidas.map(function(g){ return (NOME_G[g] || g) + ' (' + brlK(soma(c, function(x){ return x === g; }, S.A - 1, 12)[0]) + ' em ' + (S.A - 1) + ')'; }).join(' · '));
+  var leite = Object.keys(c.s).some(function(g){ return /^LEITE/.test(g); }) || /leite|ambos/i.test((c.prog.cria || c.prog.integra || {}).perfil || '');
+  if (leite) {
+    if (!c.cow) ad('📡', '#0F7C8C', 'Não usa Cow Watch', 'Cliente de leite sem monitoramento Cow Watch na base desde 2025.');
+    if (S.fontes.colostro && !c.temCol) ad('🍼', '#2E7D32', 'Não compra Colostro', 'Nenhuma compra de Colostro desde 2025.');
+    if (S.fontes.altalyte && !c.temLyte) ad('💧', '#E8740C', 'Não compra AltaLYTE', 'Nenhuma compra de AltaLYTE desde 2025.');
+    var sx = soma(c, function(g){ return /^LEITE .* SEXADO$/.test(g); }, S.A, 12)[1], cv = soma(c, function(g){ return /^LEITE .* CONVENCIONAL$/.test(g); }, S.A, 12)[1];
+    if (cv > 100 && sx < cv * 0.25) ad('🧬', '#3AA6DD', 'Pouco sêmen sexado', int(sx) + ' doses sexadas contra ' + int(cv) + ' convencionais em ' + S.A + '.');
+  }
+  if (cb && cb.gerado > 0) ad('💰', '#C9A227', 'Tem ' + brl(cb.gerado) + ' de cashback ' + S.A, 'Use na conversa: pode abater até ' + S.cash.cap + '% de cada pedido (regra do dash Cashback).');
+  if (c.f26 > c.f25p * 1.2 && c.f25p > 0) ad('🚀', '#1f8a4c', 'Crescendo ' + Math.round((c.f26 / c.f25p - 1) * 100) + '% em ' + S.A, 'Bom momento para apresentar uma linha nova.');
+  return o.length ? '<ul class="ops">' + o.join('') + '</ul>' : '<div class="vazio">Nada que chame atenção agora.</div>';
+}
+function cowCard(c){
+  var h = '<div class="card"><h3><span class="pt" style="--c:#0F7C8C"></span>Cow Watch</h3><p class="s">Assinatura e equipamentos de monitoramento, pela base de vendas.</p>';
+  if (!c.cow) return h + '<div class="vazio">Sem compras de Cow Watch desde ' + (S.A - 1) + '.</div></div>';
+  var lin = function(g){ var f = function(x){ return x === g; }; return [soma(c, f, S.A - 1, 12)[0], soma(c, f, S.A, 12)[0]]; };
+  var a = lin('COWWATCH SUBSCRIPTION'), e = lin('COWWATCH EQUIPAMENTOS'), ult = 0;
+  Object.keys(c.s['COWWATCH SUBSCRIPTION'] || {}).forEach(function(k){ if (+k > ult && c.s['COWWATCH SUBSCRIPTION'][k][0] > 0) ult = +k; });
+  var ativo = ult && (S.A * 12 + S.M) - (Math.floor(ult / 100) * 12 + ult % 100) <= 3;
+  return h + '<div class="mini"><div><small>Assinatura ' + (S.A - 1) + '</small><b>' + brl(a[0]) + '</b></div><div><small>Assinatura ' + S.A + '</small><b>' + brl(a[1]) + '</b></div>' +
+    '<div><small>Equipamentos ' + (S.A - 1) + '</small><b>' + brl(e[0]) + '</b></div><div><small>Equipamentos ' + S.A + '</small><b>' + brl(e[1]) + '</b></div></div>' +
+    '<p class="s" style="margin:10px 0 0">' + (ult ? 'Última cobrança de assinatura: ' + MES[ult % 100 - 1] + '/' + Math.floor(ult / 100) + (ativo ? ' · <span class="up">assinatura em dia</span>' : ' · <span class="down">sem cobrança nos últimos 3 meses</span>') : 'Só equipamentos, sem assinatura na base.') + '</p></div>';
+}
+function prodCard(c){
+  var h = '<div class="card"><h3><span class="pt" style="--c:#2E7D32"></span>Colostro e AltaLYTE</h3><p class="s">Pela extração do sistema (a mesma dos dashs Colostro e AltaLYTE), inclui o mês corrente.</p>';
+  var bloco = function(x, nome, cor, g){
+    if (!x) { var pb = soma(c, function(y){ return y === g; }, S.A - 1, 12)[0] + soma(c, function(y){ return y === g; }, S.A, 12)[0];
+      return '<div style="margin-bottom:10px"><b style="color:' + cor + '">' + nome + '</b><div class="vazio" style="margin-top:6px">' + (pb > 0 ? 'A extração do sistema não traz este cliente, mas a base de vendas (Power BI) tem ' + brl(pb) + ' desde ' + (S.A - 1) + ' (veja o Mix de produtos). Pode ser venda com outro nome ou doação.' : 'Sem compras desde ' + (S.A - 1) + '.') + '</div></div>'; }
+    // mesmo período nos dois anos: até o mês do corte da extração (o mês corrente entra parcial)
+    var fim = g === 'COLOSTRO' ? (S.corte_col || S.corte) : (S.corte_lyte || S.corte), mf = fim ? +fim.slice(5, 7) : 12;
+    var t = function(a){ var r = [0, 0, 0]; x.m.forEach(function(m){ if (Math.floor(m[0] / 100) === a && m[0] % 100 <= mf) { r[0] += m[1]; r[1] += m[2]; r[2] += m[3]; } }); return r; };
+    var per = 'jan–' + MES[mf - 1] + '/', a = t(S.A), b = t(S.A - 1), prods = Object.keys(x.pr || {}).sort(function(p, q){ return x.pr[q] - x.pr[p]; });
+    return '<div style="margin-bottom:12px"><b style="color:' + cor + '">' + nome + '</b><div class="mini" style="margin-top:6px"><div><small>' + per + (S.A - 1) + '</small><b>' + brl(b[0]) + '</b><small>' + int(b[1]) + ' un</small></div><div><small>' + per + S.A + '</small><b>' + brl(a[0]) + '</b><small>' + int(a[1]) + ' un · ' + pctTxt(a[0], b[0]) + '</small></div><div><small>Última compra</small><b>' + dataBR(x.ult) + '</b><small>' + esc(prods.slice(0, 2).join(', ')) + '</small></div></div></div>';
+  };
+  return h + (S.fontes.colostro ? bloco(c.col, 'Colostro', '#2E7D32', 'COLOSTRO') : '') + (S.fontes.altalyte ? bloco(c.lyte, 'AltaLYTE', '#E8740C', 'ALTA LYTE') : '') + '</div>';
+}
+function progCard(c){
+  var h = '<div class="card"><h3><span class="pt" style="--c:#E8892B"></span>Programas</h3><p class="s">Alta CRIA' + (S.hubOk ? ' (cadastro ao vivo do Hub)' : '') + ' e Alta Integra.</p>';
+  var dl = function(p, campos){ return '<dl class="dl">' + campos.filter(function(x){ return p[x[0]] !== undefined && p[x[0]] !== ''; }).map(function(x){ var v = p[x[0]]; if (typeof v === 'number') v = int(v); return '<dt>' + x[1] + '</dt><dd>' + esc(v) + '</dd>'; }).join('') + '</dl>'; };
+  var C = [['entrada','Entrada'],['vacasLact','Vacas em lactação'],['leiteDia','Leite/dia (L)'],['software','Software'],['coletaJan','Coleta jan'],['coletaAbr','Coleta abr'],['coletaSet','Coleta set'],['questionario','Questionário'],['altaIntegra','Também no Integra'],['saidaEm','Saída em'],['motivo','Motivo da saída']];
+  var p = c.prog.cria, q = c.prog.integra;
+  if (!p && !q) return h + '<div class="vazio">Não participa do Alta CRIA nem do Alta Integra.</div></div>';
+  if (p) h += '<b style="color:#E8892B">Alta CRIA ' + (p.saiu ? '· saiu' : '· ativo') + '</b>' + dl(p, C) + (q ? '<hr style="border:0;border-top:1px solid #e3e8f0;margin:12px 0">' : '');
+  if (q) h += '<b style="color:#3AA6DD">Alta Integra ' + (q.saiu ? '· saiu' : '· ativo') + '</b>' + dl(q, C.filter(function(x){ return x[0] !== 'altaIntegra'; }));
+  return h + '</div>';
+}
+function cashCard(c, cb){
+  var h = '<div class="card"><h3><span class="pt" style="--c:#C9A227"></span>Cashback ' + S.A + '</h3>';
+  if (!cb) return h + '<p class="s">Seu usuário não tem o dash Cashback.</p></div>';
+  var P = S.cash;
+  return h + '<p class="s">Regra do dash Cashback' + (S.cashServ ? ' (como está salva)' : '') + ': ' + P.pct + '% sobre as compras de ' + MES[Math.min(P.mi, P.mf)] + ' a ' + MES[Math.max(P.mi, P.mf)] + '/' + S.A + ', fora ' + (P.excl || []).map(function(g){ return NOME_G[g] || g; }).join(', ') + '.</p>' +
+    '<div class="mini"><div><small>Compras na janela</small><b>' + brl(cb.compras) + '</b></div><div><small>Cashback gerado</small><b>' + brl(cb.gerado) + '</b></div><div><small>Uso por pedido</small><b>até ' + P.cap + '%</b></div></div>' +
+    '<p class="s" style="margin:10px 0 0">Saldo usado, junção de fazendas e simulação ficam no <a class="link" href="dash.html?d=cashback">dash Cashback</a>.</p></div>';
+}
+function topCard(c){
+  var h = '<div class="card"><h3><span class="pt"></span>Produtos que mais comprou</h3><p class="s">Os 10 maiores em R$ de ' + S.A + ' (ou de ' + (S.A - 1) + ', se não comprou este ano).</p>';
+  var l = c.p26.length ? c.p26 : c.p25;
+  if (!l.length) return h + '<div class="vazio">Sem produtos na base.</div></div>';
+  return h + '<table><thead><tr><th>Produto</th><th>Linha</th><th class="r">Qtd</th><th class="r">R$</th></tr></thead><tbody>' + l.map(function(p){
+    return '<tr><td>' + esc(p[0]) + '</td><td>' + esc(NOME_G[p[1]] || p[1]) + '</td><td class="r">' + (p[2] ? int(p[2]) : '—') + '</td><td class="r">' + brl(p[3]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+}
+function contatoCard(c){
+  var p = c.prog.cria || c.prog.integra;
+  var h = '<div class="card"><h3><span class="pt" style="--c:#3AA6DD"></span>Contatos</h3><p class="s">Do cadastro do programa.</p>';
+  if (!p) return h + '<div class="vazio">Sem cadastro de contato (só clientes do Alta CRIA e do Alta Integra têm).</div></div>';
+  var tel = function(t){ var d = String(t || '').replace(/\D/g, ''); if (d.length < 10) return esc(t || ''); return '<a class="link" href="https://wa.me/55' + d + '" target="_blank" rel="noopener">' + esc(t) + '</a>'; };
+  var r = [[p.contato1, p.cargo1, p.tel1], [p.contato2, p.cargo2, p.tel2]].filter(function(x){ return x[0] || x[2]; });
+  return h + (r.length ? '<dl class="dl">' + r.map(function(x){ return '<dt>' + esc(x[0] || '—') + (x[1] ? ' <small>(' + esc(x[1]) + ')</small>' : '') + '</dt><dd>' + tel(x[2]) + '</dd>'; }).join('') + '</dl>' : '') +
+    (p.email ? '<p class="s" style="margin:10px 0 0">E-mail: ' + esc(p.email) + '</p>' : '') + (r.length || p.email ? '' : '<div class="vazio">Sem contato no cadastro.</div>') + '</div>';
+}
+function sobre(){
+  var f = S.fontes, P = S.cash;
+  return '<div class="sobre"><b>ⓘ Sobre estes dados</b><ul>' +
+    '<li>Vendas: Power BI, a mesma base dos dashs Alta CRIA, Alta Integra e Cashback, de jan/' + (S.A - 1) + ' até ' + dataBR(S.corte) + ' (2024 fica fora). Valores em R$ com devoluções descontadas; as linhas de produto seguem a classificação dos dashs.</li>' +
+    (f.colostro || f.altalyte ? '<li>Colostro e AltaLYTE: extração do sistema usada nos dashs Colostro e AltaLYTE (dados até ' + dataBR(S.corte_col || S.corte_lyte) + ', mês corrente incluído, sem doações). Pode diferir um pouco do Power BI.</li>' : '') +
+    '<li>Programas: Alta CRIA ' + (S.hubOk ? 'pelo cadastro ao vivo do Alta CRIA Hub' : 'pela última atualização do dash CRIA') + '; Alta Integra pelo cadastro publicado no dash Integra.</li>' +
+    (P ? '<li>Cashback: ' + P.pct + '% sobre compras de ' + MES[Math.min(P.mi, P.mf)] + ' a ' + MES[Math.max(P.mi, P.mf)] + '/' + S.A + ', fora ' + (P.excl || []).map(function(g){ return NOME_G[g] || g; }).join(', ') + '. Clientes juntados no dash Cashback aparecem aqui separados.</li>' : '') +
+    '<li>' + (S.carteira ? 'Você vê só os clientes da carteira ' + esc(S.carteira) + ', como nos dashs.' : 'Você vê todos os clientes, como nos dashs.') + ' Cada parte da ficha só aparece para quem tem o dash correspondente.</li>' +
+    '<li>O cliente é casado pelo nome na base de vendas. Nomes do mesmo cliente no cadastro do Alta CRIA ou do Alta Integra (nome 2 e nome 3) são somados numa ficha só; fora dos programas, a mesma fazenda com dois nomes aparece duas vezes.</li></ul></div>';
+}
+function textoResumo(c, cb){
+  var p = c.prog.cria || c.prog.integra || {}, l = [];
+  l.push('*' + c.n + '*' + (p.fazenda ? ' · Fazenda ' + p.fazenda : '') + ([c.mu, c.uf].filter(Boolean).length ? ' · ' + [c.mu, c.uf].filter(Boolean).join('/') : ''));
+  l.push('Faturamento jan–' + MES[S.M - 1] + '/' + S.A + ': ' + brl(c.f26) + ' (' + (c.f25p ? ((c.f26 / c.f25p - 1) * 100).toFixed(0) + '% vs ' + (S.A - 1) : 'sem compra em ' + (S.A - 1)) + ')');
+  if (c.ult) l.push('Última compra: ' + dataBR(c.ult));
+  if (cb) l.push('Cashback ' + S.A + ' gerado: ' + brl(cb.gerado));
+  var prog = []; if (c.prog.cria && !c.prog.cria.saiu) prog.push('Alta CRIA'); if (c.prog.integra && !c.prog.integra.saiu) prog.push('Alta Integra'); if (c.cow) prog.push('Cow Watch'); if (c.temCol) prog.push('Colostro'); if (c.temLyte) prog.push('AltaLYTE');
+  if (prog.length) l.push('Usa: ' + prog.join(', '));
+  l.push('(Dashs Leite Alta, dados até ' + dataBR(S.corte) + ')');
+  return l.join('\n');
+}
+function copiar(t, ok){
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast(ok); }, function(){
+    var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast(ok); } catch (e) {} a.remove(); });
+}
+})();
+</script>
+</body></html>
