@@ -34,15 +34,20 @@
                 }
             });
         });
-        let h = '<b>Colostro e AltaLYTE · base do sistema</b> (a mesma dos dashs Colostro e AltaLYTE) até <b>' + dataBR(B.ate) + '</b>. ';
+        // corte de cada base: Colostro (com SOS Beef) e AltaLYTE podem ter datas diferentes
+        const A = B.ates || {}, aCol = A.colostro || B.ate, aLyte = A.alta_lyte || B.ate;
+        const ateTxt = aCol === aLyte ? 'até <b>' + dataBR(aCol) + '</b>' : 'Colostro até <b>' + dataBR(aCol) + '</b> e AltaLYTE até <b>' + dataBR(aLyte) + '</b>';
+        const ateLin = l => l.id === 'alta_lyte' ? aLyte : aCol;
+        let h = '<b>Colostro e AltaLYTE · base do sistema</b> (a mesma dos dashs Colostro e AltaLYTE), ' + ateTxt + '. ';
         if (!difs.length) h += 'Meses fechados de 2025 e 2026: <b style="color:#1E7B3A">conferem com o realizado do Painel (Power BI) ✓</b>. ';
         else h += 'Meses fechados: <b style="color:#B3261E">diferença com o Power BI</b> em ' + difs.slice(0, 4).map(x => x.l.lab + ' ' + MES[x.i] + '/' + String(x.ano).slice(2) + ' (' + (x.d > 0 ? '+' : '') + brl(x.d) + ')').join(', ') + (difs.length > 4 ? ' e mais ' + (difs.length - 4) : '') + '. O Painel segue o Power BI. ';
         if (parc.length) {
             const meses = [...new Set(parc.map(x => x.i))];
             meses.forEach(i => {
                 const ps = parc.filter(x => x.i === i);
-                h += '<br><b>' + MES[i].charAt(0).toUpperCase() + MES[i].slice(1) + ' em andamento</b> (parcial até ' + dataBR(B.ate).slice(0, 5) + '): ' +
-                    ps.map(x => x.l.lab + ' ' + brl(x.base) + (x.fc > 0 ? ' (' + Math.round(100 * x.base / x.fc) + '% do forecast de ' + brl(x.fc) + ')' : '')).join(' · ') +
+                const datas = [...new Set(ps.map(x => ateLin(x.l)))];
+                h += '<br><b>' + MES[i].charAt(0).toUpperCase() + MES[i].slice(1) + ' em andamento</b> (parcial' + (datas.length === 1 ? ' até ' + dataBR(datas[0]).slice(0, 5) : '') + '): ' +
+                    ps.map(x => x.l.lab + (datas.length > 1 ? ' até ' + dataBR(ateLin(x.l)).slice(0, 5) : '') + ' ' + brl(x.base) + (x.fc > 0 ? ' (' + Math.round(100 * x.base / x.fc) + '% do forecast de ' + brl(x.fc) + ')' : '')).join(' · ') +
                     '. O Painel continua com o forecast do mês até o Power BI fechar o mês.';
             });
         }

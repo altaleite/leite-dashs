@@ -477,7 +477,7 @@ function sobre(){
   var f = S.fontes, P = S.cash;
   return '<div class="sobre"><b>ⓘ Sobre estes dados</b><ul>' +
     '<li>Vendas: Power BI, a mesma base dos dashs Alta CRIA, Alta Integra e Cashback, de jan/' + (S.A - 1) + ' até ' + dataBR(S.corte) + ' (2024 fica fora). Valores em R$ com devoluções descontadas; as linhas de produto seguem a classificação dos dashs.</li>' +
-    (f.colostro || f.altalyte ? '<li>Colostro e AltaLYTE: extração do sistema usada nos dashs Colostro e AltaLYTE (dados até ' + dataBR(S.corte_col || S.corte_lyte) + ', mês corrente incluído, sem doações). Pode diferir um pouco do Power BI.</li>' : '') +
+    (f.colostro || f.altalyte ? '<li>Colostro e AltaLYTE: extração do sistema usada nos dashs Colostro e AltaLYTE (' + (S.corte_col && S.corte_lyte && S.corte_col !== S.corte_lyte ? 'Colostro até ' + dataBR(S.corte_col) + ' e AltaLYTE até ' + dataBR(S.corte_lyte) : 'dados até ' + dataBR(S.corte_col || S.corte_lyte)) + ', mês corrente incluído, sem doações). Pode diferir um pouco do Power BI.</li>' : '') +
     '<li>Programas: Alta CRIA ' + (S.hubOk ? 'pelo cadastro ao vivo do Alta CRIA Hub' : 'pela última atualização do dash CRIA') + '; Alta Integra pelo cadastro publicado no dash Integra.</li>' +
     (P ? '<li>Cashback: ' + P.pct + '% sobre compras de ' + MES[Math.min(P.mi, P.mf)] + ' a ' + MES[Math.max(P.mi, P.mf)] + '/' + S.A + ', fora ' + (P.excl || []).map(function(g){ return NOME_G[g] || g; }).join(', ') + '. Clientes juntados no dash Cashback aparecem aqui separados.</li>' : '') +
     '<li>' + (S.carteira ? 'Você vê só os clientes da carteira ' + esc(S.carteira) + ', como nos dashs.' : 'Você vê todos os clientes, como nos dashs.') + ' Cada parte da ficha só aparece para quem tem o dash correspondente.</li>' +

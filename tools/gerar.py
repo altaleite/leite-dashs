@@ -77,7 +77,8 @@ def entrada(chaves, did, escopo):
 
 def main(src, site, keyfile):
     chaves = json.load(open(keyfile)) if os.path.exists(keyfile) else {}
-    manifest = {'gerado_em': datetime.datetime.now().isoformat(timespec='minutes'), 'dashs': {}}
+    # hora de Brasília com fuso (o portal mostra 'Publicado em' na hora local de quem abre)
+    manifest = {'gerado_em': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).isoformat(timespec='minutes'), 'dashs': {}}
     usados = set()
     feitos = []
     fontes = {did: sorted(glob.glob(os.path.join(src, pat))) for did, (pat, _) in DASHS.items()}
