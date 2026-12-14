@@ -9,22 +9,20 @@
  *    vazio   -> sem acesso ao Prime (ser Gestor, Técnico etc. NÃO dá acesso ao Prime).
  * Vale só com ativo = SIM. Mudou na planilha, vale em até 1 minuto no Prime.
  *
- * Operações:
- *  - nivel  { email, token, expires }  -> { ok, email, nome, prime: 'admin' | 'usuario' | '' }
- *           (sessão do próprio usuário; usada pelo portal e pelo servidor do Prime)
- *  - admins { chave }                  -> { ok, admins: [{ email, nome }] }  (só o servidor do Prime,
- *           com a chave PRIME_SERVICE_KEY igual nos dois projetos)
+ * Operação única (sem chave/segredo compartilhado):
+ *  - nivel { email, token, expires } -> { ok, email, nome, prime: 'admin' | 'usuario' | '', admins }
+ *    Sessão do próprio usuário (portal e servidor do Prime). "admins" (e-mail e nome dos
+ *    administradores Prime ativos) só vai para quem tem Prime: o servidor do Prime usa essa lista
+ *    como destinatários dos e-mails de encomenda.
  */
 function primeRota_(x) {
   if (x.op === 'nivel') {
     var u = sessaoValida_(x.email, x.token, x.expires);
     if (!u) return { ok: false };
-    return { ok: true, email: u.email, nome: u.nome, prime: primeNivelDe_(u.email) };
-  }
-  if (x.op === 'admins') {
-    var key = PropertiesService.getScriptProperties().getProperty('PRIME_SERVICE_KEY');
-    if (!key || typeof x.chave !== 'string' || !primeIgual_(x.chave, key)) return { ok: false };
-    return { ok: true, admins: primeLista_().filter(function (p) { return p.prime === 'admin'; }).map(function (p) { return { email: p.email, nome: p.nome }; }) };
+    var lista = primeLista_(), eu = lista.filter(function (p) { return p.email === u.email; }), nivel = eu.length ? eu[0].prime : '';
+    var r = { ok: true, email: u.email, nome: u.nome, prime: nivel };
+    if (nivel) r.admins = lista.filter(function (p) { return p.prime === 'admin'; }).map(function (p) { return { email: p.email, nome: p.nome }; });
+    return r;
   }
   return { ok: false };
 }
@@ -44,25 +42,13 @@ function primeLista_() {
   var out = [];
   for (var i = 1; i < v.length; i++) {
     var email = norm_(v[i][cE]), ativo = String(v[i][cA] || '').trim().toUpperCase() === 'SIM', n = primeNivelTexto_(v[i][cP]);
-    if (email && ativo && n) out.push({ email: email, nome: String(cN >= 0 ? v[i][cN] : '' || ''), prime: n });
+    if (email && ativo && n) out.push({ email: email, nome: String(cN >= 0 ? v[i][cN] || '' : ''), prime: n });
   }
   return out;
 }
 
-function primeNivelDe_(email) {
-  var p = primeLista_().filter(function (x) { return x.email === norm_(email); });
-  return p.length ? p[0].prime : '';
-}
-
-function primeIgual_(a, b) {
-  if (a.length !== b.length) return false;
-  var d = 0;
-  for (var i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return d === 0;
-}
 
 // Conferência no editor (botão Executar): quem tem Prime hoje.
 function conferirPrime() {
   primeLista_().forEach(function (p) { Logger.log(p.prime + '  ' + p.email + '  ' + p.nome); });
-  Logger.log('Chave do servidor Prime configurada: ' + !!PropertiesService.getScriptProperties().getProperty('PRIME_SERVICE_KEY'));
 }

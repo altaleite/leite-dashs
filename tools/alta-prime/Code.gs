@@ -12,13 +12,14 @@
  * Interface: https://altaleite.github.io/leite-dashs/alta-prime/ (só tela; nenhum dado no GitHub).
  * Chamada: POST text/plain { m: método, s: {email, token, expires}, a: [argumentos] }.
  *
- * Propriedades do script (Configurações do projeto > Propriedades do script):
- *   PRIME_SHEET_ID     id desta planilha (gravado por configurarPrime)
- *   PRIME_SECRET       gerado sozinho (não mexer)
- *   PRIME_LOGIN_URL    URL /exec do servidor de login dos Dashs Leite
- *   PRIME_SERVICE_KEY  chave combinada com o servidor central (igual nos dois projetos)
- *   PRIME_URL          endereço do Alta Prime (vai no e-mail)
+ * Propriedades do script (gravadas sozinhas; não há segredo compartilhado entre os servidores):
+ *   PRIME_SHEET_ID  id desta planilha (configurarPrime)
+ *   PRIME_SECRET    gerado sozinho (não mexer)
+ *   PRIME_URL       endereço do Alta Prime (vai no e-mail)
+ *   PRIME_ADMINS    última lista de administradores Prime vinda do central (atualiza a cada login/minuto)
  */
+// Servidor central de login dos Dashs Leite (mesma URL pública do auth.js do portal).
+var PRIME_LOGIN_URL = 'https://script.google.com/macros/s/AKfycbz3AFkhkV-6zqH6Z9mn8LjglCoDiAxBHgOdRBYc5-hhJyJYOVJD4wC2QI8bn-JHgwgF/exec';
 
 var PRIME_AUTH_CACHE_S = 60;   // revogação no central vale em até 1 minuto
 
@@ -69,21 +70,15 @@ function configurarPrime() {
   if (old && old.getLastRow() <= 1) ss.deleteSheet(old);
   primeValidState_(primeReadState_().state);
   Logger.log('Faturamento: ' + (primeClientRows_().length) + ' linhas. Catálogo: ' + primeReadState_().state.bulls.length + ' touros.');
-  if (!p.getProperty('PRIME_LOGIN_URL') || !p.getProperty('PRIME_SERVICE_KEY')) {
-    Logger.log('Falta PRIME_LOGIN_URL e/ou PRIME_SERVICE_KEY nas propriedades do script.');
-    return;
-  }
-  var adm = primeAdmins_();
-  Logger.log('Administradores Prime no cadastro central: ' + adm.map(function (a) { return a.email; }).join(', '));
+  try { Logger.log('Servidor central respondeu: ' + JSON.stringify(primeCentral_({ acao: 'prime', op: 'nivel' }))); }
+  catch (e) { Logger.log('Servidor central ainda sem a ação prime: ' + e.message); }
   primeInstalarNotificacoes();
   Logger.log('Configuração concluída.');
 }
 
 /* ---------- acesso central ---------- */
 function primeCentral_(payload) {
-  var url = PropertiesService.getScriptProperties().getProperty('PRIME_LOGIN_URL');
-  if (!url) throw falha_('Servidor não configurado.', 'central');
-  var resp;
+  var url = PRIME_LOGIN_URL, resp;
   try {
     resp = UrlFetchApp.fetch(url, { method: 'post', contentType: 'text/plain', payload: JSON.stringify(payload), muteHttpExceptions: true, followRedirects: true });
   } catch (e) { throw falha_('Serviço central de acesso indisponível. Tente de novo em instantes.', 'central'); }
@@ -103,6 +98,7 @@ function primeAuth_(s) {
   if (hit) r = JSON.parse(hit);
   else {
     r = primeCentral_({ acao: 'prime', op: 'nivel', email: email, token: token, expires: exp });
+    if (r.ok && Array.isArray(r.admins)) primeGuardarAdmins_(r.admins);
     r = r.ok ? { ok: true, email: String(r.email || '').toLowerCase(), nome: String(r.nome || ''), prime: String(r.prime || '') } : { ok: false };
     c.put(key, JSON.stringify(r), r.ok ? PRIME_AUTH_CACHE_S : 20);
   }
@@ -112,13 +108,19 @@ function primeAuth_(s) {
   return { email: r.email, name: r.nome || r.email, role: r.prime === 'admin' ? 'admin' : 'user' };
 }
 
-// Administradores Prime ativos (central). Usado nas notificações; sem chave ou com central fora, lança erro.
+// Administradores Prime ativos, como o central informou na última conferência de sessão
+// (no máximo 1 minuto antes de qualquer encomenda, porque a encomenda passa por essa conferência).
+function primeGuardarAdmins_(list) {
+  var ok = list.filter(function (a) { return a && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email || ''); })
+    .map(function (a) { return { email: String(a.email).toLowerCase(), nome: String(a.nome || '') }; });
+  var p = PropertiesService.getScriptProperties(), novo = JSON.stringify(ok);
+  if (p.getProperty('PRIME_ADMINS') !== novo) p.setProperty('PRIME_ADMINS', novo);
+}
 function primeAdmins_() {
-  var key = PropertiesService.getScriptProperties().getProperty('PRIME_SERVICE_KEY');
-  if (!key) throw Error('PRIME_SERVICE_KEY ausente.');
-  var r = primeCentral_({ acao: 'prime', op: 'admins', chave: key });
-  if (!r.ok || !Array.isArray(r.admins)) throw Error('Central recusou a lista de administradores.');
-  return r.admins.filter(function (a) { return a && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email || ''); });
+  var raw = PropertiesService.getScriptProperties().getProperty('PRIME_ADMINS');
+  var list = raw ? JSON.parse(raw) : [];
+  if (!list.length) throw Error('Nenhum administrador Prime conhecido ainda (o central informa no primeiro acesso).');
+  return list;
 }
 
 /* ---------- base privada ---------- */
