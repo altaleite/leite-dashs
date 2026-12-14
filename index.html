@@ -95,7 +95,7 @@ a.cel i{margin-left:auto;font-style:normal;color:#6fd8ff;font-size:18px}
         <p class="sub" id="subCria">Gestão do programa: cadastro e fila de novos clientes, fichas, equipe e financeiro no Hub, e os resultados no dash.</p>
         <div class="grid" id="gridCria"></div></section>
       <section class="area" id="secGestao" hidden><span class="etapa">Equipe e planejamento</span><h3>Gestão do Leite <small>só gestores</small></h3>
-        <p class="sub">Equipe, ações e eventos 2027, agenda 2027, balanço 2026, viagem ao México e avaliação dos encontros técnicos. Você pode editar; as respostas dos formulários chegam aqui.</p>
+        <p class="sub">Equipe, ações e eventos 2027, ações técnicas 2027, agenda 2027, balanço 2026, viagem ao México e avaliação dos encontros técnicos. Você pode editar; as respostas dos formulários chegam aqui.</p>
         <div class="grid" id="gridGestao"></div></section>
     </div>
     <p class="ver" id="ver"></p></main>
@@ -153,12 +153,22 @@ a.cel i{margin-left:auto;font-style:normal;color:#6fd8ff;font-size:18px}
         document.getElementById('gridGestao').innerHTML = '<a class="dash" style="--c:#153D88" href="gestao/equipe.html"><b>Equipe Leite</b><span>Contatos e hierarquia dos profissionais do departamento.</span></a>';
         document.getElementById('secGestao').hidden = false;
       }
+      // Ações técnicas 2027 (Fael, 14/12/2026): quadro da equipe técnica (no lugar do Trello).
+      // Técnico e Administrativo veem só este cartão da Gestão do Leite; o servidor (Tecnicas.gs) confere de novo.
+      var TEC_DESC = 'Quadro da equipe técnica: ações, responsáveis, plano de ação, prazos e quem iniciou cada ação.';
+      if (/^(administra|supervis|t[eé]cnic)/i.test(d.perfil || '')) {
+        document.getElementById('secGestao').querySelector('h3').innerHTML = 'Equipe técnica';
+        document.getElementById('secGestao').querySelector('p.sub').textContent = 'Ações técnicas de 2027: cada um atualiza as suas.';
+        document.getElementById('gridGestao').innerHTML = '<a class="dash" style="--c:#E8740C" href="gestao/tecnicas.html"><b>Ações técnicas 2027</b><span>' + TEC_DESC + '</span></a>';
+        document.getElementById('secGestao').hidden = false;
+      }
       // Gestor de pasta (Fael, 04/12/2026): sem Balanço 2026 e sem Avaliação dos encontros.
       var pasta = /^gestor(a)?\s+de\s+pasta/i.test(d.perfil || '');
       if (/^(gestor|gerente|coorden)/i.test(d.perfil || '')) {
         var G = [
           ['equipe', 'Equipe Leite', 'Contatos e hierarquia dos profissionais do departamento.', '#153D88'],
           ['planejamento', 'Ações e eventos 2027', 'Eventos e ações do ano mês a mês, planos de ação e o calendário de cada pessoa da equipe.', '#0F7C8C'],
+          ['tecnicas', 'Ações técnicas 2027', TEC_DESC, '#E8740C'],
           // Agenda 2027 (Fael, 14/12/2026): link externo, abre em outra aba. Mesmo público da Gestão.
           ['agenda', 'Agenda 2027', 'Agenda 2027 do Departamento de Leite. Abre em outra aba.', '#0069B4', 'https://altaleite.github.io/agenda/'],
           ['balanco', 'Balanço 2026', 'Respostas da equipe: SWOT, notas, palavras e prioridades para 2027.', '#2E7D32'],
@@ -173,7 +183,7 @@ a.cel i{margin-left:auto;font-style:normal;color:#6fd8ff;font-size:18px}
           '<div class="dash" style="--c:#7B4FA0"><b>Links dos formulários</b><span>Para mandar à equipe e aos convidados:</span>' +
           '<span class="st">' + (pasta ? '<a href="formularios/mexico-2027.html" target="_blank">Convite México 2027</a>' :
           '<a href="formularios/balanco-2026.html" target="_blank">Balanço 2026</a> · <a href="formularios/mexico-2027.html" target="_blank">Convite México 2027</a> · <a href="formularios/avaliacao.html" target="_blank">Avaliação do encontro (o mais recente aberto)</a>') + '</span></div>';
-        if (pasta) document.querySelector('#secGestao p.sub').textContent = 'Equipe, ações e eventos 2027, agenda 2027 e viagem ao México. Você pode editar.';
+        if (pasta) document.querySelector('#secGestao p.sub').textContent = 'Equipe, ações e eventos 2027, ações técnicas 2027, agenda 2027 e viagem ao México. Você pode editar.';
         document.getElementById('secGestao').hidden = false;
       }
     });
