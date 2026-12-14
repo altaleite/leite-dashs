@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-08T19:02",
+ "gerado_em": "2026-12-14T12:25",
  "dashs": {
   "painel": {
    "arquivo": "Leite_Alta_Painel_20261208.html",
@@ -36,6 +36,10 @@
   "intel": {
    "arquivo": "Leite_Alta_Inteligencia_20261208c.html",
    "versoes": 1
+  },
+  "metas": {
+   "arquivo": "Leite_Alta_Metas_20261214.html",
+   "versoes": 31
   }
  }
 }

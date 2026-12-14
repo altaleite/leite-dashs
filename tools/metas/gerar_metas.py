@@ -79,7 +79,7 @@ def vendas_colyte(path, linha, corte):
                          'data': x['DT. FATURAMENTO'], 'linha': linha, 'd': x.QUANTIDADE.astype(float), 'f': x['VALOR VENDA'].astype(float)})
 
 
-def clientes_tecnicos(paths, responsavel=None):
+def clientes_tecnicos(paths, responsavel=None, cad_integra=None):
     """Um técnico por cliente (meta única, sem duplicar). Cliente no CRIA e no Integra com técnicos
     diferentes: vale o que estiver em `responsavel` {cliente: técnico}; sem isso, o do primeiro arquivo (CRIA)."""
     dono, conflitos = {}, []
@@ -93,6 +93,20 @@ def clientes_tecnicos(paths, responsavel=None):
                 conflitos.append((cn, dono[cn], tec))
                 continue
             dono.setdefault(cn, tec)
+    # cadastro do Integra salvo no servidor (aba Ajustes dos dashs): 'int' = no Integra com este técnico,
+    # 'out' = saiu do Integra (volta para o técnico do CRIA, se estiver lá), 'cand' = candidato (fora)
+    if cad_integra:
+        cria = {}
+        t = open(paths[0], encoding='utf8').read()
+        for c in R._find_literal(t, 'BASE_CLIENTS')[2]:
+            if R.canon_tec(c.get('tecnico')): cria[R.norm(c.get('cliente'))] = R.canon_tec(c.get('tecnico'))
+        for nome, x in cad_integra.items():
+            cn = R.norm(nome); onde = x.get('onde')
+            tec = R.canon_tec((x.get('r') or {}).get('tecnico'))
+            if onde == 'int' and tec and cn not in cria:
+                dono[cn] = tec
+            elif onde == 'out' and cn not in cria:
+                dono.pop(cn, None)
     for cn, tec in (responsavel or {}).items():
         dono[R.norm(cn)] = R.canon_tec(tec)
     out = collections.defaultdict(set)
@@ -101,10 +115,14 @@ def clientes_tecnicos(paths, responsavel=None):
     return out, conflitos
 
 
-def budget_painel(path):
+def budget_painel(path, ajustes=None):
+    """Budget 2027 por produto do Painel publicado, com o phasing e a meta anual do Alta LYTE salvos no
+    servidor ("Salvar alteração" do Painel, aba Ajustes dos dashs), igual aos dashs Colostro/AltaLYTE."""
     t = open(path, encoding='utf8').read()
     B = R._find_literal(t, 'BASE')[2]['b2027']; T = R._find_literal(t, 'TR_SNAPSHOT')[2]['b2027']
     N = R._find_literal(t, 'NEO_SNAPSHOT')[2]['b2027']
+    aj = (ajustes or {}).get('painel|phasing_2027') or {}
+    pcts, anual = aj.get('pcts') or {}, aj.get('annual') or {}
     def mp(src, keys, fmt):
         d = [0.0] * 12; f = [0.0] * 12
         for k in keys:
@@ -112,15 +130,32 @@ def budget_painel(path):
             for i in range(12):
                 d[i] += o['d'][i]; f[i] += o['d'][i] * o['p'][i] if fmt == 'p' else o['f'][i]
         return d, f
-    r = {'eu_c': mp(B, [k for k in B if k.startswith('011')], 'p'), 'eu_s': mp(B, [k for k in B if k.startswith('511')], 'p'),
-         'tr_c': mp(T, [k for k in T if k.endswith('c')], 'f'), 'tr_s': mp(T, [k for k in T if k.endswith('s')], 'f'),
-         'col': mp(N, [k for k in N if k in ('colostro_470g', 'colostro_47kg', 'sos_beef')], 'p'),
-         'lyte': mp(N, ['alta_lyte'], 'p')}
+    def com_phasing(d, f, linha_motor):
+        p = pcts.get(linha_motor)
+        if not p or len(p) != 12 or abs(sum(p) - 1) > 1e-4:
+            return d, f
+        sd, sf = sum(d), sum(f)
+        return [sd * x for x in p], [sf * x for x in p]
+    partes = {
+        'eu_c': [com_phasing(*mp(B, [k for k in B if k.startswith('011')], 'p'), 'eu_conv')],
+        'eu_s': [com_phasing(*mp(B, [k for k in B if k.startswith('511')], 'p'), 'eu_sex')],
+        'tr_c': [com_phasing(*mp(T, [k for k in T if k.endswith('c')], 'f'), 'tr_conv')],
+        'tr_s': [com_phasing(*mp(T, [k for k in T if k.endswith('s')], 'f'), 'tr_sex')],
+        'col': [com_phasing(*mp(N, ['colostro_470g', 'colostro_47kg'], 'p'), 'colostro'),
+                com_phasing(*mp(N, ['sos_beef'], 'p'), 'sos_beef')],
+    }
+    d, f = mp(N, ['alta_lyte'], 'p')
+    if anual.get('alta_lyte'):
+        u, pr = float(anual['alta_lyte']['units']), float(anual['alta_lyte']['price'])
+        sd = sum(d) or 1
+        d = [u * x / sd for x in d]; f = [x * pr for x in d]
+    partes['lyte'] = [com_phasing(d, f, 'alta_lyte')]
     bud, ph = {}, {}
-    for k, (d, f) in r.items():
-        s = sum(f)
-        bud[k] = {'d': round(sum(d)), 'f': round(s, 2)}
-        ph[k] = [x / s if s else 1 / 12 for x in f]
+    for k, ps in partes.items():
+        dm = [sum(p[0][i] for p in ps) for i in range(12)]; fm = [sum(p[1][i] for p in ps) for i in range(12)]
+        s = sum(fm)
+        bud[k] = {'d': round(sum(dm)), 'f': round(s, 2)}
+        ph[k] = [x / s if s else 1 / 12 for x in fm]
     return bud, ph
 
 
@@ -130,11 +165,13 @@ def montar(a):
     v = pd.concat([vendas_bi(a.bi, corte), vendas_colyte(a.colostro, 'col', corte), vendas_colyte(a.altalyte, 'lyte', corte)])
     v['cn'] = v.cliente.map(R.norm); v['ano'] = v.data.dt.year; v['mes'] = v.data.dt.month - 1
     nome_cli = v.groupby('cn').cliente.first().to_dict()
+    ajustes = json.load(open(a.ajustes, encoding='utf8')) if a.ajustes else None
     resp = json.load(open(a.responsavel, encoding='utf8')) if a.responsavel else None
-    tec, conflitos = clientes_tecnicos([a.cria, a.integra], resp)
+    cad = ((ajustes or {}).get('integra|cadastro') or {}).get('c')
+    tec, conflitos = clientes_tecnicos([a.cria, a.integra], resp, cad)
     if conflitos:
         print(len(conflitos), 'clientes com técnico diferente no CRIA e no Integra (vale o do CRIA, ou o de --responsavel)')
-    bud, ph = budget_painel(a.painel)
+    bud, ph = budget_painel(a.painel, ajustes)
     # Meta por cliente (regra do Fael, 09/12/2026): crescimento do produto = Budget 2027 ÷ venda do
     # produto na base (todos os clientes); meta do cliente = venda dele na base × esse crescimento.
     base_ini, base_fim = pd.Timestamp(a.base_ini), pd.Timestamp(a.base_fim)
@@ -272,7 +309,7 @@ def main():
     for k in ('bi', 'corte', 'colostro', 'altalyte', 'cria', 'integra', 'painel', 'saida'):
         p.add_argument('--' + k, required=True)
     p.add_argument('--base-ini', dest='base_ini', help='início do período base da meta (padrão: 12 meses até o corte)')
-    p.add_argument('--base-fim', dest='base_fim'); p.add_argument('--responsavel'); p.add_argument('--resumo')
+    p.add_argument('--base-fim', dest='base_fim'); p.add_argument('--responsavel'); p.add_argument('--ajustes', help='json da aba Ajustes dos dashs {dash|chave: valor}'); p.add_argument('--resumo')
     a = p.parse_args()
     import pandas as pd
     if not a.base_fim: a.base_fim = a.corte
