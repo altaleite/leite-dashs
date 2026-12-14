@@ -64,6 +64,9 @@ a.cel[hidden]{display:none}
 a.cel .ic{font-size:26px;line-height:1}a.cel b{display:block;font-size:16px;font-weight:900}a.cel span{display:block;color:#a9c0e3;font-size:13px}
 a.cel i{margin-left:auto;font-style:normal;color:#6fd8ff;font-size:18px}
 @media (min-width:900px){a.cel{display:inline-flex;padding:10px 16px}a.cel .ic{font-size:20px}a.cel b{font-size:14px}}
+/* Alta Prime (14/12/2026): atalho só para quem tem a permissão Prime no cadastro central (coluna prime) */
+a.cel.prime{background:linear-gradient(120deg,#2a2410,#0d1e3d);border-color:rgba(215,195,110,.45);margin-left:10px}a.cel.prime i,a.cel.prime b{color:#d7c36e}
+@media (max-width:899px){a.cel.prime{margin-left:0}}
 .ver{color:#5f7598;font-size:12px;margin-top:40px;text-align:center}
 </style></head><body>
 <div id="gate"><div class="card">
@@ -87,6 +90,7 @@ a.cel i{margin-left:auto;font-style:normal;color:#6fd8ff;font-size:18px}
   <main>
     <div class="intro"><h1>Dashs do departamento de Leite</h1><p>Clique para abrir. Cada dash mostra no topo o período e a fonte dos dados.</p></div>
     <a class="cel" id="celCard" href="celular.html" hidden><span class="ic">📱</span><span><b>Leite no celular</b><span>Cashback, consulta de clientes e cadastro, do jeito certo para o campo.</span></span><i>→</i></a>
+    <a class="cel prime" id="primeCard" href="alta-prime/" hidden><span class="ic">★</span><span><b>Alta Prime</b><span>Seleção Prime: disponibilidade, preços e encomendas.</span></span><i>→</i></a>
     <div class="areas">
       <section class="area" id="secAcoes"><span class="etapa">Vendas e mercado</span><h3>Ações comerciais</h3>
         <p class="sub" id="subt">Faturamento, clientes, programas, produtos e mercado.</p>
@@ -117,6 +121,14 @@ a.cel i{margin-left:auto;font-style:normal;color:#6fd8ff;font-size:18px}
     if (rt && rt.indexOf(location.origin) === 0) { location.href = rt; return; }
     var grid = document.getElementById('grid');
     grid.innerHTML = '<div class="empty">Carregando sua liberação…</div>';
+    // Alta Prime: o servidor central diz se este e-mail tem a permissão Prime (o Prime confere de novo a cada chamada).
+    (function(){ var s = A.getSession(); if (!s) return;
+      fetch(A.APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ acao: 'prime', op: 'nivel', email: s.email, token: s.token, expires: s.expires }) })
+        .then(function(r){ return r.json(); })
+        .then(function(r){ if (r && r.ok && (r.prime === 'admin' || r.prime === 'usuario')) document.getElementById('primeCard').hidden = false; })
+        .catch(function(){});
+    })();
     LeiteDashs.getKeys(function(e, d){
       if (e) { grid.innerHTML = '<div class="empty">' + e + '</div>'; return; }
       if (d.perfil) document.getElementById('perfil').textContent = '· ' + d.perfil + (d.carteira ? ' · carteira ' + d.carteira : '');
