@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   await p.waitForFunction(() => typeof neoState !== 'undefined' && neoState.dados && neoState.dados.b2027, null, { timeout: 30000 });
   const r = await p.evaluate(() => {
     const ids = ['colostro_470g', 'colostro_47kg', 'sos_beef', 'alta_lyte'], o = { fonte: document.title };
-    for (const s of ['b2026', 'b2027']) {
+    for (const s of ['b2026', 'a2026', 'b2027']) {
       o[s] = {};
       for (const id of ids) {
         const x = neoState.dados[s][id];

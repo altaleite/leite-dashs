@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import recortar as R
 import recortar_vendas as RV
+from registro_regional import conferir_painel, protege_painel, registro
 
 # dash: (arquivo, recortes)  — regras do Fael (30/11/2026):
 #   Gerente vê tudo; técnico e distrital não veem o Painel;
@@ -75,8 +76,16 @@ def main(src, site, keyfile):
     manifest = {'gerado_em': datetime.datetime.now().isoformat(timespec='minutes'), 'dashs': {}}
     usados = set()
     feitos = []
-    for did, (pat, recorta) in DASHS.items():
-        fs = sorted(glob.glob(os.path.join(src, pat)))
+    fontes = {did: sorted(glob.glob(os.path.join(src, pat))) for did, (pat, _) in DASHS.items()}
+    publicados = registro()
+    bloqueados = {}
+    for did in DASHS:
+        if fontes[did]:
+            ids = protege_painel(publicados, did)
+            bloqueados[did] = conferir_painel(site, did, chaves.get(did, {}), ids)
+            usados.update(ids.values())
+    for did, (_, recorta) in DASHS.items():
+        fs = fontes[did]
         if not fs:
             print(did, 'sem arquivo novo: mantém a versão publicada', flush=True)
             continue
@@ -98,6 +107,8 @@ def main(src, site, keyfile):
         if 'distrital_vendas' in recorta:
             alvos_v = [('distrital', n) for n in lista_gs('DISTRITAIS')] + [('regional', n) for n in REGIONAIS]
             for modo, nome in alvos_v:
+                if modo == 'regional' and nome in bloqueados[did]:
+                    continue
                 h, rel = RV.recortar(t, nome, lista_gs('DISTRITAIS') + lista_gs('TECNICOS'), modo)
                 if rel['vazamentos']:
                     raise SystemExit(f'{did} {nome}: nomes de fora no arquivo: {rel["vazamentos"][:5]}')
@@ -115,6 +126,8 @@ def main(src, site, keyfile):
         if 'distrital' in recorta:
             alvos += [('regional', r) for r in REGIONAIS]
         for modo, nome in alvos:
+            if modo == 'regional' and nome in bloqueados[did]:
+                continue
             escopo = 'T:' + nome if modo == 'tecnico' else nome
             if not R.clientes_permitidos(t, nome, modo):
                 continue

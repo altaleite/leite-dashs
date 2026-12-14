@@ -40,6 +40,30 @@ def tabela_ibge(path=IBGE):
     return cod
 
 
+def regioes_ibge(path=IBGE):
+    """chave (uf, nome da região imediata) -> (código IBGE da região imediata, código e nome da intermediária)."""
+    out = {}
+    for x in json.load(open(path, encoding='utf8')):
+        ri = x['regiao-imediata']; it = ri['regiao-intermediaria']
+        out[(it['UF']['sigla'], ri['nome'].replace('\u00bf', '\u2013'))] = (str(ri['id']), str(it['id']), it['nome'].replace('\u00bf', '\u2013'))
+    return out
+
+
+POUCA = 5                                                           # até 5 fazendas ativas = pouca presença
+CLASSES = [('pouca', f'Pouca presença: até {POUCA} fazendas ativas da Alta'), ('fraca', 'Share abaixo da metade do Brasil'),
+           ('abaixo', 'Share abaixo do Brasil'), ('acima', 'Share igual ou acima do Brasil'), ('peq', 'Mercado pequeno')]
+
+
+def classe(A, sh, at, shBR, lim):
+    if A < lim:
+        return 'peq'
+    if at <= POUCA:
+        return 'pouca'
+    if (sh or 0) < shBR / 2:
+        return 'fraca'
+    return 'abaixo' if (sh or 0) < shBR else 'acima'
+
+
 def separa_mun(s):
     """'CRUZILIA-MG' ou 'MG-CRUZILIA' -> ('MG', 'CRUZILIA')."""
     s = str(s or '').strip()
@@ -86,7 +110,7 @@ def calcular(D, FIM, dados, share_html, ibge=IBGE, top=40, n_lista=25):
             c = [vv for nn, vv in porUF[u] if nn.startswith(kn(nome))]
             v = c[0] if len(c) == 1 else None
         return v
-    info = D.sort_values('d').groupby('nome')[['uf', 'municipio', 'dist', 'vendedor', 'tipo']].last()
+    info = D.sort_values('d').groupby('nome')[['uf', 'municipio', 'dist', 'regional', 'vendedor', 'tipo']].last()
     mapa = {}
     for nome, r in info.iterrows():
         v = casa(r.uf, r.municipio)
@@ -139,6 +163,34 @@ def calcular(D, FIM, dados, share_html, ibge=IBGE, top=40, n_lista=25):
         cart[mc]['baixa'] += 1; cart[mc]['mun'][kn(mu)]['baixa'] += 1
         cart[mc]['quem'].append((float(c['a25']), nome, 'Comprou R$ 20 mil+ em 2025 e tem chance baixa de comprar em 90 dias'))
 
+    # ---------- mapa de oportunidades (09/12/2026): fazendas ativas e carteiras em cada região ----------
+    # Ativa = fazenda (cliente final ou cooperativa) com compra no Departamento nos últimos 12 meses (Power BI).
+    # Carteira = regional, distrital e vendedor do cliente no Power BI, pesados pelo R$ de 12 meses na região.
+    ini12m = pd.Timestamp(dados['meta']['janela12'][0])
+    d12 = D[(D.d >= ini12m) & (D.d <= FIM)]
+    v12 = d12.groupby('nome').valor.sum()
+    atv = collections.defaultdict(lambda: {'at': 0, 'out': 0, 'r12': 0.0, 'reg': collections.Counter(), 'dist': collections.Counter(),
+                                          've': collections.Counter(), 'mun': collections.Counter()})
+    for nome, v in v12.items():
+        mc, mu = mapa.get(nome, (None, None))
+        if mc is None or v <= 0:
+            continue
+        a = atv[mc]; a['r12'] += v
+        if tipo.get(nome) in FAZ:
+            a['at'] += 1; a['mun'][kn(mu)] += 1
+        else:
+            a['out'] += 1
+        for campo, col in (('reg', 'regional'), ('dist', 'dist'), ('ve', 'vendedor')):
+            nm = str(info.at[nome, col] or '').strip()
+            if nm:
+                a[campo][nm] += v
+    RI = regioes_ibge(ibge)
+    top_ = lambda c, n, tot: [[k_, round(v_ / tot, 3)] for k_, v_ in c.most_common(n)] if tot > 0 else []
+    reg_inter = collections.defaultdict(collections.Counter)            # intermediária -> R$ 12m por regional
+    for k, a in atv.items():
+        if k in RI:
+            reg_inter[RI[k][1]].update(a['reg'])
+
     # ---------- junta e ordena pela folga ----------
     lim = max(300, TA * 0.0005)
     out = []
@@ -170,7 +222,17 @@ def calcular(D, FIM, dados, share_html, ibge=IBGE, top=40, n_lista=25):
                 vistos[nome] = q; quem.append(q)
                 if len(quem) >= n_lista:
                     break
+        a = atv.get(k) or {'at': 0, 'out': 0, 'r12': 0.0, 'reg': collections.Counter(), 'dist': collections.Counter(), 've': collections.Counter(), 'mun': collections.Counter()}
+        ri_ = RI.get(k)
+        for mm in muns:
+            mm['at'] = a['mun'].get(kn(mm['n']), 0)
+        prox = []
+        if a['at'] == 0 and ri_:
+            prox = top_(reg_inter[ri_[1]], 2, sum(reg_inter[ri_[1]].values()))
         out.append({'k': k[0] + '|' + k[1], 'n': k[1], 'u': k[0], 'A': e['A'], 'Z': e['Z'], 'A5': e['A5'], 'Z5': e['Z5'],
+                    'id': ri_[0] if ri_ else None, 'it': ri_[2] if ri_ else None,
+                    'cl': classe(e['A'], sh, a['at'], shBR, lim), 'at': a['at'], 'out': a['out'], 'r12': round(a['r12']),
+                    'reg': top_(a['reg'], 3, a['r12']), 'dist': top_(a['dist'], 3, a['r12']), 've': top_(a['ve'], 3, a['r12']), 'prox': prox,
                     'sh': sh, 'sh5': sh5, 'folga': folga,
                     'r25': round(c['r25']) if c else 0, 'r26': round(c['r26']) if c else 0,
                     'perd_n': c['perd_n'] if c else 0, 'perd': round(c['perd']) if c else 0,
@@ -184,10 +246,18 @@ def calcular(D, FIM, dados, share_html, ibge=IBGE, top=40, n_lista=25):
         acc += x['folga']
         if acc >= tot_f / 2:
             n50 = i + 1; break
+    # mapa: todas as regiões (registro enxuto); a tabela continua com o topo da folga
+    mapa_r = [{kk: x[kk] for kk in ('k', 'n', 'u', 'id', 'it', 'cl', 'A', 'Z', 'A5', 'Z5', 'sh', 'sh5', 'folga', 'at', 'out', 'r12', 'r26', 'reg', 'dist', 've', 'prox')}
+              for x in out if x['id']]
+    cls = {c: {'n': 0, 'A': 0, 'folga': 0.0} for c, _ in CLASSES}
+    for x in mapa_r:
+        c = cls[x['cl']]; c['n'] += 1; c['A'] += x['A']; c['folga'] += max(x['folga'] or 0, 0)
+    pouca_lista = sorted([x for x in out if x['cl'] == 'pouca'], key=lambda x: -x['A'])
     return {
+        'mapa': mapa_r, 'pouca': POUCA, 'classes': [[c, nm, cls[c]] for c, nm in CLASSES], 'ini12': f'{ini12m:%Y-%m-%d}',
         'mes': M.get('mes'), 'shBR': shBR, 'TA': TA, 'TZ': TZ, 'lim': lim,
         'n_micro': sum(1 for x in out if x['A'] > 0), 'n_pos': len(pos), 'folga_tot': tot_f, 'n50': n50,
         'rs_sem_casar': rs_sem_casar, 'contas_sem_casar': len(sem_casar),
         'rs_total26': float(G.b.sum()),
-        'lista': out[:top] + [x for x in out[top:] if x['r26'] >= 1_000_000],
+        'lista': out[:top] + [x for x in out[top:] if x['r26'] >= 1_000_000] + [x for x in pouca_lista if x not in out[:top] and x['r26'] < 1_000_000],
     }

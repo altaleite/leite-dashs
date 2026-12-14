@@ -11,11 +11,13 @@ Uso: python3 tools/gerar_regional.py <chaves.json> "RS IJUI" ["SC CONCORDIA" ...
   colar no Apps Script do login e executar adicionarChavesRegionais.
 """
 import os, sys, json, re, gzip, base64
+from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 import recortar as R
 import gerar as Gn
 import recortar_vendas as RV
+from registro_regional import chave_confere, registro, salvar_registro
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(AQUI)
@@ -39,13 +41,27 @@ def main(keyfile, nomes):
     ch = json.load(open(keyfile))
     # nomes válidos de regional: os do GEO do CRIA (mesma grafia nos outros dashs)
     regionais_validas = {R.norm(x): x for x in R._find_literal(todos(ch, 'cria'), 'GEO')[2]['R']}
+    nomes_canonicos = []
+    publicadas = registro()
+    for nome in nomes:
+        canonico = regionais_validas.get(R.norm(nome))
+        if canonico is None:
+            raise SystemExit(f'Regional não encontrada na base: {nome}')
+        nomes_canonicos.append(canonico)
+        for d, id_arquivo in publicadas.get(canonico, {}).items():
+            anterior = Path(SITE, 'data', d, id_arquivo + '.bin')
+            if not chave_confere(d, anterior, ch.get(d, {}).get(canonico), id_arquivo):
+                raise SystemExit(f'{d} {canonico}: sincronize a chave privada da regional publicada antes de regerar.')
+    for d in DASHS:
+        for nome in nomes_canonicos:
+            entrada = Gn.entrada(ch, d, nome)
+            for escopo, outra in ch[d].items():
+                if escopo != nome and (entrada['f'] == outra['f'] or entrada['k'] == outra['k']):
+                    raise SystemExit(f'{d} {nome}: o arquivo e a chave precisam ser exclusivos da regional.')
     novos = {}
     for d in DASHS:
         t = todos(ch, d)
-        for nome in nomes:
-            if R.norm(nome) not in regionais_validas:
-                raise SystemExit(f'Regional não encontrada na base: {nome}')
-            nome = regionais_validas[R.norm(nome)]
+        for nome in nomes_canonicos:
             if d in VENDAS:
                 h, rel = RV.recortar(t, nome, Gn.lista_gs('DISTRITAIS') + Gn.lista_gs('TECNICOS'), 'regional')
                 if rel['vazamentos']:
@@ -74,6 +90,9 @@ def main(keyfile, nomes):
         for d, e in por_dash.items():
             ch2.setdefault(d, {})[n] = e
     json.dump(ch2, open(keyfile, 'w'), indent=1, ensure_ascii=False)
+    for nome in novos:
+        salvar_registro(AQUI, publicadas, nome, ch2)
+        publicadas = registro()
     # trecho para o Apps Script
     linhas = []
     for n, por_dash in novos.items():

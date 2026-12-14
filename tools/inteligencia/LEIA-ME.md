@@ -71,3 +71,20 @@ Na aba Mercado ASBIA (leite) aparece «Onde agir»: clique na microrregião para
 visitar (motivo, valor, distrital, vendedor, CSV). Na Visão geral, o cartão `x-micro` resume.
 Só doses por município (a ASBIA não tem R$ ali); nada estimado por proporção. Precisa de `ibge_municipios.json`
 (ao lado do script ou em `/mnt/project-files/dashs-leite/plataforma/tools/`).
+
+## Mapa de oportunidades (09/12/2026)
+
+Pedido do Fael (proposta 7): cruzar o share ASBIA por região imediata com os clientes ativos e as carteiras, para ver
+onde há mercado e pouca atuação. No topo da aba Mercado ASBIA (leite), antes de «Onde agir»:
+
+- **Mapa** das 510 regiões imediatas do IBGE (malha da API de malhas do IBGE, simplificada em `geo_regioes_imediatas.json`;
+  o `montar_html.py` injeta no lugar de `__GEO__`). Cores por classe ou pela folga de doses.
+- **Classes** (`microrregioes.classe`), só onde o mercado tem o mínimo de doses da folga: pouca presença (até 5 fazendas ativas),
+  share abaixo da metade do Brasil, abaixo do Brasil, igual ou acima; abaixo do mínimo, «Mercado pequeno». Régua = share do BRASIL.
+- **Fazenda ativa** = cliente final ou cooperativa com compra no Departamento nos 12 meses até o fechamento (Power BI, pelo município).
+- **Quem atende** = regional, distrital e vendedor do cadastro do cliente no Power BI, com o peso do R$ de 12 meses na região.
+  Região sem venda: as regionais que mais vendem na mesma região intermediária.
+- A tabela «Onde agir» passa a incluir também as regiões de pouca presença.
+
+Achado de 09/12: nenhuma região com mercado relevante está sem fazenda ativa da Alta; o espaço está no share onde já se atua
+(48 regiões abaixo da metade do Brasil = 66% da folga).

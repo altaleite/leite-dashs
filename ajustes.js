@@ -17,7 +17,7 @@
  * Fluxo: dash.html chama Ajustes.buscar(id) junto com o download, Ajustes.aplicar(html, id, d)
  * antes de abrir e Ajustes.montarBotao(id, iframe, d) depois. */
 (function (g) {
-  var DASHS = { painel: 1, cria: 1, integra: 1, cashback: 1 };
+  var DASHS = { painel: 1, cria: 1, integra: 1, cashback: 1, altalyte: 1, colostro: 1 };
   var NOMES = {
     phasing_2027: 'phasing do Budget 2027', budget: '% de budget', cash_params: 'regras do cashback',
     cash_tabelas: 'tabelas de preço e estoque do cashback', vip: 'quantidade de VIPs', cash_merge: 'junção de clientes do cashback'
@@ -32,7 +32,7 @@
   }
 
   // Nunca falha: sem servidor, o dash abre com a versão publicada.
-  function buscar(id) {
+  function buscarComum(id) {
     if (!DASHS[id]) return Promise.resolve(null);
     var t = new Promise(function (ok) { setTimeout(function () { ok({ ok: false, error: 'tempo' }); }, 20000); });
     return Promise.race([pedir({ op: 'ler', dash: id }), t]).then(function (d) {
@@ -40,6 +40,295 @@
       // Apps Script ainda sem o Ajustes.gs: segue como antes (só no navegador).
       return { ok: false, valores: {}, pode: false, erro: (d && (d.error || (d.body && d.body.error))) || 'sem resposta' };
     }, function () { return { ok: false, valores: {}, pode: false, erro: 'sem conexão' }; });
+  }
+
+
+  // Produtos só recebem o próprio recorte das metas, sem linhas de outras pastas.
+  var META_IDS = { altalyte: ['alta_lyte'], colostro: ['colostro','sos_beef'] };
+  function projetarMetas(id, d) {
+    if (!d || !d.ok) return {ok:false, pode:false, valores:{}, erro:(d && (d.error || d.erro)) || 'sem conexão'};
+    var p = d.valores && d.valores.phasing_2027 || {};
+    var v = {pcts:{}};
+    META_IDS[id].forEach(function(k){if(p.pcts && Array.isArray(p.pcts[k])) v.pcts[k]=p.pcts[k].slice();});
+    if(id==='altalyte' && p.annual && p.annual.alta_lyte) {
+      v.annual={alta_lyte:{units:p.annual.alta_lyte.units,price:p.annual.alta_lyte.price}};
+    }
+    var ref=p.ref2026;
+    if(ref&&ref.products&&ref.products[id]&&typeof ref.source==='string'){
+      v.ref2026={source:ref.source.slice(0,180),products:{}};
+      v.ref2026.products[id]=ref.products[id];
+    }
+    return {ok:true,dash:id,pode:false,valores:{phasing_2027:v},ultimo:d.ultimo||null,metas:true};
+  }
+  function buscarMetas(id, temPainel) {
+    // Compatibilidade durante a transição: só usuários já autorizados ao Painel podem usar o caminho antigo.
+    return buscarComum(id).then(function(d){
+      var own=projetarMetas(id,d);
+      var cfg=own.valores&&own.valores.phasing_2027;
+      if(d.ok&&cfg&&cfg.ref2026)return own;
+      // Durante a transição, a referência só pode vir do Painel para quem já tem acesso a ele.
+      if(temPainel)return buscarComum('painel').then(function(a){
+        var backup=projetarMetas(id,a);
+        if(!own.ok)return backup;
+        var ref=backup.valores&&backup.valores.phasing_2027&&backup.valores.phasing_2027.ref2026;
+        if(ref&&cfg)cfg.ref2026=ref;
+        return own;
+      });
+      return own;
+    });
+  }
+  function buscar(id, temPainel) {
+    return META_IDS[id] ? buscarMetas(id,temPainel) : buscarComum(id);
+  }
+
+  // Extrai apenas o objeto de metas do DB JSON, sem carregar ou tocar nas vendas.
+  function campoMetas(html, nome) {
+    var start=html.indexOf('var DB = {');
+    if(start<0) throw new Error('DB não encontrado');
+    var root=start+'var DB = '.length, depth=0, a=-1, match=null;
+    // Só propriedades de primeiro nível do DB; nunca dados aninhados ou código posterior.
+    for(var i=root;i<html.length;i++){
+      var c=html[i];
+      if(c==='"'){
+        var j=i+1;
+        for(;j<html.length;j++){if(html[j]==='\\'){j++;continue;}if(html[j]==='"')break;}
+        if(j>=html.length)throw new Error('String incompleta no DB');
+        if(depth===1){
+          var k=j+1;while(/\s/.test(html[k]||''))k++;
+          if(html[k]===':'&&JSON.parse(html.slice(i,j+1))===nome){
+            k++;while(/\s/.test(html[k]||''))k++;
+            if(html[k]!=='{')throw new Error('Formato inválido de '+nome);
+            if(a>=0||match)throw new Error('Campo de metas duplicado');
+            a=k;
+          }
+        }
+        i=j;continue;
+      }
+      if(c==='{'||c==='[')depth++;
+      else if(c==='}'||c===']'){
+        depth--;
+        if(depth===1&&a>=0){match={a:a,b:i+1,obj:JSON.parse(html.slice(a,i+1))};a=-1;}
+        if(depth===0)return match;
+      }
+    }
+    throw new Error('DB incompleto');
+  }
+  function distribuirMetas(id, base, cfg, exatos) {
+    var p=cfg.pcts||{}, r=JSON.parse(JSON.stringify(base)), meses=Array.from({length:12},function(_,i){return String(i+1);});
+    var sum=function(a){return a.reduce(function(s,v){return s+v;},0);};
+    var valid=function(a){return Array.isArray(a)&&a.length===12&&a.every(function(x){return Number.isFinite(x)&&x>=0;})&&Math.abs(sum(a)-1)<1e-6;};
+    var round=function(x){return Math.round((x+Number.EPSILON)*100)/100;};
+    if(!meses.every(function(m){return r[m]&&typeof r[m]==='object';})) throw new Error('Metas publicadas sem 12 meses');
+    function annual(campo) {
+      if(exatos&&Number.isFinite(exatos[campo]))return exatos[campo];
+      var vals=meses.map(function(m){return r[m][campo];});
+      if(!vals.every(function(x){return Number.isFinite(x)&&x>=0;}))throw new Error('Meta anual indisponível: '+campo);
+      return sum(vals);
+    }
+    // Mesma proporção do Painel; fechamento em centavos preserva o total anual arredondado.
+    function split(campo, total, pct) {
+      var cents=Math.round(total*100), n=sum(pct), raw=pct.map(function(x){return cents*x/n;});
+      var arr=raw.map(Math.floor), resto=cents-sum(arr);
+      var order=raw.map(function(x,i){return {i:i,frac:x-arr[i]};}).sort(function(a,b){return b.frac-a.frac||a.i-b.i;});
+      for(var j=0;j<resto;j++)arr[order[j].i]++;
+      meses.forEach(function(m,i){r[m][campo]=arr[i]/100;});
+    }
+    if(id==='altalyte'){
+      var a=cfg.annual&&cfg.annual.alta_lyte;
+      if(a&&(!Number.isSafeInteger(a.units)||a.units<=0||!Number.isFinite(a.price)||a.price<=0))throw new Error('Meta anual Alta LYTE inválida');
+      if(!p.alta_lyte){if(a)throw new Error('Phasing Alta LYTE ausente');return r;}
+      if(!valid(p.alta_lyte))throw new Error('Phasing Alta LYTE inválido');
+      var u=a?a.units:annual('uni_total'), fat=a?u*a.price:annual('fat_total');
+      split('uni_total',u,p.alta_lyte);split('fat_total',fat,p.alta_lyte);
+      meses.forEach(function(m){r[m].pm_meta=r[m].uni_total?r[m].fat_total/r[m].uni_total:0;});
+    } else {
+      [['colostro','pacote'],['colostro','balde'],['sos_beef','sos']].forEach(function(pair){
+        var pct=p[pair[0]];if(!pct)return;
+        if(!valid(pct))throw new Error('Phasing inválido: '+pair[0]);
+        ['fat_','kg_'].forEach(function(prefix){var campo=prefix+pair[1];split(campo,annual(campo),pct);});
+      });
+      meses.forEach(function(m){
+        ['fat_','kg_'].forEach(function(prefix){
+          var vals=['pacote','balde','sos'].map(function(k){return r[m][prefix+k];});
+          if(!vals.every(Number.isFinite))throw new Error('Composição do colostro incompleta');
+          r[m][prefix+'total']=round(sum(vals));
+        });
+      });
+    }
+    return r;
+  }
+
+  // Renderiza somente dados já autorizados no próprio HTML. Sem nova chamada de rede.
+  function budgetProdutoDentro(id, status, carteira) {
+    var meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    var lyte=id==='altalyte', unit=lyte?'un.':'kg';
+    var defs=lyte?[['total','Alta LYTE']]:[['total','Consolidado'],['pacote','Colostro 470 g'],['balde','Colostro 4,7 kg'],['sos','SOS Beef']];
+    var money=function(n){return n==null?'—':n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:2});};
+    var number=function(n){return n==null?'—':n.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:2});};
+    var percent=function(n){return n==null?'—':(n*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2})+'%';};
+    var diff=function(a,b){return a!=null&&b>0?a/b-1:null;};
+    var esc=function(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+    function parseMeta(base,kind){
+      if(!base||typeof base!=='object')return null;
+      var series=meses.map(function(_,i){
+        var r=base[String(i+1)]||{}, v=r[lyte?'uni_total':'kg_'+kind], f=r['fat_'+kind];
+        return Number.isFinite(f)&&Number.isFinite(v)?{fat:f,vol:v}:null;
+      });
+      return series.every(Boolean)?series:null;
+    }
+    function total(s,idx){
+      if(!s)return null;
+      var a=idx.map(function(i){return s[i];});
+      if(a.some(function(v){return !v;}))return null;
+      return a.reduce(function(t,r){return {fat:t.fat+r.fat,vol:t.vol+r.vol};},{fat:0,vol:0});
+    }
+    function pm(r){return r&&r.vol>0?r.fat/r.vol:null;}
+    function atual(ano,kind){
+      // A carteira não é uma meta regional. Não comparar seus realizados com a meta corporativa.
+      if(carteira||!Array.isArray(DB.rows))return null;
+      var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(DB.ultima_data||''));
+      if(!m||+m[1]<ano)return null;
+      var ate=+m[1]===ano?+m[2]:12;
+      var nomes={pacote:'Pacote 470g',balde:'Balde 4,7kg',sos:'SOS Beef'};
+      var a=meses.map(function(_,i){return i<ate?{fat:0,vol:0}:null;});
+      DB.rows.forEach(function(r){
+        if(+r.ano!==ano||!(r.op==='V'||r.op==='D')||(!lyte&&kind!=='total'&&r.prod!==nomes[kind]))return;
+        var x=a[+r.mes-1], v=lyte?r.qtd:r.kg;
+        if(x&&r.fat!=null&&v!=null&&Number.isFinite(+r.fat)&&Number.isFinite(+v)){x.fat+=+r.fat;x.vol+=+v;}
+      });
+      return a;
+    }
+    function sumAvailable(s){if(!s)return null;var ix=s.map(function(x,i){return x?i:-1;}).filter(function(i){return i>=0;});return ix.length?total(s,ix):null;}
+    var activeKind='total', section, tab;
+    function render(){
+      if(!section)return;
+      try{
+        if(typeof DB==='undefined'||!DB){section.innerHTML='<div class="bp27-card">Base indisponível nesta versão.</div>';return;}
+        var b27=parseMeta(DB.metas_2027,activeKind), b26=parseMeta(DB.metas,activeKind), rf26=parseMeta(DB.real_forecast_2026,activeKind);
+        var rfOrigem=rf26?'Série incorporada à base pelo Painel Executivo':null;
+        if(!rf26&&status&&status.ref2026&&status.ref2026.products){
+          rf26=parseMeta(status.ref2026.products[id],activeKind);
+          if(rf26)rfOrigem=status.ref2026.source;
+        }
+        var a26=atual(2026,activeKind), a27=atual(2027,activeKind), ix=meses.map(function(_,i){return i;});
+        var y27=total(b27,ix),y26=total(b26,ix),yrf=total(rf26,ix),ya26=sumAvailable(a26),ya27=sumAvailable(a27);
+        var stamp=status&&status.em?new Date(status.em):null;
+        var stampText=stamp&&!isNaN(stamp.getTime())?stamp.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'data não informada';
+        var stateText=status&&status.notice?status.notice:'Metas da base publicada; sincronização não confirmada.';
+        var h='<div class="bp27-head"><div><div class="bp27-kicker">PLANEJAMENTO COMERCIAL • METAS CORPORATIVAS</div><h2>Budget 2027 — '+(lyte?'Alta LYTE':'Colostro e SOS Beef')+'</h2><p>Fonte: Painel Executivo · janeiro a dezembro · somente leitura</p></div><div class="bp27-date">Último ajuste consultado<br><b>'+esc(stampText)+'</b></div></div>';
+        h+='<div class="bp27-notice '+(status&&status.warning?'bp27-warn':'')+'">'+esc(stateText)+'</div>';
+        h+='<div class="bp27-tools"><span>Visão Brasil • metas nacionais, não são metas de carteira.</span>';
+        if(!lyte)h+='<label>Produto <select id="bp27-prod">'+defs.map(function(d){return '<option value="'+d[0]+'"'+(activeKind===d[0]?' selected':'')+'>'+d[1]+'</option>';}).join('')+'</select></label>';
+        h+='</div><p class="bp27-note">Nesta aba, os filtros de ano, período, estado, distrital e regional do topo não alteram as metas nacionais. '+(carteira?'Realizado nacional não exibido nesta versão de carteira.':'Realizado líquido conforme a base comercial incorporada; data de corte: '+esc(DB.ultima_data||'não informada')+'.')+'</p>';
+        if(!y27){section.innerHTML=h+'<div class="bp27-card bp27-warn">Metas de 2027 incompletas ou ausentes nesta versão. Nenhum valor estimado foi criado.</div>';bind();return;}
+        var comp=yrf||y26, label=yrf?'vs. real + forecast 2026':'vs. budget 2026';
+        function kpi(l,v,g){return '<div class="bp27-kpi"><span>'+l+'</span><strong>'+v+'</strong><small>'+g+'</small></div>';}
+        h+='<div class="bp27-kpis">'+kpi('Faturamento 2027',money(y27.fat),percent(comp?diff(y27.fat,comp.fat):null)+' '+label)+kpi('Volume 2027 ('+unit+')',number(y27.vol),percent(comp?diff(y27.vol,comp.vol):null)+' '+label)+kpi('Preço médio / '+unit,money(pm(y27)),percent(diff(pm(y27),pm(comp)))+' '+label)+kpi('Budget 2026',money(y26&&y26.fat),'Base de comparação oficial')+'</div>';
+        if(rf26)h+='<p class="bp27-note">Referência do realizado + forecast 2026: '+esc(rfOrigem)+'. Esta série não é o realizado comercial atualizado do dashboard.</p>';
+        else h+='<p class="bp27-note">Realizado + forecast 2026 do Painel não está incorporado nesta versão; o comparativo anual utiliza Budget 2026. O realizado de 2026 abaixo é somente até o corte da base, sem projeção.</p>';
+        h+='<div class="bp27-card"><h3>Phasing de faturamento mensal</h3><div class="bp27-legend"><span><i class="bp27-l26"></i>Budget 2026</span><span><i class="bp27-l27"></i>Budget 2027</span>'+(rf26?'<span><i class="bp27-lrf"></i>Real + forecast 2026</span>':'')+'</div>';
+        var max=Math.max(1,...b27.map(function(r){return r.fat;}),...(b26||[]).map(function(r){return r.fat;}),...(rf26||[]).map(function(r){return r.fat;}));
+        h+='<div class="bp27-chart-scroll"><div class="bp27-chart">'+meses.map(function(m,i){
+          function bar(x,cl){return x?'<div class="bp27-bar '+cl+'" style="height:'+Math.max(0,100*x.fat/max)+'%" title="'+m+' · '+money(x.fat)+'"></div>':'';}
+          return '<div class="bp27-month"><div class="bp27-bars">'+bar(b26&&b26[i],'bp27-l26')+bar(b27[i],'bp27-l27')+bar(rf26&&rf26[i],'bp27-lrf')+'</div><span>'+m+'</span></div>';
+        }).join('')+'</div></div></div>';
+        h+='<div class="bp27-card"><h3>Comparativo anual</h3><div class="bp27-scroll"><table class="bp27-table"><thead><tr><th>Cenário</th><th>Faturamento</th><th>Volume ('+unit+')</th><th>Preço médio / '+unit+'</th></tr></thead><tbody>';
+        function compareRow(l,r,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+l+'</td><td>'+money(r&&r.fat)+'</td><td>'+number(r&&r.vol)+'</td><td>'+money(pm(r))+'</td></tr>';}
+        h+=compareRow('Budget 2026',y26)+compareRow('Real + forecast 2026 (Painel)',yrf)+compareRow('Realizado 2026 · até o corte',ya26)+compareRow('Budget 2027',y27,'bp27-total')+compareRow('Realizado 2027 · até o corte',ya27)+'</tbody></table></div></div>';
+        h+='<div class="bp27-card"><h3>Metas mensais e trimestrais</h3><div class="bp27-scroll"><table class="bp27-table"><thead><tr><th rowspan="2">Período</th><th colspan="3">Budget 2026</th>'+(rf26?'<th colspan="3">Real + forecast 2026</th>':'')+'<th colspan="4" class="bp27-2027">Budget 2027</th><th colspan="2">Realizado 2027</th></tr><tr>';
+        function headers(){return '<th>R$</th><th>'+unit+'</th><th>R$ / '+unit+'</th>';}
+        h+=headers()+(rf26?headers():'')+headers()+'<th>Phasing %</th><th>R$</th><th>Ating. R$</th></tr></thead><tbody>';
+        function cells(r){return '<td>'+money(r&&r.fat)+'</td><td>'+number(r&&r.vol)+'</td><td>'+money(pm(r))+'</td>';}
+        function row(name,ids,cl){
+          var x=total(b26,ids),r=total(rf26,ids),z=total(b27,ids),a=total(a27,ids);
+          // Para trimestre/ano incompleto, não misturar realização parcial com meta integral no atingimento.
+          var covered=a27?ids.filter(function(i){return a27[i];}):[], ar=covered.length?total(a27,covered):null, bz=covered.length?total(b27,covered):null;
+          return '<tr class="'+(cl||'')+'"><td>'+name+'</td>'+cells(x)+(rf26?cells(r):'')+cells(z)+'<td>'+percent(z&&y27.fat>0?z.fat/y27.fat:null)+'</td><td>'+money(ar&&ar.fat)+'</td><td>'+percent(ar&&bz&&bz.fat>0?ar.fat/bz.fat:null)+'</td></tr>';
+        }
+        meses.forEach(function(m,i){h+=row(m,[i],'');if(i%3===2)h+=row('Q'+(Math.floor(i/3)+1),[i-2,i-1,i],'bp27-q');});
+        h+=row('ANO',ix,'bp27-total')+'</tbody></table></div><p class="bp27-note">Phasing = participação no faturamento anual de 2027. Preço médio = faturamento ÷ volume, inclusive nos totais. Realizado 2027 inclui apenas meses disponíveis e pode conter mês parcial; atingimento usa a meta dos meses disponíveis, inclusive a meta integral do mês parcial. Traço indica dado indisponível, não zero.</p></div>';
+        section.innerHTML=h;bind();
+      }catch(e){console.warn('Budget 2027',e);section.innerHTML='<div class="bp27-card bp27-warn">Não foi possível montar o Budget 2027 nesta versão. Os demais dados foram preservados.</div>';}
+    }
+    function bind(){var sel=document.getElementById('bp27-prod');if(sel)sel.addEventListener('change',function(){activeKind=sel.value;render();});}
+    function montar(){
+      if(document.getElementById('tab-budget2027'))return;
+      var nav=document.querySelector('.tabs'),content=document.querySelector('.content');
+      if(!nav||!content||typeof rfns==='undefined'||typeof tabAtiva==='undefined'){
+        var aviso=document.createElement('div');aviso.setAttribute('role','alert');
+        aviso.style.cssText='padding:12px;margin:10px 16px;background:#fff3cd;color:#684700;border-radius:8px';
+        aviso.textContent='Não foi possível montar a aba Budget 2027 nesta versão do dashboard. As demais abas foram preservadas.';
+        document.body.insertBefore(aviso,document.body.firstChild);return;
+      }
+      tab=document.createElement('div');tab.className='tab';tab.dataset.tab='budget2027';tab.setAttribute('role','button');tab.tabIndex=0;tab.textContent='Budget 2027';
+      var painel=nav.querySelector('[data-tab="painel"]');if(painel)painel.after(tab);else nav.appendChild(tab);
+      section=document.createElement('section');section.id='tab-budget2027';section.className='sec bp27';content.appendChild(section);
+      rfns.budget2027=render;
+      function open(){
+        document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+        document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('active');});
+        tab.classList.add('active');section.classList.add('active');tabAtiva='budget2027';render();
+        if(typeof atualizarToposFixos==='function')atualizarToposFixos();window.scrollTo(0,0);
+      }
+      tab.addEventListener('click',open);tab.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montar);else montar();
+  }
+  function injetarBudgetProduto(html,id,status,carteira){
+    if(html.indexOf('function budgetProdutoDentro(')>=0)return html;
+    var css='<style id="bp27-style">#tab-budget2027{color:#18263a;font:inherit}#tab-budget2027 .bp27-head{display:flex;justify-content:space-between;gap:16px;align-items:center;background:linear-gradient(110deg,#142b51,#3e73be);border-radius:12px;color:white;padding:20px 22px;margin:0 0 12px}#tab-budget2027 .bp27-head h2{font-size:24px;margin:4px 0;color:white}#tab-budget2027 .bp27-head p{margin:3px 0;color:#e5edf9;font-size:13px}.bp27-kicker{font-size:11px;letter-spacing:.08em;color:#d8e7fa;font-weight:800}.bp27-date{font-size:12px;line-height:1.6;text-align:right;white-space:nowrap}.bp27-notice,.bp27-tools{padding:10px 14px;margin:9px 0;border-radius:8px;background:#eef4ff;color:#153d88;font-size:13px}.bp27-warn{background:#fff3cd!important;color:#684700!important}.bp27-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;background:white;border:1px solid #dfe5ee}.bp27-tools label{display:flex;align-items:center;gap:8px;font-weight:700}.bp27-tools select{border:1px solid #cbd5e1;border-radius:7px;padding:8px;background:white;color:#153d88}.bp27-note{color:#65758b;font-size:12px;line-height:1.5;margin:8px 0 12px}.bp27-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}.bp27-kpi,.bp27-card{background:white;border:1px solid #e1e7ef;border-radius:12px;padding:16px;box-shadow:0 3px 14px #142b510a}.bp27-kpi{border-top:3px solid #153d88;display:flex;flex-direction:column;gap:6px}.bp27-kpi span{font-size:12px;color:#66758a;text-transform:uppercase;font-weight:700}.bp27-kpi strong{font-size:clamp(18px,2vw,26px);color:#142b51;font-variant-numeric:tabular-nums}.bp27-kpi small{font-size:12px;color:#66758a}.bp27-card{margin:14px 0}.bp27-card h3{font-size:16px;color:#153d88;margin:0 0 12px}.bp27-legend{display:flex;gap:18px;flex-wrap:wrap;color:#66758a;font-size:12px}.bp27-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.bp27-l26{background:#aebed3}.bp27-l27{background:#153d88}.bp27-lrf{background:#e8740c}.bp27-chart-scroll,.bp27-scroll{overflow:auto}.bp27-chart{display:grid;grid-template-columns:repeat(12,minmax(42px,1fr));gap:10px;min-width:650px;margin-top:16px}.bp27-month{display:flex;flex-direction:column;align-items:center;gap:7px;color:#63748a;font-size:12px}.bp27-bars{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:174px;width:100%;border-bottom:1px solid #d4dce8}.bp27-bar{width:25%;max-width:28px;border-radius:4px 4px 0 0}.bp27-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.bp27-table th,.bp27-table td{padding:10px 9px;text-align:center;border-bottom:1px solid #e5eaf1}.bp27-table th{background:#edf2f8;color:#153d88;font-weight:800}.bp27-table th.bp27-2027{background:#153d88;color:white}.bp27-table td:first-child,.bp27-table th:first-child{text-align:left;font-weight:700}.bp27-table .bp27-q{background:#f0f4f9;font-weight:700}.bp27-table .bp27-total{background:#e2edf9;font-weight:800;color:#153d88}@media(max-width:900px){.bp27-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bp27-head{flex-wrap:wrap}.bp27-date{text-align:left}.bp27-tools{flex-wrap:wrap}}@media(max-width:480px){.bp27-kpis{grid-template-columns:1fr}.bp27-card{padding:10px}}</style>';
+    var params=JSON.stringify([id,status,!!carteira]).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+    var script='<script>('+budgetProdutoDentro.toString()+').apply(null,'+params+');<\/script>';
+    var at=html.toLowerCase().lastIndexOf('</body>');
+    return at<0?html+css+script:html.slice(0,at)+css+script+html.slice(at);
+  }
+
+
+  function integrarMetasAno(html, carteira){
+    var start=html.indexOf('function getFiltros()');
+    if(start<0||html.indexOf('function bp27MetaBase(')>=0)return html;
+    var stop=html.indexOf('</script>',start);
+    if(stop<0)return html;
+    var src=html.slice(start,stop);
+    if(src.indexOf('function metaAcum(campo,de,ate)')<0)return html;
+    if(!/\bf\.ano\s*===\s*2026\b/.test(src))return html;
+    var helpers='function bp27MetaDisponivel(f){return !!(f&&f.ano===2027&&!'+(carteira?'true':'false')+'&&f.dist==="todos"&&f.reg==="todos"&&f.uf==="todos"&&DB.metas_2027&&typeof DB.metas_2027==="object"&&Array.from({length:12},function(_,i){return String(i+1);}).every(function(m){return DB.metas_2027[m]&&Number.isFinite(DB.metas_2027[m].fat_total); }));}\n'+
+      'function bp27MetaBase(f){return f&&f.ano===2027?(bp27MetaDisponivel(f)?DB.metas_2027:{}):(DB.metas||{});}\n';
+    src=src.replace(/\bf\.ano\s*===\s*2026\b/g,'(f.ano===2026||bp27MetaDisponivel(f))')
+      .replace(/\bf\.ano\s*!==\s*2026\b/g,'(f.ano!==2026&&!bp27MetaDisponivel(f))')
+      .replace(/\bDB\.metas(?=\[m\])/g,'bp27MetaBase(getFiltros())')
+      .replace(/\bvar mKg\s*=\s*DB\.metas\s*;/g,'var mKg=bp27MetaBase(getFiltros());')
+      .replace('Metas disponíveis apenas para 2026','Metas disponíveis para 2026 e 2027 na visão nacional, quando cadastradas');
+    return html.slice(0,start)+helpers+src+html.slice(stop);
+  }
+
+  function aplicarMetasProduto(html,id,d,carteira) {
+    var notice='', c=d.valores&&d.valores.phasing_2027||{}, p=c.pcts||{};
+    if(!d.ok) notice='Não foi possível consultar as metas gerenciais vigentes. Exibindo a última base publicada; confira antes de usar.';
+    else if(!Object.keys(p).length&&!(c.annual&&c.annual.alta_lyte)) notice='Metas do Painel Executivo: base publicada, sem revisão de phasing vigente para este produto.';
+    else try {
+      var b=campoMetas(html,'metas_2027'), ex=campoMetas(html,'metas_2027_anuais');
+      if(!b){
+        if(id!=='altalyte'||!c.annual||!c.annual.alta_lyte)throw new Error('A versão deste dash não contém DB.metas_2027');
+        var vazio={};for(var m=1;m<=12;m++)vazio[m]={};
+        var novo=distribuirMetas(id,vazio,c,null);
+        html=html.replace('var DB = {',function(){return 'var DB = {"metas_2027":'+JSON.stringify(novo)+',';});
+      }else{
+        var novo=distribuirMetas(id,b.obj,c,ex&&ex.obj);
+        html=html.slice(0,b.a)+JSON.stringify(novo)+html.slice(b.b);
+      }
+      notice='Metas 2027 sincronizadas com o phasing gerencial do Painel Executivo.'+
+        (id==='colostro'&&!ex?' Totais anuais da base publicada; conferir na próxima atualização.':'');
+    } catch(e) {
+      notice='Metas 2027 NÃO sincronizadas: '+e.message+'. Exibindo a base publicada.';
+      console.warn('Metas produto',id,e);
+    }
+    var safe=notice.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    var warning=!d.ok||notice.indexOf('NÃO sincronizadas')>=0||notice.indexOf('conferir na próxima')>=0;
+    var banner='<div role="status" style="margin:8px 16px;padding:9px 12px;border-radius:6px;background:'+(warning?'#fff3cd;color:#633f00':'#edf5ff;color:#153D88')+';font:600 13px system-ui">'+safe+'</div>';
+    html = html.replace(/<body\b[^>]*>/i,function(m){return m+banner;});
+    html=integrarMetasAno(html,carteira);
+    return injetarBudgetProduto(html,id,{notice:notice,warning:warning,em:d.ultimo&&d.ultimo.em,ref2026:c.ref2026||null},carteira);
   }
 
   function salvar(id, valores) {
@@ -281,12 +570,53 @@
     });
   }
 
-  function aplicar(html, id, d) {
+  // Compatibilidade do Painel criptografado com ajustes anuais privados.
+  // Os valores comerciais vêm exclusivamente do servidor autenticado.
+  function adaptarPhasing(html) {
+    var init = 'if (PH_SALVO || PHASING_2027_OFICIAL) {';
+    var boot = 'try { phAplicarPcts(PH_SALVO || PHASING_2027_OFICIAL); trocarNegocio(negocioAtual, true); }';
+    var collect = 'const pcts = {}; PH.linhas.forEach(l => { pcts[l.id] = l.pct.map(x => Math.round(x * 1e8) / 1e8); });';
+    var ret = 'return { phasing_2027: { pcts, linhas: PH.linhas.map(l => ({ id: l.id, lab: l.lab, base: l.base })) } };';
+    var save = 'phRestaurarPublicado(); phAplicarPcts(pcts);';
+    var keys = [init, boot, collect, ret, save, 'const PH_SALVO = PH_AJ'];
+    if (!keys.every(function(k){return html.indexOf(k)>=0;})) {
+      console.warn('Painel: motor de phasing não reconhecido; conferir versão.');
+      return html;
+    }
+    var meta = [
+      'function phAplicarMetaAnual() {',
+      '  const cfg = PH_AJ && PH_AJ.valores && PH_AJ.valores.phasing_2027;',
+      '  const m = cfg && cfg.annual && cfg.annual.alta_lyte;',
+      '  if (!m) return;',
+      '  const o = phObj("neo","b2027","alta_lyte"), pct = cfg.pcts && cfg.pcts.alta_lyte;',
+      '  const ok = o && Array.isArray(o.d) && o.d.length === 12 && !o.m && (Array.isArray(o.p) || Array.isArray(o.f)) && Number.isSafeInteger(m.units) && m.units > 0 && Number.isFinite(m.price) && m.price > 0 && Array.isArray(pct) && pct.length === 12 && pct.every(x => Number.isFinite(x) && x >= 0) && Math.abs(phSoma(pct)-1) < 1e-6;',
+      '  if (!ok) throw new Error("Meta anual Alta LYTE inválida ou formato de dados incompatível.");',
+      '  const total = m.units, preco = m.price, t = phSoma(pct);',
+      '  o.d = pct.map(x => total*x/t);',
+      '  if (Array.isArray(o.p)) o.p = pct.map(() => preco);',
+      '  if (Array.isArray(o.f)) o.f = o.d.map(x => x*preco);',
+      '  if (typeof scopeCache !== "undefined") try { scopeCache = new WeakMap(); } catch(e) {}',
+      '}'
+    ].join('\n');
+    var auditoria = "\nfunction phAuditoria2027Html() {\n    try {\n        if(typeof deptMes!=='function'||typeof deptAreaRows!=='function'||typeof DEPT_AREAS==='undefined') throw new Error('Funções do Departamento indisponíveis.');\n        const defs=phLinhasDef(), cfg=PH_AJ&&PH_AJ.valores&&PH_AJ.valores.phasing_2027||{}, money=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});\n        const planned=cfg.pcts||{}, months=PH_MESES.map((m,i)=>{\n            const motor=phSoma(defs.map(l=>phLinhaMes(l,'b2027')[i]));\n            const dept=deptMes('b2027',i), meta=phSoma(deptAreaRows([i],'b2027').map(x=>x.budget));\n            const areas=DEPT_AREAS.map(a=>Math.abs(a.mes('b2027',i)-phSoma(defs.filter(l=>l.area===(a.id==='outros'?'od':a.id)).map(l=>phLinhaMes(l,'b2027')[i]))));\n            return {m,motor,dept,meta,delta:Math.max(Math.abs(motor-dept),Math.abs(meta-dept),...areas)};\n        });\n        const max=Math.max(...months.map(x=>x.delta));\n        const total=k=>phSoma(months.map(x=>x[k]));\n        const ly=phObj('neo','b2027','alta_lyte'), annual=cfg.annual&&cfg.annual.alta_lyte;\n        const simulando=!!(PH&&PH.painelTodo&&phAlgumaMudanca());\n        const metaOk=!annual||(ly&&Math.abs(phSoma(ly.d)-annual.units)<.005&&Math.abs(phSoma(ly.d.map((_,i)=>phFat('neo','b2027','alta_lyte',i)))-annual.units*annual.price)<.005);\n        const invalid=Object.keys(planned).filter(k=>{\n            const v=planned[k], l=defs.find(x=>x.id===k);\n            if(!l||!Array.isArray(v)||v.length!==12||v.some(x=>!Number.isFinite(x)||x<0)||Math.abs(phSoma(v)-1)>1e-6)return true;\n            if(simulando)return false;\n            const values=phLinhaMes(l,'b2027'), sum=phSoma(values);\n            if(sum<=.005)return false;\n            return v.some((x,i)=>Math.abs(x-values[i]/sum)>1e-6);\n        });\n        const ok=!!(PH_AJ&&PH_AJ.ok)&&max<.01&&metaOk&&invalid.length===0;\n        const title=simulando?'Simulação local — não publicada':ok?'Conferência interna: OK':'Conferência interna: verificar';\n        const body=months.map(x=>'<tr><td>'+x.m+'</td><td>'+money(x.motor)+'</td><td>'+money(x.dept)+'</td><td>'+money(x.meta)+'</td><td>'+money(x.delta)+'</td></tr>').join('');\n        return '<section class=\"exec-card\"><h2>Auditoria dinâmica · metas gerenciais 2027</h2><p><b>'+title+'</b> · Motor de phasing × Departamento × Metas por produto, na base carregada nesta sessão. O oficial de Finanças permanece independente.</p>'+\n          '<p>'+(PH_AJ&&PH_AJ.ok?'Servidor de ajustes consultado.':'Servidor de ajustes indisponível; valores da última publicação.')+' '+(metaOk?'Meta anual do Alta LYTE consistente com o ajuste vigente.':'A meta anual do Alta LYTE diverge do ajuste vigente.')+' '+(invalid.length?'Linhas com divergência de phasing: '+invalid.join(', ').replace(/[^a-z_, ]/gi,'')+'.':'Phasing salvo consistente nas linhas com faturamento.')+'</p>'+\n          '<div class=\"exec-table-wrap\"><table class=\"exec-table\"><thead><tr><th>Mês</th><th>Motor</th><th>Departamento</th><th>Metas por produto</th><th>Maior diferença por área/mês</th></tr></thead><tbody>'+body+\n          '<tr class=\"exec-total\"><td>ANO</td><td>'+money(total('motor'))+'</td><td>'+money(total('dept'))+'</td><td>'+money(total('meta'))+'</td><td>'+money(max)+'</td></tr></tbody></table></div><p>Escopo: metas corporativas, não vendas realizadas. Esta auditoria não certifica dashboards externos nem contratos.</p></section>';\n    } catch(e) { console.warn('Auditoria metas 2027',e);return '<section class=\"exec-card\"><h2>Auditoria dinâmica · metas 2027</h2><p>Não foi possível conferir esta versão do Painel. Verifique a versão publicada.</p></section>'; }\n}\nif(typeof deptReferenceHtml==='function'){\n    const phRefOriginal2027=deptReferenceHtml;\n    deptReferenceHtml=function(){return phRefOriginal2027()+phAuditoria2027Html();};\n}\n";
+    return html.replace('const PH_SALVO = PH_AJ','let PH_SALVO = PH_AJ')
+      .replace(init,meta+'\n'+auditoria+'\n'+init)
+      .replace(boot,'try { phAplicarMetaAnual(); phAplicarPcts(PH_SALVO || PHASING_2027_OFICIAL); trocarNegocio(negocioAtual, true); }')
+      .replace(collect,'const anterior = (PH_AJ && PH_AJ.valores && PH_AJ.valores.phasing_2027) || {}; const pcts = Object.assign({}, anterior.pcts || {}); PH.linhas.filter(phMudou).forEach(l => { pcts[l.id] = l.pct.map(x => Math.round(x * 1e8) / 1e8); });')
+      .replace(ret,'return { phasing_2027: Object.assign({}, anterior, { pcts, linhas: PH.linhas.filter(l => Object.prototype.hasOwnProperty.call(pcts,l.id)).map(l => ({ id: l.id, lab: l.lab, base: l.base })) }) };')
+      .replace(save,'const delta = {}; PH.linhas.filter(phMudou).forEach(l => { delta[l.id] = pcts[l.id]; }); phRestaurarPublicado(); phAplicarPcts(delta); if (PH_AJ && PH_AJ.valores) PH_AJ.valores.phasing_2027 = v.phasing_2027; PH_SALVO = pcts;')
+      .replace('Apagar o phasing salvo e voltar ao phasing original do Budget 2027 para todos?', 'Apagar os ajustes salvos e voltar ao phasing e às metas anuais originais do Budget 2027 para todos?')
+      .replace("(x * 100).toFixed(1).replace('.', ',')","(x * 100).toFixed(2).replace('.', ',')");
+  }
+
+  function aplicar(html, id, d, carteira) {
     if (!DASHS[id] || !d) return html;
+    if (META_IDS[id]) return aplicarMetasProduto(html,id,d,carteira);
     var A = { dash: id, ok: !!d.ok, valores: d.valores || {}, pode: !!(d.ok && d.pode), ultimo: d.ultimo || null };
     var dados = JSON.stringify(A).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     var bloco;
     if (id === 'painel') {
+      html = adaptarPhasing(html);
       // o phasing.js do Painel lê window.AJUSTES e tem o próprio botão de salvar
       bloco = '<script>window.AJUSTES=' + dados + ';window.AJUSTES.salvar=function(v){return parent.Ajustes.salvar("painel",v);};<\/script>';
     } else {
@@ -317,7 +647,7 @@
   // Botão no topo do portal (só para quem pode editar) e o aviso de "última alteração salva".
   function montarBotao(id, fr, d) {
     var topo = document.getElementById('topo');
-    if (!topo || !DASHS[id] || !d) return;
+    if (!topo || !DASHS[id] || !d || META_IDS[id]) return;
     var info = document.createElement('span');
     info.id = 'ajInfo';
     info.style.cssText = 'color:rgba(255,255,255,.8);font-size:12px;white-space:nowrap';
