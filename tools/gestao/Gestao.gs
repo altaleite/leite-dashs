@@ -53,6 +53,8 @@ function gestaoRotear_(x) {
   if (mod === 'avaliacao') return avaliacaoRota_(rota, met, corpo, x);
   // Painel de acessos (arquivo Acessos.gs, no mesmo projeto; só Gestor e Coordenador(a), 08/12/2026).
   if (mod === 'acessos') return acessosRota_(rota, met, corpo, x);
+  // Ações técnicas 2027 (arquivo Tecnicas.gs; equipe técnica inteira, Fael 14/12/2026).
+  if (mod === 'tecnicas') return tecRota_(rota, met, corpo, x);
   if (GESTAO_MODULOS.indexOf(mod) < 0) return R_({ error: 'Módulo desconhecido.' }, 404);
 
   // Rotas públicas (só envio de resposta).

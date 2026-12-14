@@ -24,7 +24,7 @@ Funções novas (Fael, 04/12/2026), na coluna perfil:
 | Gestor (e Gerente) | tudo |
 | Coordenador(a) | tudo (igual ao Gestor) |
 | Gestor de pasta | todos os dashs; na Gestão do Leite, tudo menos Balanço 2026 e Avaliação dos encontros técnicos |
-| Administrativo | o mesmo do Técnico (CRIA/Integra só a carteira, se tiver; Cashback todo) + Painel Executivo e Market Share. Sem Gestão do Leite e (desde 06/12/2026) sem Inteligência de Mercado |
+| Administrativo | o mesmo do Técnico (CRIA/Integra só a carteira, se tiver; Cashback todo) + Painel Executivo e Market Share. Da Gestão do Leite, só Ações técnicas 2027 (14/12/2026);  (desde 06/12/2026) sem Inteligência de Mercado |
 
 Inteligência de Mercado (Fael, 06/12/2026): só Gestor, Gestor de pasta e Coordenador(a). É o lugar único da inteligência (inclusive os achados ASBIA).
 Para Administrativo, a coluna "dashs" fica "todos" (o perfil é que limita).
@@ -112,6 +112,13 @@ Os dois formulários são públicos só para enviar resposta: `formularios/balan
 - Cada tela tem "Baixar backup JSON" (mesmo formato do GPT).
 - Extras do portal: `gestao/navegacao.js` (barra do topo com "Voltar ao início" e as 4 ferramentas) e `gestao/equipe-extra.js` (excluir pessoa e organograma visual). Pessoa excluída fica guardada na planilha com `deletedAt`, mas some da tela; quem lidera alguém não pode ser excluído antes de trocar a liderança da equipe dele.
 - Fotos da equipe: `foto` (JPEG 160px em base64, até 45 mil caracteres) no registro da pessoa, rota `POST /api/team/foto`. Botão "Trazer fotos do Hub" copia as fotos do Alta CRIA Hub (ação `list_equipe`, sessão de admin do Hub no navegador) para quem ainda não tem foto, casando por e-mail ou nome.
+
+### Ações técnicas 2027 (14/12/2026, no lugar do Trello "Programas e Serviços Leite")
+Quadro da equipe técnica: `gestao/tecnicas.html` (mesmo layout e lógica do Ações e eventos 2027) + servidor `tools/gestao/Tecnicas.gs` (arquivo "Tecnicas" no Apps Script do login; o Gestao.gs encaminha o módulo `tecnicas`). Dados na aba `tecnicas` da planilha da Gestão (chave `acoes/<id>`).
+- Veem: Gestor, Coordenador(a), Gestor de pasta, Administrativo e Técnico (Técnico/Administrativo só veem este cartão da Gestão no portal). Distrital e Regional não.
+- Editam (Fael, 14/12): cada um as ações em que é responsável (ou que criou); quem é dono só de um item muda status/observação do item; gestores tudo. Atualizações (comentários): todos. Excluir: gestores e quem criou.
+- Visão principal = Quadro por status (arrastar o cartão muda o status). Toda troca de status da ação ou de item grava quem e quando (campo `historico`); "Não iniciada" = em A fazer com prazo em até 7 dias.
+- Importação do Trello: rota `POST /api/importar` (só gestor), não duplica (campo `trello` = id do card).
 
 ## Market Share ASBIA (Leite e Corte, 03/12/2026)
 Ao abrir, a pessoa escolhe Leite ou Corte (dá para trocar no filtro «Mercado»). Mesmas análises nos dois: mapa, folga, raças, estados.
