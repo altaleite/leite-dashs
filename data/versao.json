@@ -1,8 +1,8 @@
 {
- "gerado_em": "2026-12-14T12:25",
+ "gerado_em": "2026-12-14T12:30",
  "dashs": {
   "painel": {
-   "arquivo": "Leite_Alta_Painel_20261208.html",
+   "arquivo": "Leite_Alta_Painel_20261214.html",
    "versoes": 1
   },
   "cria": {
@@ -18,15 +18,15 @@
    "versoes": 20
   },
   "colostro": {
-   "arquivo": "Leite_Alta_Colostro_20261207c.html",
-   "versoes": 21
+   "arquivo": "Leite_Alta_Colostro_20261214.html",
+   "versoes": 20
   },
   "altalyte": {
-   "arquivo": "Leite_Alta_AltaLYTE_20261207c.html",
-   "versoes": 21
+   "arquivo": "Leite_Alta_AltaLYTE_20261214.html",
+   "versoes": 20
   },
   "neonatos": {
-   "arquivo": "Leite_Alta_Neonatos_20261207b.html",
+   "arquivo": "Leite_Alta_Neonatos_20261214.html",
    "versoes": 1
   },
   "share": {
