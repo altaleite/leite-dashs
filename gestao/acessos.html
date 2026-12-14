@@ -66,7 +66,8 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
   var TELAS = { equipe: 'Equipe Leite', planejamento: 'Calendário 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacoes: 'Avaliação dos encontros', acessos: 'Acessos', celular: 'Leite no celular' };
   var MODS = { central: 'Equipe Leite', planejamento: 'Calendário 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacao: 'Avaliação dos encontros' };
   var D = null, dias = 0, perfil = '', inat = false, ordem = { col: 'ult', desc: true };
-  var nomeDash = function(id){ return CAT[id] ? CAT[id].nome : id; };
+  var EXTRA_DASH = { ficha: 'Ficha 360° do cliente' };
+  var nomeDash = function(id){ return CAT[id] ? CAT[id].nome : (EXTRA_DASH[id] || id); };
   var diaKey = function(ms){ return new Date(ms).toLocaleDateString('en-CA', { timeZone: TZ }); };
   var dataBr = function(ms){ return new Date(ms).toLocaleDateString('pt-BR', { timeZone: TZ }); };
   var horaBr = function(ms){ return new Date(ms).toLocaleString('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
