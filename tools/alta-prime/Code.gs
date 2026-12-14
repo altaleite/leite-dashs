@@ -238,10 +238,26 @@ function primeRequests_(u) {
 }
 
 function primeNorm_(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
+// Cadastro de faturamento com cache (1 h; zerado a cada importação): a busca fica rápida.
 function primeClientRows_() {
+  var c = CacheService.getScriptCache(), meta = c.get('fat:n');
+  if (meta) {
+    var keys = []; for (var i = 0; i < Number(meta); i++) keys.push('fat:' + i);
+    var got = c.getAll(keys), parts = keys.map(function (k) { return got[k]; });
+    if (parts.every(function (x) { return x; })) {
+      try { return JSON.parse(Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(parts.join('')), 'application/x-gzip')).getDataAsString()); } catch (e) {}
+    }
+  }
   var sh = primeSS_().getSheetByName('Faturamento'), n = sh.getLastRow();
-  return n < 2 ? [] : sh.getRange(2, 1, n - 1, 3).getDisplayValues();
+  var rows = n < 2 ? [] : sh.getRange(2, 1, n - 1, 3).getDisplayValues();
+  try {
+    var z = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(rows))).getBytes()), put = {}, k = 0;
+    for (var j = 0; j < z.length; j += 90000) put['fat:' + (k++)] = z.slice(j, j + 90000);
+    if (k <= 40) { c.putAll(put, 3600); c.put('fat:n', String(k), 3600); }
+  } catch (e) { console.error('cache faturamento: ' + e); }
+  return rows;
 }
+function primeLimparCacheFaturamento_() { CacheService.getScriptCache().remove('fat:n'); }
 function findClients_(u, q) {
   q = primeNorm_(q);
   if (q.length < 3 || q.length > 150) return [];
@@ -315,6 +331,7 @@ function replaceClients_(u, rows) {
       old.setName(oldName);
       try { temp.setName('Faturamento'); } catch (e) { old.setName('Faturamento'); throw e; }
       old.hideSheet();
+      primeLimparCacheFaturamento_();
       primeAudit_(u.email, 'FATURAMENTO', { rows: cleaned.length, backup: oldName });
       return cleaned.length;
     } catch (e) {

@@ -61,7 +61,7 @@ for(const x of document.querySelectorAll('[data-tab]'))x.onclick=()=>{tab(x.data
 // A sessão é a mesma do portal (localStorage 'leiteDashs.session', via ../auth.js).
 // Nada é mostrado sem o servidor do Prime confirmar a sessão e a permissão Prime no central.
 // Se qualquer coisa falhar (rede, central fora, sem permissão), não há dados na tela (falha fechada).
-const PRIME_API='https://script.google.com/macros/s/__PRIME_EXEC_ID__/exec';
+const PRIME_API='https://script.google.com/macros/s/AKfycbxGWgNMLc6SWs1JOgetWi3Pw1JJvydbefQhHfqva6NYsmKXQpwviyv4V7K70QHGhYdQsw/exec';
 let sessionUser=null,catalogVersion=0,savingCatalog=false;
 function newProtocol(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(8));return 'AP-'+Array.from(r,x=>a[x%a.length]).join('')}
 function currentSession(){const s=LeiteAuth.getSession();return s&&s.email&&s.token&&Number(s.expires)>Date.now()?s:null}
