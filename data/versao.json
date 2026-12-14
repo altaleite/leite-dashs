@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-08T19:02",
+ "gerado_em": "2026-12-11T09:55",
  "dashs": {
   "painel": {
    "arquivo": "Leite_Alta_Painel_20261208.html",
@@ -35,6 +35,10 @@
   },
   "intel": {
    "arquivo": "Leite_Alta_Inteligencia_20261208c.html",
+   "versoes": 1
+  },
+  "margem": {
+   "arquivo": "Margem de Produtos Leite",
    "versoes": 1
   }
  }

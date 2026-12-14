@@ -26,6 +26,7 @@ from registro_regional import conferir_painel, protege_painel, registro
 REGIONAIS = [l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'regionais.txt'), encoding='utf8') if l.strip()]
 
 DASHS = {
+    'margem':   ('Leite_Alta_Margem_*.html', ()),
     'painel':   ('Leite_Alta_Painel_*.html', ()),
     'cria':     ('Leite_Alta_CRIA_*.html', ('distrital', 'tecnico')),
     'integra':  ('Leite_Alta_Integra_*.html', ('distrital', 'tecnico')),
@@ -77,6 +78,14 @@ def main(src, site, keyfile):
     usados = set()
     feitos = []
     fontes = {did: sorted(glob.glob(os.path.join(src, pat))) for did, (pat, _) in DASHS.items()}
+    if fontes['margem']:
+        from margem import montar
+        aprova = os.path.join(src, 'margem_aprovacao.json')
+        if not os.path.isfile(aprova):
+            raise ValueError('Falta a homologação financeira da Margem neste lote.')
+        with open(aprova, encoding='utf8') as autorizacao, open(fontes['margem'][-1], encoding='utf8') as origem:
+            margem = origem.read()
+            montar.verificar(margem, json.load(autorizacao))
     publicados = registro()
     bloqueados = {}
     for did in DASHS:
@@ -91,8 +100,8 @@ def main(src, site, keyfile):
             continue
         f = fs[-1]
         feitos.append(did)
-        t = open(f, encoding='utf8').read()
-        info = {'arquivo': os.path.basename(f), 'versoes': {}}
+        t = margem if did == 'margem' else open(f, encoding='utf8').read()
+        info = {'arquivo': 'Margem de Produtos Leite' if did == 'margem' else os.path.basename(f), 'versoes': {}}
         e = entrada(chaves, did, 'todos'); usados.add(e['f'])
         info['versoes']['todos'] = cifrar(did, t, e, site)
         if 'completo_para_todos' in recorta:

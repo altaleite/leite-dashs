@@ -38,6 +38,7 @@ function doPost(e) {
     if (x.acao === 'gestao') return json_(gestaoRotear_(x));
     // Botão "Salvar alteração" dos dashs (arquivo Ajustes.gs, no mesmo projeto; 04/12/2026).
     if (x.acao === 'ajustes') return json_(ajustesRotear_(x));
+    if (x.acao === 'margem' && typeof margemV10Route_ === 'function') return json_(margemV10Route_(x));
     return json_({ status: 404, body: { error: 'ação desconhecida' } });
   } catch (err) {
     console.error(err && err.stack || err);
