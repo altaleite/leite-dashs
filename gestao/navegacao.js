@@ -3,7 +3,7 @@
  * A barra mostra só onde a pessoa está e o botão "← Página inicial" (o portal, onde ficam
  * todos os dashs e ferramentas). Para mudar de ferramenta, volta para a página inicial. */
 (function () {
-  var NOMES = { equipe: 'Equipe Leite', planejamento: 'Calendário 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacoes: 'Avaliação dos encontros', acessos: 'Acessos aos Dashs' };
+  var NOMES = { equipe: 'Equipe Leite', planejamento: 'Ações e eventos 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacoes: 'Avaliação dos encontros', acessos: 'Acessos aos Dashs' };
   var atual = (location.pathname.match(/([a-z]+)\.html$/) || [])[1];
   var css = document.createElement('style');
   css.textContent =
