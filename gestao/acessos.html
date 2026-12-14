@@ -42,6 +42,18 @@ tr.pes{cursor:pointer}tr.pes:hover td{background:#f6f9fd}
 .sobre{font-size:13.5px;color:#33445e}.sobre li{margin:4px 0}
 dialog{border:0;border-radius:16px;padding:0;max-width:720px;width:96%;box-shadow:0 20px 60px #0004}dialog::backdrop{background:#0d1e3d88}
 dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{float:right;background:#e7eef8;color:var(--navy);border:0;border-radius:9px;padding:7px 12px;font-weight:700;cursor:pointer}
+.lctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.lctl .pilulas button{font-size:13px;padding:6px 12px}
+.lbt{border:1px solid #c9d6e2;background:#fff;color:var(--navy);font:inherit;font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px;cursor:pointer}.lbt:hover{background:#eef3fa}
+.leg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.leg span{display:inline-flex;align-items:center;gap:6px;background:#f4f7fb;border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 10px;font-size:13px;font-weight:700}
+.leg span i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.leg span button{border:0;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;padding:0 4px}.leg span button:hover{color:var(--bad)}
+#linha{position:relative;width:100%;height:300px}#linha svg{display:block;width:100%;height:100%;overflow:visible}
+#linha text{font-size:12px;fill:var(--muted)}
+#tip.big{max-width:420px}#tip .lin{margin-top:6px;padding-top:6px;border-top:1px solid #ffffff2e}#tip .lin:first-of-type{border-top:0;padding-top:0}
+#tip .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#tip .pd{color:#c6d4ee;font-size:12px}
 @media (max-width:860px){.gr{grid-template-columns:1fr}}
 </style></head><body>
 <main>
@@ -66,6 +78,9 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
   var TELAS = { equipe: 'Equipe Leite', planejamento: 'Calendário 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacoes: 'Avaliação dos encontros', acessos: 'Acessos', celular: 'Leite no celular' };
   var MODS = { central: 'Equipe Leite', planejamento: 'Calendário 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacao: 'Avaliação dos encontros' };
   var D = null, dias = 0, perfil = '', inat = false, ordem = { col: 'ult', desc: true };
+  // Gráfico de linhas por pessoa: quem está no gráfico (e-mails; '*' = equipe toda), cor fixa de cada um e agrupamento.
+  var CORES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17'], MAX_LIN = CORES.length;
+  var cmp = null, corDe = {}, gran = '', LIN = null;
   var EXTRA_DASH = { ficha: 'Ficha 360° do cliente' };
   var nomeDash = function(id){ return CAT[id] ? CAT[id].nome : (EXTRA_DASH[id] || id); };
   var diaKey = function(ms){ return new Date(ms).toLocaleDateString('en-CA', { timeZone: TZ }); };
@@ -97,9 +112,11 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
 
   function montar(){
     var ini = dias ? D.agora - dias * DIA : 0;
+    var granEf = gran || ((D.agora - Math.max(ini, D.p0 || D.agora)) / DIA > 45 ? 'semana' : 'dia');
+    var balde = function(k){ return granEf === 'semana' ? segunda(k) : k; };
     var pessoas = D.pessoas.filter(function(p){ return (inat || p.ativo) && (!perfil || p.perfil === perfil); });
     var porEmail = {}; pessoas.forEach(function(p){
-      porEmail[p.email] = p; p.ultTudo = 0; p.ult = 0; p.entradas = 0; p.diasSet = {}; p.dashs = {}; p.telas = {}; p.edicoes = 0; p.evs = [];
+      porEmail[p.email] = p; p.ultTudo = 0; p.ult = 0; p.entradas = 0; p.diasSet = {}; p.dashs = {}; p.telas = {}; p.edicoes = 0; p.evs = []; p.bk = {};
     });
     var porDia = {}, porDash = {}, porTela = {}, entradas = 0, aberturas = 0, edicoes = 0, primeiro = Infinity;
     D.eventos.forEach(function(e){
@@ -110,6 +127,7 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
       if (e[0] < ini) return;
       if (e[0] > p.ult) p.ult = e[0];
       var k = diaKey(e[0]); p.diasSet[k] = 1;
+      if (e[2] === 'P' || e[2] === 'D') { var bk = p.bk[balde(k)] = p.bk[balde(k)] || { n: 0, d: {} }; if (e[2] === 'P') bk.n++; else bk.d[e[3]] = (bk.d[e[3]] || 0) + 1; }
       (porDia[k] = porDia[k] || {})[e[1]] = 1;
       if (e[2] === 'P') { p.entradas++; entradas++; }
       else if (e[2] === 'D') { p.dashs[e[3]] = (p.dashs[e[3]] || 0) + 1; aberturas++;
@@ -142,6 +160,31 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
         var q = porDia[k] ? Object.keys(porDia[k]) : [], dt = new Date(k + 'T12:00:00Z'), fds = dt.getUTCDay() === 0 || dt.getUTCDay() === 6;
         return '<div class="c' + (fds ? ' fds' : '') + '" data-k="' + k + '"><i style="height:' + (100 * q.length / max) + '%"></i></div>'; }).join('') + '</div>' +
       '<div class="eixo"><span>' + k2br(ks[0]) + '</span><span>máx. ' + max + ' pessoas num dia</span><span>' + k2br(ks[ks.length - 1]) + '</span></div></div>';
+
+    // Acessos ao longo do tempo, por pessoa
+    var bks = []; ks.forEach(function(k){ var b = balde(k); if (bks[bks.length - 1] !== b) bks.push(b); });
+    var ord = pessoas.filter(function(p){ return p.entradas; }).sort(function(a, b){ return b.entradas - a.entradas; });
+    if (!cmp) { cmp = ord.slice(0, 4).map(function(p){ return p.email; }); cmp.forEach(cor); }
+    var series = cmp.filter(function(em){ return em === '*' || porEmail[em]; }).map(function(em){
+      var pts = bks.map(function(b){ var o = { n: 0, d: {} };
+        (em === '*' ? pessoas : [porEmail[em]]).forEach(function(p){ var x = p.bk[b]; if (!x) return; o.n += x.n; Object.keys(x.d).forEach(function(id){ o.d[id] = (o.d[id] || 0) + x.d[id]; }); });
+        return o; });
+      return { em: em, nome: em === '*' ? 'Equipe toda (soma)' : nomeDe(porEmail[em]), cor: CORES[cor(em)], pts: pts };
+    });
+    LIN = { bks: bks, series: series, gran: granEf, fim: diaKey(D.agora) };
+    var fora = cmp.length - series.length;
+    h += '<div class="panel"><h2>Acessos ao longo do tempo, por pessoa</h2><p class="sub">Entradas no portal por ' + (granEf === 'semana' ? 'semana' : 'dia') + ' (' + rotPer + '). Escolha quem comparar (até ' + MAX_LIN + ' linhas). ' +
+      'Passe o mouse no gráfico para ver, naquele ' + (granEf === 'semana' ? 'período' : 'dia') + ', quantos % dos dashs abertos foram em cada dash. A abertura de cada dash é registrada desde 08/12/2026.</p>' +
+      '<div class="lctl"><div class="pilulas" id="gran"><button data-g="dia"' + (granEf === 'dia' ? ' class="on"' : '') + '>Por dia</button><button data-g="semana"' + (granEf === 'semana' ? ' class="on"' : '') + '>Por semana</button></div>' +
+      '<select id="addP" aria-label="Adicionar pessoa ao gráfico"' + (cmp.length >= MAX_LIN ? ' disabled' : '') + '><option value="">+ Adicionar pessoa</option>' +
+      (cmp.indexOf('*') < 0 ? '<option value="*">Equipe toda (soma)</option>' : '') +
+      pessoas.filter(function(p){ return cmp.indexOf(p.email) < 0; }).sort(function(a, b){ return nomeDe(a).localeCompare(nomeDe(b), 'pt-BR'); })
+        .map(function(p){ return '<option value="' + esc(p.email) + '">' + esc(nomeDe(p)) + (p.perfil ? ' · ' + esc(p.perfil) : '') + '</option>'; }).join('') + '</select>' +
+      '<button class="lbt" id="topP" type="button">Os ' + Math.min(4, Math.max(ord.length, 1)) + ' que mais entram</button><button class="lbt" id="limpP" type="button">Limpar</button></div>' +
+      '<div class="leg" id="leg">' + series.map(function(s){ return '<span><i style="background:' + s.cor + '"></i>' + esc(s.nome) + ' · ' + num(s.pts.reduce(function(a, x){ return a + x.n; }, 0)) +
+        '<button type="button" data-rm="' + esc(s.em) + '" title="Tirar do gráfico" aria-label="Tirar ' + esc(s.nome) + ' do gráfico">×</button></span>'; }).join('') +
+      (fora ? '<small style="color:var(--muted);align-self:center">' + fora + ' escolhida(s) fora do filtro de função</small>' : '') + '</div>' +
+      (series.length ? '<div id="linha"></div>' : '<div class="vazio">Escolha uma pessoa (ou a equipe toda) em "+ Adicionar pessoa".</div>') + '</div>';
 
     // Quem não acessa + por função
     var funcs = {}; ativos.forEach(function(p){ var f = p.perfil || '(sem função)'; var x = funcs[f] = funcs[f] || { t: 0, e: 0 }; x.t++; if (p.ult) x.e++; });
@@ -187,6 +230,49 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
     document.getElementById('conteudo').innerHTML = h;
     ligar(porDia, porEmail);
   }
+  function segunda(k){ var d = new Date(k + 'T12:00:00Z'); return new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * DIA).toISOString().slice(0, 10); }
+  function cor(em){ if (corDe[em] == null) { var usados = cmp.map(function(x){ return x === em ? -1 : corDe[x]; }); for (var i = 0; i < MAX_LIN; i++) if (usados.indexOf(i) < 0) { corDe[em] = i; break; } } return corDe[em]; }
+  function rotBalde(b, longo){
+    if (LIN.gran !== 'semana') return new Date(b + 'T12:00:00Z').toLocaleDateString('pt-BR', longo ? { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' } : { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+    var fim = new Date(new Date(b + 'T12:00:00Z').getTime() + 6 * DIA).toISOString().slice(0, 10); if (fim > LIN.fim) fim = LIN.fim;
+    return longo ? 'Semana de ' + k2br(b) + ' a ' + k2br(fim) : k2br(b);
+  }
+  function desenharLinha(){
+    var box = document.getElementById('linha'); if (!box || !LIN) return;
+    var W = box.clientWidth, H = box.clientHeight, m = { l: 34, r: 16, t: 12, b: 26 }, w = W - m.l - m.r, hh = H - m.t - m.b, n = LIN.bks.length;
+    var max = 1; LIN.series.forEach(function(s){ s.pts.forEach(function(p){ if (p.n > max) max = p.n; }); });
+    var passo = max <= 5 ? 1 : max <= 10 ? 2 : max <= 25 ? 5 : max <= 50 ? 10 : Math.ceil(max / 50) * 10; max = Math.ceil(max / passo) * passo;
+    var X = function(i){ return m.l + (n === 1 ? w / 2 : i * w / (n - 1)); }, Y = function(v){ return m.t + hh - hh * v / max; };
+    var g = '';
+    for (var v = 0; v <= max; v += passo) g += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + (v ? '#e8eef4' : '#c9d6e2') + '"/><text x="' + (m.l - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + '</text>';
+    var cada = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(w / 62))));
+    LIN.bks.forEach(function(b, i){ if (i % cada === 0 || i === n - 1 && (n - 1) % cada > cada / 2) g += '<text x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + rotBalde(b) + '</text>'; });
+    LIN.series.forEach(function(s){
+      g += '<path d="' + s.pts.map(function(p, i){ return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.n).toFixed(1); }).join('') + '" fill="none" stroke="' + s.cor + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      if (n <= 40) g += s.pts.map(function(p, i){ return '<circle cx="' + X(i) + '" cy="' + Y(p.n) + '" r="3" fill="' + s.cor + '" stroke="#fff" stroke-width="1.5"/>'; }).join('');
+    });
+    g += '<line id="cruz" y1="' + m.t + '" y2="' + (m.t + hh) + '" stroke="#61788d" stroke-dasharray="3 3" style="display:none"/><g id="pts"></g>';
+    g += '<rect id="alvo" x="' + m.l + '" y="0" width="' + w + '" height="' + H + '" fill="transparent"/>';
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Entradas no portal por ' + LIN.gran + ', por pessoa">' + g + '</svg>';
+    var tip = document.getElementById('tip'), cruz = document.getElementById('cruz'), pts = document.getElementById('pts'), alvo = document.getElementById('alvo');
+    alvo.addEventListener('mousemove', function(ev){
+      var r = alvo.getBoundingClientRect(), i = n === 1 ? 0 : Math.max(0, Math.min(n - 1, Math.round((ev.clientX - r.left) / r.width * (n - 1))));
+      cruz.setAttribute('x1', X(i)); cruz.setAttribute('x2', X(i)); cruz.style.display = '';
+      pts.innerHTML = LIN.series.map(function(s){ return '<circle cx="' + X(i) + '" cy="' + Y(s.pts[i].n) + '" r="5" fill="' + s.cor + '" stroke="#fff" stroke-width="2"/>'; }).join('');
+      var antes = (LIN.gran === 'semana' ? segunda(diaKey(INICIO_DASH)) > LIN.bks[i] : LIN.bks[i] < diaKey(INICIO_DASH));
+      tip.className = 'big';
+      tip.innerHTML = '<b>' + esc(rotBalde(LIN.bks[i], 1)) + '</b>' + LIN.series.map(function(s){
+        var p = s.pts[i], tot = soma(p.d), ids = Object.keys(p.d).sort(function(a, b){ return p.d[b] - p.d[a]; });
+        return '<div class="lin"><span class="sw" style="background:' + s.cor + '"></span><b>' + esc(s.nome) + '</b> · ' + p.n + ' entrada' + (p.n === 1 ? '' : 's') +
+          (tot ? ' · ' + tot + ' dash' + (tot === 1 ? '' : 's') + ' aberto' + (tot === 1 ? '' : 's') + '<div class="pd">' + ids.map(function(id){ return esc(nomeDash(id)) + ' ' + Math.round(100 * p.d[id] / tot) + '%'; }).join(' · ') + '</div>'
+            : '<div class="pd">' + (antes ? 'Antes de 08/12 não há registro por dash.' : 'Nenhum dash aberto.') + '</div>') + '</div>'; }).join('');
+      tip.style.display = 'block';
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      tip.style.left = (ev.clientX + 16 + tw > innerWidth ? ev.clientX - 16 - tw : ev.clientX + 16) + 'px';
+      tip.style.top = Math.max(8, Math.min(ev.clientY + 14, innerHeight - th - 8)) + 'px';
+    });
+    alvo.addEventListener('mouseleave', function(){ tip.style.display = 'none'; tip.className = ''; cruz.style.display = 'none'; pts.innerHTML = ''; });
+  }
   function k2br(k){ var a = String(k || '').split('-'); return a.length === 3 ? a[2] + '/' + a[1] : ''; }
   function kpi(v, t, s){ return '<div class="kpi"><b>' + v + '</b><span>' + t + '</span>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</div>'; }
   function soma(o){ return Object.keys(o).reduce(function(a, k){ return a + o[k]; }, 0); }
@@ -209,6 +295,13 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
   }
   function ligar(porDia, porEmail){
     var tip = document.getElementById('tip');
+    desenharLinha();
+    document.querySelectorAll('#gran button').forEach(function(b){ b.onclick = function(){ gran = b.dataset.g; montar(); }; });
+    var add = document.getElementById('addP');
+    if (add) add.onchange = function(){ var v = add.value; if (v && cmp.indexOf(v) < 0 && cmp.length < MAX_LIN) { cmp.push(v); cor(v); } montar(); };
+    document.querySelectorAll('#leg button[data-rm]').forEach(function(b){ b.onclick = function(){ var v = b.dataset.rm; cmp = cmp.filter(function(x){ return x !== v; }); delete corDe[v]; montar(); }; });
+    var top = document.getElementById('topP'); if (top) top.onclick = function(){ cmp = null; corDe = {}; montar(); };
+    var limp = document.getElementById('limpP'); if (limp) limp.onclick = function(){ cmp = []; corDe = {}; montar(); };
     document.querySelectorAll('#chart .c').forEach(function(c){
       c.addEventListener('mousemove', function(ev){
         var q = porDia[c.dataset.k] ? Object.keys(porDia[c.dataset.k]) : [];
@@ -240,6 +333,9 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
   document.getElementById('fInat').onchange = function(){ inat = this.checked; if (D) montar(); };
   api().then(function(d){
     D = d;
+    D.p0 = d.eventos.reduce(function(m, e){ return Math.min(m, e[0]); }, Infinity);
+    if (D.p0 === Infinity) D.p0 = 0;
+    var rz; addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(desenharLinha, 150); });
     // Primeiro registro de entrada = quando o controle começou a valer (30/11/2026).
     var p0 = d.eventos.reduce(function(m, e){ return Math.min(m, e[0]); }, Infinity);
     if (p0 < Infinity) {
