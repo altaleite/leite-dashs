@@ -55,7 +55,8 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
 .col .cb{width:100%;max-width:54px;margin:auto auto 0;display:flex;flex-direction:column-reverse;gap:2px;border-radius:4px 4px 0 0;overflow:hidden}
 .col .cb i{display:block;min-height:2px}
 .col:hover .cb{outline:2px solid #17334f;outline-offset:1px}
-.col .cn{font-size:11.5px;line-height:1.2;text-align:center;color:var(--muted);height:30px;padding-top:4px;overflow:hidden;word-break:break-word}
+.col .cn{font-size:11.5px;line-height:1.2;text-align:center;color:var(--muted);height:30px;padding-top:4px;overflow:hidden;word-break:normal;overflow-wrap:normal;hyphens:none}
+.col.cortada .cb{position:relative}.col.cortada .cb:after{content:'';position:absolute;left:-2px;right:-2px;top:14px;height:7px;background:#fff;transform:skewY(-12deg)}
 .esc{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--muted);margin-left:6px}.esc i{display:inline-block;width:14px;height:12px;border-radius:2px}
 .mapa{display:grid;gap:2px;font-size:12px;align-items:stretch}
 .mapa .mh{font-size:11px;color:var(--muted);text-align:center;white-space:nowrap;height:16px}
@@ -184,24 +185,27 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
     EQ = { col: porCol, mapa: porMapa, bks: bks, gran: granEf, fim: diaKey(D.agora) };
     var usados = {}; eq.forEach(function(p){ Object.keys(p.dashs).forEach(function(id){ usados[grupo(id)] = 1; }); });
     var leg = DASH_ORD.filter(function(id){ return usados[id]; }).concat(usados.outros ? ['outros'] : []);
-    var maxCol = Math.max.apply(null, porCol.map(function(p){ return nd(p); }).concat([1]));
+    // Quem está muito acima dos outros (ex.: quem administra o portal) ganha coluna cortada, para não achatar a equipe.
+    var v1 = porCol.length ? nd(porCol[0]) : 0, v2 = porCol.length > 1 ? nd(porCol[1]) : 0;
+    var corte = v2 > 0 && v1 > 3 * v2, maxCol = Math.max(1, corte ? Math.ceil(v2 * 1.25) : v1);
     h += '<div class="panel"><h2>Dashs abertos por pessoa: a equipe toda de uma vez</h2><p class="sub">Uma coluna por pessoa (' + eq.length + '), da que mais abre dashs para a que menos abre. Cada cor é um dash. ' +
-      'Passe o mouse na coluna para ver as entradas no portal e quantos % foram em cada dash; clique para ver o histórico (' + rotPer + '; a abertura de cada dash é registrada desde 08/12/2026).</p>' +
+      (corte && modoCol !== 'p' ? 'A primeira coluna está cortada (≈) porque é bem maior que as outras. ' : '') + 'Passe o mouse na coluna para ver as entradas no portal e quantos % foram em cada dash; clique para ver o histórico (' + rotPer + '; a abertura de cada dash é registrada desde 08/12/2026).</p>' +
       '<div class="lctl"><div class="pilulas" id="modo"><button data-m="n"' + (modoCol === 'n' ? ' class="on"' : '') + '>Quantidade</button><button data-m="p"' + (modoCol === 'p' ? ' class="on"' : '') + '>% de cada dash</button></div></div>' +
       '<div class="leg">' + leg.map(function(id){ return '<span><i style="background:' + corDash(id) + '"></i>' + esc(id === 'outros' ? 'Outros' : nomeDash(id)) + '</span>'; }).join('') + '</div>' +
       (eq.length ? '<div class="cols" id="cols" style="grid-template-columns:repeat(' + eq.length + ',minmax(0,1fr))">' + porCol.map(function(p, i){
-        var tot = nd(p), g = agrupar(p.dashs), alt = modoCol === 'p' ? (tot ? 100 : 0) : 100 * tot / maxCol;
-        return '<div class="col" data-i="' + i + '"><div class="cv">' + (modoCol === 'p' && tot ? '' : tot) + '</div><div class="ca"><div class="cb" style="height:' + alt + '%">' +
+        var tot = nd(p), g = agrupar(p.dashs), alt = modoCol === 'p' ? (tot ? 100 : 0) : Math.min(100, 100 * tot / maxCol), cortada = modoCol !== 'p' && tot > maxCol;
+        return '<div class="col' + (cortada ? ' cortada' : '') + '" data-i="' + i + '"' + (cortada ? ' title="Coluna cortada: valor bem acima do resto da equipe"' : '') + '><div class="cv">' + (modoCol === 'p' && tot ? '' : tot) + '</div><div class="ca"><div class="cb" style="height:' + alt + '%">' +
           ordemDash(g).map(function(id){ return '<i style="background:' + corDash(id) + ';flex:' + g[id] + '"></i>'; }).join('') + '</div></div>' +
           '<div class="cn" title="' + esc(nomeDe(p)) + '">' + esc(curto(p)) + '</div></div>'; }).join('') + '</div>'
         : '<div class="vazio">Ninguém neste filtro.</div>') + '</div>';
-    var maxN = 1; porMapa.forEach(function(p){ bks.forEach(function(b){ var x = p.bk[b]; if (x && x.n > maxN) maxN = x.n; }); });
+    var maxP = porMapa.map(function(p){ return bks.reduce(function(m, b){ var x = p.bk[b]; return x && x.n > m ? x.n : m; }, 0); }).sort(function(a, b){ return b - a; });
+    var maxN = Math.max(1, maxP.length > 1 && maxP[0] > 2 * maxP[1] ? maxP[1] : (maxP[0] || 1)), maisN = maxP[0] > maxN;
     EQ.maxN = maxN;
     var un = granEf === 'semana' ? 'semana' : 'dia';
     h += '<div class="panel"><h2>Mapa de entradas: pessoa × ' + un + '</h2><p class="sub">Cada linha é uma pessoa e cada quadradinho um ' + un +
       ' (' + rotPer + '). Quanto mais escuro, mais entradas no portal. Passe o mouse para ver as entradas e o % de cada dash naquele ' + un + '.</p>' +
       '<div class="lctl"><div class="pilulas" id="gran"><button data-g="dia"' + (granEf === 'dia' ? ' class="on"' : '') + '>Por dia</button><button data-g="semana"' + (granEf === 'semana' ? ' class="on"' : '') + '>Por semana</button></div>' +
-      '<span class="esc">0 <i style="background:' + CALOR[0] + '"></i>' + CALOR.slice(1).map(function(c){ return '<i style="background:' + c + '"></i>'; }).join('') + ' ' + maxN + ' entradas</span></div>' +
+      '<span class="esc">0 <i style="background:' + CALOR[0] + '"></i>' + CALOR.slice(1).map(function(c){ return '<i style="background:' + c + '"></i>'; }).join('') + ' ' + (maisN ? maxN + ' ou mais' : maxN) + ' entradas</span></div>' +
       '<div class="mapa" id="mapa" style="grid-template-columns:minmax(120px,190px) repeat(' + bks.length + ',minmax(14px,1fr)) 52px">' +
       '<div></div>' + bks.map(function(b, j){ var mostra = bks.length <= 20 || j % Math.ceil(bks.length / 15) === 0; return '<div class="mh">' + (mostra ? k2br(b) : '') + '</div>'; }).join('') + '<div class="mh mt">Total</div>' +
       porMapa.map(function(p, i){
