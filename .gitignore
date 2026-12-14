@@ -1,3 +1,4 @@
 chaves.json
 _segredo*/
 *.html.orig
+__pycache__/

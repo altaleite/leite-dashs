@@ -11,6 +11,7 @@
     altalyte: { nome: 'AltaLYTE',         desc: 'Vendas de AltaLYTE por cliente, distrital e região.',          cor: '#E8740C' },
     neonatos: { nome: 'Mercado Neonatos', desc: 'Potencial de Colostro e AltaLYTE por estado, a partir da ASBIA.', cor: '#7B4FA0' },
     intel:    { nome: 'Inteligência de Mercado', desc: 'Toda a inteligência num lugar só: Visão geral cruzando mercado ASBIA × carteira × Neonatos, uma aba por pasta, Programas e Mercado ASBIA (leite e corte), com «Onde agir» por microrregião e a lista de quem visitar. Para gestores e coordenadores.', cor: '#3B5BDB' },
+    metas:    { nome: 'Metas 2027 por carteira', desc: 'Meta 2027 de cada cliente, técnico e distrital (Budget por produto dividido com o mesmo percentual), acompanhamento mês a mês, ranking e clientes sem compra.', cor: '#E8892B' },
     share:    { nome: 'Market Share ASBIA', desc: 'Leite e corte: share da Alta em doses, faturamento e preço médio, por estado e microrregião (clique na microrregião para ver os municípios). Os achados ASBIA ficam na Inteligência de Mercado.', cor: '#0F7C8C' }
   };
   var CACHE_KEY = 'leiteDashs.chaves.v2';

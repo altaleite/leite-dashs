@@ -150,6 +150,7 @@ function escopo_(u, dash) {
   if (papel === 'total' || papel === 'pasta') return 'todos';
   if (papel === 'tecnico' || papel === 'adm') {
     if (papel === 'adm' && EXTRA_ADM[dash]) return 'todos';
+    if (dash === 'metas') return u.carteira ? 'T:' + u.carteira : null;   // Metas 2027: só a carteira (09/12/2026)
     if (dash !== 'cria' && dash !== 'integra' && dash !== 'cashback') return null;
     if (dash === 'cashback') return 'todos';   // Cashback completo, mesmo sem carteira
     return u.carteira ? 'T:' + u.carteira : null;
