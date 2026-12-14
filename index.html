@@ -158,7 +158,9 @@ a.cel i{margin-left:auto;font-style:normal;color:#6fd8ff;font-size:18px}
       if (/^(gestor|gerente|coorden)/i.test(d.perfil || '')) {
         var G = [
           ['equipe', 'Equipe Leite', 'Contatos e hierarquia dos profissionais do departamento.', '#153D88'],
-          ['planejamento', 'Calendário 2027', 'Eventos e ações do ano mês a mês, planos de ação e o calendário de cada pessoa da equipe.', '#0F7C8C'],
+          ['planejamento', 'Ações e eventos 2027', 'Eventos e ações do ano mês a mês, planos de ação e o calendário de cada pessoa da equipe.', '#0F7C8C'],
+          // Agenda 2027 (Fael, 14/12/2026): link externo, abre em outra aba. Mesmo público da Gestão.
+          ['agenda', 'Agenda 2027', 'Agenda 2027 do Departamento de Leite. Abre em outra aba.', '#0069B4', 'https://altaleite.github.io/agenda/'],
           ['balanco', 'Balanço 2026', 'Respostas da equipe: SWOT, notas, palavras e prioridades para 2027.', '#2E7D32'],
           ['viagem', 'Viagem México 2027', 'Interessados pelo convite e acompanhamento de cada um.', '#E8740C'],
           ['avaliacoes', 'Avaliação dos encontros técnicos', 'Notas de temas, apresentadores, organização e hospedagem de cada alinhamento, treinamento ou evento. Uma aba por encontro.', '#7B4FA0']
@@ -167,11 +169,11 @@ a.cel i{margin-left:auto;font-style:normal;color:#6fd8ff;font-size:18px}
         // Acessos aos Dashs (Fael, 08/12/2026): só Gestor e Coordenador(a); o servidor também barra.
         if (pasta) G = G.filter(function(g){ return g[0] !== 'balanco' && g[0] !== 'avaliacoes' && g[0] !== 'acessos'; });
         document.getElementById('gridGestao').innerHTML = G.map(function(g){
-          return '<a class="dash" style="--c:' + g[3] + '" href="gestao/' + g[0] + '.html"><b>' + g[1] + '</b><span>' + g[2] + '</span></a>'; }).join('') +
+          return '<a class="dash" style="--c:' + g[3] + '" href="' + (g[4] ? g[4] + '" target="_blank" rel="noopener' : 'gestao/' + g[0] + '.html') + '"><b>' + g[1] + '</b><span>' + g[2] + '</span>' + (g[4] ? '<span class="st">Abrir a agenda ↗</span>' : '') + '</a>'; }).join('') +
           '<div class="dash" style="--c:#7B4FA0"><b>Links dos formulários</b><span>Para mandar à equipe e aos convidados:</span>' +
           '<span class="st">' + (pasta ? '<a href="formularios/mexico-2027.html" target="_blank">Convite México 2027</a>' :
           '<a href="formularios/balanco-2026.html" target="_blank">Balanço 2026</a> · <a href="formularios/mexico-2027.html" target="_blank">Convite México 2027</a> · <a href="formularios/avaliacao.html" target="_blank">Avaliação do encontro (o mais recente aberto)</a>') + '</span></div>';
-        if (pasta) document.querySelector('#secGestao p.sub').textContent = 'Equipe, calendário 2027 e viagem ao México. Você pode editar.';
+        if (pasta) document.querySelector('#secGestao p.sub').textContent = 'Equipe, ações e eventos 2027, agenda 2027 e viagem ao México. Você pode editar.';
         document.getElementById('secGestao').hidden = false;
       }
     });
