@@ -68,6 +68,21 @@
     });
   }
 
-  g.LeiteDashs = { CATALOGO: CATALOGO, getKeys: getKeys, decrypt: decrypt,
+  // Distritais que também são técnicos do Alta CRIA (têm clientes no Hub) e por isso veem o Hub
+  // (Fael, 15/12/2026). A regra geral segue: Distrital/Regional não usam o Hub.
+  // Guarda só um resumo (FNV-1a) do e-mail, para o e-mail não ficar escrito no repositório público.
+  // O Hub confere de novo a própria lista da equipe no login.
+  var HUB_DISTRITAIS = ['b173ea02'];
+  function resumoEmail(s) {
+    s = String(s || '').trim().toLowerCase(); var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  function semHub(perfil, email) {
+    if (!/^(distrital|regional)/i.test(perfil || '')) return false;
+    return HUB_DISTRITAIS.indexOf(resumoEmail(email)) < 0;
+  }
+
+  g.LeiteDashs = { CATALOGO: CATALOGO, getKeys: getKeys, decrypt: decrypt, semHub: semHub,
     limpar: function () { try { sessionStorage.removeItem(CACHE_KEY); } catch (e) {} } };
 })(window);
