@@ -146,7 +146,8 @@ a.cel.prime{background:linear-gradient(120deg,#2a2410,#0d1e3d);border-color:rgba
       // Programa Alta CRIA: aparece para quem tem o dash CRIA liberado ou já entrou no Hub.
       // O Hub confere a própria lista da equipe; este card só leva até lá.
       // Distrital e Regional não usam o Alta CRIA Hub (Fael, 02/12/2026): só o dash CRIA da carteira.
-      var semHub = /^(distrital|regional)/i.test(d.perfil || '');
+      // Exceção (15/12/2026): distrital que também é técnico do Alta CRIA vê o Hub (lista em dashs.js).
+      var semHub = LeiteDashs.semHub(d.perfil, email);
       if (semHub) hub = '';
       if (temCria || hub) {
         if (!semHub) try { localStorage.setItem('altaCriaHub.emailHint', email); } catch (x) {}

@@ -106,13 +106,14 @@
       var papel = /^(distrital)/i.test(d.perfil || '') ? 'distrital' : /^regional/i.test(d.perfil || '') ? 'regional'
         : /^(t[eé]cnico|administrativo)/i.test(d.perfil || '') ? 'tecnico' : 'gestor';
       S.papel = papel;
+      S.semHub = LeiteDashs.semHub(d.perfil, s.email);   // distrital/regional sem Hub, salvo exceção (dashs.js)
       // Técnico vê o Cashback todo (regra de 07/12), mas começa na própria carteira.
       S.escopo = papel === 'tecnico' && d.carteira ? 'meus' : 'todos';
       montarFixos();
       $('heroOla').textContent = 'Olá, ' + (primeiro(d.nome) || 'tudo bem') + '!';
       $('heroPerfil').textContent = (d.perfil || 'Dashs Leite') + (d.carteira ? ' · ' + d.carteira : '');
       try { LeiteAuth.registrarUso('g:celular'); } catch (x) {}
-      var semHub = papel === 'distrital' || papel === 'regional';
+      var semHub = S.semHub;
       var hubP = (!semHub && d.dashs && d.dashs.cria && window.HubCria) ? HubCria.buscar(d.perfil).catch(function(){ return null; }) : Promise.resolve(null);
       hubP.then(function(h){ if (h && h.status === 'ok') { S.hub = h.clientes || []; juntar(); render(); } });
       // Alta Integra: o cadastro (com técnico e contatos) vem da lista publicada no próprio dash (versão da carteira).
@@ -181,7 +182,7 @@
     $('waForm').href = 'https://wa.me/?text=' + encodeURIComponent('Olá! Para entrar no programa Alta CRIA, preencha o cadastro neste link: ' + link);
     $('copiaForm').onclick = function(){ (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function(){ $('copiaForm').textContent = 'Copiado ✓'; },
       function(){ prompt('Copie o link:', link); }); };
-    var semHub = S.papel === 'distrital' || S.papel === 'regional';
+    var semHub = S.semHub;
     var hubAc = semHub ? '' :
       '<a class="acao" href="' + HUB_URL + '" target="_blank" rel="noopener"><span class="ic" style="background:#fde9d6">📅</span><b>Meu dia no Hub</b><span>Pendências e próximos contatos.</span></a>' +
       '<a class="acao" href="' + HUB_URL + '" target="_blank" rel="noopener"><span class="ic" style="background:#fde9d6">📋</span><b>Fichas no Hub</b><span>Cadastro, VIP e histórico do cliente.</span></a>';
@@ -296,7 +297,7 @@
       (c.tours && c.tours.length ? '<h2 class="sec"><span>Touros que mais comprou</span><span style="text-transform:none;letter-spacing:0;font-weight:700">' + c.nt + ' no total</span></h2><div class="linhas"><ul class="touros">' +
         c.tours.map(function(t){ return '<li><b>' + esc(t[0]) + '</b><span>' + t[1].toLocaleString('pt-BR') + ' doses · ' + brl(t[2]) + '</span></li>'; }).join('') + '</ul></div>' : '');
     var acoes = '<div class="btns" style="margin-top:16px">' +
-      (c.hid && S.papel !== 'distrital' && S.papel !== 'regional' ? '<a class="btn cl" target="_blank" rel="noopener" href="' + HUB_URL + '#ficha=' + encodeURIComponent(c.hid) + '" style="grid-column:1/-1">Abrir a ficha no Hub</a>' +
+      (c.hid && !S.semHub ? '<a class="btn cl" target="_blank" rel="noopener" href="' + HUB_URL + '#ficha=' + encodeURIComponent(c.hid) + '" style="grid-column:1/-1">Abrir a ficha no Hub</a>' +
         '' : '') +
       (c.cash > 0 ? '<a class="btn cl" href="dash.html?d=cashback" style="grid-column:1/-1">Simular pedido no Cashback completo</a>' : '') + '</div>';
     $('fichaFolha').innerHTML = '<div class="puxa"></div><div class="cab"><h3 id="fichaNome">' + esc(c.n) +
@@ -339,6 +340,7 @@
     var papel = /^(distrital)/i.test(d.perfil || '') ? 'distrital' : /^regional/i.test(d.perfil || '') ? 'regional'
       : /^(t[eé]cnico|administrativo)/i.test(d.perfil || '') ? 'tecnico' : 'gestor';
     S.papel = papel; S.escopo = papel === 'tecnico' && d.carteira ? 'meus' : 'todos';
+    S.semHub = LeiteDashs.semHub(d.perfil, (LeiteAuth.getSession() || {}).email);
     montarFixos(); $('heroOla').textContent = 'Olá, ' + (primeiro(d.nome) || 'tudo bem') + '!';
     $('heroPerfil').textContent = (d.perfil || 'Dashs Leite') + (d.carteira ? ' · ' + d.carteira : '');
     carga(''); juntar(); render();
