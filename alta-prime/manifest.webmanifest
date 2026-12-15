@@ -1,0 +1,14 @@
+{
+  "name": "Alta Prime",
+  "short_name": "Alta Prime",
+  "description": "Seleção Prime e encomendas da equipe Alta Leite",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071427",
+  "theme_color": "#071427",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "../icons/icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

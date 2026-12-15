@@ -38,6 +38,8 @@ function doPost(e) {
     if (x.acao === 'gestao') return json_(gestaoRotear_(x));
     // Botão "Salvar alteração" dos dashs (arquivo Ajustes.gs, no mesmo projeto; 04/12/2026).
     if (x.acao === 'ajustes') return json_(ajustesRotear_(x));
+    // Alta Prime: permissão central (arquivo Prime.gs, no mesmo projeto; 14/12/2026).
+    if (x.acao === 'prime') return json_(primeRota_(x));
     return json_({ status: 404, body: { error: 'ação desconhecida' } });
   } catch (err) {
     console.error(err && err.stack || err);
