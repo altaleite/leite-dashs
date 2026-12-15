@@ -188,7 +188,70 @@ function getSnapshot_(u) {
     state.lots.forEach(function (l) { if (state.limits[l.id] != null) lim[l.id] = state.limits[l.id]; });
     state.limits = lim;
   }
-  return { user: u, version: rs.version, state: state, reservations: primeRequests_(u) };
+  var lista = primeAplicarLista_(state);
+  return { user: u, version: rs.version, state: state, reservations: primeRequests_(u), lista: lista };
+}
+
+/* ---------- lista online (https://altaleite.github.io/lista/) ----------
+ * A lista de preços online é a fonte de "Em lista" (pronta entrega) e do preço de lista.
+ * Convencional e sexado são lidos separadamente (011 e 511 nunca se somam).
+ * SEM_OFERTA ou fora da lista = não está em lista. CONFERIR_ESTOQUE = em lista, com aviso.
+ * Encomenda e importação continuam sendo definidas pelos ADMs do Prime.
+ * Se a lista não responder, vale a última leitura boa (com a data); sem nenhuma, nada é alterado. */
+var PRIME_LISTA_URL = 'https://script.google.com/macros/s/AKfycbwfmp4u62YBmz9L1PnZfAdVJyhdhqpDzoKRo0j6pLa-dMfEKdwRA900PtF4Fij67bLu/exec';
+
+function primeListaOnline_(codes) {
+  var cache = CacheService.getScriptCache(), hit = cache.get('lista:v1');
+  if (hit) return JSON.parse(hit);
+  var props = PropertiesService.getScriptProperties(), out = null;
+  try {
+    var resp = UrlFetchApp.fetch(PRIME_LISTA_URL, { muteHttpExceptions: true, followRedirects: true });
+    var d = resp.getResponseCode() === 200 ? JSON.parse(resp.getContentText()) : null;
+    if (d && Array.isArray(d.touros) && d.touros.length) {
+      var map = {}, num = function (v) { v = Number(v); return isFinite(v) && v > 0 ? v : null; };
+      d.touros.forEach(function (t) {
+        var k = String(t.codigoBase || t.codigo || '').toUpperCase().replace(/\s+/g, '').slice(3);
+        if (!/^[A-Z]{2}\d{5}$/.test(k) || !codes[k]) return;
+        var e = {
+          C: [num(t.convLista), String(t.convSituacao || ''), t.convEmPromo ? num(t.convProm) : null, num(t.convQtdMinPromo)],
+          S: [num(t.sexLista), String(t.sexSituacao || ''), t.sexEmPromo ? num(t.sexProm) : null, num(t.sexQtdMinPromo)],
+          f: String(t.promoFim || '').slice(0, 20)
+        };
+        var vivo = function (x) { return x && x[0] && x[1] !== 'SEM_OFERTA'; };
+        if (!map[k] || (!vivo(map[k].C) && !vivo(map[k].S))) map[k] = e;   // código repetido: fica o que tem oferta
+      });
+      out = { fonte: 'online', atualizada: String(d.ultimaAlteracaoLista || ''), lida: new Date().toISOString(), map: map };
+      props.setProperty('PRIME_LISTA_ULTIMA', JSON.stringify(out));
+    }
+  } catch (e) { console.error('Lista online: ' + e); }
+  if (!out) {
+    var raw = props.getProperty('PRIME_LISTA_ULTIMA');
+    out = raw ? JSON.parse(raw) : { fonte: 'indisponivel', map: {} };
+    if (raw) out.fonte = 'ultima';
+  }
+  cache.put('lista:v1', JSON.stringify(out), out.fonte === 'online' ? 600 : 60);
+  return out;
+}
+
+function primeAplicarLista_(state) {
+  var codes = {};
+  state.bulls.forEach(function (b) { codes[b.code.slice(3)] = 1; });
+  var L = primeListaOnline_(codes), info = {};
+  if (L.fonte === 'indisponivel') return { fonte: L.fonte, info: info };
+  state.bulls.forEach(function (b) {
+    var e = L.map[b.code.slice(3)];
+    [['Convencional', 'C', '011'], ['Sexado', 'S', '511']].forEach(function (p) {
+      var c = b.config[p[0]] = b.config[p[0]] || {}, x = e && e[p[1]];
+      var vivo = !!(x && x[0] && x[1] !== 'SEM_OFERTA');
+      c.stock = vivo;
+      if (!vivo) return;
+      if (c.price !== x[0]) c.prices = [];   // preço mudou: a tabela por comissão antiga não vale mais
+      c.price = x[0];
+      c.priceSource = 'Lista online';
+      info[p[2] + b.code.slice(3)] = { sit: x[1], promo: x[2] && x[2] < x[0] ? x[2] : null, min: x[3], fim: x[2] && x[2] < x[0] ? e.f : '' };
+    });
+  });
+  return { fonte: L.fonte, atualizada: L.atualizada || '', lida: L.lida || '', info: info };
 }
 
 function saveCatalog_(u, version, state) {
