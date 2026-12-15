@@ -47,7 +47,7 @@ function primeRegistrarEncomenda_(request) {
     SpreadsheetApp.flush();
     return { id: r.id, notification: 'PENDENTE', duplicate: false };
   });
-  if (recorded.notification === 'PENDENTE') { try { primeEnviarPendentes(); } catch (e) { console.error('Envio adiado: ' + e); } }
+  if (recorded.notification === 'PENDENTE' && !recorded.duplicate) { try { primeEnviarPendentes(); } catch (e) { console.error('Envio adiado: ' + e); } }
   return primeLocked_(function () {
     var sh = primeSheet_(), ids = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(function (x) { return x[0]; });
     return { id: r.id, notification: sh.getRange(ids.indexOf(r.id) + 2, 4).getValue(), duplicate: recorded.duplicate };
@@ -61,15 +61,26 @@ function primeEnviarPendentes() {
   var admins = primeAdmins_(), to = admins.map(function (a) { return a.email.toLowerCase(); });
   to = to.filter(function (x, i) { return to.indexOf(x) === i; });
   if (!to.length) throw Error('Nenhum administrador Prime ativo no cadastro central.');
-  var url = PropertiesService.getScriptProperties().getProperty('PRIME_URL') || '';
+  var props = PropertiesService.getScriptProperties(), url = props.getProperty('PRIME_URL') || '';
+  primeLocked_(function () {   // limpa marcas de envio com mais de 60 dias
+    var all = props.getProperties(), lim = Date.now() - 60 * 864e5;
+    Object.keys(all).forEach(function (k) { if (k.indexOf('envio:') === 0 && Number(all[k]) < lim) props.deleteProperty(k); });
+  });
   for (var i = 0; i < 20; i++) {
     if (MailApp.getRemainingDailyQuota() < 1) return;
     var job = primeLocked_(function () {
       var sh = primeSheet_(), n = sh.getLastRow();
       if (n < 2) return null;
       var rows = sh.getRange(2, 1, n - 1, 7).getValues(), idx = -1;
-      for (var k = 0; k < rows.length; k++) if (rows[k][3] === 'PENDENTE') { idx = k; break; }
+      for (var k = 0; k < rows.length; k++) {
+        if (rows[k][3] !== 'PENDENTE') continue;
+        // Segunda trava: a leitura da planilha pode vir atrasada em execuções simultâneas.
+        // A marca por protocolo garante um único e-mail por encomenda (primeReenviar apaga a marca).
+        if (props.getProperty('envio:' + rows[k][0])) continue;
+        idx = k; break;
+      }
       if (idx < 0) return null;
+      props.setProperty('envio:' + rows[idx][0], String(Date.now()));
       sh.getRange(idx + 2, 4, 1, 2).setValues([['ENVIANDO', new Date()]]);
       SpreadsheetApp.flush();
       return { row: idx + 2, id: rows[idx][0], date: rows[idx][1], data: JSON.parse(rows[idx][2]) };
@@ -114,6 +125,7 @@ function primeReenviar(id) {
     var st = sh.getRange(i + 2, 4).getValue();
     if (st !== 'VERIFICAR' && st !== 'ENVIANDO') throw Error('Situação atual: ' + st);
     sh.getRange(i + 2, 4).setValue('PENDENTE');
+    PropertiesService.getScriptProperties().deleteProperty('envio:' + id);
   });
   primeEnviarPendentes();
 }
