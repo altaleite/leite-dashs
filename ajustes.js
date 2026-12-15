@@ -449,7 +449,8 @@
     // navegador ativo" / "Salvo no navegador às…", do tempo em que tudo ficava só no navegador.
     // Com o servidor respondendo, o aviso passa a dizer como a alteração vale para todos (08/12/2026).
     if (A.ok) document.addEventListener('DOMContentLoaded', function () {
-      var txt = !A.pode ? 'Só consulta: vale a versão salva pela gestão'
+      var txt = (!A.pode && A.podeCad && A.dash === 'integra') ? 'Seus clientes: ficha, logo e stakeholding salvam sozinhos no servidor · % de budget e cashback: só consulta'
+        : !A.pode ? 'Só consulta: vale a versão salva pela gestão'
         : A.dash === 'integra' ? 'Cadastro salva sozinho no servidor (vale para todos) · % de budget e cashback: «Salvar alteração» no topo'
         : A.dash === 'cria' ? 'Cadastro: só no Alta CRIA Hub · % de budget, cashback e VIPs: «Salvar alteração» no topo'
         : 'Para valer para todos: «Salvar alteração» no topo';
@@ -529,16 +530,18 @@
       salvando = true; ultimo = x;
       parent.Ajustes.salvar('integra', { cadastro: x.cad }).then(function (r) {
         V.cadastro = x.cad; delete A.mexeu.cadastro; W.ajCadSalvou();
+        if (r && r.ignorados && r.ignorados.length) alert('Salvo, menos estes clientes, que não são da sua carteira (ou mudaram de lugar): ' + r.ignorados.slice(0, 5).join(', ') + '.');
         aviso('<b>Cadastro salvo.</b> Já vale para todos que abrem o Alta Integra.');
         try { if (parent.Ajustes.mostrarInfo) parent.Ajustes.mostrarInfo({ em: r.em, por: r.por }); } catch (e) {}
       }).catch(function (e) {
         alert('Não foi possível salvar o cadastro no servidor: ' + (e && e.message || e) +
-          '\n\nA alteração ficou só neste navegador. Tente de novo pelo botão "Salvar alteração" no topo.');
+          (A.pode ? '\n\nA alteração ficou só neste navegador. Tente de novo pelo botão "Salvar alteração" no topo.'
+            : '\n\nA alteração não foi gravada. Recarregue a página e tente de novo.'));
       }).then(function () { salvando = false; if (denovo) { denovo = false; agendar(); } });
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-      if (A.ok && A.pode) {
+      if (A.ok && (A.pode || A.podeCad)) {
         try { BASE = resumo(mapa()); } catch (e) { BASE = {}; }
         var md = W.clMarkDirty;
         if (typeof md === 'function') W.clMarkDirty = function () {
@@ -551,6 +554,26 @@
         if (typeof W.skOpen === 'function') { var sk0 = W.skOpen; W.skOpen = function (obj, editable, onChange) {
           return sk0(obj, editable, function () { try { if (obj && obj.cliente) mexidos[nk(obj.cliente)] = 1; } catch (e) {} return onChange && onChange.apply(this, arguments); });
         }; }
+        // Técnico (15/12/2026): muda ficha, logo e stakeholding dos clientes da carteira dele.
+        // Tirar do projeto, saídas, prospectos e cliente novo seguem com a gestão.
+        if (!A.pode) {
+          var msgT = 'No Alta Integra o técnico muda a ficha, a logo e o stakeholding dos clientes da carteira dele. Para ';
+          var fim = ', peça a Gestor, Gerente ou Coordenação.';
+          function bloqT(oque, volta) { return function () { alert(msgT + oque + fim); return volta; }; }
+          var cc = W.clCommit;
+          var tt = {
+            clSaveOut: bloqT('registrar ou mudar a saída do cliente'), clDelOut: bloqT('mudar a saída do cliente'),
+            clToOut: bloqT('registrar a saída do cliente'), clAddProspect: bloqT('incluir um prospecto', false),
+            clRemoveProspect: bloqT('mudar a lista de prospectos', false), clRemoveInt: bloqT('tirar um cliente do projeto'),
+            clReinclude: bloqT('incluir um cliente de volta'), clBlankClient: bloqT('incluir um cliente novo', null),
+            clCommit: function (include) {
+              var ed = typeof clState !== 'undefined' && clState.ed;
+              if (!ed || ed.where !== 'int') { alert(msgT + 'mudar prospectos ou incluir cliente' + fim); return; }
+              return cc.apply(this, arguments);
+            }
+          };
+          Object.keys(tt).forEach(function (k) { if (typeof W[k] === 'function') W[k] = tt[k]; });
+        }
         return;
       }
       // Sem permissão (ou servidor fora do ar): cadastro só para consulta.
@@ -612,7 +635,7 @@
   function aplicar(html, id, d, carteira) {
     if (!DASHS[id] || !d) return html;
     if (META_IDS[id]) return aplicarMetasProduto(html,id,d,carteira);
-    var A = { dash: id, ok: !!d.ok, valores: d.valores || {}, pode: !!(d.ok && d.pode), ultimo: d.ultimo || null };
+    var A = { dash: id, ok: !!d.ok, valores: d.valores || {}, pode: !!(d.ok && d.pode), podeCad: !!(d.ok && (d.pode || d.podeCadastro)), ultimo: d.ultimo || null };
     var dados = JSON.stringify(A).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     var bloco;
     if (id === 'painel') {
