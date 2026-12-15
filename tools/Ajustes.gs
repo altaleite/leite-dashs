@@ -13,6 +13,8 @@
  *  - LER: quem tem o dash liberado (mesma regra do dash_keys). Ajuste que tem nome de
  *    cliente (junção de clientes do Cashback) só vai para quem recebe a versão completa.
  *  - SALVAR: Gestor, Gerente e Coordenador(a) (papel 'total').
+ *    Técnico (15/12/2026): só o cadastro do Alta Integra, só os clientes da carteira dele
+ *    (ficha, logo, stakeholding); ver ajustesSalvarCadCarteira_.
  *  - Cadastro de clientes do Alta Integra (08/12/2026): quem tem a versão completa recebe tudo;
  *    quem tem versão de carteira (técnico, distrital, regional) recebe só os clientes da carteira.
  *
@@ -52,13 +54,17 @@ function ajustesRotear_(x) {
     return ajustesMetasProduto_(dash);
   }
   var pode = !!AJUSTES_EDITA[papel_(u)];
+  // Técnico edita o cadastro do Alta Integra só dos clientes da própria carteira (Fael, 15/12/2026)
+  var podeCad = !pode && dash === 'integra' && papel_(u) === 'tecnico' && esc !== 'todos';
 
-  if (x.op === 'ler') return ajustesLer_(dash, conf, esc, pode);
+  if (x.op === 'ler') { var rl = ajustesLer_(dash, conf, esc, pode); rl.podeCadastro = pode || podeCad; return rl; }
   if (x.op === 'salvar') {
-    if (!pode) return { ok: false, error: 'Só gestor, gerente ou coordenação pode salvar alterações.' };
+    var vs = x.valores || {};
+    var soCad = Object.keys(vs).length === 1 && Object.prototype.hasOwnProperty.call(vs, 'cadastro');
+    if (!pode && !(podeCad && soCad)) return { ok: false, error: 'Só gestor, gerente ou coordenação pode salvar alterações.' };
     var l = LockService.getScriptLock();
     l.waitLock(25000);
-    try { return ajustesSalvar_(u, dash, conf, x.valores || {}); }
+    try { return pode ? ajustesSalvar_(u, dash, conf, vs) : ajustesSalvarCadCarteira_(u, conf, esc, vs.cadastro); }
     finally { l.releaseLock(); }
   }
   return { ok: false, error: 'Operação desconhecida.' };
@@ -176,21 +182,54 @@ function ajTec_(s) {
 }
 function ajDist_(s) { var n = ajNorm_(s); return AJ_DIST_ALIAS[n] || n; }
 
-function ajustesDaCarteira_(cad, esc) {
-  if (!cad || !cad.c) return cad;
+function ajNaCarteira_(esc) {
   var tec = String(esc).indexOf('T:') === 0, alvo = tec ? ajTec_(String(esc).slice(2)) : ajNorm_(esc);
-  if (!alvo) return { v: cad.v, c: {} };
-  function daCarteira(x) {
+  if (!alvo) return null;
+  return function (x) {
     if (!x) return false;
     if (tec) return ajTec_(x.tecnico) === alvo;
     return ajDist_(x.distrital) === ajDist_(alvo) || ajNorm_(x.regional) === alvo;
-  }
+  };
+}
+
+function ajustesDaCarteira_(cad, esc) {
+  if (!cad || !cad.c) return cad;
+  var daCarteira = ajNaCarteira_(esc);
+  if (!daCarteira) return { v: cad.v, c: {} };
   var c = {};
   Object.keys(cad.c).forEach(function (k) {
     var e = cad.c[k];
     if (e && (daCarteira(e.r) || daCarteira(e.antes))) c[k] = e;
   });
   return { v: cad.v, c: c };
+}
+
+/* ---------- técnico salvando o cadastro do Integra (Fael, 15/12/2026) ----------
+ * O técnico muda a ficha, a logo e o stakeholding dos clientes da carteira dele. O servidor junta
+ * só as fichas da carteira dele com o que já está salvo (as dos outros ficam como estão).
+ * Cada ficha só entra se: antes e depois são da carteira dele (não passa cliente para outro técnico),
+ * só clientes do programa (tirar do projeto, saídas e prospectos seguem com a gestão)
+ * e nada é apagado. */
+function ajustesSalvarCadCarteira_(u, conf, esc, cad) {
+  var daCarteira = ajNaCarteira_(esc);
+  if (!daCarteira || !cad || !cad.c || typeof cad.c !== 'object') return { ok: false, error: 'Nada para salvar.' };
+  var atual = ajustesLer_('integra', conf, 'todos', true).valores.cadastro || { v: 1, c: {} };
+  var c = {}, aceitos = 0, ignorados = [];
+  Object.keys(atual.c || {}).forEach(function (k) { c[k] = atual.c[k]; });
+  Object.keys(cad.c).forEach(function (k) {
+    var e = cad.c[k], s = c[k];
+    if (s && JSON.stringify(s) === JSON.stringify(e)) return;   // não mudou
+    var ok = e && e.r && e.onde === 'int' && daCarteira(e.r) && daCarteira(e.antes) &&
+      (!s || ((daCarteira(s.r) || daCarteira(s.antes)) && s.onde === 'int'));
+    if (!ok) { ignorados.push(String((e && e.r && e.r.cliente) || k)); return; }
+    c[k] = { onde: e.onde, r: e.r, antes: (s && s.antes) || e.antes };
+    aceitos++;
+  });
+  if (!aceitos) return ignorados.length ? { ok: false, error: 'Estes clientes não são da sua carteira (ou mudaram de lugar): ' + ignorados.slice(0, 5).join(', ') + '.' }
+    : { ok: true, salvo: [], em: Date.now(), por: u.nome || u.email, nada: true };
+  var r = ajustesSalvar_(u, 'integra', conf, { cadastro: { v: atual.v || 1, c: c } });
+  if (r.ok && ignorados.length) r.ignorados = ignorados;
+  return r;
 }
 
 /* ---------- conferência: rode no editor e veja o registro (Ver > Registros) ---------- */
