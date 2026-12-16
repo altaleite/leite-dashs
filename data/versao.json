@@ -1,0 +1,45 @@
+{
+ "gerado_em": "2026-12-16T17:33-03:00",
+ "dashs": {
+  "painel": {
+   "arquivo": "Leite_Alta_Painel_20261216.html",
+   "versoes": 1
+  },
+  "cria": {
+   "arquivo": "Leite_Alta_CRIA_20261216.html",
+   "versoes": 27
+  },
+  "integra": {
+   "arquivo": "Leite_Alta_Integra_20261216.html",
+   "versoes": 31
+  },
+  "cashback": {
+   "arquivo": "Leite_Alta_Cashback_20261216.html",
+   "versoes": 19
+  },
+  "colostro": {
+   "arquivo": "Leite_Alta_Colostro_20261216.html",
+   "versoes": 20
+  },
+  "altalyte": {
+   "arquivo": "Leite_Alta_AltaLYTE_20261216.html",
+   "versoes": 20
+  },
+  "neonatos": {
+   "arquivo": "Leite_Alta_Neonatos_20261216.html",
+   "versoes": 1
+  },
+  "share": {
+   "arquivo": "Leite_Alta_MarketShare_20261208.html",
+   "versoes": 1
+  },
+  "intel": {
+   "arquivo": "Leite_Alta_Inteligencia_20261208c.html",
+   "versoes": 1
+  },
+  "metas": {
+   "arquivo": "Leite_Alta_Metas_20261216.html",
+   "versoes": 31
+  }
+ }
+}
