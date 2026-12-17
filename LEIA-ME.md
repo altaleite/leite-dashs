@@ -44,6 +44,16 @@ Prioridade 4 da auditoria: o portal (`somente-leitura.js`, parte "PORTAS") escon
 "gere o arquivo em Baixar arquivo", para todo perfil. O resto continua: Salvar alteração, PDF da página, calculadora.
 Dados novos só pela publicação (`tools/atualizar.sh`); cadastro só pelo Hub.
 
+## Alta Integra: cadastro no Hub (17/12/2026)
+Prioridade 4 da auditoria: tudo de cliente no Alta CRIA Hub, com a chave «Alta CRIA | Alta Integra» no topo.
+- Hub (repo cadastro-alta-cria): abas `Integra` e `IntegraFotos` na planilha do Hub; ficha, logo e stakeholding do
+  Integra editados só lá (técnico: a própria carteira; ACESSO_TODOS: tudo, inclusive situação ativo/prospecto/saída).
+- Login (`tools/Codigo.gs`): ação `hub_integra` lê essas abas, corta pela carteira (ajNaCarteira_ do Ajustes.gs) e
+  devolve no formato do dash. `ajustes.js` usa isso no lugar do cadastro salvo no Ajustes e deixa o cadastro do dash
+  só leitura (aviso aponta para o Hub). Hub vazio ou fora do ar: segue o cadastro do Ajustes, como antes.
+- Carga única (`tools/Ajustes.gs`, op `hub_carga`): a primeira vez que alguém da gestão abre o Integra com a aba
+  `Integra` do Hub vazia, o dash manda a lista que mostra (ativos, prospectos, saídas). Não roda de novo.
+
 ## Quem vê o quê (regra do Fael, 30/11/2026)
 | Perfil | Painel Leite | Alta CRIA | Alta Integra | Cashback |
 |---|---|---|---|---|

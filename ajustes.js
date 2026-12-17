@@ -77,7 +77,30 @@
       return own;
     });
   }
+  // Alta Integra (prioridade 4 da auditoria, Fael 17/12/2026): o cadastro (ficha, logo, stakeholding, prospectos,
+  // saídas) vem do Alta CRIA Hub, chave Alta Integra, pelo servidor de login (ação hub_integra, já cortado pela
+  // carteira). Com o Hub respondendo, ele vale no lugar do cadastro salvo aqui e o dash fica só leitura no cadastro.
+  // Hub vazio (antes da carga) ou fora do ar: segue o cadastro salvo aqui, como antes.
+  function buscarHubIntegra() {
+    var s = (g.LeiteAuth && LeiteAuth.getSession && LeiteAuth.getSession()) || null;
+    if (!s) return Promise.resolve(null);
+    var url = LeiteAuth.APPS_SCRIPT_URL + '?action=hub_integra&email=' + encodeURIComponent(s.email) +
+      '&token=' + encodeURIComponent(s.token) + '&expires=' + encodeURIComponent(s.expires);
+    var t = new Promise(function (ok) { setTimeout(function () { ok(null); }, 20000); });
+    return Promise.race([fetch(url).then(function (r) { return r.json(); }), t]).catch(function () { return null; });
+  }
+  function nkCli(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
   function buscar(id, temPainel) {
+    if (id === 'integra') return Promise.all([buscarComum(id), buscarHubIntegra()]).then(function (x) {
+      var d = x[0], h = x[1];
+      if (d && h && h.ok && h.clientes && h.clientes.length) {
+        var c = {};
+        h.clientes.forEach(function (e) { if (e && e.r && e.r.cliente) c[nkCli(e.r.cliente)] = { onde: e.onde, r: e.r }; });
+        d.valores = d.valores || {}; d.valores.cadastro = { v: 1, c: c }; d.hubIntegra = true;
+      }
+      if (d && h && h.ok && h.vazio) d.hubVazio = true;   // Hub ainda sem o Integra: a gestão leva o cadastro (carga única)
+      return d;
+    });
     return META_IDS[id] ? buscarMetas(id,temPainel) : buscarComum(id);
   }
 
@@ -540,8 +563,23 @@
       }).then(function () { salvando = false; if (denovo) { denovo = false; agendar(); } });
     }
 
+    // Carga única para o Hub (17/12/2026): a gestão abre o Integra com o Hub ainda vazio e o dash manda
+    // a lista que mostra (ativos, prospectos e saídas, com ficha, logo e stakeholding). Depois disso, Hub.
+    if (A.ok && A.pode && A.hubVazio) window.addEventListener('load', function () {
+      setTimeout(function () {
+        try {
+          var m = mapa(), lista = Object.keys(m).map(function (k) { return { onde: m[k].onde, r: JSON.parse(JSON.stringify(m[k].c)) }; });
+          if (!lista.length || !parent.Ajustes || !parent.Ajustes.cargaHub) return;
+          parent.Ajustes.cargaHub(lista).then(function (r) {
+            if (r && r.ok) aviso('<b>Cadastro do Alta Integra levado para o Hub</b> (' + r.clientes + ' clientes). Daqui em diante, edite no Hub.');
+            else console.warn('Carga do Integra para o Hub:', r && r.error);
+          }).catch(function (e) { console.warn('Carga do Integra para o Hub:', e); });
+        } catch (e) { console.warn('Carga do Integra para o Hub:', e); }
+      }, 4000);
+    });
+
     document.addEventListener('DOMContentLoaded', function () {
-      if (A.ok && (A.pode || A.podeCad)) {
+      if (A.ok && !A.hubIntegra && (A.pode || A.podeCad)) {
         try { BASE = resumo(mapa()); } catch (e) { BASE = {}; }
         var md = W.clMarkDirty;
         if (typeof md === 'function') W.clMarkDirty = function () {
@@ -577,7 +615,8 @@
         return;
       }
       // Sem permissão (ou servidor fora do ar): cadastro só para consulta.
-      var msg = A.ok ? 'Só Gestor, Gerente ou Coordenação pode mudar o cadastro do Alta Integra. Peça a um deles para ' :
+      var msg = A.hubIntegra ? 'O cadastro do Alta Integra agora fica no Alta CRIA Hub (altaleite.github.io/cadastro-alta-cria/hub, chave «Alta Integra» no topo). Abra o Hub para ' :
+        A.ok ? 'Só Gestor, Gerente ou Coordenação pode mudar o cadastro do Alta Integra. Peça a um deles para ' :
         'O servidor não respondeu agora, então o cadastro do Alta Integra está só para consulta. Recarregue a página para ';
       function bloq(oque, volta) { return function () { alert(msg + oque + '.'); return volta; }; }
       var trocas = {
@@ -635,7 +674,7 @@
   function aplicar(html, id, d, carteira) {
     if (!DASHS[id] || !d) return html;
     if (META_IDS[id]) return aplicarMetasProduto(html,id,d,carteira);
-    var A = { dash: id, ok: !!d.ok, valores: d.valores || {}, pode: !!(d.ok && d.pode), podeCad: !!(d.ok && (d.pode || d.podeCadastro)), ultimo: d.ultimo || null };
+    var A = { dash: id, ok: !!d.ok, valores: d.valores || {}, pode: !!(d.ok && d.pode), podeCad: !!(d.ok && (d.pode || d.podeCadastro)), ultimo: d.ultimo || null, hubIntegra: !!d.hubIntegra, hubVazio: !!d.hubVazio };
     var dados = JSON.stringify(A).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     var bloco;
     if (id === 'painel') {
@@ -733,5 +772,6 @@
     return ev.returnValue;
   });
 
-  g.Ajustes = { DASHS: DASHS, buscar: buscar, salvar: salvar, aplicar: aplicar, montarBotao: montarBotao, pendente: pendente };
+  function cargaHub(lista) { return pedir({ op: 'hub_carga', dash: 'integra', clientes: lista }); }
+  g.Ajustes = { DASHS: DASHS, buscar: buscar, salvar: salvar, cargaHub: cargaHub, aplicar: aplicar, montarBotao: montarBotao, pendente: pendente };
 })(window);
