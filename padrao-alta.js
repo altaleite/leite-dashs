@@ -78,18 +78,35 @@
   // cantos arredondados, abas em pílula num cartão branco e filtros em cartão.
   // A barra branca com a logo e o botão "← Dashs Leite" ficam no dash.html.
   // Só visual: nenhum dado, filtro, login ou botão muda de função.
+  // Uma cara só (prioridade 5, 17/12/2026): mesmos tokens da entrada nova do portal (index.html, PR #117):
+  // fundo #f3f6fb, superfícies brancas com borda #e3e9f2, faixa azul com raio 22, cartões com raio 18,
+  // filtros/abas com raio 16, abas e botões em pílula (100px), cor de cada dash só como detalhe (--c).
   var PA = {
-    fundo: '#f5f7fb',
-    hero: 'linear-gradient(112deg,#17305c 0%,#295097 62%,#4a7fd4 100%)',
-    sombra: '0 12px 30px rgba(23,48,92,.16)',
-    borda: '#e3e8f0',
-    sombraCartao: '0 2px 8px rgba(23,48,92,.05)'
+    fundo: '#f3f6fb',
+    hero: 'linear-gradient(120deg,#0d1e3d 0%,#153D88 58%,#1d4fa8 100%)',
+    sombra: '0 10px 30px -8px rgba(21,61,136,.28)',
+    borda: '#e3e9f2',
+    sombraCartao: '0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.06)'
   };
-  var HERO = 'background:' + PA.hero + ' !important;border-radius:12px !important;box-shadow:' + PA.sombra + ' !important;border:0 !important;';
-  var CARTAO = 'background:#fff !important;border:1px solid ' + PA.borda + ' !important;border-radius:12px !important;box-shadow:' + PA.sombraCartao + ' !important;';
+  var HERO = 'background:' + PA.hero + ' !important;border-radius:22px !important;box-shadow:' + PA.sombra + ' !important;border:0 !important;';
+  var CARTAO = 'background:#fff !important;border:1px solid ' + PA.borda + ' !important;border-radius:16px !important;box-shadow:' + PA.sombraCartao + ' !important;';
+  // Peças comuns a todos os dashs: cartão de número (KPI) branco com faixa de 4px na cor do dash, campos de
+  // filtro iguais e o quadro "Sobre estes dados" como cartão. Cada dash usa classes próprias; a lista abaixo
+  // cobre as que existem hoje (CRIA/Integra/Cashback .card.kpi e .cash-kpis, Colostro/AltaLYTE .ukpi,
+  // Painel .exec-metric, Neonatos .kpi, Inteligência .kp > div).
+  var KPI = '.card.kpi,.ukpi,article.exec-metric,.kpis3 > .kpi,.kp > div';
+  var KIT =
+    KPI + '{background:#fff !important;border:1px solid ' + PA.borda + ' !important;border-top:4px solid var(--alta-c,#153D88) !important;' +
+      'border-radius:18px !important;box-shadow:' + PA.sombraCartao + ' !important}' +
+    '.cash-kpis{border-radius:18px !important;border-color:' + PA.borda + ' !important;box-shadow:' + PA.sombraCartao + ' !important;border-top:4px solid var(--alta-c,#153D88) !important}' +
+    '.card:not(.kpi){border-radius:18px !important;border-color:' + PA.borda + ' !important}' +
+    'select,input[type=text],input[type=search],input[type=number],input[type=date]{border-radius:10px !important;border:1px solid ' + PA.borda + ' !important;background-color:#f7f9fc !important;color:#14213d !important}' +
+    'select:focus,input:focus{outline:2px solid rgba(21,61,136,.3) !important;border-color:#153D88 !important;background-color:#fff !important}' +
+    'details.sobre-dados{background:#fff !important;border:1px solid ' + PA.borda + ' !important;border-left:1px solid ' + PA.borda + ' !important;border-radius:16px !important;box-shadow:' + PA.sombraCartao + ' !important}' +
+    'details.sobre-dados > summary{color:#153D88 !important;font-weight:700 !important}';
   function pilulas(sel, ativa) {
-    return sel + '{color:#33445e !important;border-radius:8px !important;font-weight:700 !important;border:0 !important;box-shadow:none !important;background:transparent !important}' +
-      sel + ':hover{background:#eef2f9 !important}' +
+    return sel + '{color:#33445e !important;border-radius:100px !important;font-weight:700 !important;border:0 !important;box-shadow:none !important;background:transparent !important}' +
+      sel + ':hover{background:#e8eefb !important;color:#153D88 !important}' +
       ativa + '{background:#153D88 !important;color:#fff !important}' +
       sel + '::after,' + sel + '::before{display:none !important}';
   }
@@ -129,7 +146,7 @@
         '#businessNav #tabs{' + CARTAO + 'padding:6px !important;gap:4px !important}' +
         pilulas('#businessNav #tabs .tab', '#businessNav #tabs .tab.on') +
         '#businessNav #tabs .tab{font-size:13.5px !important;padding:8px 14px !important}' +
-        'body > details.sobre-dados,#neoBaseSistema{margin-left:24px !important;margin-right:24px !important;border-radius:10px !important}' +
+        'body > details.sobre-dados,#neoBaseSistema{margin-left:24px !important;margin-right:24px !important;border-radius:16px !important}' +
         'body > main{padding-left:24px !important;padding-right:24px !important}'
     },
     // CRIA, Integra e Cashback (mesma base): faixa de cima vira o cartão azul,
@@ -144,7 +161,7 @@
         '.tabs{' + CARTAO + 'margin:10px 24px 0 !important;padding:6px !important}' +
         pilulas('.tabs .tab', '.tabs .tab.active') +
         '.tabs .tab{margin-right:2px;padding:8px 14px !important}' +
-        'details.sobre-dados{margin:10px 24px 0 !important;border-radius:10px !important}',
+        'details.sobre-dados{margin:10px 24px 0 !important;border-radius:16px !important}',
       js: JS_PILHA_VENDAS
     },
     altalyte: null,
@@ -194,7 +211,8 @@
       '<script>' + JS_GRAFICOS + '<\/script>';
     var mo = MOLDURA[id] || {};
     if (mo.js) head += '<script>' + mo.js + '<\/script>';
-    var estilo = '<style id="padrao-alta">' + CSS_BASE + (aj.css || '') + (mo.css || '') + '</style>';
+    var cor = (g.LeiteDashs && LeiteDashs.CATALOGO && LeiteDashs.CATALOGO[id] && LeiteDashs.CATALOGO[id].cor) || '#153D88';
+    var estilo = '<style id="padrao-alta">' + CSS_BASE + ':root{--alta-c:' + cor + '}' + KIT + (aj.css || '') + (mo.css || '') + '</style>';
     // fonte e script no começo do <head>; o estilo no fim, para vencer o CSS do dash
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + html;
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, estilo + '</head>') : estilo + html;
