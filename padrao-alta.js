@@ -93,8 +93,8 @@
   // Peças comuns a todos os dashs: cartão de número (KPI) branco com faixa de 4px na cor do dash, campos de
   // filtro iguais e o quadro "Sobre estes dados" como cartão. Cada dash usa classes próprias; a lista abaixo
   // cobre as que existem hoje (CRIA/Integra/Cashback .card.kpi e .cash-kpis, Colostro/AltaLYTE .ukpi,
-  // Painel .exec-metric, Neonatos .kpi, Inteligência .kp > div).
-  var KPI = '.card.kpi,.ukpi,article.exec-metric,.kpis3 > .kpi,.kp > div';
+  // Painel .exec-metric, Neonatos .kpi).
+  var KPI = '.card.kpi,.ukpi,article.exec-metric,.kpis3 > .kpi';
   var KIT =
     KPI + '{background:#fff !important;border:1px solid ' + PA.borda + ' !important;border-top:4px solid var(--alta-c,#153D88) !important;' +
       'border-radius:18px !important;box-shadow:' + PA.sombraCartao + ' !important}' +
@@ -176,6 +176,8 @@
         'body > .hdr #tabs{' + CARTAO + 'padding:5px !important;margin-top:14px !important;gap:4px;box-shadow:none !important}' +
         pilulas('body > .hdr #tabs > *', 'body > .hdr #tabs > .on') +
         'body > .hdr #tabs > .on *{color:#fff !important}' +
+        'body > .hdr #tabs > *{border-radius:14px !important}' +   // abas de duas linhas: pílula vira oval
+
         'body > .hdr #tabs > * small,body > .hdr #tabs > * span{opacity:.85}' +
         'body > main{padding-left:24px !important;padding-right:24px !important}'
     }
