@@ -10,10 +10,32 @@ Motivo: cada atualização de CRIA, Integra e Cashback regravava ~220 MB na main
 O site é montado pela automação `.github/workflows/publicar-site.yml` (código da main + `data/` do ramo `dados`).
 Configuração: Settings → Pages → Source = **GitHub Actions**.
 
-Atualização mensal (e regional nova, Ficha 360°, Metas):
+Atualização mensal: **um comando só, com trava de conferência** (17/12/2026):
+
+    tools/atualizar.sh <pasta_htmls> <chaves.json>            # baixa, gera, confere e só publica se bater
+    tools/atualizar.sh <pasta_htmls> <chaves.json> --sem-publicar   # ensaio: para antes de publicar
+
+A pasta deve ter **só os HTMLs novos** do mês (o gerar.py pega o mais recente de cada dash que estiver nela; um
+HTML velho da Inteligência, por exemplo, voltaria o dash para 90,32 — a trava pega, mas é melhor não pôr).
+A conferência (`tools/conferir_publicacao.py`) para tudo se: alguma versão não abre com a chave; algum mês já
+fechado mudou em Painel, CRIA, Integra, Cashback, Colostro, AltaLYTE ou no total da Inteligência; CRIA, Integra ou
+Inteligência não batem com o Painel (com o informado à mão de `tools/conferencia/manual.json`, que tem que ser o
+mesmo do `notas-dados.js`); alguma carteira de técnico/distrital/regional tem cliente de fora; CRIA, Integra e
+Cashback não têm a mesma última venda. Mudança de propósito num mês fechado (base revisada):
+`--aceitar painel,cria,...`. O relatório fica em `<pasta_htmls>/conferencia_publicacao_<data>.md`.
+
+Troca de chaves (a cada 3 meses, prioridade 4 da auditoria): `tools/atualizar.sh <pasta> <chaves.json> --rotacionar`.
+Todo dash refeito ganha chave e arquivo novos em todas as versões; sai `chaves_rotacao_<data>.gs` ao lado do chaves.json
+(NUNCA publicar). Logo depois de publicar: colar esse arquivo no Apps Script do login e rodar `gravarChavesNovas` (só
+troca as entradas novas; o resto do DASH_KEYS_* fica). Os .bin velhos ficam no site até a próxima atualização, então
+ninguém fica sem abrir no meio; a Ficha 360° volta quando a função rodar. Quem guardou o arquivo velho perde o acesso a
+ele na atualização seguinte (o ramo `dados` não tem histórico).
+
+Passo a passo antigo (regional nova, Metas, ou rodar um dash só):
 1. `tools/dados.sh baixar` (põe em `data/` o que está no ar; o gerar.py preserva as regionais a partir daqui)
 2. rodar `gerar.py` / `gerar_regional.py` / `gerar_c360.py` como sempre
-3. `tools/dados.sh publicar` (troca o ramo `dados` e dispara a publicação)
+3. `python3 -I tools/conferir_publicacao.py conferir ...` (ver o topo do arquivo) e só então
+4. `tools/dados.sh publicar` (troca o ramo `dados` e dispara a publicação)
 Mudança de código (js/html/gestao) continua por PR na main. **Não commitar `data/` na main.**
 
 ## Quem vê o quê (regra do Fael, 30/11/2026)
@@ -104,6 +126,7 @@ email | nome | perfil | dashs | ativo | carteira — todas com lista suspensa (f
 - `tools/gerar.py` + `tools/recortar.py` + `tools/recortar_vendas.py` = geram as versões criptografadas a partir de leite_alta_novas_versoes/.
 
 ## Atualização mensal (Claude)
+Desde 17/12/2026: `tools/atualizar.sh <pasta_htmls> _segredo_nao_publicar/chaves.json` faz tudo abaixo e só publica se a conferência bater (ver «Publicação» no topo).
 `python3 tools/gerar.py <pasta_htmls> <repo> _segredo_nao_publicar/chaves.json` e publicar. As chaves se mantêm; só muda o Apps Script se surgir técnico ou distrital novo.
 Depois do gerar.py, rode `python3 -I tools/c360/gerar_c360.py _segredo_nao_publicar/chaves.json .` (Ficha 360°, abaixo).
 Arquivos de entrada: Leite_Alta_{Painel,CRIA,Integra,Cashback,Colostro,AltaLYTE,Neonatos,MarketShare}_*.html. Dash sem arquivo novo na pasta mantém a versão publicada.

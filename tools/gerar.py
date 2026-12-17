@@ -1,6 +1,11 @@
 """Gera todos os pacotes criptografados da plataforma Dashs Leite.
 
-Uso: python3 gerar.py <pasta_htmls> <pasta_site> <chaves.json> [--so-conferir]
+Uso: python3 gerar.py <pasta_htmls> <pasta_site> <chaves.json> [--rotacionar]
+
+--rotacionar (troca de chaves, prioridade 4 da auditoria de 16/12/2026): todo dash que tem HTML novo na pasta ganha
+chave e nome de arquivo novos em TODAS as versões. Os .bin antigos ficam no site até a próxima atualização, então
+ninguém fica sem abrir enquanto o Apps Script do login ainda tem as chaves velhas. Sai, ao lado do chaves.json,
+chaves_rotacao_<data>.gs com a função gravarChavesNovas(): colar no Apps Script do login e rodar logo depois de publicar.
 
 Para cada dash sai uma versão "todos" (gestores e técnicos) e, em CRIA, Integra e
 Cashback, uma versão por distrital, só com os clientes dele (tools/recortar.py).
@@ -89,6 +94,14 @@ def main(src, site, keyfile):
             ids = protege_painel(publicados, did)
             bloqueados[did] = conferir_painel(site, did, chaves.get(did, {}), ids)
             usados.update(ids.values())
+    antigas = {}
+    if ROTACIONAR:
+        for did in DASHS:
+            if fontes[did] and chaves.get(did):
+                antigas[did] = chaves[did]
+                # regionais preservadas (sem HTML nesta rodada pelo registro_regional) continuam com a chave de hoje
+                chaves[did] = {}
+                usados.update(e['f'] for e in antigas[did].values())   # .bin velhos ficam até a próxima atualização
     for did, (_, recorta) in DASHS.items():
         fs = fontes[did]
         if not fs:
@@ -179,6 +192,26 @@ def main(src, site, keyfile):
         for p in glob.glob(os.path.join(site, 'data', did, '*.bin')):
             if os.path.splitext(os.path.basename(p))[0] not in usados:
                 os.remove(p)
+    if ROTACIONAR:
+        # versões que esta rodada não refez (ex.: regional preservada) seguem com a chave antiga
+        for did, velhas in antigas.items():
+            for esc, e in velhas.items():
+                if esc not in chaves[did] and os.path.exists(os.path.join(site, 'data', did, e['f'] + '.bin')) and e['f'] not in {x['f'] for x in chaves[did].values()}:
+                    chaves[did][esc] = e
+        gs = os.path.join(os.path.dirname(os.path.abspath(keyfile)), 'chaves_rotacao_' + datetime.datetime.now().strftime('%Y%m%d_%H%M') + '.gs')
+        novas = {did: chaves[did] for did in antigas}
+        open(gs, 'w', encoding='utf8').write(
+            '// Troca de chaves dos dashs (' + ', '.join(novas) + '). NÃO publicar este arquivo.\n'
+            '// Colar no Apps Script do login (arquivo novo), rodar gravarChavesNovas UMA vez logo depois de publicar, e apagar o arquivo.\n'
+            'function gravarChavesNovas() {\n  var novas = ' + json.dumps(novas, ensure_ascii=False) + ';\n'
+            '  var props = PropertiesService.getScriptProperties();\n'
+            '  Object.keys(novas).forEach(function (d) {\n'
+            "    var atual = JSON.parse(props.getProperty('DASH_KEYS_' + d) || '{}');\n"
+            '    Object.keys(novas[d]).forEach(function (e) { atual[e] = novas[d][e]; });\n'
+            "    props.setProperty('DASH_KEYS_' + d, JSON.stringify(atual));\n"
+            '  });\n'
+            "  Logger.log('chaves novas gravadas: ' + Object.keys(novas).join(', '));\n}\n")
+        print('ROTAÇÃO: chaves novas em', len(novas), 'dashs. Colar e rodar', gs, 'no Apps Script do login logo depois de publicar.', flush=True)
     json.dump(chaves, open(keyfile, 'w'), indent=1, ensure_ascii=False)
     vp = os.path.join(site, 'data', 'versao.json')
     antigo = json.load(open(vp)).get('dashs', {}) if os.path.exists(vp) else {}
@@ -188,5 +221,7 @@ def main(src, site, keyfile):
     print('DASH_KEYS:', len(json.dumps(chaves, ensure_ascii=False)), 'caracteres')
 
 
+ROTACIONAR = '--rotacionar' in sys.argv
+
 if __name__ == '__main__':
-    main(*sys.argv[1:4])
+    main(*[a for a in sys.argv[1:] if not a.startswith('--')][:3])
