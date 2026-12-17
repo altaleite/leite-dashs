@@ -271,7 +271,8 @@ a.dash:hover::after{opacity:1;transform:translateX(3px)}
       // Exceção (15/12/2026): distrital que também é técnico do Alta CRIA vê o Hub (lista em dashs.js).
       var semHub = LeiteDashs.semHub(d.perfil, email);
       if (semHub) hub = '';
-      var stHub = hub ? '● Você já está conectado' : 'Entrar com o código do Hub (vale 30 dias)';
+      // Login único (17/12/2026, cadastro-alta-cria #29): o Hub entra com a sessão dos Dashs, sem código.
+      var stHub = 'Abrir o Hub';
       if (temCria || hub) {
         if (!semHub) try { localStorage.setItem('altaCriaHub.emailHint', email); } catch (x) {}
         document.getElementById('itemsCria').innerHTML = (semHub ? '' :
