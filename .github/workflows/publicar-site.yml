@@ -51,8 +51,27 @@ jobs:
           echo "dados: $(git -C dados log -1 --format='%h %ci %s')"
           du -sh site
       - uses: actions/configure-pages@v5
+      # Nome do artefato por tentativa (17/12/2026): um "Re-run jobs" criava um 2º artefato "github-pages"
+      # na mesma execução e o deploy recusava ("Multiple artifacts named github-pages").
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - id: deploy
+          name: github-pages-${{ github.run_attempt }}
+      # Falha passageira do GitHub ao ler o artefato (17/12/2026, "Fetching artifact metadata failed"):
+      # tenta de novo uma vez, 30 s depois, na mesma execução.
+      - id: deploy1
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Espera antes da 2ª tentativa
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - id: deploy
+        name: Endereço publicado
+        run: echo "page_url=${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}" >> "$GITHUB_OUTPUT"
