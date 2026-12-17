@@ -1,76 +1,125 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071427"><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#153D88"><meta name="robots" content="noindex,nofollow">
 <title>Dashs Leite Alta</title>
 <link rel="icon" type="image/png" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--alta:#153D88;--deep:#0d1e3d;--cyan:#6fd8ff;--gold:#d7c36e;--paper:#f5f7fb;--ink:#14213d;--muted:#5d6b82;--line:#dfe5ef}
+/* Entrada clara (17/12/2026, pedido do Fael: "muito escuro, 5/10"): fundo claro, faixa com a foto,
+   atalhos do mesmo tamanho, programas como projetos (Hub + dash juntos) e cartões brancos com ícone. */
+:root{--alta:#153D88;--alta2:#1d4fa8;--deep:#0d1e3d;--gold:#d7c36e;--paper:#f3f6fb;--ink:#14213d;--muted:#5d6b82;--line:#e3e9f2;
+  --sh:0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.06);--sh2:0 10px 30px -8px rgba(21,61,136,.28)}
 *{box-sizing:border-box}html,body{margin:0}
-body{font-family:Lato,system-ui,sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
-#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;
-  background:linear-gradient(120deg,rgba(7,20,39,.92),rgba(13,30,61,.7)),url(fundo-plataforma-v2.jpg) center/cover}
+body{font-family:Lato,system-ui,sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+/* ---------- login ---------- */
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:flex-start;padding:16px 6vw;
+  background:linear-gradient(90deg,rgba(13,30,61,.55),rgba(13,30,61,0) 60%),url(fundo-plataforma-v2.jpg) 70% center/cover}
 #gate.hidden{display:none}
-.card{width:min(400px,100%);background:rgba(10,23,45,.88);border:1px solid rgba(111,216,255,.25);border-radius:16px;padding:32px 28px;color:#dbe6f5}
-.card img{height:34px}.card h1{font-size:26px;margin:18px 0 4px;color:#fff}.card h1 span{color:var(--gold)}
-.card p.sub{margin:0 0 22px;color:#9fb3d1;font-size:14px}
+.card{width:min(410px,100%);background:#fff;border-radius:22px;padding:34px 30px;color:var(--ink);box-shadow:0 30px 60px -20px rgba(5,16,31,.55)}
+.card img{height:34px}.card h1{font-size:28px;font-weight:900;margin:20px 0 4px;color:var(--alta)}.card h1 span{color:var(--ink)}
+.card p.sub{margin:0 0 22px;color:var(--muted);font-size:14.5px}
 .form{display:flex;flex-direction:column;gap:10px}
-.form input{padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit}
-.btn{padding:12px;border:0;border-radius:100px;background:var(--gold);color:#1c2b45;font:900 14px Lato,sans-serif;cursor:pointer}
-.btn:disabled{opacity:.6}.link{background:none;border:0;color:#9fb3d1;cursor:pointer;font:inherit;text-decoration:underline}
-#gateMsg{min-height:20px;font-size:13px;color:#ffb4a8;margin:12px 0 0}#gateMsg.ok{color:#9be7b5}
-.foot{font-size:12px;color:#7f93b3;margin-top:14px}
+.form input{padding:13px 15px;border-radius:12px;border:1px solid var(--line);background:#f7f9fc;color:var(--ink);font:inherit;font-size:15px}
+.form input:focus{outline:2px solid rgba(21,61,136,.35);border-color:var(--alta);background:#fff}
+.btn{padding:13px;border:0;border-radius:100px;background:var(--alta);color:#fff;font:900 14.5px Lato,sans-serif;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--alta2)}.btn:disabled{opacity:.6}
+.link{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;text-decoration:underline}
+#gateMsg{min-height:20px;font-size:13px;color:#c0392b;margin:12px 0 0}#gateMsg.ok{color:#1e8a4c}
+.foot{font-size:12.5px;color:var(--muted);margin-top:14px}
+
+/* ---------- app ---------- */
 #app{display:none}#app.visible{display:block}
-/* Tela inicial no padrão da Plataforma Azul (08/12/2026): fundo azul-noite, faixa com a foto,
-   cada grupo num cartão escuro com o marcador colorido e os dashs como itens com seta. */
-body:has(#app.visible){background:#071427}
-header{background:#0a1730 url(fundo-plataforma-v2.jpg) 68% 42%/cover no-repeat;color:#fff;position:relative;overflow:hidden;border-bottom:1px solid rgba(111,216,255,.16)}
-header::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,rgba(5,16,31,.96) 0%,rgba(5,16,31,.88) 50%,rgba(5,16,31,.70) 100%);pointer-events:none}
-.top{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:22px 6vw 26px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.top img{height:30px;vertical-align:middle}.top h2{display:inline;font-size:23px;font-weight:900;margin:0 0 0 14px;vertical-align:middle}.top h2 span{color:var(--gold)}
-.user{font-size:13px;color:#b9c9e4;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.user button{background:none;border:1px solid rgba(111,216,255,.28);color:#cfe0f5;border-radius:100px;padding:6px 14px;cursor:pointer;font:inherit;font-size:12px}
-.user button:hover{background:rgba(111,216,255,.12);border-color:rgba(111,216,255,.5)}
-main{max-width:1280px;margin:0 auto;padding:48px 6vw 90px}
-.intro{margin-bottom:34px}.intro h1{font-size:clamp(22px,3vw,29px);font-weight:900;color:#eaf1fb;margin:0 0 6px}.intro p{margin:0;font-size:14px;color:#7f95b8}
-.areas{display:flex;flex-direction:column;gap:26px}
-.area{position:relative;border-radius:14px;background:linear-gradient(180deg,#102340,#0a172d);border:1px solid rgba(120,160,215,.16);padding:26px 22px 20px;transition:border-color .2s}
-.area:hover{border-color:rgba(111,216,255,.34)}
-.area[hidden]{display:none}
-.area::before{content:'';position:absolute;top:-7px;left:22px;width:13px;height:13px;border-radius:50%;background:#071427;border:2px solid var(--stage);box-shadow:0 0 0 4px #071427,0 0 14px -2px var(--stage)}
-.area#secAcoes{--stage:#6fd8ff}.area#secCria{--stage:#E8892B}.area#secGestao{--stage:#d7c36e}
-.area .etapa{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--stage);font-weight:700;margin-bottom:8px}
-.area h3{margin:0 0 6px;font-size:21px;font-weight:900;color:#f0f5fc}
-.area h3 small{display:inline-block;margin-left:8px;font:700 10.5px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--stage);border:1px solid color-mix(in srgb,var(--stage) 45%,transparent);border-radius:99px;padding:3px 9px;vertical-align:middle}
-.area .sub{margin:0 0 18px;font-size:13.5px;color:#8ea6c9;line-height:1.55}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.dash{position:relative;display:block;background:rgba(255,255,255,.045);border:1px solid transparent;border-left:3px solid var(--c);border-radius:10px;padding:15px 40px 15px 16px;text-decoration:none;color:#dbe6f5;transition:background .15s,border-color .15s}
-a.dash::after{content:'→';position:absolute;right:16px;top:15px;color:var(--stage,#6fd8ff);opacity:.65;transition:transform .15s,opacity .15s}
-a.dash:hover{background:rgba(255,255,255,.09);border-color:rgba(111,216,255,.3);border-left-color:var(--c)}
-a.dash:hover::after{transform:translateX(3px);opacity:1}
-.dash b{font-size:15.5px;font-weight:900;display:block;margin-bottom:5px;color:#fff}
-.dash img.marca{display:block;height:22px;width:auto;margin:0 0 9px;background:#fff;border-radius:6px;padding:4px 8px;box-sizing:content-box}
-.dash .marca-hub{display:flex;align-items:center;gap:10px;margin:0 0 9px}.dash .marca-hub img.marca{margin:0}.dash .marca-hub b{margin:0;font-size:17px;color:#f5b26b}
-.dash span{color:#8ea6c9;font-size:13px;line-height:1.5}
-a.dash.hub{background:rgba(232,137,43,.08)}
-.dash .st{display:block;margin-top:10px;font:700 12px Lato,sans-serif;color:#f5c98f}
-.dash .st a{color:#f5c98f}
-.empty{color:#8ea6c9;background:rgba(255,255,255,.045);border:1px dashed rgba(120,160,215,.3);border-radius:10px;padding:16px}
-/* Leite no celular (09/12/2026): atalho para a versão enxuta; no celular fica em destaque no topo */
-a.cel{display:flex;align-items:center;gap:14px;margin:0 0 26px;padding:14px 18px;border-radius:14px;text-decoration:none;color:#fff;
-  background:linear-gradient(120deg,#153D88,#0d1e3d);border:1px solid rgba(111,216,255,.3)}
-a.cel[hidden]{display:none}
-a.cel .ic{font-size:26px;line-height:1}a.cel b{display:block;font-size:16px;font-weight:900}a.cel span{display:block;color:#a9c0e3;font-size:13px}
-a.cel i{margin-left:auto;font-style:normal;color:#6fd8ff;font-size:18px}
-@media (min-width:900px){a.cel{display:inline-flex;padding:10px 16px}a.cel .ic{font-size:20px}a.cel b{font-size:14px}}
-/* Alta Prime (14/12/2026): atalho só para quem tem a permissão Prime no cadastro central (coluna prime) */
-a.cel.prime{background:linear-gradient(120deg,#2a2410,#0d1e3d);border-color:rgba(215,195,110,.45);margin-left:10px}a.cel.prime i,a.cel.prime b{color:#d7c36e}
-@media (max-width:899px){a.cel.prime{margin-left:0}}
-.ver{color:#5f7598;font-size:12px;margin-top:40px;text-align:center}
+.bar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar .in{max-width:1240px;margin:0 auto;padding:12px 5vw;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}.brand img{height:26px;display:block}
+.brand i{width:1px;height:22px;background:var(--line)}.brand b{font-size:17px;font-weight:900;color:var(--ink)}.brand b span{color:var(--alta)}
+.user{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--alta),#3AA6DD);color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none}
+.user .who{display:flex;flex-direction:column;line-height:1.25}.user .who b{color:var(--ink);font-size:13.5px}
+.user button{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:100px;padding:7px 14px;cursor:pointer;font:700 12.5px Lato,sans-serif}
+.user button:hover{border-color:var(--alta);color:var(--alta)}
+@media (max-width:640px){.user .who{display:none}.brand i,.brand b{display:none}}
+
+main{max-width:1240px;margin:0 auto;padding:24px 5vw 70px}
+.hero{position:relative;border-radius:26px;overflow:hidden;color:#fff;padding:46px 44px 30px;min-height:330px;display:flex;flex-direction:column;justify-content:space-between;
+  background:#153D88;isolation:isolate;box-shadow:var(--sh2)}
+.hero::before{content:'';position:absolute;inset:0;z-index:-2;background:url(fundo-plataforma-v2.jpg) 72% 35%/cover no-repeat;animation:zoom 22s ease-out both}
+.hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,rgba(13,30,61,.92) 0%,rgba(21,61,136,.78) 42%,rgba(21,61,136,.12) 78%)}
+@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.hero .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#bcd3f5}
+.hero h1{font-size:clamp(28px,4vw,42px);font-weight:900;margin:10px 0 8px;line-height:1.1;max-width:640px}
+.hero h1 span{color:var(--gold)}
+.hero p.lead{margin:0;font-size:16px;color:#dbe6f5;max-width:520px;line-height:1.5}
+.hero .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:100px;padding:6px 12px;backdrop-filter:blur(6px)}
+.chip[hidden]{display:none}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:#5be39a;box-shadow:0 0 0 3px rgba(91,227,154,.25)}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:30px}
+.q{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;text-decoration:none;color:#fff;
+  background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .18s,transform .18s}
+.q:hover{background:rgba(255,255,255,.24);transform:translateY(-2px)}
+.q[hidden]{display:none}
+.q .ic{width:38px;height:38px;border-radius:11px;background:#fff;color:var(--alta);display:grid;place-items:center;flex:none}
+.q .ic svg{width:20px;height:20px}
+.q b{display:block;font-size:14.5px;font-weight:900}.q small{display:block;font-size:12px;color:#cfdcf2;margin-top:1px}
+.q.prime .ic{background:var(--gold);color:#2a2410}
+@media (max-width:640px){.hero{padding:30px 22px 22px;border-radius:20px;min-height:0}.hero::after{background:linear-gradient(180deg,rgba(13,30,61,.9),rgba(21,61,136,.82))}.quick{grid-template-columns:1fr 1fr;gap:8px}.q{padding:10px}.q small{display:none}.q .ic{width:32px;height:32px}}
+
+.sec{margin-top:44px}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 16px;flex-wrap:wrap}
+.sec-h h2{margin:0;font-size:22px;font-weight:900;color:var(--ink)}
+.sec-h p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.sec-h .tag{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--alta);background:#e8eefb;border-radius:100px;padding:5px 11px}
+.sec[hidden]{display:none}
+
+/* Programas: cada projeto num cartão grande com Hub + dash dentro */
+.projs{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+@media (max-width:640px){.projs{grid-template-columns:1fr}}
+.proj{position:relative;background:#fff;border-radius:22px;box-shadow:var(--sh);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.proj[hidden]{display:none}
+.proj .top{padding:24px 24px 18px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,#fff),#fff 70%);border-bottom:1px solid var(--line);position:relative}
+.proj .top::before{content:'';position:absolute;left:0;top:0;right:0;height:5px;background:var(--c)}
+.proj .logo{height:52px;display:flex;align-items:center}.proj .logo img{max-height:52px;max-width:230px;display:block}
+.proj .top p{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+.proj .items{padding:14px;display:grid;gap:10px}
+.pi{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;text-decoration:none;border:1px solid var(--line);background:#fafbfe;transition:border-color .15s,background .15s,transform .15s}
+a.pi:hover{border-color:var(--c);background:#fff;transform:translateX(3px)}
+.pi .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;color:#fff;background:var(--c)}
+.pi .ic svg{width:22px;height:22px}
+.pi b{display:block;font-size:15.5px;font-weight:900}.pi span{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px}
+.pi .go{margin-left:auto;color:var(--c);font-size:20px;font-weight:900;flex:none}
+.pi .st{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--c)}
+
+/* Cartões de dash */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.dash{position:relative;display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 20px 18px;text-decoration:none;color:var(--ink);
+  box-shadow:var(--sh);transition:transform .18s,box-shadow .18s,border-color .18s}
+a.dash:hover{transform:translateY(-4px);box-shadow:0 16px 34px -14px color-mix(in srgb,var(--c) 55%,transparent);border-color:color-mix(in srgb,var(--c) 45%,#fff)}
+.dash .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,#fff)}
+.dash .ic svg{width:23px;height:23px}
+a.dash:hover .ic{background:var(--c);color:#fff}
+.dash b{font-size:16.5px;font-weight:900;display:block}
+.dash span{color:var(--muted);font-size:13.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+a.dash::after{content:'→';position:absolute;right:20px;top:22px;color:var(--c);font-weight:900;font-size:18px;opacity:.35;transition:transform .18s,opacity .18s}
+a.dash:hover::after{opacity:1;transform:translateX(3px)}
+.dash .st{display:block;font-size:12.5px;font-weight:700;color:var(--c);-webkit-line-clamp:unset}
+.dash .st a{color:var(--alta);text-decoration:none;border-bottom:1px solid rgba(21,61,136,.3)}
+.dash .st a:hover{border-color:var(--alta)}
+.dash.links span{-webkit-line-clamp:unset}
+.empty{color:var(--muted);background:#fff;border:1px dashed #c9d4e6;border-radius:16px;padding:18px}
+
+/* entrada animada */
+.rise{opacity:0;transform:translateY(14px);animation:rise .55s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rise,.hero::before{animation:none;opacity:1;transform:none}}
+
+.ver{color:#8593aa;font-size:12.5px;margin-top:50px;text-align:center}
 </style></head><body>
 <div id="gate"><div class="card">
-  <img src="logo-alta-branca.png" alt="Alta">
+  <img src="logo-alta-azul.png" alt="Alta">
   <h1>Dashs <span>Leite</span></h1>
   <p class="sub">Acesso restrito. Entre com seu e-mail Alta.</p>
   <div id="stepChecking" class="form" style="display:none"><p>Verificando seu acesso…</p></div>
@@ -85,38 +134,104 @@ a.cel.prime{background:linear-gradient(120deg,#2a2410,#0d1e3d);border-color:rgba
   <p class="foot">Sem acesso? Fale com o Rafael.</p>
 </div></div>
 <div id="app">
-  <header><div class="top"><div><img src="logo-alta-branca.png" alt="Alta"><h2>Dashs <span>Leite</span></h2></div>
-    <div class="user"><span id="userEmail"></span><span id="perfil"></span><button id="logoutBtn" type="button">Sair</button></div></div></header>
+  <div class="bar"><div class="in">
+    <a class="brand" href="./"><img src="logo-alta-azul.png" alt="Alta"><i></i><b>Dashs <span>Leite</span></b></a>
+    <div class="user"><div class="av" id="av"></div><div class="who"><b id="userEmail"></b><span id="perfil"></span></div><button id="logoutBtn" type="button">Sair</button></div>
+  </div></div>
   <main>
-    <div class="intro"><h1>Dashs do departamento de Leite</h1><p>Clique para abrir. Cada dash mostra no topo o período e a fonte dos dados.</p></div>
-    <a class="cel" id="celCard" href="celular.html" hidden><span class="ic">📱</span><span><b>Leite no celular</b><span>Cashback, consulta de clientes e cadastro, do jeito certo para o campo.</span></span><i>→</i></a>
-    <a class="cel prime" id="primeCard" href="alta-prime/" hidden><span class="ic">★</span><span><b>Alta Prime</b><span>Seleção Prime: disponibilidade, preços e encomendas.</span></span><i>→</i></a>
-    <div class="areas">
-      <section class="area" id="secAcoes"><span class="etapa">Vendas e mercado</span><h3>Ações comerciais</h3>
-        <p class="sub" id="subt">Faturamento, clientes, programas, produtos e mercado.</p>
-        <div class="grid" id="grid"></div></section>
-      <section class="area" id="secCria" hidden><span class="etapa">Programa</span><h3>Programa Alta CRIA <small>acesso da equipe</small></h3>
-        <p class="sub" id="subCria">Gestão do programa: cadastro e fila de novos clientes, fichas, equipe e financeiro no Hub, e os resultados no dash.</p>
-        <div class="grid" id="gridCria"></div></section>
-      <section class="area" id="secGestao" hidden><span class="etapa">Equipe e planejamento</span><h3>Gestão do Leite <small>só gestores</small></h3>
-        <p class="sub">Equipe, ações e eventos 2027, ações técnicas 2027, agenda 2027, balanço 2026, viagem ao México e avaliação dos encontros técnicos. Você pode editar; as respostas dos formulários chegam aqui.</p>
-        <div class="grid" id="gridGestao"></div></section>
-    </div>
-    <p class="ver" id="ver"></p></main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow" id="hoje">Departamento de Leite</div>
+        <h1 id="ola">Olá!</h1>
+        <p class="lead" id="lead">Tudo o que o Leite precisa para decidir, num lugar só. Cada dash mostra no topo o período e a fonte dos dados.</p>
+        <div class="meta"><span class="chip"><span class="dot"></span><span id="pub">Dados no ar</span></span><span class="chip" id="carteiraChip" hidden></span></div>
+      </div>
+      <div class="quick" id="quick">
+        <a class="q" id="fichaCard" href="ficha.html" hidden><span class="ic" data-ic="ficha"></span><span><b>Ficha 360°</b><small>Tudo de um cliente</small></span></a>
+        <a class="q" id="celCard" href="celular.html" hidden><span class="ic" data-ic="celular"></span><span><b>Leite no celular</b><small>Cashback e clientes no campo</small></span></a>
+        <a class="q prime" id="primeCard" href="alta-prime/" hidden><span class="ic" data-ic="prime"></span><span><b>Alta Prime</b><small>Seleção, preços e encomendas</small></span></a>
+        <a class="q" id="agendaCard" href="https://altaleite.github.io/agenda/" target="_blank" rel="noopener" hidden><span class="ic" data-ic="agenda"></span><span><b>Agenda 2027</b><small>Abre em outra aba</small></span></a>
+      </div>
+    </section>
+
+    <section class="sec" id="secProg" hidden>
+      <div class="sec-h"><div><h2>Programas</h2><p id="subProg">Cada programa num lugar só: o Hub para cuidar dos clientes e o dash para ver os resultados.</p></div></div>
+      <div class="projs">
+        <div class="proj" id="projCria" style="--c:#E8892B" hidden><div class="top"><div class="logo"><img src="logos/alta-cria.png" alt="Alta CRIA" style="max-height:62px"></div>
+          <p>Clientes, técnicos, VIP e financeiro no Hub; os resultados no dash.</p></div><div class="items" id="itemsCria"></div></div>
+        <div class="proj" id="projIntegra" style="--c:#3AA6DD" hidden><div class="top"><div class="logo"><img src="logos/alta-integra.png" alt="Alta Integra" style="max-height:34px"></div>
+          <p>Cadastro e acompanhamento no Hub; clientes, produtos e municípios no dash.</p></div><div class="items" id="itemsIntegra"></div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="secAcoes">
+      <div class="sec-h"><div><h2>Vendas e mercado</h2><p id="subt">Faturamento, clientes, produtos e mercado.</p></div></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="sec" id="secGestao" hidden>
+      <div class="sec-h"><div><h2 id="gestaoTit">Gestão do Leite</h2><p id="gestaoSub">Equipe, ações e eventos 2027, ações técnicas 2027, agenda 2027, balanço 2026, viagem ao México e avaliação dos encontros técnicos. Você pode editar; as respostas dos formulários chegam aqui.</p></div><span class="tag" id="gestaoTag">só gestores</span></div>
+      <div class="grid" id="gridGestao"></div>
+    </section>
+
+    <p class="ver" id="ver">Alta Genetics · Departamento de Leite</p></main>
 </div>
 <script src="auth.js"></script>
 <script src="dashs.js"></script>
 <script>
 (function(){
   var A = LeiteAuth;
+  // Ícones (traço simples, herdam a cor do cartão)
+  var P = {
+    painel:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+    cria:'<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>',
+    integra:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.2 7.3l2.6 8.4M15.8 7.3l-2.6 8.4M8.5 6h7"/>',
+    hub:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10h8M8 14h5"/><circle cx="17" cy="14" r="1"/>',
+    cashback:'<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.6-.8-1.6-1.2-2.8-1.2-1.7 0-2.8.9-2.8 2s1 1.7 2.8 2 2.8.9 2.8 2-1.1 2-2.8 2c-1.2 0-2.3-.5-2.9-1.3M12 6.5V8M12 16v1.5"/>',
+    colostro:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    altalyte:'<path d="M13 2L5 13.5h6L10 22l9-12h-6z"/>',
+    neonatos:'<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.6 8z"/>',
+    intel:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+    metas:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+    share:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    ficha:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h3.5M14.5 13.5h3.5"/>',
+    celular:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    prime:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+    agenda:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    equipe:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.7-3 2.9-4.6 5.5-4.6s4.8 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.6c2.3 0 4 1.3 4.5 3.9"/>',
+    planejamento:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+    tecnicas:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.5 10h7M8.5 13.5h7M8.5 17h4"/>',
+    balanco:'<path d="M12 4v16M5 20h14M5 8h14M7 8l-3 6a3 3 0 0 0 6 0zM17 8l-3 6a3 3 0 0 0 6 0z"/>',
+    viagem:'<path d="M10.5 13.5L3 11l1.5-1.5 8 1L17 6c1-1 2.5-1.2 3-.7s.3 2-.7 3l-4.5 4.5 1 8L14.3 22l-2.5-7.5-3.3 3.3.3 2.2-1.3 1.3-1.5-3-3-1.5L4.3 15.5l2.2.3z"/>',
+    avaliacoes:'<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.6 8z"/><path d="M9.5 12l1.8 1.8 3.2-3.3"/>',
+    acessos:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    links:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
+  };
+  function ic(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (P[k] || P.painel) + '</svg>'; }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ic]'), function(e){ e.innerHTML = ic(e.getAttribute('data-ic')); });
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function animar(raiz){ Array.prototype.forEach.call(raiz.querySelectorAll('.dash,.pi'), function(e, i){ e.classList.add('rise'); e.style.animationDelay = (i * 45) + 'ms'; }); }
+
   function msg(t, ok){ var e = document.getElementById('gateMsg'); e.textContent = t; e.className = ok ? 'ok' : ''; }
   var HUB_URL = 'https://altaleite.github.io/cadastro-alta-cria/hub/';
+  // Hub único com a chave "Alta CRIA | Alta Integra" (17/12/2026): o # escolhe o programa que abre.
+  var HUB_CRIA_URL = HUB_URL + '#cria', HUB_INTEGRA_URL = HUB_URL + '#integra';
   function hubSessao(){ try { var s = JSON.parse(localStorage.getItem('altaCriaHub.session') || 'null'); return s && s.expires > Date.now() && s.email ? s.email : ''; } catch (x) { return ''; } }
   function show(id){ ['stepChecking','stepEmail','stepCode'].forEach(function(s){ document.getElementById(s).style.display = s === id ? 'flex' : 'none'; }); }
+  function saudacao(email){
+    var nome = String(email || '').split('@')[0].split(/[._-]/)[0];
+    nome = nome ? nome.charAt(0).toUpperCase() + nome.slice(1).toLowerCase() : '';
+    var h = new Date().getHours(), oi = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+    document.getElementById('ola').innerHTML = esc(oi) + (nome ? ', <span>' + esc(nome) + '</span>' : '') + '!';
+    document.getElementById('av').textContent = (nome || '?').charAt(0);
+    var d = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    document.getElementById('hoje').textContent = 'Departamento de Leite · ' + d;
+  }
   function showApp(email){
     document.getElementById('gate').classList.add('hidden');
     document.getElementById('app').classList.add('visible');
     document.getElementById('userEmail').textContent = email;
+    saudacao(email);
     var rt = new URLSearchParams(location.search).get('returnTo');
     if (rt && rt.indexOf(location.origin) === 0) { location.href = rt; return; }
     var grid = document.getElementById('grid');
@@ -130,49 +245,67 @@ a.cel.prime{background:linear-gradient(120deg,#2a2410,#0d1e3d);border-color:rgba
         .catch(function(){});
     })();
     LeiteDashs.getKeys(function(e, d){
-      if (e) { grid.innerHTML = '<div class="empty">' + e + '</div>'; return; }
-      if (d.perfil) document.getElementById('perfil').textContent = '· ' + d.perfil + (d.carteira ? ' · carteira ' + d.carteira : '');
-      if (d.carteira) document.getElementById('subt').textContent = 'Nos dashs de clientes você vê só a sua carteira; os totais de mercado continuam completos.';
+      if (e) { grid.innerHTML = '<div class="empty">' + esc(e) + '</div>'; return; }
+      if (d.perfil) document.getElementById('perfil').textContent = d.perfil;
+      if (d.carteira) {
+        var cc = document.getElementById('carteiraChip'); cc.textContent = 'Carteira ' + d.carteira; cc.hidden = false;
+        document.getElementById('subt').textContent = 'Nos dashs de clientes você vê só a sua carteira; os totais de mercado continuam completos.';
+      }
       var card = function(k){ var c = LeiteDashs.CATALOGO[k];
-        return '<a class="dash" style="--c:' + c.cor + '" href="dash.html?d=' + k + '">' + (c.logo ? '<img class="marca" src="' + c.logo + '" alt="' + c.nome + '"' + (c.logoAlt ? ' style="height:' + c.logoAlt + 'px"' : '') + '>' : '<b>' + c.nome + '</b>') + '<span>' + c.desc + '</span></a>'; };
-      var ids = Object.keys(LeiteDashs.CATALOGO).filter(function(k){ return d.dashs && d.dashs[k] && k !== 'cria'; });
-      var temCria = !!(d.dashs && d.dashs.cria), hub = hubSessao();
+        return '<a class="dash" style="--c:' + c.cor + '" href="dash.html?d=' + k + '" title="' + esc(c.desc) + '"><span class="ic">' + ic(k) + '</span><div><b>' + esc(c.nome) + '</b><span>' + esc(c.desc) + '</span></div></a>'; };
+      var item = function(cor, icone, titulo, desc, href, st){
+        return '<a class="pi" style="--c:' + cor + '" href="' + href + '"><span class="ic">' + ic(icone) + '</span><span><b>' + titulo + '</b><span>' + desc + '</span>' + (st ? '<span class="st">' + st + '</span>' : '') + '</span><span class="go">→</span></a>'; };
+      // CRIA e Integra saem da grade: viram os projetos (Hub + dash) em Programas.
+      var ids = Object.keys(LeiteDashs.CATALOGO).filter(function(k){ return d.dashs && d.dashs[k] && k !== 'cria' && k !== 'integra'; });
+      var temCria = !!(d.dashs && d.dashs.cria), temIntegra = !!(d.dashs && d.dashs.integra), hub = hubSessao();
       // Leite no celular: para quem tem Cashback, CRIA ou Integra
       if (d.dashs && (d.dashs.cashback || d.dashs.cria || d.dashs.integra)) document.getElementById('celCard').hidden = false;
       // Ficha 360° do cliente (09/12/2026): para quem tem algum dash de clientes; mostra só o que a pessoa já vê nos dashs.
-      var ficha = ['cria', 'integra', 'colostro', 'altalyte'].some(function(k){ return d.dashs && d.dashs[k]; }) ?
-        '<a class="dash" style="--c:#6fd8ff" href="ficha.html"><b>Ficha 360° do cliente</b><span>Tudo de um cliente numa tela: compras, mix, Cow Watch, Colostro, AltaLYTE, cashback, programas e oportunidades.</span></a>' : '';
-      grid.innerHTML = (ids.length || ficha) ? ficha + ids.map(card).join('') : '<div class="empty">' + (temCria || hub ? 'Nenhuma ação comercial liberada para o seu e-mail.' : 'Seu e-mail ainda não tem dashs liberados. Fale com o Rafael.') + '</div>';
-      // Programa Alta CRIA: aparece para quem tem o dash CRIA liberado ou já entrou no Hub.
-      // O Hub confere a própria lista da equipe; este card só leva até lá.
-      // Distrital e Regional não usam o Alta CRIA Hub (Fael, 02/12/2026): só o dash CRIA da carteira.
+      if (['cria', 'integra', 'colostro', 'altalyte'].some(function(k){ return d.dashs && d.dashs[k]; })) document.getElementById('fichaCard').hidden = false;
+      grid.innerHTML = ids.length ? ids.map(card).join('') : '<div class="empty">' + (temCria || temIntegra || hub ? 'Nenhuma ação comercial liberada para o seu e-mail.' : 'Seu e-mail ainda não tem dashs liberados. Fale com o Rafael.') + '</div>';
+      if (!ids.length && (temCria || temIntegra || hub)) document.getElementById('secAcoes').hidden = true;
+      // Programas Alta CRIA e Alta Integra: Hub (cadastro e acompanhamento) + dash (resultados).
+      // O Hub confere a própria lista da equipe; estes cartões só levam até lá.
+      // Distrital e Regional não usam o Hub (Fael, 02/12/2026): só o dash da carteira.
       // Exceção (15/12/2026): distrital que também é técnico do Alta CRIA vê o Hub (lista em dashs.js).
       var semHub = LeiteDashs.semHub(d.perfil, email);
       if (semHub) hub = '';
+      var stHub = hub ? '● Você já está conectado' : 'Entrar com o código do Hub (vale 30 dias)';
       if (temCria || hub) {
         if (!semHub) try { localStorage.setItem('altaCriaHub.emailHint', email); } catch (x) {}
-        document.getElementById('gridCria').innerHTML = (semHub ? '' :
-          '<a class="dash hub" style="--c:#E8892B" href="' + HUB_URL + '"><span class="marca-hub"><img class="marca" src="logos/alta-cria.png" alt="Alta CRIA" style="height:38px"><b>Hub</b></span><span>Novos clientes, fichas, técnicos, VIP e financeiro do programa.</span>' +
-          '<span class="st">' + (hub ? '● Você já está conectado' : 'Entrar com o código do Hub (vale 30 dias)') + ' →</span></a>') +
-          (temCria ? card('cria') : '');
-        if (semHub) document.getElementById('subCria').textContent = 'Resultados do programa na sua carteira.';
-        document.getElementById('secCria').hidden = false;
+        document.getElementById('itemsCria').innerHTML = (semHub ? '' :
+          item('#E8892B', 'hub', 'Hub Alta CRIA', 'Novos clientes, fichas, técnicos, VIP e financeiro do programa.', HUB_CRIA_URL, stHub)) +
+          (temCria ? item('#E8892B', 'cria', 'Dash Alta CRIA', esc(LeiteDashs.CATALOGO.cria.desc), 'dash.html?d=cria') : '');
+        document.getElementById('projCria').hidden = false;
       }
+      if (temIntegra) {
+        document.getElementById('itemsIntegra').innerHTML = (semHub ? '' :
+          item('#3AA6DD', 'hub', 'Hub Alta Integra', 'Cadastro e acompanhamento dos clientes do Integra.', HUB_INTEGRA_URL, stHub)) +
+          item('#3AA6DD', 'integra', 'Dash Alta Integra', esc(LeiteDashs.CATALOGO.integra.desc), 'dash.html?d=integra');
+        document.getElementById('projIntegra').hidden = false;
+      }
+      if (temCria || temIntegra || hub) {
+        if (semHub) document.getElementById('subProg').textContent = 'Resultados dos programas na sua carteira.';
+        document.getElementById('secProg').hidden = false;
+      }
+      var gTit = document.getElementById('gestaoTit'), gSub = document.getElementById('gestaoSub'), gTag = document.getElementById('gestaoTag');
+      var gCard = function(id, nome, desc, cor, href, st, ext){
+        return '<a class="dash" style="--c:' + cor + '" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '><span class="ic">' + ic(id) + '</span><div><b>' + nome + '</b><span>' + desc + '</span></div>' + (st ? '<span class="st">' + st + '</span>' : '') + '</a>'; };
       // Gestão do Leite: gestor vê e edita tudo. Distrital (Fael, 02/12/2026) só LÊ a Equipe Leite.
       // O servidor confere de novo a cada leitura/edição.
       if (/^distrital/i.test(d.perfil || '')) {
-        document.getElementById('secGestao').querySelector('h3').innerHTML = 'Equipe Leite <small>só leitura</small>';
-        document.getElementById('secGestao').querySelector('p.sub').textContent = 'Contatos e organograma do departamento de Leite.';
-        document.getElementById('gridGestao').innerHTML = '<a class="dash" style="--c:#153D88" href="gestao/equipe.html"><b>Equipe Leite</b><span>Contatos e hierarquia dos profissionais do departamento.</span></a>';
+        gTit.textContent = 'Equipe Leite'; gTag.textContent = 'só leitura';
+        gSub.textContent = 'Contatos e organograma do departamento de Leite.';
+        document.getElementById('gridGestao').innerHTML = gCard('equipe', 'Equipe Leite', 'Contatos e hierarquia dos profissionais do departamento.', '#153D88', 'gestao/equipe.html');
         document.getElementById('secGestao').hidden = false;
       }
       // Ações técnicas 2027 (Fael, 14/12/2026): quadro da equipe técnica (no lugar do Trello).
       // Técnico e Administrativo veem só este cartão da Gestão do Leite; o servidor (Tecnicas.gs) confere de novo.
       var TEC_DESC = 'Quadro da equipe técnica: ações, responsáveis, plano de ação, prazos e quem iniciou cada ação.';
       if (/^(administra|supervis|t[eé]cnic)/i.test(d.perfil || '')) {
-        document.getElementById('secGestao').querySelector('h3').innerHTML = 'Equipe técnica';
-        document.getElementById('secGestao').querySelector('p.sub').textContent = 'Ações técnicas de 2027: cada um atualiza as suas.';
-        document.getElementById('gridGestao').innerHTML = '<a class="dash" style="--c:#E8740C" href="gestao/tecnicas.html"><b>Ações técnicas 2027</b><span>' + TEC_DESC + '</span></a>';
+        gTit.textContent = 'Equipe técnica'; gTag.hidden = true;
+        gSub.textContent = 'Ações técnicas de 2027: cada um atualiza as suas.';
+        document.getElementById('gridGestao').innerHTML = gCard('tecnicas', 'Ações técnicas 2027', TEC_DESC, '#E8740C', 'gestao/tecnicas.html');
         document.getElementById('secGestao').hidden = false;
       }
       // Gestor de pasta (Fael, 04/12/2026): sem Balanço 2026 e sem Avaliação dos encontros.
@@ -182,7 +315,7 @@ a.cel.prime{background:linear-gradient(120deg,#2a2410,#0d1e3d);border-color:rgba
           ['equipe', 'Equipe Leite', 'Contatos e hierarquia dos profissionais do departamento.', '#153D88'],
           ['planejamento', 'Ações e eventos 2027', 'Eventos e ações do ano mês a mês, planos de ação e o calendário de cada pessoa da equipe.', '#0F7C8C'],
           ['tecnicas', 'Ações técnicas 2027', TEC_DESC, '#E8740C'],
-          // Agenda 2027 (Fael, 14/12/2026): link externo, abre em outra aba. Mesmo público da Gestão.
+          // Agenda 2027 (Fael, 14/12/2026): link externo, abre em outra aba. Mesmo público da Gestão (também no acesso rápido).
           ['agenda', 'Agenda 2027', 'Agenda 2027 do Departamento de Leite. Abre em outra aba.', '#0069B4', 'https://altaleite.github.io/agenda/'],
           ['balanco', 'Balanço 2026', 'Respostas da equipe: SWOT, notas, palavras e prioridades para 2027.', '#2E7D32'],
           ['viagem', 'Viagem México 2027', 'Interessados pelo convite e acompanhamento de cada um.', '#E8740C'],
@@ -191,17 +324,21 @@ a.cel.prime{background:linear-gradient(120deg,#2a2410,#0d1e3d);border-color:rgba
         ];
         // Acessos aos Dashs (Fael, 08/12/2026): só Gestor e Coordenador(a); o servidor também barra.
         if (pasta) G = G.filter(function(g){ return g[0] !== 'balanco' && g[0] !== 'avaliacoes' && g[0] !== 'acessos'; });
+        document.getElementById('agendaCard').hidden = false;
         document.getElementById('gridGestao').innerHTML = G.map(function(g){
-          return '<a class="dash" style="--c:' + g[3] + '" href="' + (g[4] ? g[4] + '" target="_blank" rel="noopener' : 'gestao/' + g[0] + '.html') + '"><b>' + g[1] + '</b><span>' + g[2] + '</span>' + (g[4] ? '<span class="st">Abrir a agenda ↗</span>' : '') + '</a>'; }).join('') +
-          '<div class="dash" style="--c:#7B4FA0"><b>Links dos formulários</b><span>Para mandar à equipe e aos convidados:</span>' +
+          return gCard(g[0], g[1], g[2], g[3], g[4] || 'gestao/' + g[0] + '.html', g[4] ? 'Abrir a agenda ↗' : '', !!g[4]); }).join('') +
+          '<div class="dash links" style="--c:#7B4FA0"><span class="ic">' + ic('links') + '</span><div><b>Links dos formulários</b><span>Para mandar à equipe e aos convidados:</span></div>' +
           '<span class="st">' + (pasta ? '<a href="formularios/mexico-2027.html" target="_blank">Convite México 2027</a>' :
           '<a href="formularios/balanco-2026.html" target="_blank">Balanço 2026</a> · <a href="formularios/mexico-2027.html" target="_blank">Convite México 2027</a> · <a href="formularios/avaliacao.html" target="_blank">Avaliação do encontro (o mais recente aberto)</a>') + '</span></div>';
-        if (pasta) document.querySelector('#secGestao p.sub').textContent = 'Equipe, ações e eventos 2027, ações técnicas 2027, agenda 2027 e viagem ao México. Você pode editar.';
+        if (pasta) gSub.textContent = 'Equipe, ações e eventos 2027, ações técnicas 2027, agenda 2027 e viagem ao México. Você pode editar.';
         document.getElementById('secGestao').hidden = false;
       }
+      animar(document.querySelector('main'));
     });
     fetch('data/versao.json', { cache: 'no-cache' }).then(function(r){ return r.json(); }).then(function(v){
-      document.getElementById('ver').textContent = 'Publicado em ' + new Date(v.gerado_em).toLocaleString('pt-BR');
+      var t = new Date(v.gerado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      document.getElementById('pub').textContent = 'Dados publicados em ' + t;
+      document.getElementById('ver').textContent = 'Alta Genetics · Departamento de Leite · publicado em ' + t;
     }).catch(function(){});
   }
   var pending = '';
