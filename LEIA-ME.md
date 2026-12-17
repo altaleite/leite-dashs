@@ -16,6 +16,12 @@ Atualização mensal (e regional nova, Ficha 360°, Metas):
 3. `tools/dados.sh publicar` (troca o ramo `dados` e dispara a publicação)
 Mudança de código (js/html/gestao) continua por PR na main. **Não commitar `data/` na main.**
 
+## CRIA, Integra e Cashback sem "Atualizar dados" e "Baixar arquivo" (17/12/2026)
+Prioridade 4 da auditoria: o portal (`somente-leitura.js`, parte "PORTAS") esconde os menus "Atualizar dados"
+(importar base, cadastro, touros no navegador) e "Baixar arquivo" (HTML mestre/equipe com a base inteira) e os avisos
+"gere o arquivo em Baixar arquivo", para todo perfil. O resto continua: Salvar alteração, PDF da página, calculadora.
+Dados novos só pela publicação (`tools/atualizar.sh`); cadastro só pelo Hub.
+
 ## Quem vê o quê (regra do Fael, 30/11/2026)
 | Perfil | Painel Leite | Alta CRIA | Alta Integra | Cashback |
 |---|---|---|---|---|

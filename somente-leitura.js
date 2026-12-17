@@ -98,7 +98,39 @@
     window.addEventListener('load', function () { limpar(); anular(); });
   }
 
+  // CRIA, Integra e Cashback (prioridade 4 da auditoria, Fael 17/12/2026): não são só leitura (têm "Salvar alteração",
+  // calculadora, PDF), mas perdem os menus "Atualizar dados" (importar base/cadastro/touros no navegador) e
+  // "Baixar arquivo" (HTML mestre/equipe com a base inteira). Dados novos só pela publicação (tools/atualizar.sh)
+  // e cadastro só pelo Hub. Os avisos "gere o arquivo em Baixar arquivo" também somem.
+  var PORTAS = { cria: 1, integra: 1, cashback: 1 };
+  var IDS_PORTAS = ['importClientsBtn', 'importBtn', 'importGenBtn', 'downloadHtmlBtn', 'downloadTeamBtn', 'downloadLightHtmlBtn',
+    'fileInput', 'fileClients', 'fileGen', 'clDirty', 'bdDirty'];
+  function fecharPortasNoDash(ids) {
+    function fechar() {
+      ids.forEach(function (i) {
+        var e = document.getElementById(i); if (!e) return;
+        e.style.setProperty('display', 'none', 'important'); e.disabled = true;
+        var m = e.closest && e.closest('details.hd-menu'); if (m) m.style.setProperty('display', 'none', 'important');
+      });
+      ['downloadLightDashboard', 'downloadUpdatedDashboard', 'downloadTeamDashboard'].forEach(function (f) {
+        try { if (typeof window[f] === 'function') window[f] = function () {}; } catch (e) {}
+      });
+    }
+    ['dragover', 'drop'].forEach(function (t) {
+      window.addEventListener(t, function (ev) { if (ev.dataTransfer && ev.dataTransfer.types && [].indexOf.call(ev.dataTransfer.types, 'Files') >= 0) { ev.preventDefault(); ev.stopPropagation(); } }, true);
+    });
+    document.addEventListener('DOMContentLoaded', fechar);
+    window.addEventListener('load', function () { fechar(); setTimeout(fechar, 500); setTimeout(fechar, 2500); });
+  }
+
   function aplicar(html, id) {
+    if (PORTAS[id] && html.indexOf('id="fechar-portas"') < 0) {
+      var css = '<style id="fechar-portas">' + IDS_PORTAS.map(function (i) { return '#' + i; }).join(',') +
+        ',details.hd-menu:has(#importBtn),details.hd-menu:has(#downloadHtmlBtn){display:none !important}</style>';
+      var js = '<script>(' + fecharPortasNoDash.toString() + ')(' + JSON.stringify(IDS_PORTAS) + ');<\/script>';
+      html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, function () { return css + js + '</head>'; }) : css + js + html;
+      return html;
+    }
     if (!DASHS[id]) return html;
     var head = '<script>(' + dentroDoDash.toString() + ')();<\/script>';
     var estilo = '<style id="somente-leitura">' + (CSS[id] || '') + '</style>';
