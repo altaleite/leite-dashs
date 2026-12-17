@@ -25,8 +25,9 @@
         'No relatório dos distritais, Direct Sales (Tiago Carrara) vem menor que no Power BI (serviços Genex e exportação ficam de fora).',
       '<b>Totais do departamento:</b> "Produtos do departamento Leite" e "Participação no departamento Leite" usam o total corporativo do Leite no Power BI, ' +
         'com Direct Sales e exportação. "Faturamento da empresa" é o total corporativo de todos os departamentos.',
-      '<b>Diferença para o Painel Executivo:</b> out e nov/26 da assinatura do Alta Cow Watch, do MyDC e do Dairy Comp não vieram no Power BI e foram ' +
-        'informados à mão (R$ 0,51 mi, sem cliente). O Painel e o deck somam esse valor (Leite jan–nov/26 R$ 90,83 mi); este dash mostra só o Power BI (R$ 90,32 mi).',
+      '<b>Informado à mão (sem cliente):</b> out e nov/26 da assinatura do Alta Cow Watch, do MyDC e do Dairy Comp não vieram no Power BI nem no relatório dos distritais. ' +
+        'O Fael informou os valores (R$ 511.117,93). Eles entram no total do departamento Leite (jan–nov/26 R$ 90,83 mi, igual ao Painel e ao deck), ' +
+        'mas não têm cliente: ficam fora das vendas por cliente, das carteiras e de "Produtos do departamento Leite" do programa.',
       '<b>Genex:</b> só as compras de sêmen (leite e corte) entram; colostro, serviços e materiais vendidos à Genex ficam fora, também do budget.',
       '<b>Classificação:</b> segue o cadastro do Power BI. Simental Leiteiro, Hércules Porangaba e Herói Bompasto contam como corte.',
       '<b>Carteira:</b> técnico, distrital e regional veem só os clientes da própria carteira; os totais do departamento continuam os da Alta.'
@@ -89,7 +90,30 @@
     return html;
   }
 
+  // Leite jan–nov/26 = R$ 90,83 mi em todos os dashs (decisão do Fael, 17/12/2026). Out e nov/26 da assinatura do
+  // Alta Cow Watch, do MyDC e do Dairy Comp (R$ 511.117,93, tools/conferencia/manual.json) não vieram no Power BI e não
+  // têm cliente. O Painel já soma; aqui entram só no total corporativo (EMP_TOTAL e EMP_LEITE_DEP, recalculados em
+  // refreshEmpSeries a cada recompute), nunca nas vendas por cliente. Se o trecho não existir, não mexe e avisa.
+  var MANUAL_2026 = { 9: 259148.10, 10: 251969.83 }; // índice do mês (9 = out, 10 = nov)
+  function manualLeite(html, id) {
+    if (html.indexOf('__npManualEmp') >= 0) return html;
+    var a = 'function refreshEmpSeries(){';
+    if (html.split(a).length !== 2) { console.warn('NotasDados (' + id + '): total informado à mão não aplicado'); return html; }
+    html = html.replace(a, function () {
+      return 'function __npManualEmp(){var M=' + JSON.stringify(MANUAL_2026) + ';[EMP_TOTAL,EMP_LEITE_DEP].forEach(function(o){' +
+        'if(!o["2026"])o["2026"]=Array(12).fill(0);for(var k in M)o["2026"][+k]+=M[k];});}\n' +
+        'function refreshEmpSeries(){__npRefreshEmp();__npManualEmp();}\nfunction __npRefreshEmp(){';
+    });
+    var t = '<tr style="font-weight:800"><td>Total departamento Leite</td>';
+    if (html.split(t).length === 2) html = html.replace(t, function () {
+      return '<tr><td>Informado à mão (sem cliente): assinatura Alta Cow Watch, MyDC e Dairy Comp, out e nov/26</td><td>Leite</td>' +
+        '${ys.map(y=>`<td class="num">${y==2026?money(' + (MANUAL_2026[9] + MANUAL_2026[10]).toFixed(2) + '):"—"}</td>`).join("")}</tr>' + t;
+    });
+    return html;
+  }
+
   function aplicar(html, id) {
+    if (id === 'cria' || id === 'integra' || id === 'cashback') html = manualLeite(html, id);
     if (id === 'altalyte') return compararParcial(html, id);
     if (id === 'colostro') return compararParcial(corrigirColostro(html), id);
     if (!NOMES[id] || /class="sobre-dados"/.test(html)) return html;
