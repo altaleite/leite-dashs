@@ -1,0 +1,58 @@
+# Publica o site: código da main + dados cifrados do ramo "dados".
+# Por quê (auditoria 16/12/2026): os .bin de CRIA, Integra e Cashback (~220 MB) eram reescritos
+# a cada atualização e ficavam para sempre no histórico da main (repositório com ~3 GB).
+# O ramo "dados" tem sempre UM commit só (tools/dados.sh publicar troca o commit inteiro),
+# então o histórico não cresce mais.
+# Para funcionar: Settings → Pages → Build and deployment → Source = "GitHub Actions".
+name: Publicar site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 9 * * *'   # 06h de Brasília, rede de segurança caso alguém esqueça de disparar
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Código (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+      - name: Dados (ramo dados)
+        uses: actions/checkout@v4
+        with:
+          ref: dados
+          path: dados
+      - name: Junta código e dados
+        run: |
+          set -e
+          test -f dados/data/versao.json || { echo "ramo dados sem data/versao.json"; exit 1; }
+          n=$(find dados/data -name '*.bin' | wc -l)
+          echo "arquivos .bin no ramo dados: $n"
+          test "$n" -gt 50 || { echo "poucos .bin no ramo dados ($n): publicação cancelada"; exit 1; }
+          rm -rf site/data site/.git site/.github
+          cp -r dados/data site/data
+          echo "dados: $(git -C dados log -1 --format='%h %ci %s')"
+          du -sh site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

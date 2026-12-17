@@ -3,6 +3,19 @@
 Site: https://altaleite.github.io/leite-dashs/  ·  Repositório: https://github.com/altaleite/leite-dashs
 Planilha de acessos: https://docs.google.com/spreadsheets/d/1uIO67lMCcfhDR80BF-7IxdIUsch-h7kLLXf6T40ZRdY/edit
 
+
+## Publicação: dados no ramo `dados` (16/12/2026)
+Os arquivos cifrados (`data/`) saem da main e ficam no ramo **`dados`**, que tem sempre um commit só.
+Motivo: cada atualização de CRIA, Integra e Cashback regravava ~220 MB na main e o repositório chegou a ~3 GB.
+O site é montado pela automação `.github/workflows/publicar-site.yml` (código da main + `data/` do ramo `dados`).
+Configuração: Settings → Pages → Source = **GitHub Actions**.
+
+Atualização mensal (e regional nova, Ficha 360°, Metas):
+1. `tools/dados.sh baixar` (põe em `data/` o que está no ar; o gerar.py preserva as regionais a partir daqui)
+2. rodar `gerar.py` / `gerar_regional.py` / `gerar_c360.py` como sempre
+3. `tools/dados.sh publicar` (troca o ramo `dados` e dispara a publicação)
+Mudança de código (js/html/gestao) continua por PR na main. **Não commitar `data/` na main.**
+
 ## Quem vê o quê (regra do Fael, 30/11/2026)
 | Perfil | Painel Leite | Alta CRIA | Alta Integra | Cashback |
 |---|---|---|---|---|
