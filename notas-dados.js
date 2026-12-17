@@ -12,14 +12,17 @@
     '.sobre-dados ul{margin:0 0 10px;padding:0 14px 0 32px}.sobre-dados li{margin:3px 0}@media print{.sobre-dados{display:none}}</style>';
 
   var COPIA_DATA = '<script>window.addEventListener("load",function(){setTimeout(function(){try{' +
-    'var m=document.body.innerText.match(/base Power BI at[ée] (\\d{2}\\/\\d{2}\\/\\d{4})/i);' +
+    'var m=document.body.innerText.match(/base (?:Power BI )?at[ée] (\\d{2}\\/\\d{2}\\/\\d{4})/i);' +
     'if(m)[].forEach.call(document.querySelectorAll(".sobre-corte"),function(e){e.textContent=m[1]})}catch(e){}},800)})<\/script>';
 
   function itens(id, corte) {
     var ate = 'até <span class="sobre-corte">' + (corte || 'a data mostrada no topo do dash') + '</span>';
     var l = [
-      '<b>Fonte:</b> Power BI da empresa (faturamento líquido, com devoluções), jan/2025 ' + ate +
-        '. É a mesma base e o mesmo corte do Painel Executivo e do Cashback. 2024 fica fora.',
+      '<b>Fonte:</b> Power BI da empresa (faturamento líquido, com devoluções) de jan/2025 a 30/11/2026, a mesma base do Painel Executivo e do Cashback. ' +
+        'Dezembro/2026 vem do relatório de vendas por distrital do sistema (SSRS, o mesmo de onde sai o Power BI), ' + ate +
+        ', porque o Power BI deixou de ser atualizado (16/12/2026). Conferido: o dia 01/12, que estava nas duas bases, bate (diferença de R$ 177). 2024 fica fora.',
+      '<b>Dezembro parcial:</b> o filtro abre no último mês fechado (novembro). Escolhendo DEZ em «Mês até», a comparação com 2025 usa o mês inteiro de dezembro/2025. ' +
+        'No relatório dos distritais, Direct Sales (Tiago Carrara) vem menor que no Power BI (serviços Genex e exportação ficam de fora).',
       '<b>Totais do departamento:</b> "Produtos do departamento Leite" e "Participação no departamento Leite" usam o total corporativo do Leite no Power BI, ' +
         'com Direct Sales e exportação. "Faturamento da empresa" é o total corporativo de todos os departamentos.',
       '<b>Diferença para o Painel Executivo:</b> out e nov/26 da assinatura do Alta Cow Watch, do MyDC e do Dairy Comp não vieram no Power BI e foram ' +
@@ -90,7 +93,7 @@
     if (id === 'altalyte') return compararParcial(html, id);
     if (id === 'colostro') return compararParcial(corrigirColostro(html), id);
     if (!NOMES[id] || /class="sobre-dados"/.test(html)) return html;
-    var m = html.match(/base Power BI at[ée] (\d{2}\/\d{2}\/\d{4})/i);
+    var m = html.match(/base (?:Power BI )?at[ée] (\d{2}\/\d{2}\/\d{4})/i);
     var box = '<!--SOBRE-DADOS-->' + CSS + '<details class="sobre-dados"><summary>ⓘ Sobre estes dados: fonte, escopo e data de corte</summary><ul>' +
       itens(id, m && m[1]).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>' + COPIA_DATA + '<!--/SOBRE-DADOS-->';
     // lugar certo: onde estava o quadro (marcador de fim que sobrou), senão logo após a introdução da Visão geral
