@@ -58,6 +58,12 @@ function ajustesRotear_(x) {
   var podeCad = !pode && dash === 'integra' && papel_(u) === 'tecnico' && esc !== 'todos';
 
   if (x.op === 'ler') { var rl = ajustesLer_(dash, conf, esc, pode); rl.podeCadastro = pode || podeCad; return rl; }
+  // Carga única do cadastro do Integra para o Hub (17/12/2026): só gestão, só com a aba Integra do Hub vazia.
+  if (x.op === 'hub_carga') {
+    if (dash !== 'integra' || !pode || esc !== 'todos') return { ok: false, error: 'Só a gestão leva o cadastro do Integra para o Hub.' };
+    var lc = LockService.getScriptLock(); lc.waitLock(25000);
+    try { return integraCargaHub_(u, x.clientes); } finally { lc.releaseLock(); }
+  }
   if (x.op === 'salvar') {
     var vs = x.valores || {};
     var soCad = Object.keys(vs).length === 1 && Object.prototype.hasOwnProperty.call(vs, 'cadastro');
@@ -237,4 +243,58 @@ function conferirAjustes() {
   var L = ajustesLinhas_().linhas, porDash = {};
   L.forEach(function (r) { var k = r[0] + ' > ' + r[1]; porDash[k] = (porDash[k] || 0) + String(r[3]).length; });
   Logger.log(Object.keys(porDash).length ? Object.keys(porDash).map(function (k) { return k + ': ' + porDash[k] + ' caracteres'; }).join('\n') : 'Nenhum ajuste salvo ainda.');
+}
+
+/* ---------- carga do cadastro do Integra para o Alta CRIA Hub (prioridade 4 da auditoria, Fael 17/12/2026) ----------
+ * Roda uma vez: o dash Integra, aberto por alguém da gestão com o Hub ainda sem clientes do Integra, manda a lista
+ * que ele mostra (publicado + cadastro salvo aqui). Grava na planilha do Hub (aba Integra e IntegraFotos), com as
+ * mesmas colunas do servidor do Hub. Depois disso o cadastro do Integra é editado só no Hub. */
+var INTEGRA_COLS = ['id', 'cliente', 'categoria', 'municipio', 'estado', 'regional', 'distrital', 'tecnico', 'tecnicoEmail', 'status',
+  'vacasLact', 'vacasProj', 'contato1', 'tel1', 'cargo1', 'contato2', 'tel2', 'cargo2', 'compraContato', 'compraTel',
+  'refAlta', 'refTel', 'altaCria', 'advGenetica', 'software', 'monitoramento', 'obs', 'logo', 'stake', 'dados',
+  'saidaEm', 'motivoSaida', 'atualizadoEm', 'atualizadoPor'];
+var INTEGRA_FOTOS_COLS = ['clienteId', 'pessoaId', 'foto', 'atualizadoEm'];
+function integraAba_(ss, nome, cols) {
+  var sh = ss.getSheetByName(nome);
+  if (!sh) {
+    sh = ss.insertSheet(nome);
+    sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, sh.getMaxRows(), cols.length).setNumberFormat('@');
+  }
+  return sh;
+}
+function integraCargaHub_(u, lista) {
+  if (!Array.isArray(lista) || !lista.length) return { ok: false, error: 'lista vazia' };
+  var ss = SpreadsheetApp.openById(HUB_PLANILHA_ID);
+  var sh = integraAba_(ss, 'Integra', INTEGRA_COLS), shf = integraAba_(ss, 'IntegraFotos', INTEGRA_FOTOS_COLS);
+  if (sh.getLastRow() > 1) return { ok: false, error: 'O Hub já tem clientes do Integra: a carga não roda de novo.' };
+  var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0];
+  var STATUS = { int: 'ativo', cand: 'prospecto', out: 'saida' };
+  var CAMPOS = {}; INTEGRA_COLS.forEach(function (k) { CAMPOS[k] = 1; });
+  var quando = Utilities.formatDate(new Date(), 'America/Sao_Paulo', "yyyy-MM-dd'T'HH:mm:ss");
+  var linhas = [], fotos = [], vistos = {}, n = 0;
+  lista.forEach(function (e) {
+    var r = e && e.r; if (!r || !r.cliente || !STATUS[e.onde]) return;
+    var k = ajNorm_(r.cliente); if (vistos[k]) return; vistos[k] = 1;
+    var id = 'INT-' + (++n), o = { id: id, status: STATUS[e.onde], atualizadoEm: quando, atualizadoPor: u.email + ' (carga do dash)' }, dados = {};
+    Object.keys(r).forEach(function (c) {
+      if (c === 'stake' || c === 'logo') return;
+      if (CAMPOS[c]) o[c] = r[c] == null ? '' : String(r[c]); else if (r[c] != null && typeof r[c] !== 'object') dados[c] = r[c];
+    });
+    o.logo = String(r.logo || '').length <= 48000 ? String(r.logo || '') : '';
+    var st = Array.isArray(r.stake) ? r.stake : [];
+    o.stake = JSON.stringify(st.map(function (p) {
+      var q = {}; Object.keys(p || {}).forEach(function (c) { if (c !== 'foto' && c !== 'fotoOrig') q[c] = p[c]; });
+      if (p && p.foto && String(p.foto).length <= 48000 && p.id) fotos.push([id, String(p.id), String(p.foto), quando]);
+      return q;
+    }));
+    if (o.stake.length > 48000) o.stake = '[]';   // não cabe na célula (não acontece sem as fotos)
+    o.dados = JSON.stringify(dados);
+    linhas.push(head.map(function (c) { return o[c] == null ? '' : String(o[c]); }));
+  });
+  if (linhas.length) sh.getRange(2, 1, linhas.length, head.length).setNumberFormat('@').setValues(linhas);
+  if (fotos.length) shf.getRange(shf.getLastRow() + 1, 1, fotos.length, 4).setNumberFormat('@').setValues(fotos);
+  registrar_(u.email, 'levou o cadastro do Integra para o Hub: ' + linhas.length + ' clientes, ' + fotos.length + ' fotos');
+  return { ok: true, clientes: linhas.length, fotos: fotos.length };
 }

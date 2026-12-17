@@ -55,6 +55,7 @@ function doGet(e) {
       case 'verify':       return json_({ ok: !!sessaoValida_(p.email, p.token, p.expires) });
       case 'dash_keys':    return json_(chavesDashs_(p.email, p.token, p.expires));
       case 'hub_cria':     return json_(hubCriaDash_(p.email, p.token, p.expires));
+      case 'hub_integra':  return json_(hubIntegraDash_(p.email, p.token, p.expires));   // 17/12/2026
       case 'uso':          return json_(registrarUso_(p.email, p.token, p.expires, p.d));   // Acessos.gs (08/12/2026)
       default:             return json_({ ok: false, error: 'ação desconhecida' });
     }
@@ -321,6 +322,49 @@ function hubNomeBate_(a, b) {
   if (!ta.length || !tb.length || ta[0] !== tb[0]) return false;
   var curto = ta.length <= tb.length ? ta : tb, longo = curto === ta ? tb : ta;
   return curto.every(function (x) { return longo.indexOf(x) >= 0; });
+}
+
+/* ---------- Alta Integra: cadastro vem do Hub (prioridade 4 da auditoria, Fael 17/12/2026) ----------
+ * O dash Alta Integra lê a aba Integra (e IntegraFotos) da planilha do Hub, já cortada pela carteira,
+ * com a mesma regra do cadastro do Integra no Ajustes.gs (ajNaCarteira_: técnico, distrital ou regional).
+ * Volta no formato do dash: um registro por cliente, com onde = int (ativo) | cand (prospecto) | out (saída). */
+function hubIntegraDash_(email, token, expires) {
+  var u = sessaoValida_(email, token, expires);
+  if (!u) return { ok: false, error: 'Sessão inválida. Entre novamente.' };
+  var esc = escopo_(u, 'integra');
+  var pode = u.dashs === 'todos' || u.dashs.split(',').indexOf('integra') >= 0;
+  if (!esc || !pode) return { ok: false, error: 'Sem acesso ao Alta Integra.' };
+  var ss = SpreadsheetApp.openById(HUB_PLANILHA_ID), sh = ss.getSheetByName('Integra');
+  if (!sh || sh.getLastRow() < 2) return { ok: true, clientes: [], vazio: true };
+  var fotos = {}, shf = ss.getSheetByName('IntegraFotos');
+  if (shf && shf.getLastRow() > 1) {
+    var vf = shf.getDataRange().getDisplayValues(), hf = vf[0];
+    for (var j = 1; j < vf.length; j++) {
+      var f = {}; hf.forEach(function (k, i) { f[k] = vf[j][i]; });
+      if (f.foto) (fotos[f.clienteId] = fotos[f.clienteId] || {})[f.pessoaId] = f.foto;
+    }
+  }
+  var daCarteira = esc === 'todos' ? null : ajNaCarteira_(esc);
+  var ONDE = { ativo: 'int', prospecto: 'cand', saida: 'out' };
+  var NUM = { vacasLact: 1, vacasProj: 1 };
+  var v = sh.getDataRange().getDisplayValues(), h = v[0], out = [];
+  for (var i = 1; i < v.length; i++) {
+    var c = {}; h.forEach(function (k, j) { c[k] = v[i][j]; });
+    if (!c.id || !c.cliente || !ONDE[c.status]) continue;            // excluído não vai
+    if (daCarteira && !daCarteira(c)) continue;
+    var r = {}, d = {};
+    try { d = JSON.parse(c.dados || '{}') || {}; } catch (e) {}
+    Object.keys(d).forEach(function (k) { r[k] = d[k]; });
+    ['cliente', 'categoria', 'regional', 'municipio', 'estado', 'tecnico', 'distrital', 'vacasLact', 'vacasProj', 'contato1', 'tel1', 'cargo1',
+      'contato2', 'tel2', 'cargo2', 'compraContato', 'compraTel', 'refAlta', 'refTel', 'altaCria', 'advGenetica', 'software', 'monitoramento', 'obs', 'logo']
+      .forEach(function (k) { r[k] = NUM[k] ? (c[k] === '' ? '' : Number(String(c[k]).replace(/\D/g, ''))) : c[k]; });
+    var st = []; try { st = JSON.parse(c.stake || '[]') || []; } catch (e) {}
+    var fs = fotos[c.id] || {};
+    r.stake = st.map(function (p) { p.foto = fs[p.id] || ''; return p; });
+    r.hubId = c.id;
+    out.push({ onde: ONDE[c.status], r: r });
+  }
+  return { ok: true, clientes: out, em: new Date().toISOString(), completo: esc === 'todos' };
 }
 
 function hubDaCarteira_(c, u, esc) {
