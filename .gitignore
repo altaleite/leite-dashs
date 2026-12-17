@@ -2,3 +2,6 @@ chaves.json
 _segredo*/
 *.html.orig
 __pycache__/
+
+# dados cifrados ficam no ramo "dados" (tools/dados.sh), nunca na main
+data/
