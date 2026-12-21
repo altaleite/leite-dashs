@@ -22,7 +22,7 @@
   #err{color:#ffb4a8;max-width:440px}
   #err a{color:#6fd8ff}
   /* Moldura no padrão da Plataforma Azul: barra branca com a logo azul e o nome do dash,
-     botão flutuante "← Dashs Leite" (padrao-alta.js arruma o cabeçalho de cada dash). */
+     botão "← Dashs Leite" no canto direito da barra (padrao-alta.js arruma o cabeçalho de cada dash). */
   #topo{position:fixed;top:0;left:0;right:0;height:60px;z-index:10;display:flex;align-items:center;gap:16px;padding:0 24px;background:#fff;border-bottom:1px solid #e3e8f0;box-sizing:border-box}
   #topo img{height:26px;display:block}
   #topo .sep{width:1px;height:24px;background:#d5dce8}
@@ -31,14 +31,14 @@
   #topo .onde small{color:#18263a;font-size:14px;font-weight:700}
   #ajInfo{color:#5b6b82 !important}
   #ajSalvar{background:#153D88 !important;color:#fff !important;padding:9px 16px !important}
-  #voltar{position:fixed;left:16px;bottom:16px;z-index:20;display:inline-flex;align-items:center;gap:8px;background:#0d1e3d;color:#fff;font:700 14px Lato,system-ui,sans-serif;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 6px 18px rgba(13,30,61,.35)}
-  #voltar:hover{background:#153D88}
-  @media (max-width:560px){#topo{padding:0 14px;gap:10px}#topo .onde small,#topo .sep{display:none}#topo img{height:22px}}
+  /* Botão de voltar ao portal: padrão único (Fael 21/12/2026) = pílula azul no canto direito da barra do topo. */
+  #voltar{display:inline-flex;align-items:center;gap:6px;flex:none;background:#153D88;color:#fff;font:700 13.5px/1 Lato,system-ui,sans-serif;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);text-decoration:none;white-space:nowrap;cursor:pointer}
+  #voltar:hover{background:#0d1e3d}
+  @media (max-width:560px){#topo{padding:0 14px;gap:10px}#voltar{padding:9px 13px;font-size:13px}#topo .onde small,#topo .sep{display:none}#topo img{height:22px}}
   iframe{position:fixed;top:60px;left:0;width:100%;height:calc(100% - 60px);border:0;background:#fff;display:none}
   #pa-back{display:none !important}
 </style></head><body>
-<div id="topo"><a href="./" title="Voltar para a tela inicial"><img src="logo-alta-azul.png" alt="Alta"></a><span class="sep"></span><span class="onde"><small>Dashs Leite — </small><b id="topoNome"></b></span></div>
-<a id="voltar" href="./" title="Voltar para a tela inicial">← Dashs Leite</a>
+<div id="topo"><a href="./" title="Voltar para a tela inicial"><img src="logo-alta-azul.png" alt="Alta"></a><span class="sep"></span><span class="onde"><small>Dashs Leite — </small><b id="topoNome"></b></span><a id="voltar" href="./" title="Voltar para a tela inicial">← Dashs Leite</a></div>
 <div id="load"><div id="msg">Abrindo…</div><div class="bar"><i id="pb"></i></div><div id="err"></div></div>
 <iframe id="fr" title="Dash"></iframe>
 <script>

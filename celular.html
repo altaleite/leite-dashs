@@ -29,6 +29,8 @@ a{color:var(--alta)}
 #topo img{height:22px;display:block}
 #topo .sep{width:1px;height:22px;background:#d5dce8}
 #topo .onde{font-weight:700;font-size:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Botão de voltar ao portal: padrão único (Fael 21/12/2026) = pílula azul no canto direito da barra do topo. */
+#voltar{display:inline-flex;align-items:center;gap:6px;flex:none;background:#153D88;color:#fff;font:700 13.5px/1 Lato,system-ui,sans-serif;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);text-decoration:none;white-space:nowrap;cursor:pointer;padding:8px 12px;font-size:12.5px}
 #topo .sair{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--muted)}
 /* hero em gradiente azul arredondado */
 .hero{margin:14px 14px 0;border-radius:18px;padding:18px 18px 16px;color:#fff;background:linear-gradient(135deg,#153D88 0%,#0d1e3d 100%);position:relative;overflow:hidden}
@@ -130,7 +132,7 @@ nav#abas button.on svg{stroke:var(--alta)}
 @media (min-width:720px){main,.hero,#carga{max-width:640px;margin-left:auto;margin-right:auto}.hero{margin-top:14px}}
 </style></head><body>
 <div id="topo"><a href="./" title="Ir para a tela inicial dos Dashs Leite"><img src="logo-alta-azul.png" alt="Alta"></a><span class="sep"></span>
-  <span class="onde">Leite no celular</span><button class="sair" id="sair" type="button">Sair</button></div>
+  <span class="onde">Leite no celular</span><a id="voltar" href="./" title="Voltar para a tela inicial">← Dashs Leite</a><button class="sair" id="sair" type="button">Sair</button></div>
 
 <div class="hero" id="hero"><small id="heroPerfil">Dashs Leite</small><h1 id="heroOla">Olá!</h1><p id="heroSub">Carregando sua liberação…</p><div id="heroResg"></div></div>
 <div id="carga"><div class="t" id="cargaT">Verificando sua liberação…</div><div class="bar"><i id="cargaB"></i></div></div>

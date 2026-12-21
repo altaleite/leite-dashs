@@ -716,13 +716,15 @@
     function mostrarInfo(u) { info.textContent = u && u.em ? 'Alteração salva em ' + quando(u.em) + (u.por ? ' por ' + u.por : '') : ''; info.title = 'Vale para todos que abrem este dash'; }
     mostrarInfo(d.ultimo);
     g.Ajustes.mostrarInfo = mostrarInfo;
-    topo.appendChild(info);
+    var voltar = document.getElementById('voltar');
+    function porNoTopo(el) { if (voltar && voltar.parentNode === topo) topo.insertBefore(el, voltar); else topo.appendChild(el); }
+    porNoTopo(info);
     if (!d.ok || !d.pode) return;
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'ajSalvar'; b.textContent = 'Salvar alteração';
     b.title = 'Grava no servidor o que você mudou neste dash. Passa a valer para todos que abrem o dash.';
     b.style.cssText = 'font:700 13px Lato,system-ui,sans-serif;color:#153D88;background:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;white-space:nowrap';
-    topo.appendChild(b);
+    porNoTopo(b);
     // "Alteração não salva": compara com o estado ao abrir (o que o dash grava sozinho ao abrir não conta)
     var referencia = null;
     function estado() {

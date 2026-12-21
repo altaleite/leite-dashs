@@ -1,6 +1,6 @@
 /* Gestão do Leite — barra do topo em todas as telas.
  * Fael, 09/12/2026: dentro de uma ferramenta não aparecem mais os links de todas as outras.
- * A barra mostra só onde a pessoa está e o botão "← Página inicial" (o portal, onde ficam
+ * A barra mostra só onde a pessoa está e o botão "← Dashs Leite" (o portal, onde ficam
  * todos os dashs e ferramentas). Para mudar de ferramenta, volta para a página inicial. */
 (function () {
   var NOMES = { equipe: 'Equipe Leite', planejamento: 'Ações e eventos 2027', tecnicas: 'Ações técnicas 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacoes: 'Avaliação dos encontros', acessos: 'Acessos aos Dashs' };
@@ -15,7 +15,8 @@
     '#gl-topo .gl-rot{color:#5f7088;font-size:14px}' +
     '#gl-topo .gl-aqui{color:#18263a;font-size:15px;font-weight:900}' +
     '#gl-topo .gl-esp{flex:1}' +
-    '#gl-topo a.gl-inicio{color:#fff;background:#153D88;text-decoration:none;padding:9px 15px;border-radius:999px;white-space:nowrap}' +
+    // Botão de voltar ao portal: padrão único em todas as telas (Fael 21/12/2026).
+    '#gl-topo a.gl-inicio{display:inline-flex;align-items:center;gap:6px;flex:none;background:#153D88;color:#fff;font:700 13.5px/1 Lato,system-ui,sans-serif;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);text-decoration:none;white-space:nowrap;cursor:pointer}' +
     '#gl-topo a.gl-inicio:hover{background:#0d1e3d}' +
     'body > header:has(> .brand){display:none !important}' +
     'html body{background:#f5f7fb}' +
@@ -31,7 +32,7 @@
     n.innerHTML =
       '<a class="gl-logo" href="../" title="Voltar para a página inicial"><img src="../logo-alta-azul.png" alt="Alta"></a><span class="gl-sep"></span>' +
       '<span class="gl-rot">Gestão do Leite' + (NOMES[atual] ? ' ·&nbsp;' : '') + '</span>' + (NOMES[atual] ? '<span class="gl-aqui">' + NOMES[atual] + '</span>' : '') +
-      '<span class="gl-esp"></span><a class="gl-inicio" href="../">← Página inicial</a>';
+      '<span class="gl-esp"></span><a class="gl-inicio" href="../" title="Voltar para a tela inicial">← Dashs Leite</a>';
     document.body.insertBefore(n, document.body.firstChild);
   }
   if (document.body) montar(); else document.addEventListener('DOMContentLoaded', montar);
