@@ -12,6 +12,9 @@
     neonatos: { nome: 'Mercado Neonatos', desc: 'Potencial de Colostro e AltaLYTE por estado, a partir da ASBIA.', cor: '#7B4FA0' },
     intel:    { nome: 'Inteligência de Mercado', desc: 'Toda a inteligência num lugar só: Visão geral cruzando mercado ASBIA × carteira × Neonatos, uma aba por pasta, Programas e Mercado ASBIA (leite e corte), com «Onde agir» por microrregião e a lista de quem visitar. Para gestores e coordenadores.', cor: '#3B5BDB' },
     metas:    { nome: 'Metas 2027 por carteira', desc: 'Meta 2027 de cada cliente, técnico e distrital (Budget por produto dividido com o mesmo percentual), acompanhamento mês a mês, ranking e clientes sem compra.', cor: '#E8892B' },
+    // Margem de Produtos Leite V10 (Fael, 21/12/2026): só Gestor e Coordenador(a) com MARGEM_ATIVA=SIM no servidor
+    // (tools/margem/Margem.gs). Fica na Gestão do Leite, fora da grade de ações comerciais.
+    margem:   { nome: 'Margem de Produtos Leite', desc: 'Rentabilidade, simulação de preço, oportunidades e planos de ação por área (sêmen europeu e tropical, Neonatos, Transição e Reprodução).', cor: '#153D88' },
     share:    { nome: 'Market Share ASBIA', desc: 'Leite e corte: share da Alta em doses, faturamento e preço médio, por estado e microrregião (clique na microrregião para ver os municípios). Os achados ASBIA ficam na Inteligência de Mercado.', cor: '#0F7C8C' }
   };
   var CACHE_KEY = 'leiteDashs.chaves.v2';
@@ -24,10 +27,12 @@
 
   // Pede ao Apps Script as chaves liberadas para esta sessão.
   // Guarda só em sessionStorage (some ao fechar o navegador).
-  function getKeys(cb) {
+  // fresh = true ignora o cache. A chave da Margem nunca fica no cache (só a marca de que a pessoa tem acesso):
+  // o dash da Margem sempre pede a chave de novo ao servidor.
+  function getKeys(cb, fresh) {
     try {
       var c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-      if (c && c.ate > Date.now()) return cb(null, c.data);
+      if (!fresh && c && c.ate > Date.now()) return cb(null, c.data);
     } catch (e) {}
     var s = LeiteAuth.getSession();
     if (!s) return cb('sem sessão');
@@ -36,7 +41,11 @@
       '&expires=' + encodeURIComponent(s.expires);
     fetch(url).then(function (r) { return r.json(); }).then(function (d) {
       if (!d.ok) return cb(d.error || 'acesso negado');
-      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ate: Date.now() + 30 * 60e3, data: d })); } catch (e) {}
+      try {
+        var guarda = JSON.parse(JSON.stringify(d));
+        if (guarda.dashs && guarda.dashs.margem) guarda.dashs.margem = { semChave: true };
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ate: Date.now() + 30 * 60e3, data: guarda }));
+      } catch (e) {}
       cb(null, d);
     }).catch(function () { cb('falha de rede ao buscar a liberação'); });
   }
