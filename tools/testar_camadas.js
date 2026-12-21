@@ -16,7 +16,7 @@ for (const f of ['dashs.js', 'notas-dados.js', 'clientes-extra.js', 'filtro-unic
 const pasta = process.argv[2];
 if (!pasta) { console.error('uso: node tools/testar_camadas.js <pasta_htmls>'); process.exit(2); }
 const NOMES = { Painel: 'painel', CRIA: 'cria', Integra: 'integra', Cashback: 'cashback', Colostro: 'colostro', AltaLYTE: 'altalyte',
-  Neonatos: 'neonatos', MarketShare: 'share', Inteligencia: 'intel', Metas: 'metas' };
+  Neonatos: 'neonatos', MarketShare: 'share', Inteligencia: 'intel', Metas: 'metas', Margem: 'margem' };
 const CAMADAS = [['Notas sobre dados', 'NotasDados'], ['Clientes extra', 'ClientesExtra'], ['Filtro único', 'FiltroUnico'],
   ['Padrão Alta', 'PadraoAlta'], ['Só leitura', 'SomenteLeitura']];
 
@@ -30,7 +30,8 @@ for (const id of Object.keys(maisNovo).sort()) {
   let html = fs.readFileSync(path.join(pasta, maisNovo[id]), 'utf8');
   const falhas = [], cw = console.warn;
   console.warn = () => {};
-  for (const [nome, mod] of CAMADAS) html = Camadas.aplicar(nome, id, html, h => globalThis[mod].aplicar(h, id), falhas);
+  // na Margem o dash.html só aplica a aparência
+  for (const [nome, mod] of CAMADAS) if (id !== 'margem' || mod === 'PadraoAlta') html = Camadas.aplicar(nome, id, html, h => globalThis[mod].aplicar(h, id), falhas);
   console.warn = cw;
   erros += falhas.length;
   console.log((falhas.length ? 'FALHA ' : 'ok    ') + id.padEnd(9) + maisNovo[id] +

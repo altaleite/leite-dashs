@@ -90,32 +90,108 @@
   };
   var HERO = 'background:' + PA.hero + ' !important;border-radius:22px !important;box-shadow:' + PA.sombra + ' !important;border:0 !important;';
   var CARTAO = 'background:#fff !important;border:1px solid ' + PA.borda + ' !important;border-radius:16px !important;box-shadow:' + PA.sombraCartao + ' !important;';
-  // Peças comuns a todos os dashs: cartão de número (KPI) branco com faixa de 4px na cor do dash, campos de
-  // filtro iguais e o quadro "Sobre estes dados" como cartão. Cada dash usa classes próprias; a lista abaixo
-  // cobre as que existem hoje (CRIA/Integra/Cashback .card.kpi e .cash-kpis, Colostro/AltaLYTE .ukpi,
-  // Painel .exec-metric, Neonatos .kpi).
-  var KPI = '.card.kpi,.ukpi,article.exec-metric,.kpis3 > .kpi';
+  // ---------------------------------------------------------------------------
+  // CARTÕES E FILTROS IGUAIS (21/12/2026). Um desenho só para os 11 dashs. Cada dash usa classes próprias;
+  // as listas abaixo dizem qual classe faz qual papel. Dash novo: incluir a classe na lista, não criar estilo.
+  //   Cartão de número: branco, raio 18, faixa de 4px em cima na cor do dash (nunca do lado), rótulo 11px em
+  //   maiúsculas, número 24px/900, apoio 12px. Mini-cartão (dentro de outro cartão): cinza-claro, raio 12.
+  //   Filtro: cartão branco logo abaixo das abas, rótulo em cima, campo de 32px, colunas da mesma largura,
+  //   botão "Limpar" em pílula. Botões de escolha (Neonatos, Market Share): pílula azul, também 32px.
+  // Cor de número com significado (verde/vermelho escrito no próprio dash) continua valendo: a cor aqui vai
+  // sem !important de propósito.
+  function com(pais, filho) { return pais.map(function (p) { return p + ' ' + filho; }).join(','); }
+  var KPI = '.card.kpi,.ukpi,article.exec-metric,.kpis3 > .kpi,.kpis > .kpi,.cash-kpis > .cash-kpi,.bp27-kpi,.cards > .kpi,.executive-area';
+  var KPI_ROTULO = '.card.kpi .label,.ukpi-label,.exec-metric .exec-label,.kpi-label,.kpis > .kpi > .k,.kpis > .kpi > .t,.kpis > .kpi > .l,' +
+    '.cash-kpi > .l,.bp27-kpi > span,.cards > .kpi > small,.cc-stat > .l,.stat-box > .stat-label';
+  var KPI_NUMERO = '.card.kpi .val,.ukpi-val,.exec-metric > strong,.kpis3 > .kpi .kpi-value,.kpis > .kpi > .v,.kpis > .kpi > .kpi-val,' +
+    '.cash-kpi > .v,.bp27-kpi > strong,.cards > .kpi > strong,.executive-area > strong';
+  var KPI_APOIO = '.card.kpi .delta,.card.kpi .delta .ctx,.card.kpi .kpi-context,.ukpi-delta,.ukpi-meta,.ukpi-falta,.exec-metric .exec-desc,.kpi-foot,.kpis > .kpi > .d,' +
+    '.kpis > .kpi > .s,.kpis > .kpi > .kpi-delta,.cash-kpi > .s,.bp27-kpi > small,.cards > .kpi > .muted,.cc-stat > .s,.stat-box > .stat-sub';
+  var KPI_GRADE = '#kpis.g-kpi,.g-kpi,.kpis,.ukpis,.exec-kpis,.exec-metrics,.kpis3,.cash-kpis,.bp27-kpis,.cards,.executive-areas';
+  // campos de filtro; dentro de tabela (edição de valores) ficam como estão
+  var CAMPO = ':is(select:not([multiple]):not([size]),input[type=text],input[type=search],input[type=number],input[type=date]):not(td *)';
+  var ROTULO_FILTRO = '.fgroup > label,.fg > .fl,.fgroup > .flabel,.ci-f > span,.cc-field > label,.exec-filter,.business-picker > span,.field > label,.barra .fgroup > label';
   var KIT =
     KPI + '{background:#fff !important;border:1px solid ' + PA.borda + ' !important;border-top:4px solid var(--alta-c,#153D88) !important;' +
-      'border-radius:18px !important;box-shadow:' + PA.sombraCartao + ' !important}' +
-    '.cash-kpis{border-radius:18px !important;border-color:' + PA.borda + ' !important;box-shadow:' + PA.sombraCartao + ' !important;border-top:4px solid var(--alta-c,#153D88) !important}' +
-    '.card:not(.kpi){border-radius:18px !important;border-color:' + PA.borda + ' !important}' +
-    'select,input[type=text],input[type=search],input[type=number],input[type=date]{border-radius:10px !important;border:1px solid ' + PA.borda + ' !important;background-color:#f7f9fc !important;color:#14213d !important}' +
-    'select:focus,input:focus{outline:2px solid rgba(21,61,136,.3) !important;border-color:#153D88 !important;background-color:#fff !important}' +
+      'border-radius:18px !important;box-shadow:' + PA.sombraCartao + ' !important;padding:14px 18px !important;min-width:0;text-align:left !important}' +
+    '.kpis3 > .kpi::before{display:none !important}' +
+    KPI_GRADE + '{gap:14px !important}' +
+    KPI_ROTULO + '{font-size:11px !important;font-weight:700 !important;letter-spacing:.05em !important;text-transform:uppercase !important;color:#5b6b82 !important;line-height:1.35 !important;opacity:1 !important;text-align:left !important}' +
+    KPI_NUMERO + '{font-size:clamp(19px,1.75vw,24px) !important;font-weight:900 !important;letter-spacing:-.02em !important;line-height:1.2 !important;margin:4px 0 !important;text-align:left !important;font-variant-numeric:tabular-nums}' +
+    ':is(' + KPI_NUMERO + '):not(.up):not(.down):not(.pos):not(.neg){color:#14213d}' +
+    KPI_APOIO + '{font-size:12px !important;line-height:1.4 !important;text-align:left !important}' +
+    '.cards > .kpi > strong{color:#14213d !important}.cards > .kpi.primarykpi > strong{color:#1e7d5a !important}' +
+    // faixa de números do Cashback (era uma tira dividida): vira cartões separados
+    '.cash-kpis{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;overflow:visible !important}' +
+    // Colostro/AltaLYTE: a grade dos números tinha fundo cinza e sombra próprios
+    '.kpis,.exec-kpis,.ukpis{background:transparent !important;box-shadow:none !important;border:0 !important;padding:0 !important}' +
+    // mini-cartões
+    '.cc-stat:not(.key),.stat-box{background:#f7f9fc !important;border:1px solid ' + PA.borda + ' !important;border-radius:12px !important;padding:10px 14px !important;text-align:left !important}' +
+    '.cc-stat.key{border-radius:12px !important;padding:10px 14px !important}.cc-stat.key > .l{color:#c9d5ee !important}' +
+    '.cc-stat > .v,.stat-box > .stat-val{font-size:19px !important;font-weight:900 !important;letter-spacing:-.02em !important;line-height:1.25 !important}' +
+    '.stat-box{display:flex !important;flex-direction:column}.stat-box > .stat-label{order:-1;margin:0 0 2px !important}' +
+    // cartões de conteúdo
+    '.card:not(.kpi),.exec-card,.panel:not(#filters),.fold,.ach,.brief .bx{border-radius:18px !important;border-color:' + PA.borda + ' !important;box-shadow:' + PA.sombraCartao + ' !important}' +
+    // campos
+    CAMPO + '{height:32px !important;min-height:32px !important;box-sizing:border-box !important;padding:0 10px !important;font-size:13px !important;font-weight:400 !important;' +
+      'border-radius:10px !important;border:1px solid ' + PA.borda + ' !important;background-color:#f7f9fc !important;color:#14213d !important}' +
+    CAMPO + ':focus{outline:2px solid rgba(21,61,136,.3) !important;border-color:#153D88 !important;background-color:#fff !important}' +
+    ROTULO_FILTRO + '{font-size:10.5px !important;font-weight:700 !important;letter-spacing:.05em !important;text-transform:uppercase !important;color:#5b6b82 !important;line-height:1.3 !important;opacity:1 !important}' +
+    // a barra de filtros
+    '.filters,.filtros,.barra,.alta-filtros{' + CARTAO + 'padding:10px 16px 12px !important;gap:8px 12px !important;align-items:end !important}' +
+    // (há telas em que o dash esconde a barra de filtros, com display:none no próprio elemento: continua escondida)
+    ':is(.topwrap .filters,.filtros,.barra,.alta-filtros):not([style*="none"]){display:grid !important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) !important}' +
+    ':is(.topwrap .filters,.filtros,.barra,.alta-filtros) > :is(.fgroup,.fg,.business-picker) > :is(select,input:not([type=checkbox]):not([type=radio])){width:100% !important;min-width:0 !important;max-width:none !important}' +
+    ':is(.fgroup,.fg):not(.filter-extra){gap:4px !important;min-width:0}' +
+    '.fclear,.alta-limpar,#reset{height:32px !important;width:auto !important;justify-self:start !important;align-self:end !important;margin:0 !important;padding:0 16px !important;' +
+      'font-size:13px !important;font-weight:700 !important;line-height:1 !important;border-radius:100px !important;border:1px solid #c9d5ea !important;background:#fff !important;color:#153D88 !important;cursor:pointer}' +
+    '.fclear:hover,.alta-limpar:hover,#reset:hover{background:#e8eefb !important}' +
+    // botões de escolha
+    '.seg{background:#eef2f8 !important;border-radius:100px !important;padding:3px !important;gap:2px !important}' +
+    '.seg button{border-radius:100px !important;min-height:32px !important;padding:4px 14px !important;font-size:13px !important;font-weight:700 !important;box-shadow:none !important;justify-content:center;align-items:center !important}' +
+    '.seg button.on{background:#153D88 !important;color:#fff !important}' +
+    // títulos de seção e quadro "Sobre estes dados"
+    '.card-h h3,.card > h3,.card > h2,.card-title,.card .cc-heading,.exec-card h2,.card-head h2,.panel > h2{font-size:15px !important;font-weight:900 !important;letter-spacing:-.01em !important;color:#14213d !important}' +
+    '.section-h h2,.exec-toolbar h1,.subhead h2{font-size:20px !important;font-weight:900 !important;letter-spacing:-.01em !important;color:#14213d !important}' +
     'details.sobre-dados{background:#fff !important;border:1px solid ' + PA.borda + ' !important;border-left:1px solid ' + PA.borda + ' !important;border-radius:16px !important;box-shadow:' + PA.sombraCartao + ' !important}' +
-    'details.sobre-dados > summary{color:#153D88 !important;font-weight:700 !important}';
+    'details.sobre-dados > summary{color:#153D88 !important;font-weight:700 !important}' +
+    '@media (max-width:700px){' + KPI_GRADE + '{gap:10px !important}' + KPI + '{padding:12px 14px !important}' +
+      '.topwrap .filters,.filtros,.barra,.alta-filtros{grid-template-columns:repeat(2,minmax(0,1fr)) !important;padding:10px 12px !important}' +
+      '.seg{border-radius:16px !important}}';
   function pilulas(sel, ativa) {
     return sel + '{color:#33445e !important;border-radius:100px !important;font-weight:700 !important;border:0 !important;box-shadow:none !important;background:transparent !important}' +
       sel + ':hover{background:#e8eefb !important;color:#153D88 !important}' +
       ativa + '{background:#153D88 !important;color:#fff !important}' +
       sel + '::after,' + sel + '::before{display:none !important}';
   }
-  // Colostro/AltaLYTE: o cabeçalho deixa de ser fixo; filtros e abas continuam
-  // fixos, um logo abaixo do outro (a altura dos filtros muda com a tela).
+  // Colostro/AltaLYTE: o cabeçalho deixa de ser fixo; abas e filtros continuam fixos, um logo abaixo do
+  // outro, na mesma ordem dos outros dashs (abas em cima, filtros embaixo). Ganham o botão "Limpar", que
+  // devolve os filtros ao que estavam quando o dash abriu.
   var JS_PILHA_VENDAS =
-    '(function(){function f(){var a=document.querySelector(".filtros"),t=document.querySelector(".tabs");' +
-    'if(a)a.style.top="0px";if(a&&t)t.style.top=a.offsetHeight+"px";}' +
-    'window.addEventListener("resize",f);document.addEventListener("DOMContentLoaded",f);window.addEventListener("load",f);setTimeout(f,800);})();';
+    '(function(){var ini=null;function q(s){return document.querySelector(s)}' +
+    'function f(){var a=q(".filtros"),t=q(".tabs");if(t)t.style.top="0px";if(a)a.style.top=(t?t.offsetHeight+8:0)+"px";}' +
+    'function campos(){return Array.prototype.slice.call(document.querySelectorAll(".filtros select"))}' +
+    'function monta(){var a=q(".filtros"),t=q(".tabs");if(!a||!t)return;a.parentNode.insertBefore(t,a);' +
+    'var b=document.createElement("button");b.type="button";b.className="alta-limpar";b.textContent="Limpar";a.appendChild(b);' +
+    'b.onclick=function(){if(!ini)return;var m=ini.filter(function(x){return x[0].value!==x[1]});m.forEach(function(x){x[0].value=x[1]});' +
+    'm.forEach(function(x){x[0].dispatchEvent(new Event("change",{bubbles:true}))});};f();}' +
+    'window.addEventListener("resize",f);document.addEventListener("DOMContentLoaded",monta);' +
+    'window.addEventListener("load",function(){f();ini=campos().map(function(s){return [s,s.value]});});setTimeout(f,800);})();';
+  // Metas: as abas (Ranking/Carteira) saem de dentro da barra e viram o cartão de abas; cada filtro ganha o rótulo em cima.
+  var JS_METAS =
+    'document.addEventListener("DOMContentLoaded",function(){var b=document.getElementById("barra");if(!b)return;' +
+    'var a=b.querySelector(".abas");if(a){a.classList.add("alta-abas");b.parentNode.insertBefore(a,b);}' +
+    'Array.prototype.slice.call(b.querySelectorAll(":scope > label")).forEach(function(l){var s=l.nextElementSibling;if(!s||s.tagName!=="SELECT")return;' +
+    'var g=document.createElement("div");g.className="fgroup";b.insertBefore(g,l);g.appendChild(l);g.appendChild(s);if(!l.htmlFor&&s.id)l.htmlFor=s.id;});});';
+  // Inteligência: as abas saem de dentro do cabeçalho azul e viram o mesmo cartão branco dos outros.
+  var JS_INTEL =
+    'document.addEventListener("DOMContentLoaded",function(){var h=document.querySelector("body > .hdr"),t=document.getElementById("tabs");' +
+    'if(h&&t){t.classList.add("alta-abas");h.parentNode.insertBefore(t,h.nextSibling);}});';
+  // Painel: "Ver" e "Escopo" saem do cabeçalho azul e viram a barra de filtros, abaixo das abas, como nos outros.
+  var JS_PAINEL =
+    'document.addEventListener("DOMContentLoaded",function(){var n=document.getElementById("businessNav"),p=document.querySelector(".business-picker"),e=document.getElementById("scopeBar");' +
+    'if(!n||!p)return;var c=document.createElement("div");c.className="alta-filtros no-print";n.parentNode.insertBefore(c,n.nextSibling);c.appendChild(p);if(e)c.appendChild(e);' +
+    'window.dispatchEvent(new Event("resize"));});';
 
   // Neonatos e Market Share: a faixa azul de cima sai (a barra branca já mostra
   // Alta e o nome) e a apresentação (.intro) vira o cartão azul.
@@ -123,7 +199,16 @@
     css:
       'html body{background:' + PA.fundo + ' !important}' +
       'header.top{display:none !important}' +
-      '.wrap > .intro{' + HERO + 'padding:26px 30px !important;margin-bottom:18px !important;color:#fff !important}' +
+      '.wrap{max-width:none !important;padding:16px 24px 40px !important}' +
+      '.wrap > .intro{' + HERO + 'padding:16px 22px !important;margin-bottom:10px !important;color:#fff !important;align-items:center !important}' +
+      '.wrap > .intro h1{font-size:21px !important;font-weight:900 !important;letter-spacing:-.01em !important;line-height:1.2 !important;margin:3px 0 !important}' +
+      '.wrap > .intro h1 br{content:"";display:inline-block !important;width:.28em}.wrap > .intro p{font-size:13px !important;line-height:1.45 !important}' +
+      '.wrap > .intro .asof{padding:9px 14px !important}' +
+      // os rótulos ficam na mesma linha mesmo quando um filtro tem nota embaixo
+      '.wrap > .filters{align-items:flex-start !important;gap:10px 18px !important}' +
+      // aba única não é aba; o "Trocar mercado" já está na barra de filtros
+      '.vtabs:not(:has(> button ~ button)),.vtabs > .vapt{display:none !important}' +
+      '.vtabs{margin-bottom:10px !important}' +
       '.wrap > .intro h1,.wrap > .intro p,.wrap > .intro b,.wrap > .intro span{color:#fff !important}' +
       '.wrap > .intro .eyebrow{color:rgba(255,255,255,.75) !important}' +
       '.wrap > .intro .asof{background:rgba(255,255,255,.1) !important;border:1px solid rgba(255,255,255,.22) !important;box-shadow:none !important;color:#fff !important}' +
@@ -147,7 +232,20 @@
         pilulas('#businessNav #tabs .tab', '#businessNav #tabs .tab.on') +
         '#businessNav #tabs .tab{font-size:13.5px !important;padding:8px 14px !important}' +
         'body > details.sobre-dados,#neoBaseSistema{margin-left:24px !important;margin-right:24px !important;border-radius:16px !important}' +
-        'body > main{padding-left:24px !important;padding-right:24px !important}'
+        '.alta-filtros{margin:10px 24px 0 !important}' +
+        '.alta-filtros .business-picker{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:4px !important;background:none !important;border:0 !important;padding:0 !important;grid-column:span 2;width:auto !important}' +
+        '.alta-filtros .scope-bar{grid-column:span 6;display:flex !important;flex-wrap:wrap;align-items:center;gap:6px 14px;background:none !important;border:0 !important;padding:0 !important;margin:0 !important;max-width:none !important;color:#5b6b82 !important;min-height:32px}' +
+        '.alta-filtros .scope-bar > details > summary{color:#14213d !important;background:#f7f9fc !important;border:1px solid ' + PA.borda + ' !important;border-radius:10px !important;min-height:32px;box-sizing:border-box;padding:0 10px !important;align-items:center}' +
+        '.alta-filtros .scope-bar #scopeSummary,.alta-filtros .scope-bar #scopeCount,.alta-filtros .scope-bar #scopeAmount{color:#5b6b82 !important}' +
+        '.alta-filtros .scope-bar #scopeNotice{color:#8a5a00 !important}' +
+        'body > header .hbar{padding:8px 14px !important}' +
+        'body > header .htitle{font-size:21px !important;font-weight:900 !important;line-height:1.25 !important}' +
+        'body > header .htitle small{font-size:12px !important;line-height:1.4 !important}' +
+        '.exec-filter select{min-width:170px}' +
+        '@media (max-width:900px){.alta-filtros .business-picker,.alta-filtros .scope-bar{grid-column:1/-1}.alta-filtros .business-picker{order:0 !important}' +
+          'body > header .htitle{flex:1 1 100% !important}.alta-filtros .scope-bar > details > summary{flex-wrap:wrap;padding:6px 10px !important}}' +
+        'body > main{padding-left:24px !important;padding-right:24px !important;max-width:none !important}',
+      js: JS_PAINEL
     },
     // CRIA, Integra e Cashback (mesma base): faixa de cima vira o cartão azul,
     // abas e filtros em cartões brancos logo abaixo (o bloco continua fixo).
@@ -157,8 +255,9 @@
         'html body{background:' + PA.fundo + ' !important}' +
         '.hdr{position:relative !important;top:auto !important;' + HERO + 'margin:16px 24px 10px !important}' +
         '.hdr-brand img,.hdr-brand i{display:none !important}' +
-        '.filtros{' + CARTAO + 'margin:0 24px !important}' +
-        '.tabs{' + CARTAO + 'margin:10px 24px 0 !important;padding:6px !important}' +
+        '.tabs{' + CARTAO + 'margin:0 24px !important;padding:5px 6px !important}' +
+        '.filtros{margin:8px 24px 0 !important}' +
+        '.filtros > .sep{display:none !important}.fg:has(> #sel-ate) > .fl{font-size:0 !important}.fg:has(> #sel-ate) > .fl::after{content:"Até";font-size:10.5px}' +
         pilulas('.tabs .tab', '.tabs .tab.active') +
         '.tabs .tab{margin-right:2px;padding:8px 14px !important}' +
         'details.sobre-dados{margin:10px 24px 0 !important;border-radius:16px !important}',
@@ -168,30 +267,75 @@
     neonatos: MOLDURA_INTRO,
     share: MOLDURA_INTRO,
     // Inteligência: o cabeçalho escuro vira o cartão azul; as abas (com o
-    // número embaixo) ficam num cartão branco dentro dele.
+    // número embaixo) ficam num cartão branco logo abaixo dele.
     intel: {
       css:
         'html body{background:' + PA.fundo + ' !important}' +
         'body > .hdr{' + HERO + 'margin:16px 24px 0 !important;padding:20px 22px 14px !important}' +
-        'body > .hdr #tabs{' + CARTAO + 'padding:5px !important;margin-top:14px !important;gap:4px;box-shadow:none !important}' +
-        pilulas('body > .hdr #tabs > *', 'body > .hdr #tabs > .on') +
-        'body > .hdr #tabs > .on *{color:#fff !important}' +
-        'body > .hdr #tabs > *{border-radius:14px !important}' +   // abas de duas linhas: pílula vira oval
-
-        'body > .hdr #tabs > * small,body > .hdr #tabs > * span{opacity:.85}' +
-        'body > main{padding-left:24px !important;padding-right:24px !important}'
+        '#tabs.alta-abas{' + CARTAO + 'margin:10px 24px 0 !important;padding:5px 6px !important;gap:2px !important}' +
+        pilulas('#tabs.alta-abas > button', '#tabs.alta-abas > button.on') +
+        '#tabs.alta-abas > button.on *{color:#fff !important}' +
+        '#tabs.alta-abas > button{border-radius:14px !important;padding:6px 11px !important}' +   // abas de duas linhas: pílula vira oval
+        '#tabs.alta-abas .n{font-size:13px !important}#tabs.alta-abas .v{opacity:.85}' +
+        'body > .hdr h1{font-size:21px !important;font-weight:900 !important}' +
+        'body > main{padding-left:24px !important;padding-right:24px !important;max-width:none !important}',
+      js: JS_INTEL
+    },
+    metas: {
+      css:
+        'html body{background:' + PA.fundo + ' !important}' +
+        'body > .hdr{' + HERO + 'margin:16px 24px 10px !important;padding:16px 22px !important}' +
+        'body > .hdr h1{font-size:21px !important}' +
+        '.alta-abas{' + CARTAO + 'margin:0 24px !important;padding:5px 6px !important;display:flex;gap:4px;flex-wrap:wrap}' +
+        pilulas('.alta-abas > button', '.alta-abas > button.on') +
+        '.alta-abas > button{font-size:13px !important;padding:8px 14px !important}' +
+        '.barra{margin:8px 24px 0 !important;top:0 !important}.card svg{max-height:300px}' +
+        '.barra .fgroup{display:flex;flex-direction:column}.barra .fgroup:first-child{grid-column:span 2}' +
+        'body > main{max-width:none !important;padding:16px 24px 60px !important}',
+      js: JS_METAS
+    },
+    // Margem V10: arquivo pronto do Fael. Aqui entra só CSS (nenhum texto, número ou script dela muda): o
+    // cabeçalho vira o cartão azul, as áreas e as abas viram pílulas e os filtros vêm depois das abas.
+    margem: {
+      css:
+        'html body{background:' + PA.fundo + ' !important}' +
+        'body > header{' + HERO + 'margin:16px 24px 10px !important;padding:0 !important}' +
+        'body > header .headwrap{max-width:none !important;padding:16px 22px !important;margin:0 !important}' +
+        // logo e "Voltar" já estão na barra branca do portal
+        'body > header .brandlogo,body > header .portalback,body > header .headtitle small{display:none !important}' +
+        'body > header .headtitle{border-left:0 !important;padding-left:0 !important}' +
+        'body > header .headtitle h1{font-size:21px !important;margin:0 0 2px !important}' +
+        'body > header .headtitle div{color:rgba(255,255,255,.8) !important}' +
+        'body > main{max-width:none !important;padding:0 24px 40px !important;display:flex;flex-direction:column}' +
+        'body > main > *{min-width:0;width:100%;order:5}' +
+        'body > main > .workspace{display:none !important}' +
+        'body > main > #areatiles{order:1;' + CARTAO + 'display:flex !important;flex-wrap:wrap;padding:5px 6px !important;margin:0 0 8px !important;gap:4px !important}' +
+        'body > main > .navwrap{order:2;' + CARTAO + 'padding:5px 6px !important;margin:0 0 8px !important;position:relative;z-index:6}' +
+        'body > main > #filters{order:3;' + CARTAO + 'padding:10px 16px 12px !important;margin:0 0 14px !important}' +
+        '#filters .filters{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) !important;background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;border-radius:0 !important}' +
+        '#filters .field{gap:4px !important}#filters .field :is(select,input){width:100% !important;max-width:none !important}' +
+        ':is(.simgrid,#out) .filters{background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;border-radius:0 !important}' +
+        'body > main nav{padding:0 !important;gap:4px !important}' +
+        pilulas('#areatiles > .areaTile', '#areatiles > .areaTile.active') + pilulas('#nav > button', '#nav > button.active') +
+        '#areatiles > .areaTile,#nav > button{padding:8px 14px !important;font-size:13px !important;min-height:32px !important}' +
+        '#areatiles > .areaTile .tilelabel{font-size:13px !important;color:inherit !important}' +
+        '.executive-area{border-top-color:var(--accent) !important}' +
+        '#out .cards{margin-bottom:14px !important}.executive-areas{margin-bottom:14px !important}' +
+        '.panel:not(#filters){padding:16px 18px !important;margin-bottom:14px !important}.fold{padding:12px 18px !important;margin-bottom:10px !important}' +
+        '.fold > .panel{border-radius:0 !important;box-shadow:none !important;padding:0 !important}'
     }
   };
   MOLDURA.altalyte = MOLDURA.colostro;
   MOLDURA.cria = MOLDURA.integra = MOLDURA.cashback = {
     css:
       'html body{background:' + PA.fundo + ' !important}' +
-      '.topwrap{background:' + PA.fundo + ' !important;padding:12px 24px 6px !important;box-shadow:none !important}' +
+      '.topwrap{background:' + PA.fundo + ' !important;padding:16px 24px 6px !important;box-shadow:none !important}' +
       '.topwrap header.top{background:none !important;padding:0 !important;box-shadow:none !important;border:0 !important}' +
       '.topwrap .top-row{' + HERO + 'padding:12px 18px !important}' +
       '.topwrap .brand-mark img.logo{display:none !important}' +
       '.topwrap .tabs-shell{' + CARTAO + 'padding:5px 6px !important;margin-top:8px !important}' +
       pilulas('.topwrap .tabs-shell .tab', '.topwrap .tabs-shell .tab.active') +
+      '.topwrap .tabs-shell > *{align-items:center !important}.wrap{max-width:none !important}' +
       '.topwrap .filters{' + CARTAO + 'margin-top:8px !important}'
   };
 
@@ -214,7 +358,7 @@
     var mo = MOLDURA[id] || {};
     if (mo.js) head += '<script>' + mo.js + '<\/script>';
     var cor = (g.LeiteDashs && LeiteDashs.CATALOGO && LeiteDashs.CATALOGO[id] && LeiteDashs.CATALOGO[id].cor) || '#153D88';
-    var estilo = '<style id="padrao-alta">' + CSS_BASE + ':root{--alta-c:' + cor + '}' + KIT + (aj.css || '') + (mo.css || '') + '</style>';
+    var estilo = '<style id="padrao-alta">' + CSS_BASE + ':root{--alta-c:' + cor + '}' + (aj.css || '') + KIT + (mo.css || '') + '</style>';
     // fonte e script no começo do <head>; o estilo no fim, para vencer o CSS do dash
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + html;
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, estilo + '</head>') : estilo + html;

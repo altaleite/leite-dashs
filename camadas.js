@@ -23,7 +23,8 @@
     neonatos: ['Padrão Alta', 'Só leitura'],
     metas:    ['Padrão Alta'],
     share:    ['Padrão Alta', 'Só leitura'],
-    intel:    ['Padrão Alta']
+    intel:    ['Padrão Alta'],
+    margem:   ['Padrão Alta']
   };
 
   function texto(a) {
