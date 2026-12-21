@@ -24,6 +24,18 @@ tools/atualizar.sh /pasta-privada/leite_alta_novas_versoes /pasta-privada/chaves
 escopo na Visão geral, textos de "prévia") e sai `Leite_Alta_Margem_<AAAAMMDD>.html`. Depois, `gerar.py` cifra como
 qualquer outro dash (versão `todos`). Na primeira vez, a chave nova (`DASH_KEYS_margem`) vai para o Apps Script do login.
 
+## Base fiscal nova (exportação "Export" do sistema)
+
+```bash
+python3 tools/margem/atualizar_fiscal.py /pasta-privada/margem_fontes/Margem_de_Produtos_Leite_V10_Visual_Claro_Rev7.html \
+  /tmp/margem_nova.html /pasta-privada/fiscal_2026.xlsx
+python3 tools/margem/ajustar.py /tmp/margem_nova.html /pasta-privada/leite_alta_novas_versoes
+```
+
+Troca só os anos que vierem no arquivo; notas que já estavam guardam marcação e ligação com cliente/equipe; o relatório
+mostra receita antes/depois por ano, notas novas e notas que sumiram (regras no topo do script). Em 21/12/2026, com a
+exportação até 18/12: jan–nov ficaram idênticos e só dezembro mudou (notas novas e comissões que faltavam).
+
 ## Servidor (Apps Script do login dos Dashs)
 
 `Margem.gs` fica no mesmo projeto do `Codigo.gs` e do `Gestao.gs` (rota `acao: 'margem'` no `doPost`):
