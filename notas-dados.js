@@ -21,7 +21,7 @@
       '<b>Fonte:</b> Power BI da empresa (faturamento líquido, com devoluções) de jan/2025 a 30/11/2026, a mesma base do Painel Executivo e do Cashback. ' +
         'Dezembro/2026 vem do relatório de vendas por distrital do sistema (SSRS, o mesmo de onde sai o Power BI), ' + ate +
         ', porque o Power BI deixou de ser atualizado (16/12/2026). Conferido: o dia 01/12, que estava nas duas bases, bate (diferença de R$ 177). 2024 fica fora.',
-      '<b>Dezembro parcial:</b> o filtro abre no último mês fechado (novembro). Escolhendo DEZ em «Mês até», a comparação com 2025 usa o mês inteiro de dezembro/2025. ' +
+      '<b>Dezembro parcial:</b> o filtro abre no último mês fechado (novembro). Escolhendo DEZ em «Mês até», a comparação com 2025 usa dezembro/2025 só até o mesmo dia da última venda de 2026 (ex.: 01 a 18/12 nos dois anos), nunca o mês de 2025 fechado contra o de 2026 parcial. O dia de corte aparece no topo do dash. ' +
         'No relatório dos distritais, Direct Sales (Tiago Carrara) vem menor que no Power BI (serviços Genex e exportação ficam de fora).',
       '<b>Totais do departamento:</b> "Produtos do departamento Leite" e "Participação no departamento Leite" usam o total corporativo do Leite no Power BI, ' +
         'com Direct Sales e exportação. "Faturamento da empresa" é o total corporativo de todos os departamentos.',
