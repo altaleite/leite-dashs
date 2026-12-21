@@ -58,7 +58,10 @@ if [ -n "$INTEL_PB" ]; then
   DIA=$(TZ=America/Sao_Paulo date +%Y%m%d); SUF=""
   for s in "" b c d e f g h; do [ -e "$SRC/Leite_Alta_Inteligencia_$DIA$s.html" ] || { SUF=$s; break; }; done
   INTEL_HTML="$SRC/Leite_Alta_Inteligencia_$DIA$SUF.html"
-  python3 -I tools/inteligencia/montar_html.py "$W/intel_dados.json" "$INTEL_HTML"
+  python3 -I tools/inteligencia/montar_html.py "$W/intel_dados.json" "$W/intel.html"
+  # Valores informados à mão sem cliente (Cow Watch assinatura, MyDC, Dairy Comp): sem isso a Inteligência fica
+  # R$ 0,51 mi abaixo do Painel e a conferência barra (foi o que aconteceu na regeração de 09/12).
+  python3 -I tools/conferencia/patch_intel_manual.py "$W/intel.html" "$INTEL_HTML" tools/conferencia/manual.json
   [ "$(ult Inteligencia)" = "$INTEL_HTML" ] || { echo "NÃO PUBLICADO: a Inteligência nova não é a mais nova da pasta ($(ult Inteligencia))."; exit 1; }
 fi
 
