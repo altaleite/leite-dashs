@@ -61,7 +61,7 @@ def ajustar(html):
     trocar('Prévia local com dados internos: não publicar este HTML em hospedagem pública. V10 · Revisão 6 · '
            'Navegação por área; análise de preço, volume, mix, custo e prazo; parâmetros locais neste navegador. '
            'Não há sincronização automática nem permissões reais nesta prévia.',
-           f'Dados internos: só Gestor e Coordenador(a), pelo portal Dashs Leite. V10 · Revisão 7 · '
+           f'Dados internos: só Gestor, Gestor de pasta e Coordenador(a), pelo portal Dashs Leite. V10 · Revisão 7 · '
            f'notas fiscais até {data_br(fim)}. No portal, a lista oficial de preços é lida do servidor, e os '
            f'parâmetros e planos de ação ficam salvos para todos os gestores.')
     trocar('Sincronização e parâmetros compartilhados dependem da homologação no portal. Esta prévia contém dados '
