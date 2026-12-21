@@ -15,9 +15,15 @@ Regras (as mesmas do quadro "Como atualizar os dados fiscais" da Rev7, conferida
 - Nota que já estava no dash (mesma NF, série, código, tipo, data, UF e quantidade) mantém a marcação (alerta técnico,
   extremo, observação) e a ligação com cliente/equipe do Power BI (C5). Valores (custo, comissão, imposto, receita)
   vêm sempre do arquivo novo.
-- Nota nova: alerta técnico (1) se for FX ou FI com custo não positivo, como na Rev7. Não ganha cliente/equipe inferido
-  nem a triagem de extremos (essa triagem não está documentada; fica para o Fael decidir).
+- Nota nova: alerta técnico (1) se for FX ou FI com custo não positivo, como na Rev7. Não ganha cliente/equipe inferido.
+- Triagem de extremos (marcação 2, regra do atualizador Rev7 que o Fael passou em 21/12/2026): por código e ano, com as
+  vendas válidas (FI, quantidade, receita e custo positivos, sem alerta técnico) e pelo menos 10 delas, preço unitário
+  ou custo unitário abaixo de 50% ou acima de 200% da mediana. Só nas notas novas: as antigas guardam a marcação que já
+  tinham (refeita sobre a Rev7, essa regra acerta as 532 "triagem nova" e não as marcações anteriores à Rev7).
+  O Radar "operações que distorcem o preço habitual" (20% da mediana, 5% do volume, 3x a quantidade mediana) é
+  calculado pelo próprio dash ao abrir; não depende desta base.
 """
+import statistics
 import collections
 import json
 import re
@@ -130,6 +136,28 @@ def main(origem, destino, arquivos):
                 r[13], r[16] = 1, 'Custo não positivo'
             origem_idx.append(None)
         D2.append(r)
+    # triagem de extremos só nas notas novas (origem None) ainda sem marcação
+    valida = lambda r: r[5] == 'FI' and r[8] > 0 and r[12] > 0 and r[9] > 0 and r[13] != 1
+    grupos = collections.defaultdict(list)
+    for k, r in enumerate(D2):
+        if valida(r):
+            grupos[(r[3], r[1][:4])].append(k)
+    triagem = collections.Counter()
+    for ks in grupos.values():
+        if len(ks) < 10:
+            continue
+        mp = statistics.median(D2[k][12] / D2[k][8] for k in ks)
+        mcu = statistics.median(D2[k][9] / D2[k][8] for k in ks)
+        for k in ks:
+            r = D2[k]
+            if origem_idx[k] is not None or r[13]:
+                continue
+            p, c = r[12] / r[8], r[9] / r[8]
+            motivo = ('Preço unitário atípico' if p < .5 * mp or p > 2 * mp else
+                      'Custo unitário atípico' if c < .5 * mcu or c > 2 * mcu else '')
+            if motivo:
+                r[13], r[16] = 2, motivo + ' (triagem nova)'
+                triagem[motivo] += 1
     ordem = sorted(range(len(D2)), key=lambda k: D2[k][1])
     D2 = [D2[k] for k in ordem]
     origem_idx = [origem_idx[k] for k in ordem]
@@ -154,6 +182,8 @@ def main(origem, destino, arquivos):
     print(json.dumps({
         'anos_trocados': anos, 'linhas_no_dash': len(D2), 'notas_novas_ou_mudadas': len(novas) - preservadas,
         'notas_mantidas_com_marcacao': preservadas, 'notas_antigas_que_sumiram': sumidas,
+        'triagem_notas_novas': dict(triagem),
+        'alertas_notas_novas': dict(collections.Counter(r[16] for r, o in zip(D2, origem_idx) if o is None and r[13])),
         'ultima_nota': meta['asof'], 'ligacoes_power_bi': len(C['match']),
         'receita_por_ano_antes': {a: round(soma(D, a), 2) for a in anos},
         'receita_por_ano_depois': {a: round(soma(D2, a), 2) for a in anos},

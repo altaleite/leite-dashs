@@ -49,6 +49,14 @@ def ajustar(html):
            'linhas e usa a base comercial.')
     trocar("document.querySelector('.headtitle div').textContent='Rentabilidade · simulação de precificação · '"
            "+fiscalYears.slice().reverse().join('–');", '')
+    trocar('Mamadeira: custos negativos segregados no cenário gerencial.',
+           'Mamadeira: custos negativos segregados no cenário gerencial. Extremos estatísticos (cenário de '
+           'sensibilidade): por código e ano, com pelo menos 10 vendas válidas (FI, quantidade, receita e custo '
+           'positivos, sem alerta técnico), preço ou custo unitário abaixo de 50% ou acima de 200% da mediana. Custo '
+           'zero ou negativo e operação FX são alertas técnicos (saem do gerencial). A cada base fiscal nova, só as '
+           'notas novas passam pela triagem; as antigas guardam a marcação que já tinham. O Radar de operações que '
+           'distorcem o preço habitual usa outra regra (preço 20% longe da mediana por nota, 5% do volume e 3 vezes a '
+           'quantidade mediana) e é calculado na hora, sem tirar nada da margem.')
     trocar(' O significado formal da sigla não foi fornecido.', '')
     trocar('Prévia local com dados internos: não publicar este HTML em hospedagem pública. V10 · Revisão 6 · '
            'Navegação por área; análise de preço, volume, mix, custo e prazo; parâmetros locais neste navegador. '
