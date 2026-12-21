@@ -123,7 +123,33 @@
     window.addEventListener('load', function () { fechar(); setTimeout(fechar, 500); setTimeout(fechar, 2500); });
   }
 
+  // Alta Integra (Fael, 21/12/2026): o cadastro todo fica no Hub (Clientes, Prospectos e Novos clientes, com ficha,
+  // logo e stakeholding). O dash só recebe do Hub quem está ativo e mostra os resultados comerciais: saem as abas
+  // Clientes cadastrados, Prospectos e Novos clientes, e entra o atalho "Cadastro no Hub".
+  var INTEGRA_FORA = ['cliint', 'clientes', 'analise'];
+  var HUB_INTEGRA = 'https://altaleite.github.io/cadastro-alta-cria/hub/#integra';
+  function integraSoComercial(fora, hub) {
+    function ajustar() {
+      var t = document.querySelector('.tab[data-tab="geral"]'); if (!t) return;
+      var ativa = document.querySelector('.tab.active');
+      if (ativa && fora.indexOf(ativa.dataset.tab) >= 0) t.click();
+      if (!document.getElementById('hubIntegraLink')) {
+        var bar = t.parentNode, a = document.createElement('a');
+        a.id = 'hubIntegraLink'; a.className = 'tab'; a.href = hub; a.target = '_blank'; a.rel = 'noopener';
+        a.title = 'Clientes, prospectos e novos clientes do Alta Integra (ficha, logo e stakeholding) ficam no Hub';
+        a.textContent = 'Cadastro no Hub \u2197'; a.style.textDecoration = 'none';
+        var mais = bar.querySelector('.tabmore'); if (mais) bar.insertBefore(a, mais); else bar.appendChild(a);
+      }
+    }
+    window.addEventListener('load', function () { ajustar(); setTimeout(ajustar, 800); setTimeout(ajustar, 2500); });
+  }
+
   function aplicar(html, id) {
+    if (id === 'integra' && html.indexOf('id="integra-comercial"') < 0) {
+      var cssI = '<style id="integra-comercial">' + INTEGRA_FORA.map(function (t) { return '.tab[data-tab="' + t + '"]'; }).join(',') + '{display:none !important}</style>';
+      var jsI = '<script>(' + integraSoComercial.toString() + ')(' + JSON.stringify(INTEGRA_FORA) + ',' + JSON.stringify(HUB_INTEGRA) + ');<\/script>';
+      html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, function () { return cssI + jsI + '</head>'; }) : cssI + jsI + html;
+    }
     if (PORTAS[id] && html.indexOf('id="fechar-portas"') < 0) {
       var css = '<style id="fechar-portas">' + IDS_PORTAS.map(function (i) { return '#' + i; }).join(',') +
         ',details.hd-menu:has(#importBtn),details.hd-menu:has(#downloadHtmlBtn){display:none !important}</style>';
