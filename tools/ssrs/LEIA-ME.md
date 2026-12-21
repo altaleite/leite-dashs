@@ -14,5 +14,7 @@ baixado pelo navegador do Fael (Edge, login do Windows) e juntado num CSV só.
 5. `conv_colyte.py`: extração de Colostro/AltaLYTE = anterior até 30/11 + dezembro do mesmo CSV (bate com
    VendasPorCartegoriaAnalitico, exceto doações, que saem de qualquer jeito). Depois colyte_base_nova.py,
    neonatos_vendas.py e tools/painel/painel_colyte.py.
+5b. `periodo_padrao.py`: CRIA, Integra e Cashback abrem sempre até o último mês com venda, mesmo parcial
+   (pedido do Fael, 21/12/2026; desfaz a regra de 16/12 de abrir no último mês fechado). Idempotente.
 6. `metas_manter.py`: Metas com realizado novo e as metas/budget/phasing publicados (servidor de Ajustes).
 Depois: `tools/atualizar.sh <pasta_htmls_novos> chaves.json`.
