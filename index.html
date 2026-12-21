@@ -37,7 +37,7 @@ a{color:inherit}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}.brand img{height:26px;display:block}
 .brand i{width:1px;height:22px;background:var(--line)}.brand b{font-size:17px;font-weight:900;color:var(--ink)}.brand b span{color:var(--alta)}
 .user{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
-.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--alta),#3AA6DD);color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--alta),#3AA6DD);color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none;overflow:hidden}.av img{width:100%;height:100%;object-fit:cover;display:block}
 .user .who{display:flex;flex-direction:column;line-height:1.25}.user .who b{color:var(--ink);font-size:13.5px}
 .user button{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:100px;padding:7px 14px;cursor:pointer;font:700 12.5px Lato,sans-serif}
 .user button:hover{border-color:var(--alta);color:var(--alta)}
@@ -228,11 +228,33 @@ a.dash:hover::after{opacity:1;transform:translateX(3px)}
     var d = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     document.getElementById('hoje').textContent = 'Departamento de Leite · ' + d;
   }
+  // Foto de quem entrou (Fael, 21/12/2026: "pq a fotinha não aparece mais?"). A foto é a do cadastro
+  // na Equipe Leite (Gestão do Leite) ou a que o Hub guardou neste navegador ao abrir; sem foto, fica a inicial.
+  var FOTO_KEY = 'altaLeite.minhaFoto';
+  function porFoto(f){ if (!/^data:image\/(jpeg|png|webp);base64,/.test(f || '')) return; var av = document.getElementById('av'); av.textContent = ''; var i = new Image(); i.alt = ''; i.src = f; av.appendChild(i); }
+  function minhaFoto(email){
+    var em = String(email || '').toLowerCase(), c = null;
+    try { c = JSON.parse(localStorage.getItem(FOTO_KEY) || 'null'); } catch (x) {}
+    if (c && c.email === em && c.foto) porFoto(c.foto);
+    if (c && c.email === em && c.em > Date.now() - 6 * 3600e3) return; // conferida há pouco
+    var s = A.getSession(); if (!s) return;
+    fetch(A.APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ acao: 'gestao', modulo: 'central', rota: '/api/team', metodo: 'GET', email: s.email, token: s.token, expires: s.expires }) })
+      .then(function(r){ return r.json(); })
+      .then(function(r){
+        if (!r || r.status !== 200 || !Array.isArray(r.body)) return; // perfis sem a Equipe Leite: fica a foto do Hub ou a inicial
+        var p = r.body.filter(function(m){ return String(m.email || '').toLowerCase() === em; })[0];
+        var foto = (p && p.foto) || (c && c.email === em && c.foto) || '';
+        try { localStorage.setItem(FOTO_KEY, JSON.stringify({ email: em, foto: foto, em: Date.now() })); } catch (x) {}
+        if (foto) porFoto(foto);
+      }).catch(function(){});
+  }
   function showApp(email){
     document.getElementById('gate').classList.add('hidden');
     document.getElementById('app').classList.add('visible');
     document.getElementById('userEmail').textContent = email;
     saudacao(email);
+    minhaFoto(email);
     var rt = new URLSearchParams(location.search).get('returnTo');
     if (rt && rt.indexOf(location.origin) === 0) { location.href = rt; return; }
     var grid = document.getElementById('grid');
