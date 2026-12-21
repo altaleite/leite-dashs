@@ -108,10 +108,10 @@
       S.papel = papel;
       S.semHub = LeiteDashs.semHub(d.perfil, s.email);   // distrital/regional sem Hub, salvo exceção (dashs.js)
       // Técnico vê o Cashback todo (regra de 07/12), mas começa na própria carteira.
-      S.escopo = papel === 'tecnico' && d.carteira ? 'meus' : 'todos';
+      S.escopo = papel === 'tecnico' && (d.carteira||d.minhaCarteira) ? 'meus' : 'todos';
       montarFixos();
       $('heroOla').textContent = 'Olá, ' + (primeiro(d.nome) || 'tudo bem') + '!';
-      $('heroPerfil').textContent = (d.perfil || 'Dashs Leite') + (d.carteira ? ' · ' + d.carteira : '');
+      $('heroPerfil').textContent = (d.perfil || 'Dashs Leite') + ((d.carteira||d.minhaCarteira) ? ' · ' + (d.carteira||d.minhaCarteira) : '');
       try { LeiteAuth.registrarUso('g:celular'); } catch (x) {}
       var semHub = S.semHub;
       var hubP = (!semHub && d.dashs && d.dashs.cria && window.HubCria) ? HubCria.buscar(d.perfil).catch(function(){ return null; }) : Promise.resolve(null);
@@ -164,7 +164,7 @@
     });
     // Minha carteira (técnico): clientes do programa com o nome dele no Hub (CRIA) ou no cadastro do Integra.
     // O técnico do Cashback é o da venda (outra pessoa), por isso não entra nessa conta.
-    var cart = S.d && S.d.carteira;
+    var cart = S.d && (S.d.carteira||S.d.minhaCarteira);
     cli.forEach(function(c){ c.meu = !cart || S.papel !== 'tecnico' ? true : !!(c.hid || nomeBate(c.hubTec, cart) || nomeBate(c.intTec, cart) || nomeBate(c.t, cart)); });
     S.todos = cli;
   }
@@ -197,7 +197,7 @@
       (semHub ? '' : '<a class="acao larga" href="' + HUB_URL + '" target="_blank" rel="noopener"><span class="ic" style="background:#fde9d6">📋</span><span class="tx"><b>Alta CRIA Hub</b><br><span>Fichas, VIP e meu dia.</span></span></a>');
     // escopo: técnico escolhe carteira x todos; gestor/coordenação filtra por distrital
     var escHtml = '';
-    if (S.papel === 'tecnico' && d.carteira) escHtml = '<div class="escopo"><button type="button" data-esc="meus">Minha carteira</button><button type="button" data-esc="todos">Todos os clientes</button></div>';
+    if (S.papel === 'tecnico' && (d.carteira||d.minhaCarteira)) escHtml = '<div class="escopo"><button type="button" data-esc="meus">Minha carteira</button><button type="button" data-esc="todos">Todos os clientes</button></div>';
     ['escopoCli', 'escopoCash'].forEach(function(id){ $(id).innerHTML = escHtml; });
   }
   function montarDistritais(){
@@ -229,7 +229,7 @@
     var C = S.cash || {};
     var dias = C.dias;
     $('heroResg').innerHTML = dias ? '<div class="resg"><b>' + (dias.fase === 'fim' ? '✓' : dias.n) + '</b><span>' + esc(dias.t) + '</span></div>' : '';
-    var nome = S.escopo === 'meus' && S.d.carteira ? 'sua carteira' : (S.dist ? 'a carteira de ' + primeiro(S.dist) : 'todos os clientes');
+    var nome = S.escopo === 'meus' && (S.d.carteira||S.d.minhaCarteira) ? 'sua carteira' : (S.dist ? 'a carteira de ' + primeiro(S.dist) : 'todos os clientes');
     $('heroSub').textContent = C.cli && C.cli.length ? 'Cash de ' + Math.round((C.pct || .05) * 100) + '% das compras de ' + (C.wl || '') + '/' + (C.Y || '') + ', usado em até ' + Math.round((C.cap || .3) * 100) + '% do pedido de sêmen. Mostrando ' + nome + '.' : $('heroSub').textContent;
     $('kpis').innerHTML =
       '<div class="kpi gold"><small>Cash disponível</small><b>' + brl(tot) + '</b><span>' + comCash.length.toLocaleString('pt-BR') + ' clientes com cash</span></div>' +
@@ -339,10 +339,10 @@
     S.d = d; S.cash = cash || { cli: [] }; S.hub = hub || null; S.integ = integ || null; S._dist = 0;
     var papel = /^(distrital)/i.test(d.perfil || '') ? 'distrital' : /^regional/i.test(d.perfil || '') ? 'regional'
       : /^(t[eé]cnico|administrativo)/i.test(d.perfil || '') ? 'tecnico' : 'gestor';
-    S.papel = papel; S.escopo = papel === 'tecnico' && d.carteira ? 'meus' : 'todos';
+    S.papel = papel; S.escopo = papel === 'tecnico' && (d.carteira||d.minhaCarteira) ? 'meus' : 'todos';
     S.semHub = LeiteDashs.semHub(d.perfil, (LeiteAuth.getSession() || {}).email);
     montarFixos(); $('heroOla').textContent = 'Olá, ' + (primeiro(d.nome) || 'tudo bem') + '!';
-    $('heroPerfil').textContent = (d.perfil || 'Dashs Leite') + (d.carteira ? ' · ' + d.carteira : '');
+    $('heroPerfil').textContent = (d.perfil || 'Dashs Leite') + ((d.carteira||d.minhaCarteira) ? ' · ' + (d.carteira||d.minhaCarteira) : '');
     carga(''); juntar(); render();
   }
   g.LeiteCelular = { iniciar: function(){ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar(); },

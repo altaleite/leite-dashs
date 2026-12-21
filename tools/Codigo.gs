@@ -5,7 +5,7 @@
  * Aba "Acessos", linha 1 = cabeçalho, uma pessoa por linha:
  *   A: email | B: nome | C: perfil | D: dashs | E: ativo | F: carteira
  *   C: Gestor  -> vê tudo.
- *      Técnico -> sem Painel; CRIA e Integra só os clientes dele (F); Cashback completo.
+ *      Técnico -> sem Painel; CRIA, Integra e Cashback com TODOS os clientes (Fael, 21/12/2026).
  *                 Não vê Colostro, AltaLYTE, Mercado Neonatos nem Market Share.
  *      Distrital -> sem Painel; CRIA, Integra, Cashback, Colostro e AltaLYTE só os clientes
  *                 dele (F); Mercado Neonatos e Market Share completos (mercado por estado).
@@ -153,8 +153,9 @@ function escopo_(u, dash) {
     if (papel === 'adm' && EXTRA_ADM[dash]) return 'todos';
     if (dash === 'metas') return u.carteira ? 'T:' + u.carteira : null;   // Metas 2027: só a carteira (09/12/2026)
     if (dash !== 'cria' && dash !== 'integra' && dash !== 'cashback') return null;
-    if (dash === 'cashback') return 'todos';   // Cashback completo, mesmo sem carteira
-    return u.carteira ? 'T:' + u.carteira : null;
+    // Fael, 21/12/2026: técnico (e Administrativo) vê TODOS os clientes no CRIA, Integra e Cashback,
+    // como no Hub ("um pode ver coisas do outro"). Distrital e Regional seguem só a carteira.
+    return 'todos';
   }
   if (!u.carteira) return null;
   if (dash === 'painel') return null;
@@ -181,7 +182,8 @@ function chavesDashs_(email, token, expires) {
     if (e) { dashs[id] = { k: e.k, f: e.f, carteira: esc !== 'todos' }; if (esc !== 'todos') recorte = true; }
   });
   registrar_(u.email, 'abriu: ' + Object.keys(dashs).join(',') + (recorte ? ' [' + u.carteira + ']' : ''));
-  return { ok: true, perfil: u.perfil, carteira: recorte ? u.carteira : '', nome: u.nome, dashs: dashs };
+  // minhaCarteira: o técnico vê todos (21/12/2026), mas o celular ainda abre em "Minha carteira".
+  return { ok: true, perfil: u.perfil, carteira: recorte ? u.carteira : '', minhaCarteira: u.carteira || '', nome: u.nome, dashs: dashs };
 }
 
 // Chaves guardadas uma propriedade por dash (DASH_KEYS_painel, DASH_KEYS_cria...).
@@ -214,7 +216,7 @@ function configurarPlanilha() {
       .setAllowInvalid(false).setHelpText(ajuda).build();
     aba.getRange(2, col, n, 1).setDataValidation(regra);
   }
-  lista(3, PERFIS, 'Gestor e Coordenador(a): tudo. Gestor de pasta: tudo menos Balanço 2026 e Avaliação. Administrativo: como Técnico + Painel e Market Share. Inteligência: só Gestor, Gestor de pasta e Coordenador(a). Técnico, Distrital e Regional: sem Painel e só a própria carteira.');
+  lista(3, PERFIS, 'Gestor e Coordenador(a): tudo. Gestor de pasta: tudo menos Balanço 2026 e Avaliação. Administrativo: como Técnico + Painel e Market Share. Inteligência: só Gestor, Gestor de pasta e Coordenador(a). Técnico: sem Painel, CRIA/Integra/Cashback com todos os clientes. Distrital e Regional: sem Painel e só a própria carteira.');
   lista(4, OPCOES_DASHS, 'Quais dashs a pessoa vê.');
   lista(5, ['SIM', 'NÃO'], 'SIM libera o acesso; NÃO bloqueia na hora.');
   lista(6, TECNICOS.concat(DISTRITAIS), 'Técnico: escolha o nome do técnico. Distrital: o nome do distrital. Gestor: deixe vazio.');
