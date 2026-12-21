@@ -2,9 +2,13 @@
 # Atualização mensal num comando só, com trava de conferência (prioridade 3 da auditoria de 16/12/2026).
 #
 #   tools/atualizar.sh <pasta_htmls> <chaves.json> [--sem-publicar] [--aceitar painel,intel,...] [--rotacionar]
+#                      [--intel <PowerBI.xlsx> <AAAA-MM-DD fechamento> <achados_asbia.json>]
 #
 # 1. baixa o que está publicado (ramo dados) e tira o retrato dos números de hoje;
-# 2. gera os dashs (tools/gerar.py) e a ficha 360° (tools/c360/gerar_c360.py);
+# 2. com --intel (no fechamento do mês), refaz a Inteligência de Mercado (tools/inteligencia/motor.py + montar_html.py)
+#    a partir dos HTMLs mais novos da pasta; o motor para se o realizado não bater com o Painel;
+#    gera os dashs (tools/gerar.py), a ficha 360° (tools/c360/gerar_c360.py) e a base do Novos clientes do
+#    Hub do Integra (tools/entradas_hub.py, sempre que houver Integra novo, para a lista não ficar velha);
 # 3. confere as camadas do portal (tools/testar_camadas.js) e os números (tools/conferir_publicacao.py): tudo abre, meses fechados iguais aos de antes, CRIA/Integra/Intel
 #    batem com o Painel, nenhuma carteira com cliente de fora, mesma data de corte no CRIA/Integra/Cashback;
 # 4. SÓ publica (tools/dados.sh publicar) se a conferência passar. Se falhar, nada vai para o site.
@@ -14,16 +18,20 @@
 # --aceitar: dashs em que a mudança nos meses fechados é de propósito (ex.: base revisada). Vira aviso, não falha.
 # --rotacionar: troca as chaves de todos os dashs refeitos (a cada 3 meses). Sai um chaves_rotacao_<data>.gs ao lado do
 #   chaves.json: colar no Apps Script do login e rodar gravarChavesNovas logo depois de publicar.
+# --intel: só no fechamento do mês. Sem ele, a Inteligência fica como está (ela usa só meses fechados).
 # Rodar na raiz do repositório (checkout da main). chaves.json e os HTMLs NUNCA vão ao GitHub.
 set -euo pipefail
-[ $# -ge 2 ] || { sed -n '2,15p' "$0"; exit 1; }
+[ $# -ge 2 ] || { sed -n '2,23p' "$0"; exit 1; }
 SRC=$(realpath "$1"); KEYS=$(realpath "$2"); shift 2
-PUBLICAR=1; ACEITAR=""; ROT=""
+PUBLICAR=1; ACEITAR=""; ROT=""; INTEL_PB=""; INTEL_FECH=""; INTEL_ASBIA=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --sem-publicar) PUBLICAR=0 ;;
     --aceitar) ACEITAR="$2"; shift ;;
     --rotacionar) ROT=--rotacionar ;;
+    --intel) [ $# -ge 4 ] || { echo "--intel precisa de: PowerBI.xlsx AAAA-MM-DD achados_asbia.json"; exit 1; }
+             INTEL_PB=$(realpath "$2"); INTEL_FECH="$3"; INTEL_ASBIA=$(realpath "$4"); shift 3
+             [[ "$INTEL_FECH" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "--intel: fechamento tem que ser AAAA-MM-DD"; exit 1; } ;;
     *) echo "opção desconhecida: $1"; exit 1 ;;
   esac
   shift
@@ -36,9 +44,32 @@ echo "== 1/4 baixar o que está publicado"
 tools/dados.sh baixar
 python3 -I tools/conferir_publicacao.py retrato "$KEYS" . "$TMP/antes.json"
 
-echo "== 2/4 gerar os dashs e a ficha 360°"
+# HTML-fonte mais novo de cada dash na pasta (o mesmo que o gerar.py usa)
+ult() { ls "$SRC"/Leite_Alta_"$1"_*.html 2>/dev/null | sort | tail -1; }
+
+if [ -n "$INTEL_PB" ]; then
+  echo "== 2/4 refazer a Inteligência de Mercado (fechamento $INTEL_FECH)"
+  for n in Painel CRIA Integra Colostro AltaLYTE MarketShare; do
+    [ -n "$(ult $n)" ] || { echo "NÃO PUBLICADO: falta Leite_Alta_${n}_*.html na pasta para refazer a Inteligência."; exit 1; }
+  done
+  W="$TMP/intel"; mkdir -p "$W"
+  python3 -I tools/inteligencia/motor.py "$INTEL_PB" "$(ult Painel)" "$(ult CRIA)" "$(ult Integra)" "$INTEL_FECH" "$W" \
+    "$(ult Colostro)" "$(ult AltaLYTE)" "$(ult MarketShare)" "$INTEL_ASBIA"
+  DIA=$(TZ=America/Sao_Paulo date +%Y%m%d); SUF=""
+  for s in "" b c d e f g h; do [ -e "$SRC/Leite_Alta_Inteligencia_$DIA$s.html" ] || { SUF=$s; break; }; done
+  INTEL_HTML="$SRC/Leite_Alta_Inteligencia_$DIA$SUF.html"
+  python3 -I tools/inteligencia/montar_html.py "$W/intel_dados.json" "$INTEL_HTML"
+  [ "$(ult Inteligencia)" = "$INTEL_HTML" ] || { echo "NÃO PUBLICADO: a Inteligência nova não é a mais nova da pasta ($(ult Inteligencia))."; exit 1; }
+fi
+
+echo "== 2/4 gerar os dashs, a ficha 360° e o Novos clientes do Hub"
+echo "Fontes desta rodada:"; for n in Painel CRIA Integra Cashback Colostro AltaLYTE Neonatos MarketShare Inteligencia Metas; do echo "  $n: $(basename "$(ult $n)" 2>/dev/null)"; done
 python3 -I tools/gerar.py "$SRC" . "$KEYS" $ROT
 python3 -I tools/c360/gerar_c360.py "$KEYS" .
+# Novos clientes do Hub do Integra: sai do Integra recém-gerado (mesma conta do dash). Sem isso a lista fica velha.
+if [ -n "$(ult Integra)" ]; then
+  python3 -I tools/entradas_hub.py "$SRC" "$KEYS" . || { echo "NÃO PUBLICADO: o Novos clientes do Hub não foi gerado (tools/entradas_hub.py)."; exit 1; }
+fi
 
 echo "== 3/4 conferir"
 if ! node tools/testar_camadas.js "$SRC"; then
