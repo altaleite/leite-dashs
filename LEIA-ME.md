@@ -313,3 +313,8 @@ Os 11 dashs usam um desenho só, em `padrao-alta.js` (bloco "CARTÕES E FILTROS 
 - Dash novo: incluir as classes dele nas listas `KPI`, `KPI_ROTULO`, `KPI_NUMERO` e `ROTULO_FILTRO`, e um bloco em `MOLDURA`.
 - Na Margem entra só este CSS; as outras camadas continuam fora dela.
 - Gestão do Leite e Ficha 360° usam o mesmo cartão por `padrao-alta.css`.
+
+## Tabelas e botões iguais (21/12/2026)
+
+Mesma ideia, no bloco "TABELAS E BOTÕES IGUAIS" de `padrao-alta.js`: cabeçalho de tabela azul-claro em maiúsculas, total no mesmo tom, linhas de 13px; botões em pílula (principal azul, comum branco, pequeno para PNG/Excel e linhas de tabela). Botão novo: incluir a classe em BTN_PRINCIPAL, BTN_COMUM ou BTN_PEQUENO. Tabela muito larga: incluir em DENSA, que mantém o respiro próprio.
+Gestão do Leite e Ficha 360° seguem o mesmo desenho por `padrao-alta.css` (nos formulários respondidos por fora, só as tabelas). O Alta Prime tem o visual no fim do `<style>` de `alta-prime/index.html`; o dourado fica só como detalhe.

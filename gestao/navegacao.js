@@ -5,6 +5,7 @@
 (function () {
   var NOMES = { equipe: 'Equipe Leite', planejamento: 'Ações e eventos 2027', tecnicas: 'Ações técnicas 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacoes: 'Avaliação dos encontros', acessos: 'Acessos aos Dashs' };
   var atual = (location.pathname.match(/([a-z]+)\.html$/) || [])[1];
+  if (atual) document.documentElement.setAttribute('data-gl', atual);   // usado por padrao-alta.css
   var css = document.createElement('style');
   css.textContent =
     '#gl-topo{position:relative;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:60px;padding:8px 24px;background:#fff;' +
