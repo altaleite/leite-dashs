@@ -279,7 +279,7 @@
       (c.contato2 || c.tel2 ? '<div><span>' + esc(c.contato2 || 'Contato 2') + '</span><b>' + esc(c.tel2 || '') + '</b></div>' : '') +
       (c.email ? '<div><span>E-mail</span><b>' + esc(c.email) + '</b></div>' : '') + '</div>' +
       (tl ? '<div class="btns"><a class="btn az" href="tel:+' + tl + '">📞 Ligar</a><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + tl +
-        '?text=' + encodeURIComponent('Olá, ' + primeiro(c.contato) + '! ' + (c.cash > 0 ? 'Você tem ' + brlCheio(c.cash) + ' de cashback Alta para usar em sêmen até 18/12.' : '')) + '">WhatsApp</a></div>' : '') : '';
+        '?text=' + encodeURIComponent('Olá, ' + primeiro(c.contato) + '! ' + (c.cash > 0 ? 'Você tem ' + brlCheio(c.cash) + ' de cashback Alta para usar em sêmen até 25/12.' : '')) + '">WhatsApp</a></div>' : '') : '';
     var cash = c.cash > 0 ? '<h2 class="sec"><span>Cashback</span></h2><div class="card">' +
       '<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:24px;font-weight:900">' + brlCheio(c.cash) + '</b>' +
       (sg ? '<span style="font-size:12.5px;font-weight:700;color:' + sg[1] + '">' + sg[0] + '</span>' : '') + '</div>' +
