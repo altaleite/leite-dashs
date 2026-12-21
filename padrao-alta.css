@@ -14,3 +14,29 @@ html .kpis > .kpi > b,html .kpis > .kpi > strong{display:block;font-size:clamp(1
 html .kpis > .kpi > .l,html .kpis > .kpi > .kpi-label,html .kpis > .kpi > small:first-child,html .kpis > .kpi:not(:has(> .l)) > b + span{font-size:11px !important;font-weight:700 !important;letter-spacing:.05em !important;text-transform:uppercase !important;color:#5b6b82 !important;line-height:1.35 !important}
 html .kpis > .kpi:not(:has(> .l)) > b + span{order:-1}
 html .kpis > .kpi > em,html .kpis > .kpi > .small,html .kpis > .kpi > small:not(:first-child),html .kpis > .kpi:has(> .l) > span{font-size:12px !important;line-height:1.4 !important}
+
+/* Tabelas e botões iguais aos dos dashs (21/12/2026; o desenho está em padrao-alta.js, bloco "TABELAS E BOTÕES IGUAIS").
+ * Botões só nas telas da Gestão (têm a barra #gl-topo): os formulários respondidos por fora ficam como estão. */
+html :is(main,.wrap,body) table > thead th,html table tr > th{background:#edf3fa !important;color:#536780 !important;font-size:11px !important;font-weight:700 !important;letter-spacing:.04em !important;text-transform:uppercase !important;border-bottom:1px solid #d8e2f0 !important;padding:8px 10px !important;line-height:1.3 !important}
+html table td{font-size:13px;padding:8px 10px !important;border-bottom-color:#e7edf6 !important;font-variant-numeric:tabular-nums}
+html tr.tot > td{background:#edf3fa !important;font-weight:900 !important;border-top:1px solid #d8e2f0 !important}
+html:has(#gl-topo) :is(.btn,button.sec,button.secondary,button.ghost,button.perigo,a.secondary){border-radius:100px !important;min-height:32px;padding:6px 16px !important;font-size:13px !important;font-weight:700 !important;line-height:1.2 !important}
+html:has(#gl-topo) .btn.mini{min-height:28px;padding:4px 12px !important;font-size:12px !important}
+html:has(#gl-topo) :is(.btn:not(.claro):not(.vidro):not(.sec):not(.secondary):not(.perigo):not(.gl-excluir)){background:#153D88 !important;color:#fff !important}
+html:has(#gl-topo) :is(.btn:not(.claro):not(.vidro):not(.sec):not(.secondary):not(.perigo):not(.gl-excluir)):hover{background:#0d1e3d !important}
+html:has(#gl-topo) :is(.btn.sec,.btn.secondary,button.sec,button.secondary,button.ghost,a.secondary):not(.active):not(.link-button){background:#fff !important;color:#153D88 !important;border:1px solid #c9d5ea !important}
+html:has(#gl-topo) :is(.btn.sec,.btn.secondary,button.sec,button.secondary,button.ghost,a.secondary):not(.active):not(.link-button):hover{background:#e8eefb !important}
+html:has(#gl-topo) :is(.tabs,.abas) button.active{background:#153D88 !important;color:#fff !important}
+/* Balanço, Viagem e Avaliações: o botão principal dessas telas não tem classe */
+html:is([data-gl=balanco],[data-gl=viagem],[data-gl=avaliacoes]) button:is(:not([class]),[class=""]):not(:is(.tabs,.abas) *){border-radius:100px !important;min-height:32px;padding:6px 16px !important;font-size:13px !important;font-weight:700 !important;line-height:1.2 !important;background:#153D88 !important;color:#fff !important}
+html:has(#gl-topo) :is(.tabs button,.tabs .btn){border-radius:100px !important;min-height:32px;padding:6px 16px !important;font-size:13px !important;font-weight:700 !important}
+/* escolhas (Quadro/Calendário, encontros): a mesma pílula dos dashs */
+html:has(#gl-topo) .seg{background:#eef2f8 !important;border:0 !important;border-radius:100px !important;padding:3px !important;gap:2px;overflow:visible !important}
+html:has(#gl-topo) .seg button{border-radius:100px !important;border:0 !important;min-height:28px;padding:4px 14px !important}
+html[data-gl=avaliacoes] .abas{background:#fff;border:1px solid #e3e9f2 !important;border-radius:16px;box-shadow:0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.06);padding:5px 6px !important;gap:4px}
+html[data-gl=avaliacoes] .abas button{border:0 !important;border-radius:14px !important;margin:0 !important;padding:6px 14px !important}
+html[data-gl=avaliacoes] .abas button.on{background:#153D88 !important;color:#fff !important}html[data-gl=avaliacoes] .abas button.on small{color:rgba(255,255,255,.8) !important}
+@media (max-width:700px){html:has(#gl-topo) .seg{border-radius:16px !important;flex-wrap:wrap}}
+/* Equipe Leite: os três números de cima no mesmo cartão */
+html[data-gl=equipe] .stat{display:flex;flex-direction:column;border:1px solid #e3e9f2 !important;border-top:4px solid #153D88 !important;border-radius:18px !important;box-shadow:0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.06);padding:14px 18px !important;font-size:12px;color:#5b6b82}
+html[data-gl=equipe] .stat strong{font-size:clamp(19px,1.75vw,24px) !important;font-weight:900;letter-spacing:-.02em;color:#14213d !important}

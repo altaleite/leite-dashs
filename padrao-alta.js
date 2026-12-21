@@ -158,6 +158,50 @@
     '@media (max-width:700px){' + KPI_GRADE + '{gap:10px !important}' + KPI + '{padding:12px 14px !important}' +
       '.topwrap .filters,.filtros,.barra,.alta-filtros{grid-template-columns:repeat(2,minmax(0,1fr)) !important;padding:10px 12px !important}' +
       '.seg{border-radius:16px !important}}';
+  // ---------------------------------------------------------------------------
+  // TABELAS E BOTÕES IGUAIS (21/12/2026). Mesma ideia: as listas dizem qual classe faz qual papel.
+  //   Tabela: cabeçalho azul-claro (#edf3fa), 11px/700 em maiúsculas; linhas de 13px separadas por um fio; linha de
+  //   total no mesmo azul-claro, 900. Tabela densa (calendário, mês a mês, edição de valores) mantém o respiro dela.
+  //   Botão: pílula. Principal = azul cheio; comum = branco com borda; pequeno (canto de cartão, linha de tabela) = 28px.
+  // Cor com significado (convencional/sexado, VIP, verde/vermelho, linhas destacadas) continua do dash.
+  var DENSA = ':is(.actmatrix,.an-tbl,.det-tbl,.cc-sugt,.db-table,.semen-table,.ph-tab,.cf-mes,.motor-fit table,.comparison-fit table,.tw > table:not(.dept-table),.compact,.comp-table-mini,.qt)';
+  var BTN_PRINCIPAL = '.cl-btn.pri,.cc-btn.pri,.comp-btn:not(.comp-btn-secondary),.btn.p,.ph-btn:not(.sec),.actionrow > button:is(.primary,.active),.hist-actions > button.primary,.modal-btns > .btn:not(.ghost)';
+  var BTN_COMUM = '.cl-btn:not(.pri),.cc-btn:not(.pri):not(.sm):not(.conv):not(.sex),.cash-reset,.comp-btn-light,.comp-btn-secondary,.btn.ghost,.aptnow > .btn,.ph-btn.sec,' +
+    '.actionrow > button:not(.primary):not(.active):not(.smallbtn),.hist-actions > button:not(.primary)';
+  var BTN_PEQUENO = '.png-btn,.an-btn,.cc-btn.sm:not(.conv):not(.sex),.smallbtn,.tableactions > button,.tabletools > button,.tbl-inline-filter > button,.scope-actions > button,.btn-mini,.btn.clear-table,.ph-banner button';
+  var BTN_COR = '.cc-btn.sm:is(.conv,.sex),.vip-mk';   // só o formato; a cor diz o tipo
+  function algum(l) { return ':is(' + l + ')'; }
+  KIT +=
+    'table thead th,table tr > th{background:#edf3fa !important;color:#536780 !important;font-size:11px !important;font-weight:700 !important;letter-spacing:.04em !important;text-transform:uppercase !important;border-bottom:1px solid #d8e2f0 !important;line-height:1.3 !important}' +
+    'table' + DENSA + ' th{letter-spacing:.01em !important}table.actmatrix th{font-size:10px !important;letter-spacing:0 !important}' +
+    // Portfólio (cliente x produto): com muitos produtos a coluna do nome encolhia até uma letra por linha
+    'table.actmatrix :is(td,th):first-child{min-width:190px !important}' +
+    'table.sem-tbl :is(th,td){border-left:0 !important;border-right:0 !important;border-top:0 !important}' +
+    'table:not(' + DENSA + ') :is(th,td){padding:8px 10px !important}' +
+    'table:not(' + DENSA + ') td{font-size:13px;border-bottom-color:#e7edf6 !important;font-variant-numeric:tabular-nums}' +
+    'thead th.sortable:not(.sort-asc):not(.sort-desc)::after{opacity:.4 !important}' +
+    ':is(thead th.sortable,th.sortable):hover{background:#dfe9f6 !important;color:#153D88 !important}' +
+    ':is(th.sorted,th.sort-asc,th.sort-desc){color:#153D88 !important}.actmatrix thead th.sorted{background:#153D88 !important;color:#fff !important}' +
+    ':is(tr.tot,tr.exec-total,tr.ph-tot) > td,tfoot td{background:#edf3fa !important;font-weight:900 !important;border-top:1px solid #d8e2f0 !important;border-bottom:1px solid #d8e2f0 !important}' +
+    ':is(.tbl-wrap,.tw,.exec-table-wrap,.cc-tblwrap,.cc-table,.cash-listscroll){border-radius:12px !important}' +
+    // botões
+    algum(BTN_PRINCIPAL + ',' + BTN_COMUM + ',' + BTN_PEQUENO + ',' + BTN_COR) + '{border-radius:100px !important;font-weight:700 !important;line-height:1.2 !important;box-sizing:border-box !important;box-shadow:none !important;cursor:pointer}' +
+    algum(BTN_PRINCIPAL + ',' + BTN_COMUM) + '{min-height:32px !important;height:auto !important;padding:6px 16px !important;font-size:13px !important}' +
+    algum(BTN_PEQUENO + ',' + BTN_COR) + '{min-height:28px !important;height:auto !important;padding:4px 12px !important;font-size:12px !important}' +
+    algum(BTN_PRINCIPAL) + '{background:#153D88 !important;border:1px solid #153D88 !important;color:#fff !important}' +
+    algum(BTN_PRINCIPAL) + ':hover{background:#0d1e3d !important}' +
+    algum(BTN_COMUM + ',' + BTN_PEQUENO) + '{background:#fff !important;border:1px solid #c9d5ea !important;color:#153D88 !important}' +
+    algum(BTN_COMUM + ',' + BTN_PEQUENO) + ':hover{background:#e8eefb !important}' +
+    algum(BTN_PRINCIPAL + ',' + BTN_COMUM + ',' + BTN_PEQUENO) + ':disabled{opacity:.5 !important;cursor:default !important}' +
+    // PNG/Excel do cartão ficam juntos, no canto direito
+    '.png-btn{white-space:nowrap}.card-h > .png-btn{flex:none}.card-h > :is(.png-btn,[style*="margin-left:auto"]) + .png-btn{margin-left:0 !important}' +
+    '.sorthead{font-size:11px !important;font-weight:700 !important;text-transform:uppercase !important;letter-spacing:.04em !important}' +
+    '.cash-link{color:#153D88 !important;font-weight:700 !important;font-size:12px !important}.exec-link{color:#153D88 !important;font-size:13px !important;font-weight:700 !important}' +
+    // escolhas que ainda eram caixinhas ou abas sublinhadas: mesma pílula dos outros botões de escolha
+    ':is(.pa-seg,.ph-seg,.cc-tabs){display:inline-flex !important;flex-wrap:wrap;background:#eef2f8 !important;border:0 !important;border-radius:100px !important;padding:3px !important;gap:2px !important;overflow:visible !important}' +
+    ':is(.pa-seg,.ph-seg,.cc-tabs) button{border:0 !important;border-radius:100px !important;margin:0 !important;min-height:28px;padding:4px 14px !important;font-size:12.5px !important;font-weight:700 !important;background:transparent !important;color:#33445e !important}' +
+    ':is(.pa-seg,.ph-seg,.cc-tabs) button.on{background:#153D88 !important;color:#fff !important}' +
+    '@media (max-width:700px){:is(.pa-seg,.ph-seg,.cc-tabs){border-radius:16px !important}}';
   function pilulas(sel, ativa) {
     return sel + '{color:#33445e !important;border-radius:100px !important;font-weight:700 !important;border:0 !important;box-shadow:none !important;background:transparent !important}' +
       sel + ':hover{background:#e8eefb !important;color:#153D88 !important}' +
@@ -260,6 +304,9 @@
         '.filtros > .sep{display:none !important}.fg:has(> #sel-ate) > .fl{font-size:0 !important}.fg:has(> #sel-ate) > .fl::after{content:"Até";font-size:10.5px}' +
         pilulas('.tabs .tab', '.tabs .tab.active') +
         '.tabs .tab{margin-right:2px;padding:8px 14px !important}' +
+        'html body :is(#tbl-clientes,#tbl-inativos,#tbl-perdidos) td:nth-child(n+7){white-space:nowrap}' +
+        // tabelas de até 13 colunas: um pouco menos de respiro, para caberem sem rolar mais do que antes
+        'html body :is(.tbl-wrap,.cc-table) table :is(th,td){padding:8px 7px !important}html body .tbl-wrap table th.sortable{padding-right:19px !important;letter-spacing:0 !important;white-space:normal !important}' +
         'details.sobre-dados{margin:10px 24px 0 !important;border-radius:16px !important}',
       js: JS_PILHA_VENDAS
     },
@@ -277,6 +324,8 @@
         '#tabs.alta-abas > button.on *{color:#fff !important}' +
         '#tabs.alta-abas > button{border-radius:14px !important;padding:6px 11px !important}' +   // abas de duas linhas: pílula vira oval
         '#tabs.alta-abas .n{font-size:13px !important}#tabs.alta-abas .v{opacity:.85}' +
+        // no celular os cartões de achado passavam da largura da tela
+        '@media (max-width:700px){.achados{grid-template-columns:minmax(0,1fr) !important}.achados .ach,.achados .ach *{min-width:0}}' +
         'body > .hdr h1{font-size:21px !important;font-weight:900 !important}' +
         'body > main{padding-left:24px !important;padding-right:24px !important;max-width:none !important}',
       js: JS_INTEL
@@ -335,6 +384,10 @@
       '.topwrap .brand-mark img.logo{display:none !important}' +
       '.topwrap .tabs-shell{' + CARTAO + 'padding:5px 6px !important;margin-top:8px !important}' +
       pilulas('.topwrap .tabs-shell .tab', '.topwrap .tabs-shell .tab.active') +
+      // "Mais ▾" era branco (feito para a faixa escura) e sumia no cartão branco das abas
+      '.topwrap .tabmore-btn{border:0 !important;border-radius:100px !important;padding:7px 14px !important;font-weight:700 !important;color:#33445e !important}' +
+      '.topwrap .tabmore-btn:hover{background:#e8eefb !important;color:#153D88 !important}.topwrap .tabmore-btn.active{background:#153D88 !important;color:#fff !important}' +
+      '.tabmore-menu{background:#fff !important;border:1px solid ' + PA.borda + ' !important;border-radius:14px !important;box-shadow:0 10px 24px rgba(20,33,61,.18) !important}' +
       '.topwrap .tabs-shell > *{align-items:center !important}.wrap{max-width:none !important}' +
       '.topwrap .filters{' + CARTAO + 'margin-top:8px !important}'
   };
