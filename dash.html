@@ -86,9 +86,10 @@
       return ajustes.then(function(a){ aj = a; return camada('Ajustes salvos', function(html){ return Ajustes.aplicar(html, id, a, !!key.carteira); }, html); });
     }).then(function(html){
       msg.textContent = 'Montando o dash…';
-      // Margem V10 (21/12/2026): arquivo pronto, com layout e servidor próprios; nenhuma camada de texto entra nele.
-      if (id !== 'margem') [['Notas sobre dados', 'NotasDados'], ['Clientes extra', 'ClientesExtra'], ['Filtro único', 'FiltroUnico'],
+      // Margem V10 (21/12/2026): arquivo pronto, com servidor próprio; só a aparência (Padrão Alta, CSS) entra nele.
+      [['Notas sobre dados', 'NotasDados'], ['Clientes extra', 'ClientesExtra'], ['Filtro único', 'FiltroUnico'],
        ['Padrão Alta', 'PadraoAlta'], ['Só leitura', 'SomenteLeitura']].forEach(function(c){
+        if (id === 'margem' && c[1] !== 'PadraoAlta') return;
         var mod = window[c[1]];
         if (!mod) { falhas.push({ camada: c[0], motivo: 'arquivo da camada não carregou' }); return; }
         html = camada(c[0], function(h){ return mod.aplicar(h, id); }, html);

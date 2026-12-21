@@ -4,3 +4,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap');
 html body, html body *:not(code):not(pre):not(kbd):not(samp){font-family:'Lato',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif !important}
 html body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+
+/* Cartão de número igual ao dos dashs (21/12/2026; o desenho está em padrao-alta.js, bloco "CARTÕES E FILTROS IGUAIS").
+ * Vale para a Gestão do Leite e a Ficha 360°. */
+html .kpis{gap:14px !important}
+html .kpis > .kpi{display:flex !important;flex-direction:column;background:#fff !important;border:1px solid #e3e9f2 !important;border-top:4px solid var(--c,#153D88) !important;border-radius:18px !important;box-shadow:0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.06) !important;padding:14px 18px !important;min-width:0}
+html .kpis > .kpi.attention{border-top-color:#e4a34a !important}
+html .kpis > .kpi > b,html .kpis > .kpi > strong{display:block;font-size:clamp(19px,1.75vw,24px) !important;font-weight:900 !important;letter-spacing:-.02em !important;line-height:1.2 !important;margin:4px 0 !important;color:#14213d !important;overflow-wrap:anywhere}
+html .kpis > .kpi > .l,html .kpis > .kpi > .kpi-label,html .kpis > .kpi > small:first-child,html .kpis > .kpi:not(:has(> .l)) > b + span{font-size:11px !important;font-weight:700 !important;letter-spacing:.05em !important;text-transform:uppercase !important;color:#5b6b82 !important;line-height:1.35 !important}
+html .kpis > .kpi:not(:has(> .l)) > b + span{order:-1}
+html .kpis > .kpi > em,html .kpis > .kpi > .small,html .kpis > .kpi > small:not(:first-child),html .kpis > .kpi:has(> .l) > span{font-size:12px !important;line-height:1.4 !important}

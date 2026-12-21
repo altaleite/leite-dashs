@@ -302,3 +302,14 @@ Pedido do Fael: meta 2027 até o cliente, técnico e distrital, com acompanhamen
 - Cadastro: cliente novo só pelo formulário (link, WhatsApp, copiar); atalho para as fichas do Hub (`#ficha=ID` abre direto a ficha). Registro de visitas fica fora daqui (outro projeto do Fael, 09/12).
 - Nada novo é publicado: o resultado fica só na aba do navegador (sessionStorage, 30 min). Registro de uso: tela `celular` no painel de Acessos.
 - Se o Cashback for regerado com outro código e `cashD`/`cashDias` mudarem de nome, a tela avisa "Não consegui abrir o Cashback".
+
+## Cartões e filtros iguais (21/12/2026)
+
+Os 11 dashs usam um desenho só, em `padrao-alta.js` (bloco "CARTÕES E FILTROS IGUAIS"), aplicado ao abrir. Não precisa regerar nada.
+
+- Ordem da tela: cabeçalho azul, abas, filtros, conteúdo.
+- Cartão de número: branco, faixa de cima na cor do dash, rótulo em maiúsculas, número de até 24px, apoio de 12px.
+- Filtro: rótulo em cima, campo de 32px, colunas da mesma largura e botão "Limpar".
+- Dash novo: incluir as classes dele nas listas `KPI`, `KPI_ROTULO`, `KPI_NUMERO` e `ROTULO_FILTRO`, e um bloco em `MOLDURA`.
+- Na Margem entra só este CSS; as outras camadas continuam fora dela.
+- Gestão do Leite e Ficha 360° usam o mesmo cartão por `padrao-alta.css`.
