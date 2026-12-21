@@ -234,7 +234,7 @@
         'body > details.sobre-dados,#neoBaseSistema{margin-left:24px !important;margin-right:24px !important;border-radius:16px !important}' +
         '.alta-filtros{margin:10px 24px 0 !important}' +
         '.alta-filtros .business-picker{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:4px !important;background:none !important;border:0 !important;padding:0 !important;grid-column:span 2;width:auto !important}' +
-        '.alta-filtros .scope-bar{grid-column:span 6;display:flex !important;flex-wrap:wrap;align-items:center;gap:6px 14px;background:none !important;border:0 !important;padding:0 !important;margin:0 !important;max-width:none !important;color:#5b6b82 !important;min-height:32px}' +
+        '.alta-filtros .scope-bar{grid-column:3 / -1;display:flex !important;flex-wrap:wrap;align-items:center;gap:6px 14px;background:none !important;border:0 !important;padding:0 !important;margin:0 !important;max-width:none !important;color:#5b6b82 !important;min-height:32px}' +
         '.alta-filtros .scope-bar > details > summary{color:#14213d !important;background:#f7f9fc !important;border:1px solid ' + PA.borda + ' !important;border-radius:10px !important;min-height:32px;box-sizing:border-box;padding:0 10px !important;align-items:center}' +
         '.alta-filtros .scope-bar #scopeSummary,.alta-filtros .scope-bar #scopeCount,.alta-filtros .scope-bar #scopeAmount{color:#5b6b82 !important}' +
         '.alta-filtros .scope-bar #scopeNotice{color:#8a5a00 !important}' +
