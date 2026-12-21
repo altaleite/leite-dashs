@@ -283,6 +283,13 @@ a.dash:hover::after{opacity:1;transform:translateX(3px)}
       var temCria = !!(d.dashs && d.dashs.cria), temIntegra = !!(d.dashs && d.dashs.integra), hub = hubSessao();
       // Leite no celular: para quem tem Cashback, CRIA ou Integra
       if (d.dashs && (d.dashs.cashback || d.dashs.cria || d.dashs.integra)) document.getElementById('celCard').hidden = false;
+      // Celular direto na versão leve (auditoria do bioma, 21/12/2026): no telefone, a 1ª entrada da sessão vai para
+      // celular.html. Voltar pelo "← Dashs Leite" (ou abrir ?completa) fica no portal completo até fechar o navegador.
+      if (d.dashs && (d.dashs.cashback || d.dashs.cria || d.dashs.integra)) try {
+        var tel = window.matchMedia('(max-width: 700px) and (pointer: coarse)').matches;
+        if (/[?&]completa\b/.test(location.search)) sessionStorage.setItem('leiteCelAuto', '1');
+        if (tel && !sessionStorage.getItem('leiteCelAuto')) { sessionStorage.setItem('leiteCelAuto', '1'); location.replace('celular.html'); return; }
+      } catch (x) {}
       // Ficha 360° do cliente (09/12/2026): para quem tem algum dash de clientes; mostra só o que a pessoa já vê nos dashs.
       if (['cria', 'integra', 'colostro', 'altalyte'].some(function(k){ return d.dashs && d.dashs[k]; })) document.getElementById('fichaCard').hidden = false;
       grid.innerHTML = ids.length ? ids.map(card).join('') : '<div class="empty">' + (temCria || temIntegra || hub ? 'Nenhuma ação comercial liberada para o seu e-mail.' : 'Seu e-mail ainda não tem dashs liberados. Fale com o Rafael.') + '</div>';
