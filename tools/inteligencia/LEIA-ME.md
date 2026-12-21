@@ -9,6 +9,8 @@ montados em `achados.py` e `cruzamentos.py` (chamados pelo motor). **Só Gestor,
 
 ## Atualização mensal (depois do fechamento do Power BI)
 
+**Desde 21/12/2026 isto está dentro do comando único:** `tools/atualizar.sh <pasta_htmls> <chaves.json> --intel <PowerBI.xlsx> <AAAA-MM-DD fechamento> <achados_asbia.json>` roda o motor, o `montar_html.py` e o `tools/conferencia/patch_intel_manual.py` (valores informados à mão), e só publica se a Inteligência bater com o Painel. Os passos abaixo ficam como referência.
+
 ```
 python3 tools/inteligencia/motor.py <PowerBI.xlsx> <Painel.html> <CRIA.html> <Integra.html> <AAAA-MM-DD fechamento> <pasta_trabalho>
 python3 tools/inteligencia/montar_html.py <pasta_trabalho>/intel_dados.json <leite_alta_novas_versoes>/Leite_Alta_Inteligencia_AAAAMMDD.html
