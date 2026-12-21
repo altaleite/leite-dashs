@@ -192,6 +192,7 @@ a.dash:hover::after{opacity:1;transform:translateX(3px)}
     colostro:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
     altalyte:'<path d="M13 2L5 13.5h6L10 22l9-12h-6z"/>',
     neonatos:'<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.6 8z"/>',
+    margem:'<path d="M4 20h16"/><path d="M7 16V9M12 16V5M17 16v-4"/><path d="M5 7l5-3 4 3 5-3"/>',
     intel:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
     metas:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
     share:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
@@ -279,7 +280,7 @@ a.dash:hover::after{opacity:1;transform:translateX(3px)}
       var item = function(cor, icone, titulo, desc, href, st){
         return '<a class="pi" style="--c:' + cor + '" href="' + href + '"><span class="ic">' + ic(icone) + '</span><span><b>' + titulo + '</b><span>' + desc + '</span>' + (st ? '<span class="st">' + st + '</span>' : '') + '</span><span class="go">→</span></a>'; };
       // CRIA e Integra saem da grade: viram os projetos (Hub + dash) em Programas.
-      var ids = Object.keys(LeiteDashs.CATALOGO).filter(function(k){ return d.dashs && d.dashs[k] && k !== 'cria' && k !== 'integra'; });
+      var ids = Object.keys(LeiteDashs.CATALOGO).filter(function(k){ return d.dashs && d.dashs[k] && k !== 'cria' && k !== 'integra' && k !== 'margem'; });
       var temCria = !!(d.dashs && d.dashs.cria), temIntegra = !!(d.dashs && d.dashs.integra), hub = hubSessao();
       // Leite no celular: para quem tem Cashback, CRIA ou Integra
       if (d.dashs && (d.dashs.cashback || d.dashs.cria || d.dashs.integra)) document.getElementById('celCard').hidden = false;
@@ -356,7 +357,9 @@ a.dash:hover::after{opacity:1;transform:translateX(3px)}
         // Acessos aos Dashs (Fael, 08/12/2026): só Gestor e Coordenador(a); o servidor também barra.
         if (pasta) G = G.filter(function(g){ return g[0] !== 'balanco' && g[0] !== 'avaliacoes' && g[0] !== 'acessos'; });
         document.getElementById('agendaCard').hidden = false;
-        document.getElementById('gridGestao').innerHTML = G.map(function(g){
+        // Margem de Produtos Leite (Fael, 21/12/2026): só quem o servidor liberou (Gestor e Coordenador(a)).
+        var cm = LeiteDashs.CATALOGO.margem;
+        document.getElementById('gridGestao').innerHTML = (d.dashs && d.dashs.margem ? gCard('margem', cm.nome, cm.desc, cm.cor, 'dash.html?d=margem') : '') + G.map(function(g){
           return gCard(g[0], g[1], g[2], g[3], g[4] || 'gestao/' + g[0] + '.html', g[4] ? 'Abrir a agenda ↗' : '', !!g[4]); }).join('') +
           '<div class="dash links" style="--c:#7B4FA0"><span class="ic">' + ic('links') + '</span><div><b>Links dos formulários</b><span>Para mandar à equipe e aos convidados:</span></div>' +
           '<span class="st">' + (pasta ? '<a href="formularios/mexico-2027.html" target="_blank">Convite México 2027</a>' :

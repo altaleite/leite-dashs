@@ -40,6 +40,8 @@ function doPost(e) {
     if (x.acao === 'ajustes') return json_(ajustesRotear_(x));
     // Alta Prime: permissão central (arquivo Prime.gs, no mesmo projeto; 14/12/2026).
     if (x.acao === 'prime') return json_(primeRota_(x));
+    // Margem de Produtos Leite: lista de preços, parâmetros e planos de ação (tools/margem/Margem.gs, mesmo projeto).
+    if (x.acao === 'margem' && typeof margemV10Route_ === 'function') return json_(margemV10Route_(x));
     return json_({ status: 404, body: { error: 'ação desconhecida' } });
   } catch (err) {
     console.error(err && err.stack || err);
