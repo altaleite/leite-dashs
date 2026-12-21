@@ -13,6 +13,7 @@
 <script src="notas-dados.js"></script>
 <script src="clientes-extra.js"></script>
 <script src="filtro-unico.js"></script>
+<script src="camadas.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
   html,body{margin:0;height:100%;background:#0d1e3d;font:500 14px/1.4 Lato,system-ui,sans-serif;color:#dbe6f5}
@@ -54,7 +55,9 @@
   msg.textContent = 'Verificando sua liberação para ' + info.nome + '…';
   // CRIA: busca o cadastro do Alta CRIA Hub junto com o download (todos os perfis, já na carteira
   // de cada um, pelo servidor de login). O dash CRIA é só leitura: o cadastro muda só no Hub.
-  var hub = null, ajustes = null, aj = null;
+  var hub = null, ajustes = null, aj = null, falhas = [];
+  // Cada camada passa por Camadas.aplicar (camadas.js): se falhar, o dash abre igual e aparece um aviso.
+  function camada(nome, fn, html) { return window.Camadas ? Camadas.aplicar(nome, id, html, fn, falhas) : (function(){ try { return fn(html); } catch (x) { console.warn(nome, x); return html; } })(); }
   LeiteDashs.getKeys(function(e, d){
     if (e) return falha(e);
     if (id === 'cria' && window.HubCria) hub = HubCria.buscar(d.perfil);
@@ -69,29 +72,33 @@
     }).then(function(html){
       if (!hub) return html;
       msg.textContent = 'Juntando o cadastro do Alta CRIA Hub…';
-      return hub.then(function(h){ try {
+      return hub.then(function(h){ return camada('Hub', function(html){
         // Caminho antigo (sessão do Hub no navegador) numa versão de carteira: do Hub só entram
         // atualizações dos clientes que já são da carteira. O servidor de login já manda cortado.
         if (key.carteira && h && h.status === 'ok' && h.via === 'hub') {
           var meus = {}; (html.match(/"codigo":"[^"]*"/g) || []).forEach(function(m){ meus[m.slice(10, -1)] = 1; });
           h = { status: 'ok', via: 'hub', em: h.em, clientes: (h.clientes || []).filter(function(c){ return meus[String(c.id || '').trim()]; }) };
         }
-        return HubCria.aplicar(html, h); } catch (x) { console.warn('Hub', x); return html; } });
+        return HubCria.aplicar(html, h); }, html); });
     }).then(function(html){
       if (!ajustes) return html;
       msg.textContent = 'Buscando as alterações salvas…';
-      return ajustes.then(function(a){ aj = a; try { return Ajustes.aplicar(html, id, a, !!key.carteira); } catch (x) { console.warn('Ajustes', x); return html; } });
+      return ajustes.then(function(a){ aj = a; return camada('Ajustes salvos', function(html){ return Ajustes.aplicar(html, id, a, !!key.carteira); }, html); });
     }).then(function(html){
       msg.textContent = 'Montando o dash…';
-      try { if (window.NotasDados) html = NotasDados.aplicar(html, id); } catch (x) { console.warn('Notas', x); }
-      try { if (window.ClientesExtra) html = ClientesExtra.aplicar(html, id); } catch (x) { console.warn('Clientes extra', x); }
-      try { if (window.FiltroUnico) html = FiltroUnico.aplicar(html, id); } catch (x) { console.warn('Filtro único', x); }
-      try { if (window.PadraoAlta) html = PadraoAlta.aplicar(html, id); } catch (x) { console.warn('Padrão Alta', x); }
-      try { if (window.SomenteLeitura) html = SomenteLeitura.aplicar(html, id); } catch (x) { console.warn('Só leitura', x); }
+      [['Notas sobre dados', 'NotasDados'], ['Clientes extra', 'ClientesExtra'], ['Filtro único', 'FiltroUnico'],
+       ['Padrão Alta', 'PadraoAlta'], ['Só leitura', 'SomenteLeitura']].forEach(function(c){
+        var mod = window[c[1]];
+        if (!mod) { falhas.push({ camada: c[0], motivo: 'arquivo da camada não carregou' }); return; }
+        html = camada(c[0], function(h){ return mod.aplicar(h, id); }, html);
+      });
+      if (window.Camadas) html = Camadas.sonda(html);
       var fr = document.getElementById('fr');
       fr.src = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
       fr.onload = function(){ document.getElementById('load').style.display = 'none'; fr.style.display = 'block';
-        try { if (aj) Ajustes.montarBotao(id, fr, aj); } catch (x) { console.warn('Ajustes', x); } };
+        try { if (aj) Ajustes.montarBotao(id, fr, aj); } catch (x) { falhas.push({ camada: 'Ajustes salvos', motivo: 'botão Salvar alteração: ' + (x && x.message || x) }); }
+        // erros do próprio dash aparecem logo ao abrir; dá 1,5 s para eles chegarem antes de avisar
+        setTimeout(function(){ if (window.Camadas) { Camadas.lerSonda(fr, falhas); Camadas.avisar(falhas, info); } }, 1500); };
     }).catch(function(x){ falha('Falha ao abrir os dados (' + (x && x.message || x) + ').'); });
   });
 })();

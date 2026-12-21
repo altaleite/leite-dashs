@@ -5,7 +5,7 @@
 #
 # 1. baixa o que está publicado (ramo dados) e tira o retrato dos números de hoje;
 # 2. gera os dashs (tools/gerar.py) e a ficha 360° (tools/c360/gerar_c360.py);
-# 3. confere (tools/conferir_publicacao.py): tudo abre, meses fechados iguais aos de antes, CRIA/Integra/Intel
+# 3. confere as camadas do portal (tools/testar_camadas.js) e os números (tools/conferir_publicacao.py): tudo abre, meses fechados iguais aos de antes, CRIA/Integra/Intel
 #    batem com o Painel, nenhuma carteira com cliente de fora, mesma data de corte no CRIA/Integra/Cashback;
 # 4. SÓ publica (tools/dados.sh publicar) se a conferência passar. Se falhar, nada vai para o site.
 #
@@ -41,6 +41,11 @@ python3 -I tools/gerar.py "$SRC" . "$KEYS" $ROT
 python3 -I tools/c360/gerar_c360.py "$KEYS" .
 
 echo "== 3/4 conferir"
+if ! node tools/testar_camadas.js "$SRC"; then
+  echo
+  echo "NÃO PUBLICADO: alguma camada do portal falharia ao abrir um dash (tools/testar_camadas.js). O site continua com a versão anterior."
+  exit 1
+fi
 if ! python3 -I tools/conferir_publicacao.py conferir "$KEYS" . "$TMP/antes.json" \
       --manual tools/conferencia/manual.json --relatorio "$REL" ${ACEITAR:+--aceitar "$ACEITAR"}; then
   echo
