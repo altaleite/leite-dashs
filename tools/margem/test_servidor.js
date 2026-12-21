@@ -76,7 +76,7 @@ globalThis.resultados = [
   margemV10Route_({...gestor,op:'load'}).actions[area][0].result
 ];
 `, ctx);
-assert.deepEqual(Array.from(ctx.resultados), [false, false, true, null, null, null, null, 'todos', 'todos', null, 'todos', 1, false, 30, 2, 1, 'Acompanhado']);
+assert.deepEqual(Array.from(ctx.resultados), [false, false, true, 'todos', null, null, null, 'todos', 'todos', null, 'todos', 1, false, 30, 2, 1, 'Acompanhado']);
 assert.equal(Object.keys(kv).length, 3);
 props.delete('MARGEM_ATIVA');
 assert.equal(vm.runInContext("margemV10Route_({...gestor,op:'load'}).ok", ctx), false);

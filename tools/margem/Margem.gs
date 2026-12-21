@@ -2,7 +2,8 @@
 var MARGEM_V10_LISTA='1JBtcyqoB5uItjynrUzD8Kk9wuMjiKTVJC8dZJF74oV8';
 var MARGEM_V10_AREAS=['Leite Europeu','Leite Tropical','Neonatos','Transição e Reprodução'];
 function margemV10Pode_(u) {
-  if (!u || !u.ativo || papel_(u) !== 'total') return false;
+  // Fael 21/12/2026: Gestor de pasta tem o mesmo acesso que os gestores à Margem.
+  if (!u || !u.ativo || (papel_(u) !== 'total' && papel_(u) !== 'pasta')) return false;
   if (u.dashs !== 'todos' && u.dashs.split(',').indexOf('margem') < 0) return false;
   return PropertiesService.getScriptProperties().getProperty('MARGEM_ATIVA') === 'SIM';
 }

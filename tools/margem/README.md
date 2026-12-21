@@ -6,8 +6,8 @@ Entrou no portal em 21/12/2026 a partir do arquivo Rev7 do Fael (substitui o PR 
 
 ## Quem vê
 
-Só **Gestor** e **Coordenador(a)** ativos, com `todos` ou `margem` na coluna dashs da planilha de Acessos, e com
-`MARGEM_ATIVA=SIM` nas propriedades do Apps Script do login. Gestor de pasta, Administrativo, Técnico, Distrital e
+**Gestor**, **Gestor de pasta** (Fael, 21/12) e **Coordenador(a)** ativos, com `todos` ou `margem` na coluna dashs da planilha de Acessos, e com
+`MARGEM_ATIVA=SIM` nas propriedades do Apps Script do login. Administrativo, Técnico, Distrital e
 Regional não recebem a chave (`escopo_` em `tools/Codigo.gs` chama `margemV10Pode_`). O cartão fica na Gestão do Leite.
 A chave da Margem não fica guardada no navegador: o dash pede de novo ao servidor a cada abertura.
 
