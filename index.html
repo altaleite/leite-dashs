@@ -357,7 +357,7 @@ a.dash:hover::after{opacity:1;transform:translateX(3px)}
         // Acessos aos Dashs (Fael, 08/12/2026): só Gestor e Coordenador(a); o servidor também barra.
         if (pasta) G = G.filter(function(g){ return g[0] !== 'balanco' && g[0] !== 'avaliacoes' && g[0] !== 'acessos'; });
         document.getElementById('agendaCard').hidden = false;
-        // Margem de Produtos Leite (Fael, 21/12/2026): só quem o servidor liberou (Gestor e Coordenador(a)).
+        // Margem de Produtos Leite (Fael, 21/12/2026): só quem o servidor liberou (Gestor, Gestor de pasta e Coordenador(a)).
         var cm = LeiteDashs.CATALOGO.margem;
         document.getElementById('gridGestao').innerHTML = (d.dashs && d.dashs.margem ? gCard('margem', cm.nome, cm.desc, cm.cor, 'dash.html?d=margem') : '') + G.map(function(g){
           return gCard(g[0], g[1], g[2], g[3], g[4] || 'gestao/' + g[0] + '.html', g[4] ? 'Abrir a agenda ↗' : '', !!g[4]); }).join('') +

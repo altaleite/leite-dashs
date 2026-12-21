@@ -147,7 +147,7 @@ function papel_(u) {
 var SO_MERCADO = { neonatos: 1, share: 1 };          // mercado por estado, sem nome de cliente
 var EXTRA_ADM = { painel: 1, share: 1 };   // Administrativo (Fael, 04/12/2026; sem Inteligência desde 06/12)
 function escopo_(u, dash) {
-  // Margem de Produtos Leite (tools/margem/Margem.gs): só Gestor e Coordenador(a), com MARGEM_ATIVA=SIM.
+  // Margem de Produtos Leite (tools/margem/Margem.gs): Gestor, Gestor de pasta e Coordenador(a), com MARGEM_ATIVA=SIM.
   if (dash == 'margem') return typeof margemV10Pode_ === 'function' && margemV10Pode_(u) ? 'todos' : null;
   var papel = papel_(u);
   if (papel === 'total' || papel === 'pasta') return 'todos';

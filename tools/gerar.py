@@ -52,7 +52,7 @@ DASHS = {
     # Coordenador(a) veem tudo com o ranking; técnico e distrital só a própria carteira e a própria
     # posição no ranking, sem nomes nem números dos outros.
     'metas':    ('Leite_Alta_Metas_*.html', ('metas',)),
-    # Margem de Produtos Leite V10 (Fael, 21/12/2026): só a versão completa. Quem recebe a chave: Gestor e
+    # Margem de Produtos Leite V10 (Fael, 21/12/2026): só a versão completa. Quem recebe a chave: Gestor, Gestor de pasta e
     # Coordenador(a) com MARGEM_ATIVA=SIM (escopo_ em Codigo.gs + tools/margem/Margem.gs). O HTML tem custo,
     # margem e clientes: nunca vai ao GitHub sem cifrar.
     'margem':   ('Leite_Alta_Margem_*.html', ()),
