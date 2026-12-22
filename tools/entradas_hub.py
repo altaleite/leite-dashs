@@ -8,6 +8,8 @@ do dash e devolve, por cliente: nome, distrital, regional, cidade, perfil, tipo,
 por ano e por produto (líquido de devoluções). O resultado é cifrado com a MESMA chave da lista de clientes
 do Hub (chaves.json > hub > clientes, AAD 'hub'), em data/hub/<f>-vendas.bin. O Hub lê sozinho.
 
+Também grava a data da última venda em data/versao.json (hub.ate): é o "Dados até" do topo dos Hubs.
+
 Rodar na atualização mensal, depois do gerar.py e antes do tools/dados.sh publicar
 (precisa do Leite_Alta_Integra_*.html novo na pasta):
   python3 -I tools/entradas_hub.py PASTA_DOS_HTMLS chaves.json .
@@ -42,6 +44,8 @@ def main(src, chaves_path, site):
         sys.exit(t)
     r = json.loads(t)
     r['fonte'] = os.path.basename(integra)
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', r.get('ate') or ''):
+        sys.exit('ERRO: não achei a data da última venda no dash Integra (state.salesRaw)')
     ent = json.load(open(chaves_path, encoding='utf8'))['hub']['clientes']
     iv = os.urandom(12)
     dados = gzip.compress(json.dumps(r, ensure_ascii=False, separators=(',', ':')).encode('utf8'), 9)
@@ -50,7 +54,11 @@ def main(src, chaves_path, site):
     os.makedirs(d, exist_ok=True)
     out = os.path.join(d, ent['f'] + '-vendas.bin')
     open(out, 'wb').write(iv + ct)
-    print(f"{len(r['c'])} clientes, anos {r['anos']}, de {r['fonte']} -> {out} ({len(iv) + len(ct)} bytes)")
+    vp = os.path.join(d, '..', 'versao.json')
+    v = json.load(open(vp, encoding='utf8'))
+    v['hub'] = {'ate': r['ate'], 'arquivo': r['fonte']}
+    json.dump(v, open(vp, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+    print(f"{len(r['c'])} clientes, anos {r['anos']}, vendas até {r['ate']}, de {r['fonte']} -> {out} ({len(iv) + len(ct)} bytes)")
 
 
 if __name__ == '__main__':

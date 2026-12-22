@@ -218,9 +218,12 @@ def main(src, site, keyfile):
         print('ROTAÇÃO: chaves novas em', len(novas), 'dashs. Colar e rodar', gs, 'no Apps Script do login logo depois de publicar.', flush=True)
     json.dump(chaves, open(keyfile, 'w'), indent=1, ensure_ascii=False)
     vp = os.path.join(site, 'data', 'versao.json')
-    antigo = json.load(open(vp)).get('dashs', {}) if os.path.exists(vp) else {}
+    publicado = json.load(open(vp)) if os.path.exists(vp) else {}
+    antigo = publicado.get('dashs', {})
     antigo.update({d: {'arquivo': v['arquivo'], 'versoes': len(v['versoes'])} for d, v in manifest['dashs'].items()})
     manifest_pub = {'gerado_em': manifest['gerado_em'], 'dashs': antigo}
+    if publicado.get('hub'):
+        manifest_pub['hub'] = publicado['hub']  # "Dados até" dos Hubs; quem atualiza é o entradas_hub.py
     json.dump(manifest_pub, open(os.path.join(site, 'data', 'versao.json'), 'w'), ensure_ascii=False, indent=1)
     print('DASH_KEYS:', len(json.dumps(chaves, ensure_ascii=False)), 'caracteres')
 
