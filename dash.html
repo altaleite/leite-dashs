@@ -13,6 +13,7 @@
 <script src="notas-dados.js"></script>
 <script src="clientes-extra.js"></script>
 <script src="filtro-unico.js"></script>
+<script src="dados-ate.js"></script>
 <script src="camadas.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -30,12 +31,19 @@
   #topo .onde{color:#18263a;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
   #topo .onde b{font-weight:700}
   #topo .onde small{color:#18263a;font-size:14px;font-weight:700}
-  #ajInfo{color:#5b6b82 !important}
-  #ajSalvar{background:#153D88 !important;color:#fff !important;padding:9px 16px !important}
+  #topo .onde i{display:block;font:400 11.5px/1.25 Lato,system-ui,sans-serif;color:#5b6b82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* "Salvar alteração": pílula como as outras; âmbar enquanto há alteração não salva (ajustes.js põe a classe). */
+  #ajInfo{color:#5b6b82;font-size:12px;line-height:1.3;white-space:nowrap}
+  #ajSalvar{flex:none;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#153D88;border:1px solid #c9d5ea;border-radius:999px;padding:10px 16px;font:700 13.5px/1 Lato,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+  #ajSalvar:hover{background:#e8eefb}
+  #ajSalvar.pendente{background:#FFB547;border-color:#E79A22;color:#3d2600}
+  #ajSalvar.pendente:hover{background:#f7a62e}
+  #ajSalvar:disabled{opacity:.75;cursor:default}
+  @media (max-width:980px){#ajInfo{display:none}}
   /* Botão de voltar ao portal: padrão único (Fael 21/12/2026) = pílula azul no canto direito da barra do topo. */
   #voltar{display:inline-flex;align-items:center;gap:6px;flex:none;background:#153D88;color:#fff;font:700 13.5px/1 Lato,system-ui,sans-serif;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);text-decoration:none;white-space:nowrap;cursor:pointer}
   #voltar:hover{background:#0d1e3d}
-  @media (max-width:560px){#topo{padding:0 14px;gap:10px}#voltar{padding:9px 13px;font-size:13px}#topo .onde small,#topo .sep{display:none}#topo img{height:22px}}
+  @media (max-width:560px){#ajSalvar{padding:9px 12px;font-size:12.5px}#topo:has(#ajSalvar) > a:first-child{display:none}#ajSalvar,#topo:has(#ajSalvar) #voltar{padding:9px 10px;font-size:12.5px}#topo{padding:0 14px;gap:10px}#voltar{padding:9px 13px;font-size:13px}#topo .onde small,#topo .sep{display:none}#topo img{height:22px}}
   iframe{position:fixed;top:60px;left:0;width:100%;height:calc(100% - 60px);border:0;background:#fff;display:none}
   #pa-back{display:none !important}
 </style></head><body>
@@ -98,6 +106,7 @@
       var fr = document.getElementById('fr');
       fr.src = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
       fr.onload = function(){ document.getElementById('load').style.display = 'none'; fr.style.display = 'block';
+        try { if (window.DadosAte) DadosAte.montar(id, fr); } catch (x) { console.warn('Dados até', x); }
         try { if (aj) Ajustes.montarBotao(id, fr, aj); } catch (x) { falhas.push({ camada: 'Ajustes salvos', motivo: 'botão Salvar alteração: ' + (x && x.message || x) }); }
         // erros do próprio dash aparecem logo ao abrir; dá 1,5 s para eles chegarem antes de avisar
         setTimeout(function(){ if (window.Camadas) { Camadas.lerSonda(fr, falhas); Camadas.avisar(falhas, info); } }, 1500); };

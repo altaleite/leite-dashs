@@ -318,3 +318,9 @@ Os 11 dashs usam um desenho só, em `padrao-alta.js` (bloco "CARTÕES E FILTROS 
 
 Mesma ideia, no bloco "TABELAS E BOTÕES IGUAIS" de `padrao-alta.js`: cabeçalho de tabela azul-claro em maiúsculas, total no mesmo tom, linhas de 13px; botões em pílula (principal azul, comum branco, pequeno para PNG/Excel e linhas de tabela). Botão novo: incluir a classe em BTN_PRINCIPAL, BTN_COMUM ou BTN_PEQUENO. Tabela muito larga: incluir em DENSA, que mantém o respiro próprio.
 Gestão do Leite e Ficha 360° seguem o mesmo desenho por `padrao-alta.css` (nos formulários respondidos por fora, só as tabelas). O Alta Prime tem o visual no fim do `<style>` de `alta-prime/index.html`; o dourado fica só como detalhe.
+
+## Layout 10: data dos dados, gráficos e botão "Salvar alteração" (22/12/2026)
+- **"Dados até dd/mm/aaaa"** fica na barra do topo, embaixo do nome do dash (e da Ficha 360°). `dados-ate.js` lê a data da frase que o próprio dash mostra; não há data escrita no código. Dash novo: pôr a frase em `TEXTO`. Se a frase mudar e não for achada, a linha some e o console avisa.
+- **Gráficos** (`graficos()` em `padrao-alta.js`): ano atual azul, ano anterior cinza, meta/budget roxo, produto com a cor dele; legenda em cima (rosca embaixo); eixo "R$ 500 mil" / "R$ 2 mi". Só aparência, os valores não mudam. No Integra, laranja vira azul-petróleo.
+- **Salvar alteração**: pílula como as outras; fica âmbar (classe `pendente`, posta por `ajustes.js`) enquanto há alteração não salva.
+- O botão flutuante "← Dashs Leite" do `auth.js` não aparece em tela que já tem a pílula `#voltar` no topo.

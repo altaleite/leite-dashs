@@ -392,14 +392,105 @@
       '.topwrap .filters{' + CARTAO + 'margin-top:8px !important}'
   };
 
-  // Gráficos (Chart.js): a fonte padrão é definida no instante em que a
-  // biblioteca carrega, antes de qualquer gráfico ser criado.
-  var JS_GRAFICOS =
-    '(function(){var F=' + JSON.stringify(FONTE) + ',C;function ap(c){try{c.defaults.font.family=F;}catch(e){}}' +
-    'try{Object.defineProperty(window,"Chart",{configurable:true,get:function(){return C},set:function(v){C=v;ap(v)}});}catch(e){}' +
-    // quando a Lato termina de carregar as alturas mudam: avisa o dash para
-    // recalcular cabeçalhos fixos e gráficos
-    'try{document.fonts&&document.fonts.ready.then(function(){setTimeout(function(){window.dispatchEvent(new Event("resize"))},60)})}catch(e){}})();';
+  // ---------- GRÁFICOS IGUAIS (22/12/2026) ----------
+  // Uma regra só para os gráficos de todos os dashs (Chart.js), aplicada quando cada gráfico é criado:
+  //   ano atual = azul Alta · ano anterior = cinza · meta/budget = roxo · produto continua com a cor dele;
+  //   legenda em cima (rosca: embaixo), com o mesmo quadradinho; linhas de grade claras; barras com o mesmo canto;
+  //   eixo em R$ sempre curto ("R$ 500 mil", "R$ 2 mi") e porcentagem com vírgula.
+  // Só muda aparência: os valores dos gráficos não são tocados.
+  var GRAF = { atual: '#153D88', anterior: '#8A94A6', meta: '#7B1FA2', grade: '#E9EEF6', texto: '#5B6B82' };
+  // Integra não tem laranja (Fael, 21/12/2026): nas séries dele, os laranjas viram azul-petróleo, lilás e cinza.
+  var TROCA_COR = { integra: { '#E08A1E': '#0EA5B7', '#E0884E': '#7B5EA7', '#C7873A': '#0EA5B7' } };
+
+  // As mesmas cores nos desenhos que não são Chart.js (barras do Metas e da Intel, painel da fazenda do Integra).
+  var SVG_CORES = {
+    metas: 'svg [fill="#9aa7ba"]{fill:' + GRAF.anterior + '}svg [stroke="#9aa7ba"]{stroke:' + GRAF.anterior + '}',
+    intel: 'svg [fill="#b9c4d6"]{fill:' + GRAF.anterior + '}',
+    integra: 'svg [fill="#f59e0b"]{fill:#0EA5B7}svg [stroke="#f59e0b"]{stroke:#0EA5B7}'
+  };
+
+  // Roda dentro do dash (vai como texto no <head>): não usar nada de fora além dos parâmetros.
+  function graficos(FONTE, G, TROCA) {
+    var C, P;
+    function hex(c) { return typeof c === 'string' ? c.trim().toUpperCase() : ''; }
+    function cadaCor(v, f) { return Array.isArray(v) ? v.map(function (c) { return typeof c === 'string' ? f(c) : c; }) : typeof v === 'string' ? f(v) : v; }
+    var CAMPOS = ['backgroundColor', 'borderColor', 'pointBackgroundColor', 'pointBorderColor', 'hoverBackgroundColor'];
+    var ANTERIOR = ['#8A94A6', '#8896B3', '#9AA7BA'], ATUAL = ['#006FB9', '#2B5FC4', '#143C89', '#E8740C'];
+    // troca só a cor (6 dígitos), mantendo a transparência que vier depois
+    function troca(c, de, para) { var h = hex(c); return de.indexOf(h.slice(0, 7)) >= 0 && (h.length === 7 || h.length === 9) ? para + h.slice(7) : c; }
+    function cores(ds, anos) {
+      var rot = String(ds.label || '');
+      CAMPOS.forEach(function (k) {
+        if (ds[k] == null) return;
+        ds[k] = cadaCor(ds[k], function (c) {
+          var h = hex(c);
+          for (var t in TROCA) if (h.slice(0, 7) === t) return TROCA[t] + h.slice(7);
+          c = troca(c, ANTERIOR, G.anterior);
+          if (anos && !/^(meta|budget)/i.test(rot)) c = troca(c, ATUAL, G.atual);
+          if (/^(meta|budget)\b/i.test(rot) && /^#[0-9A-F]{6}([0-9A-F]{2})?$/.test(h)) c = G.meta + h.slice(7);
+          return c;
+        });
+      });
+    }
+    function num(v) { return v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); }
+    // "R$1.900", "R$ 500k", "R$ 1.000k", "R$ 2 mi" → "R$ 1,9 mil", "R$ 500 mil", "R$ 1 mi", "R$ 2 mi"
+    function eixo(t) {
+      if (typeof t !== 'string') return t;
+      var m = /^\s*([-−]?)\s*R\$\s*([-−]?)\s*([\d.]+(?:,\d+)?)\s*(k|mil|mi|M)?\s*$/.exec(t);
+      if (m) {
+        var v = parseFloat(m[3].replace(/\./g, '').replace(',', '.')) * ({ k: 1e3, mil: 1e3, mi: 1e6, M: 1e6 }[m[4]] || 1);
+        if (m[3].indexOf(',') < 0 && /^\d+\.\d{1,2}$/.test(m[3])) return t; // ponto decimal: não arrisca
+        return (m[1] || m[2] ? '-' : '') + 'R$ ' + (v >= 1e6 ? num(v / 1e6) + ' mi' : v >= 1e3 ? num(v / 1e3) + ' mil' : num(v));
+      }
+      m = /^\s*([-−+]?)(\d+)\.(\d+)\s*%\s*$/.exec(t);
+      return m ? m[1] + m[2] + ',' + m[3] + '%' : t;
+    }
+    function arrumar(cfg) {
+      if (!cfg || !cfg.data || !Array.isArray(cfg.data.datasets)) return;
+      var ds = cfg.data.datasets, redondo = /^(doughnut|pie|polarArea|radar)$/.test(cfg.type);
+      // compara anos? (tem uma série ou uma barra na cor de "ano anterior", ou uma série chamada 20xx)
+      var anos = ds.some(function (d) { return /^(20\d\d\b|ano (atual|anterior))/i.test(String(d.label || '')) || [].concat(d.backgroundColor).some(function (c) { return ANTERIOR.indexOf(hex(c)) >= 0; }); });
+      ds.forEach(function (d) {
+        cores(d, anos && !redondo);
+        if ((d.type || cfg.type) === 'bar' && (d.borderRadius == null || typeof d.borderRadius === 'number')) d.borderRadius = 4;
+      });
+      var o = cfg.options = cfg.options || {}, pl = o.plugins = o.plugins || {};
+      if (pl.legend !== false && !(pl.legend && pl.legend.display === false)) {
+        var l = pl.legend = pl.legend || {}, lb = l.labels = l.labels || {};
+        l.position = redondo ? 'bottom' : 'top';
+        lb.usePointStyle = true; lb.pointStyle = 'rectRounded'; lb.boxWidth = 10; lb.boxHeight = 10; lb.padding = 14; lb.color = G.texto;
+        lb.font = Object.assign({}, lb.font, { size: 12 });
+      }
+      for (var k in o.scales || {}) {
+        var e = o.scales[k]; if (!e) continue;
+        e.grid = e.grid || {}; if (typeof e.grid.color !== 'function') e.grid.color = G.grade;
+        var tk = e.ticks = e.ticks || {};
+        if (typeof tk.color !== 'function') tk.color = G.texto;
+        if (typeof tk.callback === 'function' && !tk.callback.__alta) {
+          (function (cb) { tk.callback = function () { return eixo(cb.apply(this, arguments)); }; tk.callback.__alta = 1; })(tk.callback);
+        }
+      }
+    }
+    function ligar(v) {
+      try {
+        var d = v.defaults; d.font.family = FONTE; d.color = G.texto; d.scale.grid.color = G.grade;
+        // eixo sem formato próprio: a partir de 100 mil, também curto ("2 mi" em vez de "2.000.000")
+        var orig = d.scales.linear.ticks.callback || v.Ticks.formatters.numeric;
+        d.scales.linear.ticks.callback = function (n, i, ts) {
+          var mx = Math.max.apply(null, (ts || []).map(function (t) { return Math.abs(t.value); }));
+          if (!(mx >= 1e5)) return orig.apply(this, arguments);
+          var x = Math.abs(n); return x >= 1e6 ? num(n / 1e6) + ' mi' : x >= 1e3 ? num(n / 1e3) + ' mil' : num(n);
+        };
+        d.plugins.tooltip.backgroundColor = '#0D1E3D'; d.plugins.tooltip.cornerRadius = 10; d.plugins.tooltip.padding = 10;
+      } catch (e) {}
+      try {
+        return new Proxy(v, { construct: function (T, a) { try { arrumar(a[1]); } catch (e) { console.warn('Padrão Alta: gráfico', e); } return Reflect.construct(T, a); } });
+      } catch (e) { return v; }
+    }
+    try { Object.defineProperty(window, 'Chart', { configurable: true, get: function () { return P; }, set: function (v) { if (v === P) return; C = v; P = typeof v === 'function' ? ligar(v) : v; } }); } catch (e) {}
+    // quando a Lato termina de carregar as alturas mudam: avisa o dash para recalcular cabeçalhos fixos e gráficos
+    try { document.fonts && document.fonts.ready.then(function () { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60); }); } catch (e) {}
+  }
 
   function aplicar(html, id) {
     var aj = AJUSTES[id] || {};
@@ -407,11 +498,11 @@
     var head =
       '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
       '<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">' +
-      '<script>' + JS_GRAFICOS + '<\/script>';
+      '<script>(' + graficos.toString() + ')(' + JSON.stringify(FONTE) + ',' + JSON.stringify(GRAF) + ',' + JSON.stringify(TROCA_COR[id] || {}) + ')<\/script>';
     var mo = MOLDURA[id] || {};
     if (mo.js) head += '<script>' + mo.js + '<\/script>';
     var cor = (g.LeiteDashs && LeiteDashs.CATALOGO && LeiteDashs.CATALOGO[id] && LeiteDashs.CATALOGO[id].cor) || '#153D88';
-    var estilo = '<style id="padrao-alta">' + CSS_BASE + ':root{--alta-c:' + cor + '}' + (aj.css || '') + KIT + (mo.css || '') + '</style>';
+    var estilo = '<style id="padrao-alta">' + CSS_BASE + ':root{--alta-c:' + cor + '}' + (aj.css || '') + KIT + (mo.css || '') + (SVG_CORES[id] || '') + '</style>';
     // fonte e script no começo do <head>; o estilo no fim, para vencer o CSS do dash
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + html;
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, estilo + '</head>') : estilo + html;

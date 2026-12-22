@@ -137,6 +137,8 @@
 
     function build() {
       if (document.getElementById('pa-back')) return;
+      // telas com a pílula "← Dashs Leite" na barra do topo (Fael, 21/12/2026) não levam o botão flutuante
+      if (document.getElementById('voltar')) return;
 
       var css = document.createElement('style');
       css.textContent =
