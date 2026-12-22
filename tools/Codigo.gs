@@ -57,6 +57,7 @@ function doGet(e) {
       case 'hub_cria':     return json_(hubCriaDash_(p.email, p.token, p.expires));
       case 'hub_integra':  return json_(hubIntegraDash_(p.email, p.token, p.expires));   // 17/12/2026
       case 'uso':          return json_(registrarUso_(p.email, p.token, p.expires, p.d));   // Acessos.gs (08/12/2026)
+      case 'saude':        return json_(saude_());   // 22/12/2026: conferência das configurações (sem valores)
       default:             return json_({ ok: false, error: 'ação desconhecida' });
     }
   } catch (err) {
@@ -186,6 +187,31 @@ function chavesDashs_(email, token, expires) {
   registrar_(u.email, 'abriu: ' + Object.keys(dashs).join(',') + (recorte ? ' [' + u.carteira + ']' : ''));
   // minhaCarteira: o técnico vê todos (21/12/2026), mas o celular ainda abre em "Minha carteira".
   return { ok: true, perfil: u.perfil, carteira: recorte ? u.carteira : '', minhaCarteira: u.carteira || '', nome: u.nome, dashs: dashs };
+}
+
+/* ---------- conferência das configurações (22/12/2026) ----------
+ * Devolve só NOMES: as propriedades obrigatórias que faltam e, por dash, os ids dos arquivos publicados que o
+ * servidor sabe abrir (os ids já são públicos no endereço do site; as chaves nunca saem daqui). A atualização mensal
+ * (tools/conferir_servidores.py) compara com o que vai ser publicado e não publica se faltar algo.
+ * Lista completa e para que serve cada uma: tools/CONFIGURACOES.md. [nome, para que serve, obrigatória] */
+var CONFIG_LOGIN_ = [
+  ['GESTAO_PLANILHA_ID', 'planilha de dados da Gestão do Leite (Equipe Leite, Balanço, ações técnicas)', true],
+  ['MARGEM_ATIVA', 'liga a Margem de Produtos Leite (SIM)', true],
+  ['SEGREDO', 'assinatura das sessões (criada sozinha)', false],
+  ['AVALIACAO_PLANILHA_ID', 'planilha de leitura das avaliações dos encontros (criada sozinha)', false],
+  ['RESUMO_KEY', 'chave do resumo semanal por e-mail do Metas (só quando ligar o envio)', false],
+  ['PUBLICACAO_REGIONAL_OPERADOR', 'quem pode publicar regional pela automação (ainda não ativada)', false]
+];
+function saude_() {
+  var props = PropertiesService.getScriptProperties().getProperties(), dashs = {};
+  var falta = CONFIG_LOGIN_.filter(function (c) { return c[2] && !props[c[0]]; }).map(function (c) { return { nome: c[0], para: c[1] }; });
+  Object.keys(props).forEach(function (k) {
+    if (k.indexOf('DASH_KEYS_') !== 0) return;
+    var ids = [];
+    try { var v = JSON.parse(props[k]); Object.keys(v).forEach(function (e) { if (v[e] && v[e].f) ids.push(v[e].f); }); } catch (e) { ids = null; }
+    dashs[k.slice(10)] = ids;
+  });
+  return { ok: true, faltaConfig: falta, dashs: dashs };
 }
 
 // Chaves guardadas uma propriedade por dash (DASH_KEYS_painel, DASH_KEYS_cria...).
