@@ -9,7 +9,9 @@ window.addEventListener('load',function(){setTimeout(function(){
   var sl=anSemenLeiteSet(),out=[];
   Object.keys(cli).forEach(function(k){var o=cli[k];if(!Object.keys(o.v).length)return;var g=anGeo(k),G=GEO.N[k];
     out.push([o.n,g[0],g[1],g[2],G?G[3]:-1,G?G[4]:1,sl.has(k)?1:0,o.v]);});
-  var r={linhas:AN_LIN,nomes:AN_LIN.map(anLabel),anos:anos,maxM:maxM,meses:MESES,c:out};
+  // última venda da base inteira do dash (a mesma data do "Dados até" no topo do dash Integra)
+  var ate=(state.salesRaw||[]).reduce(function(a,r){return r.date&&r.date>a?r.date:a;},'');
+  var r={ate:ate,linhas:AN_LIN,nomes:AN_LIN.map(anLabel),anos:anos,maxM:maxM,meses:MESES,c:out};
   var p=document.createElement('pre');p.id='ENTRADAS_OUT';p.textContent=JSON.stringify(r);document.body.appendChild(p);
  }catch(e){var p2=document.createElement('pre');p2.id='ENTRADAS_OUT';p2.textContent='ERRO '+e.message;document.body.appendChild(p2);}
 },3000);});
