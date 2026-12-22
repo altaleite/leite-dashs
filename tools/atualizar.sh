@@ -3,13 +3,14 @@
 #
 #   tools/atualizar.sh <pasta_htmls> <chaves.json> [--sem-publicar] [--aceitar painel,intel,...] [--rotacionar]
 #                      [--intel <PowerBI.xlsx> <AAAA-MM-DD fechamento> <achados_asbia.json>]
+#                      [--margem <exportacao_fiscal.xlsx>]
 #
 # 1. baixa o que está publicado (ramo dados) e tira o retrato dos números de hoje;
 # 2. com --intel (no fechamento do mês), refaz a Inteligência de Mercado (tools/inteligencia/motor.py + montar_html.py)
 #    a partir dos HTMLs mais novos da pasta; o motor para se o realizado não bater com o Painel;
 #    gera os dashs (tools/gerar.py), a ficha 360° (tools/c360/gerar_c360.py) e a base do Novos clientes do
 #    Hub do Integra (tools/entradas_hub.py, sempre que houver Integra novo, para a lista não ficar velha);
-# 3. confere as camadas do portal (tools/testar_camadas.js), as configurações dos servidores (tools/conferir_servidores.py) e os números (tools/conferir_publicacao.py): tudo abre, meses fechados iguais aos de antes, CRIA/Integra/Intel
+# 3. abre cada tela de cada dash (tools/testar_telas.js), confere as camadas do portal (tools/testar_camadas.js), as configurações dos servidores (tools/conferir_servidores.py) e os números (tools/conferir_publicacao.py): tudo abre, meses fechados iguais aos de antes, CRIA/Integra/Intel
 #    batem com o Painel, nenhuma carteira com cliente de fora, mesma data de corte no CRIA/Integra/Cashback;
 # 4. SÓ publica (tools/dados.sh publicar) se a conferência passar. Se falhar, nada vai para o site.
 #
@@ -19,11 +20,15 @@
 # --rotacionar: troca as chaves de todos os dashs refeitos (a cada 3 meses). Sai um chaves_rotacao_<data>.gs ao lado do
 #   chaves.json: colar no Apps Script do login e rodar gravarChavesNovas logo depois de publicar.
 # --intel: só no fechamento do mês. Sem ele, a Inteligência fica como está (ela usa só meses fechados).
+# --margem: exportação fiscal nova ("Export") da Margem de Produtos Leite. Parte da base mais nova em
+#   <pasta_htmls>/../margem_fontes (Margem_base_AAAAMMDD.html; na 1ª vez, o Rev7 original), troca os anos do arquivo
+#   (tools/margem/atualizar_fiscal.py: marcações antigas mantidas, triagem só nas notas novas; para se sumirem notas
+#   antigas), guarda a base nova lá e gera o Leite_Alta_Margem_<data>.html na pasta (tools/margem/ajustar.py).
 # Rodar na raiz do repositório (checkout da main). chaves.json e os HTMLs NUNCA vão ao GitHub.
 set -euo pipefail
-[ $# -ge 2 ] || { sed -n '2,23p' "$0"; exit 1; }
+[ $# -ge 2 ] || { sed -n '2,28p' "$0"; exit 1; }
 SRC=$(realpath "$1"); KEYS=$(realpath "$2"); shift 2
-PUBLICAR=1; ACEITAR=""; ROT=""; INTEL_PB=""; INTEL_FECH=""; INTEL_ASBIA=""
+PUBLICAR=1; ACEITAR=""; ROT=""; INTEL_PB=""; INTEL_FECH=""; INTEL_ASBIA=""; MARGEM_XLSX=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --sem-publicar) PUBLICAR=0 ;;
@@ -32,6 +37,8 @@ while [ $# -gt 0 ]; do
     --intel) [ $# -ge 4 ] || { echo "--intel precisa de: PowerBI.xlsx AAAA-MM-DD achados_asbia.json"; exit 1; }
              INTEL_PB=$(realpath "$2"); INTEL_FECH="$3"; INTEL_ASBIA=$(realpath "$4"); shift 3
              [[ "$INTEL_FECH" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "--intel: fechamento tem que ser AAAA-MM-DD"; exit 1; } ;;
+    --margem) [ $# -ge 2 ] || { echo "--margem precisa da exportação fiscal (.xlsx)"; exit 1; }
+              MARGEM_XLSX=$(realpath "$2"); shift ;;
     *) echo "opção desconhecida: $1"; exit 1 ;;
   esac
   shift
@@ -65,8 +72,22 @@ if [ -n "$INTEL_PB" ]; then
   [ "$(ult Inteligencia)" = "$INTEL_HTML" ] || { echo "NÃO PUBLICADO: a Inteligência nova não é a mais nova da pasta ($(ult Inteligencia))."; exit 1; }
 fi
 
+if [ -n "$MARGEM_XLSX" ]; then
+  echo "== 1b/4 Margem de Produtos Leite: base fiscal nova"
+  MF="$SRC/../margem_fontes"
+  BASE=$(ls "$MF"/Margem_base_*.html 2>/dev/null | sort | tail -1 || true)
+  [ -n "$BASE" ] || BASE=$(ls "$MF"/Margem_de_Produtos_Leite_V10_*Rev7*.html 2>/dev/null | sort | tail -1 || true)
+  [ -n "$BASE" ] || { echo "NÃO PUBLICADO: não achei a base da Margem em $MF (Margem_base_*.html ou o Rev7 original)."; exit 1; }
+  echo "  base: $(basename "$BASE")"
+  python3 -I tools/margem/atualizar_fiscal.py "$BASE" "$TMP/margem_base.html" "$MARGEM_XLSX" \
+    || { echo "NÃO PUBLICADO: a base fiscal nova da Margem não passou (mensagem acima)."; exit 1; }
+  ASOF=$(python3 -I -c 'import re,sys,json;t=open(sys.argv[1],encoding="utf8").read();print(json.loads(re.search(r"(?m)^const M=(\{.*\});$",t).group(1))["meta"]["asof"].replace("-",""))' "$TMP/margem_base.html")
+  ( umask 077; cp "$TMP/margem_base.html" "$MF/Margem_base_$ASOF.html" )
+  python3 -I tools/margem/ajustar.py "$MF/Margem_base_$ASOF.html" "$SRC"
+fi
+
 echo "== 2/4 gerar os dashs, a ficha 360° e o Novos clientes do Hub"
-echo "Fontes desta rodada:"; for n in Painel CRIA Integra Cashback Colostro AltaLYTE Neonatos MarketShare Inteligencia Metas; do echo "  $n: $(basename "$(ult $n)" 2>/dev/null)"; done
+echo "Fontes desta rodada:"; for n in Painel CRIA Integra Cashback Colostro AltaLYTE Neonatos MarketShare Inteligencia Metas Margem; do echo "  $n: $(basename "$(ult $n)" 2>/dev/null)"; done
 python3 -I tools/gerar.py "$SRC" . "$KEYS" $ROT
 python3 -I tools/c360/gerar_c360.py "$KEYS" .
 # Novos clientes do Hub do Integra: sai do Integra recém-gerado (mesma conta do dash). Sem isso a lista fica velha.
@@ -78,6 +99,11 @@ echo "== 3/4 conferir"
 if ! node tools/testar_camadas.js "$SRC"; then
   echo
   echo "NÃO PUBLICADO: alguma camada do portal falharia ao abrir um dash (tools/testar_camadas.js). O site continua com a versão anterior."
+  exit 1
+fi
+if ! node tools/testar_telas.js "$SRC"; then
+  echo
+  echo "NÃO PUBLICADO: alguma tela de dash dá erro ou mostra NaN/undefined (tools/testar_telas.js, lista acima). O site continua com a versão anterior."
   exit 1
 fi
 if ! python3 -I tools/conferir_servidores.py "$KEYS" $ROT; then

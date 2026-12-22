@@ -188,6 +188,12 @@ def main(origem, destino, arquivos):
         'receita_por_ano_antes': {a: round(soma(D, a), 2) for a in anos},
         'receita_por_ano_depois': {a: round(soma(D2, a), 2) for a in anos},
         'arquivos': {k: dict(v) for k, v in rel.items()}}, ensure_ascii=False, indent=1))
+    # Trava (22/12/2026, para rodar dentro do tools/atualizar.sh): nota antiga que some da exportação nova é sinal de
+    # arquivo errado ou cortado. Até 0,5% (ou 20 notas) passa; acima disso para.
+    if sumidas > max(20, preservadas * 0.005):
+        print('PAROU: %d notas que já estavam no dash não vieram na exportação nova (mais de 0,5%%). '
+              'Confira se o arquivo é a exportação completa dos anos trocados.' % sumidas, file=sys.stderr)
+        sys.exit(3)
 
 
 if __name__ == '__main__':
