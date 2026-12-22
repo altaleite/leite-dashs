@@ -15,6 +15,7 @@ Rodar na atualização mensal, depois do gerar.py e antes do tools/dados.sh publ
   python3 -I tools/entradas_hub.py PASTA_DOS_HTMLS chaves.json .
 """
 import base64
+import csv
 import glob
 import gzip
 import html
@@ -46,6 +47,15 @@ def main(src, chaves_path, site):
     r['fonte'] = os.path.basename(integra)
     if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', r.get('ate') or ''):
         sys.exit('ERRO: não achei a data da última venda no dash Integra (state.salesRaw)')
+    # A busca de clientes do Hub (base_clientes_alta.csv, cifrada pelo gerar.py) tem de ir até a mesma data: em
+    # 22/12/2026 o topo do Hub dizia 18/12 e a busca parava em 30/11.
+    lista = os.path.join(src, 'base_clientes_alta.csv')
+    if not os.path.exists(lista):
+        sys.exit('ERRO: falta base_clientes_alta.csv na pasta dos HTMLs (gerar com tools/base_clientes_hub.py)')
+    with open(lista, encoding='utf8') as f:
+        ult = max(x['ult'] for x in csv.DictReader(f))
+    if ult < r['ate']:
+        sys.exit(f"ERRO: a busca de clientes do Hub vai só até {ult} e o dash Integra até {r['ate']}: refazer com tools/base_clientes_hub.py (--ssrs) e rodar de novo")
     ent = json.load(open(chaves_path, encoding='utf8'))['hub']['clientes']
     iv = os.urandom(12)
     dados = gzip.compress(json.dumps(r, ensure_ascii=False, separators=(',', ':')).encode('utf8'), 9)

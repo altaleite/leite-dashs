@@ -18,3 +18,5 @@ baixado pelo navegador do Fael (Edge, login do Windows) e juntado num CSV só.
    (pedido do Fael, 21/12/2026; desfaz a regra de 16/12 de abrir no último mês fechado). Idempotente.
 6. `metas_manter.py`: Metas com realizado novo e as metas/budget/phasing publicados (servidor de Ajustes).
 Depois: `tools/atualizar.sh <pasta_htmls_novos> chaves.json`.
+Antes dele, refazer a busca de clientes do Hub com o mesmo CSV: `tools/base_clientes_hub.py <PB.xlsx> <zip nov> <zip antigo>
+<pasta_htmls>/base_clientes_alta.csv --ssrs <csv>` (o `entradas_hub.py` barra a publicação se a lista ficar mais velha que o dash Integra).

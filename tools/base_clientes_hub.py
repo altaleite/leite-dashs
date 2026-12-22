@@ -17,6 +17,12 @@ Fontes (mesma regra dos dashs a partir de 02/12/2026):
 Uso:
   python3 -I tools/base_clientes_hub.py POWERBI.xlsx ZIP_NOVO.zip [ZIP_ANTIGO.zip] SAIDA.csv
 O zip antigo é opcional: dele só entra o Peixoto (2025+), que sumiu do zip de nov/26.
+
+Mês que não está no Power BI (dez/26 em diante, tools/ssrs/LEIA-ME.md): somar o CSV do SSRS
+(VendasPorPeriodoAnalitico) com --ssrs. Vale a mesma regra dos dashs: o Power BI fica até a véspera do
+primeiro mês do CSV e o CSV entra dali em diante.
+  python3 -I tools/base_clientes_hub.py POWERBI.xlsx ZIP_NOVO.zip ZIP_ANTIGO.zip SAIDA.csv --ssrs VENDAS_DEZ.csv [...]
+O tools/entradas_hub.py não deixa publicar se esta lista ficar mais velha que o dash Integra.
 """
 import csv
 import io
@@ -52,7 +58,27 @@ def ler_zip(path, so=None):
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
 
 
-def main(a):
+def br(s):
+    return pd.to_numeric(s.fillna('0').str.strip().str.replace('.', '', regex=False).str.replace(',', '.', regex=False), errors='coerce').fillna(0)
+
+
+def ler_ssrs(paths):
+    """CSV do SSRS -> (layout do Power BI, layout do zip), só com as colunas usadas aqui."""
+    c = pd.concat([pd.read_csv(p, dtype=str, encoding='utf-8-sig') for p in paths], ignore_index=True)
+    c = c.apply(lambda s: s.str.strip())
+    dt = pd.to_datetime(c['DATEISSUE'], format='%d/%m/%Y')
+    cid = c['CITY'].fillna('').str.rsplit('-', n=1)
+    vend = c['SRNAME'].fillna(c['DMNAME'])
+    pb = pd.DataFrame({'DATA': dt, 'CLIENTE': c['CMNAME'], 'MUNICIPIO': cid.str[-1].str.strip() + ' ' + cid.str[0].str.strip(),
+                       'REGIONAL': c['REVENUEBU1'].str.upper(), 'DISTRITAL': c['DMNAME'], 'VENDEDOR': vend,
+                       'PRECO': br(c['PRICEPERUNIT']), 'QUANTIDADE': br(c['QUANTITYORDERED'])})
+    z = pd.DataFrame({'Ano': dt.dt.year, 'Dt. Faturamento': dt, 'Valor  Venda': br(c['VALUEORDERED']), 'Nome Cliente': c['CMNAME'],
+                      'Município': c['CITY'], 'Perfil': c['Textbox6'], 'CPF CNPJ': c['CPF_CNPJ'], 'Gerente Regional': c['RMNAME'],
+                      'Regional': c['REVENUEBU1'], 'Gerente Distrital': c['DMNAME'], 'Vendedor Principal': c['NOME_VEND_PRINC']})
+    return pb, z
+
+
+def main(a, ssrs=()):
     pb_path, zip_novo = a[0], a[1]
     zip_antigo = a[2] if len(a) == 4 else None
     saida = a[-1]
@@ -60,10 +86,20 @@ def main(a):
     # ---------- Power BI ----------
     pb = pd.read_excel(pb_path)
     pb['DATA'] = pd.to_datetime(pb['DATA'])
-    pb = pb[pb['DATA'].dt.year >= 2025].copy()
+    pb = pb[pb['DATA'].dt.year >= 2025]
+    z_ssrs = None
+    if ssrs:
+        novo, z_ssrs = ler_ssrs(ssrs)
+        corte = novo['DATA'].min().replace(day=1)
+        pb = pd.concat([pb[pb['DATA'] < corte], novo], ignore_index=True)
+        print(f"SSRS: {len(novo)} linhas de {novo['DATA'].min():%d/%m/%Y} a {novo['DATA'].max():%d/%m/%Y}; Power BI até {corte - pd.Timedelta(days=1):%d/%m/%Y}")
+    pb = pb.copy()
     pb['valor'] = pb['PRECO'].astype(float) * pb['QUANTIDADE'].astype(float)
     pb['k'] = pb['CLIENTE'].map(norm)
     pb = pb.sort_values('DATA')
+    # linha sem distrital/vendedor (acontece no SSRS): vale o último preenchido do cliente
+    cad = ['REGIONAL', 'DISTRITAL', 'VENDEDOR']
+    pb[cad] = pb.groupby('k')[cad].ffill()
     base = {}
     for k, g in pb.groupby('k'):
         u = g.iloc[-1]
@@ -83,6 +119,8 @@ def main(a):
         if len(p):
             p = p[pd.to_numeric(p['Ano'], errors='coerce') >= 2025]
             z = pd.concat([z, p], ignore_index=True)
+    if z_ssrs is not None:
+        z = pd.concat([z, z_ssrs], ignore_index=True)
     z = z[pd.to_numeric(z['Ano'], errors='coerce') >= 2025].copy()
     z['dt'] = pd.to_datetime(z['Dt. Faturamento'], errors='coerce')
     z['v'] = pd.to_numeric(z['Valor  Venda'], errors='coerce').fillna(0)
@@ -124,6 +162,13 @@ def main(a):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) not in (4, 5):
+    arg = sys.argv[1:]
+    extra = []
+    if '--ssrs' in arg:
+        i = arg.index('--ssrs')
+        arg, extra = arg[:i], arg[i + 1:]
+        if not extra:
+            sys.exit(__doc__)
+    if len(arg) not in (3, 4):
         sys.exit(__doc__)
-    main(sys.argv[1:])
+    main(arg, extra)
