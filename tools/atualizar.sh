@@ -9,7 +9,7 @@
 #    a partir dos HTMLs mais novos da pasta; o motor para se o realizado não bater com o Painel;
 #    gera os dashs (tools/gerar.py), a ficha 360° (tools/c360/gerar_c360.py) e a base do Novos clientes do
 #    Hub do Integra (tools/entradas_hub.py, sempre que houver Integra novo, para a lista não ficar velha);
-# 3. confere as camadas do portal (tools/testar_camadas.js) e os números (tools/conferir_publicacao.py): tudo abre, meses fechados iguais aos de antes, CRIA/Integra/Intel
+# 3. confere as camadas do portal (tools/testar_camadas.js), as configurações dos servidores (tools/conferir_servidores.py) e os números (tools/conferir_publicacao.py): tudo abre, meses fechados iguais aos de antes, CRIA/Integra/Intel
 #    batem com o Painel, nenhuma carteira com cliente de fora, mesma data de corte no CRIA/Integra/Cashback;
 # 4. SÓ publica (tools/dados.sh publicar) se a conferência passar. Se falhar, nada vai para o site.
 #
@@ -78,6 +78,11 @@ echo "== 3/4 conferir"
 if ! node tools/testar_camadas.js "$SRC"; then
   echo
   echo "NÃO PUBLICADO: alguma camada do portal falharia ao abrir um dash (tools/testar_camadas.js). O site continua com a versão anterior."
+  exit 1
+fi
+if ! python3 -I tools/conferir_servidores.py "$KEYS" $ROT; then
+  echo
+  echo "NÃO PUBLICADO: falta configuração num servidor (lista acima; o que é cada uma: tools/CONFIGURACOES.md). O site continua com a versão anterior."
   exit 1
 fi
 if ! python3 -I tools/conferir_publicacao.py conferir "$KEYS" . "$TMP/antes.json" \
