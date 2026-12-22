@@ -712,7 +712,6 @@
     if (!topo || !DASHS[id] || !d || META_IDS[id]) return;
     var info = document.createElement('span');
     info.id = 'ajInfo';
-    info.style.cssText = 'color:rgba(255,255,255,.8);font-size:12px;white-space:nowrap';
     function mostrarInfo(u) { info.textContent = u && u.em ? 'Alteração salva em ' + quando(u.em) + (u.por ? ' por ' + u.por : '') : ''; info.title = 'Vale para todos que abrem este dash'; }
     mostrarInfo(d.ultimo);
     g.Ajustes.mostrarInfo = mostrarInfo;
@@ -723,7 +722,6 @@
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'ajSalvar'; b.textContent = 'Salvar alteração';
     b.title = 'Grava no servidor o que você mudou neste dash. Passa a valer para todos que abrem o dash.';
-    b.style.cssText = 'font:700 13px Lato,system-ui,sans-serif;color:#153D88;background:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;white-space:nowrap';
     porNoTopo(b);
     // "Alteração não salva": compara com o estado ao abrir (o que o dash grava sozinho ao abrir não conta)
     var referencia = null;
@@ -742,7 +740,7 @@
       var p = pendenteFn();
       if (b.disabled) return;
       b.textContent = p ? '● Salvar alteração' : 'Salvar alteração';
-      b.style.background = p ? '#FFB547' : '#fff';
+      b.classList.toggle('pendente', !!p); // aparência no dash.html
       b.title = p ? 'Há alteração não salva neste dash. Clique para gravar (vale para todos). Se sair sem salvar, ela se perde.'
         : 'Grava no servidor o que você mudou neste dash. Passa a valer para todos que abrem o dash.';
     }, 1000);
@@ -752,7 +750,7 @@
       if (!valores || !Object.keys(valores).length) { alert('Não há alteração para salvar neste dash.'); return; }
       var lista = Object.keys(valores).map(function (k) { return '• ' + (NOMES[k] || k); }).join('\n');
       if (!confirm('Salvar e publicar para todos que abrem ' + (LeiteDashs.CATALOGO[id] || {}).nome + '?\n\n' + lista)) return;
-      b.disabled = true; b.textContent = 'Salvando…';
+      b.disabled = true; b.classList.remove('pendente'); b.textContent = 'Salvando…';
       salvar(id, valores).then(function (r) {
         b.textContent = '✓ Salvo'; mostrarInfo({ em: r.em, por: r.por });
         try { if (id === 'painel' && w.phSalvou) w.phSalvou(valores); else if (w.AJUSTES_SALVOU) w.AJUSTES_SALVOU(valores); } catch (e) {}
