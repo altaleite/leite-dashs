@@ -46,7 +46,13 @@ def ajustar(html):
     trocar('não é lucro líquido.',
            'não é lucro líquido. Escopo: notas fiscais de sêmen de leite (europeu e tropical), Neonatos e '
            'Transição e Reprodução. Não é o faturamento do departamento do Painel Executivo, que soma outras '
-           'linhas e usa a base comercial.')
+           'linhas e usa a base comercial. Neonatos aqui soma Colostro, SOS Beef, AltaLYTE e os materiais '
+           '(sondas, mamadeiras, bicos, refratômetros, jaquetas, sacos); no Power BI o AltaLYTE e esses materiais '
+           'ficam na linha MATERIAIS, por isso esta área fica cerca de 9% acima da linha NEONATOS do Painel. '
+           'Código a código, as notas fiscais batem com o Power BI (0,3% de diferença em jan–nov/2026). '
+           'Imposto de Neonatos: cerca de 26% nas vendas dentro de MG e 13% nas vendas para outros estados, '
+           'padrão de ICMS interno x interestadual somado a PIS/COFINS (leitura dos números, sem confirmação '
+           'da área fiscal).')
     trocar("document.querySelector('.headtitle div').textContent='Rentabilidade · simulação de precificação · '"
            "+fiscalYears.slice().reverse().join('–');", '')
     trocar('Mamadeira: custos negativos segregados no cenário gerencial.',
