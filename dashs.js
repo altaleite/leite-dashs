@@ -15,7 +15,7 @@
     // Margem de Produtos Leite V10 (Fael, 21/12/2026): Gestor, Gestor de pasta e Coordenador(a) com MARGEM_ATIVA=SIM no servidor
     // (tools/margem/Margem.gs). Fica na Gestão do Leite, fora da grade de ações comerciais.
     margem:   { nome: 'Margem de Produtos Leite', desc: 'Rentabilidade, simulação de preço, oportunidades e planos de ação por área (sêmen europeu e tropical, Neonatos, Transição e Reprodução).', cor: '#153D88' },
-    share:    { nome: 'Market Share ASBIA', desc: 'Leite e corte: share da Alta em doses, faturamento e preço médio, por estado e microrregião (clique na microrregião para ver os municípios). Os achados ASBIA ficam na Inteligência de Mercado.', cor: '#0F7C8C' }
+    share:    { nome: 'Market Share ASBIA', desc: 'Leite, corte ou o total dos dois: share da Alta em doses, faturamento e preço médio, por estado e microrregião (clique na microrregião para ver os municípios). Os achados ASBIA ficam na Inteligência de Mercado.', cor: '#0F7C8C' }
   };
   var CACHE_KEY = 'leiteDashs.chaves.v2';
 
