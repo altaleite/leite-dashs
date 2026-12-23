@@ -347,3 +347,6 @@ Gestão do Leite e Ficha 360° seguem o mesmo desenho por `padrao-alta.css` (nos
   - Para ver antes como fica: abrir o portal com `?semcash=1` (vale só para aquela aba do navegador).
   - Onde: `dashs.js` (data e liberação), `sem-cashback.js` (abas e textos dentro dos dashs), `ficha.html`, `celular.js`, `ajustes.js`, `gestao/acessos.html`.
 - 23/12/2026: dash Metas OCULTO a pedido do Fael (entrada "metas" comentada no CATALOGO do dashs.js; some do portal, do celular e do link direto). Arquivos data/metas, chaves no Apps Script e scripts continuam. Resumo semanal segue desligado.
+
+## Guia do Alta CRIA (23/12/2026)
+`guia-alta-cria/`: página pública com regras, agenda 2027, coleta e contatos, cópia corrigida do guia feito no ChatGPT (sem link para o formulário de cadastro, de propósito). As datas são as da aba Agenda do Hub: mudou lá, mudar aqui também. O `#regras` abre direto na aba de regras.
