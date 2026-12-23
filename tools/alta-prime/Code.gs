@@ -23,7 +23,8 @@ var PRIME_LOGIN_URL = 'https://script.google.com/macros/s/AKfycbz3AFkhkV-6zqH6Z9
 
 var PRIME_AUTH_CACHE_S = 60;   // revogação no central vale em até 1 minuto
 
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.conferencia) return conferenciaResposta_(); // Conferencia.gs
   return HtmlService.createHtmlOutput('<p style="font-family:sans-serif">Alta Prime: acesse ' +
     '<a href="https://altaleite.github.io/leite-dashs/alta-prime/">altaleite.github.io/leite-dashs/alta-prime</a>.</p>');
 }

@@ -42,7 +42,7 @@ Lista completa em `hub/CONFIGURACOES.md` daquele repositório. Obrigatórias: `S
 | `PRIME_SECRET`, `PRIME_URL` | não (criadas sozinhas) | Assinatura das sessões e endereço do site |
 | `PRIME_ADMINS`, `PRIME_LISTA_ULTIMA`, `envio:*` | não (controle interno) | Administradores vindos da planilha de Acessos, última lista enviada, avisos já mandados |
 
-O Alta Prime ainda não entra na conferência automática.
+As propriedades do Alta Prime ainda não entram na conferência automática; o código, sim (`tools/CONFERENCIA_CODIGO.md`).
 
 ## Formulário de cadastro (implantação AKfycbyxo…)
 

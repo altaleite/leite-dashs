@@ -48,6 +48,7 @@ function autorizar() { abaAcessos_(); MailApp.getRemainingDailyQuota(); }
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  if (p.conferencia) return conferenciaResposta_();   // Conferencia.gs: o código daqui é o do GitHub?
   try {
     switch (p.action) {
       case 'request_code': return json_(pedirCodigo_(p.email));

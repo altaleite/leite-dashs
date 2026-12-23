@@ -1,0 +1,38 @@
+# Todo dia compara o código que está rodando nos servidores (Apps Script) com o GitHub (tools/conferir_codigo.js).
+# Não usa senha nem lê dado: os servidores respondem só nomes e hashes. Se falhar, o Hub manda um e-mail por dia ao Rafael.
+# Rodar na hora: aba Actions > Conferir servidores > Run workflow.
+name: Conferir servidores
+
+on:
+  schedule:
+    - cron: '20 9 * * *'   # 6h20 de Brasília (o Hub lê o resultado depois das 8h)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conferir-servidores
+  cancel-in-progress: true
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: leite-dashs
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+            alta-prime
+      - uses: actions/checkout@v5
+        with:
+          repository: altaleite/cadastro-alta-cria
+          path: cadastro-alta-cria
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node leite-dashs/tools/conferir_codigo.js cadastro-alta-cria ${{ github.event_name == 'schedule' && '--agendado' || '' }}
