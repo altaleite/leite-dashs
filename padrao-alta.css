@@ -82,3 +82,10 @@ html[data-gl=equipe] input.search{height:32px !important;min-height:32px !import
 html .kpis{gap:10px !important}
 html .kpis > .kpi,html[data-gl=equipe] .stat{padding:9px 14px !important;border-top-width:3px !important;border-radius:14px !important}
 }
+
+/* Tamanho das letras (Fael, 23/12/2026: "fontes muito grandes"): notebook com Windows em 125% ou 150% amplia tudo;
+   aqui volta para um tamanho normal. Mesma regra no Hub (hub/layout.css), nos dashs, no portal e na Gestão. */
+html{--z:1}
+@media (min-width:1001px) and (min-resolution:1.2dppx) and (max-resolution:1.39dppx){html:has(#gl-topo){--z:.9}}
+@media (min-width:1001px) and (min-resolution:1.4dppx) and (max-resolution:1.9dppx){html:has(#gl-topo){--z:.8}}
+html:has(#gl-topo){zoom:var(--z)}

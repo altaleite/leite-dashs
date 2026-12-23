@@ -118,11 +118,17 @@ svg text{font-family:Lato,sans-serif}
   .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .card,.kpi{break-inside:avoid}.card{border-color:#d9dfe8}
 }
+/* Tamanho das letras (Fael, 23/12/2026: "fontes muito grandes"): notebook com Windows em 125% ou 150% amplia tudo;
+   aqui volta para um tamanho normal. Mesma regra no Hub (hub/layout.css), nos dashs, no portal e na Gestão. */
+:root{--z:1}
+@media (min-width:1001px) and (min-resolution:1.2dppx) and (max-resolution:1.39dppx){:root{--z:.9}}
+@media (min-width:1001px) and (min-resolution:1.4dppx) and (max-resolution:1.9dppx){:root{--z:.8}}
+html{zoom:var(--z)}
 /* Tela do computador (23/12/2026): barra de 52px, lista mais estreita e a ficha usando a largura toda. */
 @media (min-width:1001px){
 #topo{height:52px;padding:0 20px}#voltar{padding:9px 14px;font-size:13px}
 #app{max-width:none;padding:12px 20px 40px;gap:14px;grid-template-columns:290px minmax(0,1fr)}
-#busca{top:64px;max-height:calc(100vh - 76px);padding:12px}#busca p.s{margin-bottom:8px}#q{padding:8px 12px}.chips{margin:8px 0 4px;gap:4px}.chip{padding:4px 9px;font-size:11.5px}#lista .it{padding:7px 9px}
+#busca{top:64px;max-height:calc(100vh / var(--z) - 76px);padding:12px}#busca p.s{margin-bottom:8px}#q{padding:8px 12px}.chips{margin:8px 0 4px;gap:4px}.chip{padding:4px 9px;font-size:11.5px}#lista .it{padding:7px 9px}
 .hero{padding:14px 20px}.hero h1{font-size:21px}.hero .tit{flex-wrap:nowrap}.hero .acoes{flex:none}.kpis.n5{grid-template-columns:repeat(5,minmax(0,1fr))}.hero .loc{margin-top:2px;font-size:13px}.tags{margin-top:8px}.resp{margin-top:10px;padding-top:8px;gap:6px 18px}
 .kpis{margin:10px 0}.card{padding:14px 16px !important}
 }
