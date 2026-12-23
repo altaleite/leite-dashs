@@ -25,7 +25,7 @@
   #err a{color:#6fd8ff}
   /* Moldura no padrão da Plataforma Azul: barra branca com a logo azul e o nome do dash,
      botão "← Dashs Leite" no canto direito da barra (padrao-alta.js arruma o cabeçalho de cada dash). */
-  #topo{position:fixed;top:0;left:0;right:0;height:60px;z-index:10;display:flex;align-items:center;gap:16px;padding:0 24px;background:#fff;border-bottom:1px solid #e3e8f0;box-sizing:border-box}
+  #topo{position:fixed;top:0;left:0;right:0;height:52px;z-index:10;display:flex;align-items:center;gap:14px;padding:0 20px;background:#fff;border-bottom:1px solid #e3e8f0;box-sizing:border-box}
   #topo img{height:26px;display:block}
   #topo .sep{width:1px;height:24px;background:#d5dce8}
   #topo .onde{color:#18263a;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
@@ -39,12 +39,20 @@
   #ajSalvar.pendente{background:#FFB547;border-color:#E79A22;color:#3d2600}
   #ajSalvar.pendente:hover{background:#f7a62e}
   #ajSalvar:disabled{opacity:.75;cursor:default}
+  /* Cada programa com a sua cara (Fael, 23/12/2026), igual à do Hub: Alta CRIA em azul-marinho com âmbar e a logo dele;
+     Alta Integra branco com azul vivo e a logo dele. Os outros dashs ficam com a logo da Alta. */
+  #topo.cria{background:linear-gradient(90deg,#0A1E47,#143C89 70%);border-bottom:0}
+  #topo.cria img{height:36px}#topo.cria .sep{background:rgba(255,255,255,.22)}
+  #topo.cria :is(.onde,.onde i,#ajInfo){color:#fff}#topo.cria :is(.onde i,#ajInfo){color:#C9D4EC}
+  #topo.integra{border-bottom:0}#topo.integra img{height:22px}
+  :is(#topo.cria,#topo.integra) .onde small{display:none}
+  #topo :is(#ajSalvar,#voltar){padding:9px 14px;font-size:13px}
   @media (max-width:980px){#ajInfo{display:none}}
   /* Botão de voltar ao portal: padrão único (Fael 21/12/2026) = pílula azul no canto direito da barra do topo. */
   #voltar{display:inline-flex;align-items:center;gap:6px;flex:none;background:#153D88;color:#fff;font:700 13.5px/1 Lato,system-ui,sans-serif;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);text-decoration:none;white-space:nowrap;cursor:pointer}
   #voltar:hover{background:#0d1e3d}
   @media (max-width:560px){#ajSalvar{padding:9px 12px;font-size:12.5px}#topo:has(#ajSalvar) > a:first-child{display:none}#ajSalvar,#topo:has(#ajSalvar) #voltar{padding:9px 10px;font-size:12.5px}#topo{padding:0 14px;gap:10px}#voltar{padding:9px 13px;font-size:13px}#topo .onde small,#topo .sep{display:none}#topo img{height:22px}}
-  iframe{position:fixed;top:60px;left:0;width:100%;height:calc(100% - 60px);border:0;background:#fff;display:none}
+  iframe{position:fixed;top:52px;left:0;width:100%;height:calc(100% - 52px);border:0;background:#fff;display:none}
   #pa-back{display:none !important}
 </style></head><body>
 <div id="topo"><a href="./" title="Voltar para a tela inicial"><img src="logo-alta-azul.png" alt="Alta"></a><span class="sep"></span><span class="onde"><small>Dashs Leite — </small><b id="topoNome"></b></span><a id="voltar" href="./" title="Voltar para a tela inicial">← Dashs Leite</a></div>
@@ -60,6 +68,12 @@
   document.title = info.nome + ' · Dashs Leite Alta';
   document.getElementById('topoNome').textContent = info.nome;
   document.getElementById('topo').style.setProperty('--c', info.cor);
+  if (id === 'cria' || id === 'integra') {
+    document.getElementById('topo').classList.add(id);
+    var lg = document.querySelector('#topo img'); lg.src = info.logo; lg.alt = info.nome;
+    document.getElementById('topoNome').textContent = 'Resultados comerciais';
+    document.querySelector('link[rel=icon]').href = info.logo;
+  }
   msg.textContent = 'Verificando sua liberação para ' + info.nome + '…';
   // CRIA: busca o cadastro do Alta CRIA Hub junto com o download (todos os perfis, já na carteira
   // de cada um, pelo servidor de login). O dash CRIA é só leitura: o cadastro muda só no Hub.
