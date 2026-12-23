@@ -208,6 +208,7 @@ function montar(){
       geo(c, x);
       Object.keys(x.s).forEach(function(gi){ var g = F.G[gi], o = c.s[g] = {}; x.s[gi].forEach(function(r){ o[r[0]] = [r[1], r[2], r[3]]; }); });
       var pg = function(l){ return (l || []).map(function(p){ return [p[0], F.G[p[1]], p[2], p[3]]; }); };
+      c.dv = (x.dv || []).map(function(r){ return [F.G[r[0]], r[1], r[2], r[3]]; });
       c.p26 = pg(x.p26); c.p25 = pg(x.p25);
     });
   });
@@ -243,6 +244,7 @@ function montar(){
   S.lista.sort(function(a, b){ return b.f26 - a.f26 || a.n.localeCompare(b.n); });
 }
 function juntar(c, o){
+  c.dv = (c.dv || []).concat(o.dv || []);
   Object.keys(o.s).forEach(function(g){ var d = c.s[g] || (c.s[g] = {}); Object.keys(o.s[g]).forEach(function(k){ var v = d[k] || (d[k] = [0, 0, 0]); o.s[g][k].forEach(function(x, i){ v[i] += x; }); }); });
   c.p26 = c.p26.concat(o.p26).sort(function(a, b){ return b[3] - a[3]; }).slice(0, 10);
   c.p25 = c.p25.concat(o.p25).sort(function(a, b){ return b[3] - a[3]; }).slice(0, 10);
@@ -296,6 +298,9 @@ function cashback(c){
   var base = soma(c, function(g){ return !ex[g]; }, S.A, 12), janela = 0;
   Object.keys(c.s).forEach(function(g){ if (ex[g]) return; var o = c.s[g];
     Object.keys(o).forEach(function(k){ var a = Math.floor(k / 100), m = k % 100 - 1; if (a === S.A && m >= Math.min(P.mi, P.mf) && m <= Math.max(P.mi, P.mf)) janela += o[k][0]; }); });
+  // Devolução feita depois da janela de compra da janela também sai (Fael, 23/12/2026; tools/cashback_devolucoes.py).
+  var a = S.A * 100 + Math.min(P.mi, P.mf) + 1, b = S.A * 100 + Math.max(P.mi, P.mf) + 1;
+  (c.dv || []).forEach(function(r){ if (!ex[r[0]] && r[1] >= a && r[1] <= b && r[2] > b) janela -= r[3]; });
   return { compras: janela, gerado: Math.max(0, janela) * P.pct / 100, ano: base[0] };
 }
 
@@ -495,7 +500,7 @@ function sobre(){
     '<li>Vendas: Power BI, a mesma base dos dashs Alta CRIA, Alta Integra e Cashback, de jan/' + (S.A - 1) + ' até ' + dataBR(S.corte) + ' (2024 fica fora). Valores em R$ com devoluções descontadas; as linhas de produto seguem a classificação dos dashs.</li>' +
     (f.colostro || f.altalyte ? '<li>Colostro e AltaLYTE: extração do sistema usada nos dashs Colostro e AltaLYTE (' + (S.corte_col && S.corte_lyte && S.corte_col !== S.corte_lyte ? 'Colostro até ' + dataBR(S.corte_col) + ' e AltaLYTE até ' + dataBR(S.corte_lyte) : 'dados até ' + dataBR(S.corte_col || S.corte_lyte)) + ', mês corrente incluído, sem doações). Pode diferir um pouco do Power BI.</li>' : '') +
     '<li>Programas: Alta CRIA ' + (S.hubOk ? 'pelo cadastro ao vivo do Alta CRIA Hub' : 'pela última atualização do dash CRIA') + '; Alta Integra pelo cadastro publicado no dash Integra.</li>' +
-    (P ? '<li>Cashback: ' + P.pct + '% sobre compras de ' + MES[Math.min(P.mi, P.mf)] + ' a ' + MES[Math.max(P.mi, P.mf)] + '/' + S.A + ', fora ' + (P.excl || []).map(function(g){ return NOME_G[g] || g; }).join(', ') + '. Clientes juntados no dash Cashback aparecem aqui separados.</li>' : '') +
+    (P ? '<li>Cashback: ' + P.pct + '% sobre compras de ' + MES[Math.min(P.mi, P.mf)] + ' a ' + MES[Math.max(P.mi, P.mf)] + '/' + S.A + ', fora ' + (P.excl || []).map(function(g){ return NOME_G[g] || g; }).join(', ') + ', já sem as devoluções dessas compras, mesmo as feitas depois. Clientes juntados no dash Cashback aparecem aqui separados.</li>' : '') +
     '<li>' + (S.carteira ? 'Você vê só os clientes da carteira ' + esc(S.carteira) + ', como nos dashs.' : 'Você vê todos os clientes, como nos dashs.') + ' Cada parte da ficha só aparece para quem tem o dash correspondente.</li>' +
     '<li>O cliente é casado pelo nome na base de vendas. Nomes do mesmo cliente no cadastro do Alta CRIA ou do Alta Integra (nome 2 e nome 3) são somados numa ficha só; fora dos programas, a mesma fazenda com dois nomes aparece duas vezes.</li></ul></div>';
 }

@@ -51,6 +51,7 @@ function vendasDash() {
   const G = [], gi = {}, gIdx = g => gi[g] !== undefined ? gi[g] : (gi[g] = G.push(g) - 1);
   const C = {};
   let corte = '';
+  const LD = [];
   SALES.forEach(r => {
     const cli = SN[r[0]]; const ano = r[8], mes = r[7] + 1;
     if (!cli || OUTROS.test(N(cli)) || ano < ANO0) return;
@@ -58,6 +59,7 @@ function vendasDash() {
     const x = ctx.qtdAjusta({ grupo, linha, codigo: r[1], produto: SP[r[3]] || r[1], qtd: r[5] });
     const c = C[cli] || (C[cli] = { n: cli, s: {}, p: {}, d: {}, rg: {}, uf: {}, mu: {}, ve: {}, ult: '' });
     const k = gIdx(grupo), key = ym(ano, mes);
+    LD.push({ k: cli, cod: r[1], q: x.un || 0, v: r[6], d: r[13] || '', ref: { c, k } });
     const S = c.s[k] || (c.s[k] = {}); const v = S[key] || (S[key] = [0, 0, 0]);
     v[0] += r[6]; v[1] += x.qtd || 0; v[2] += x.un || 0;
     if (ano === 2026 || ano === 2025) {
@@ -68,12 +70,23 @@ function vendasDash() {
     const cnt = (o, v) => { if (v) o[v] = (o[v] || 0) + Math.abs(r[6]) + 1; };
     cnt(c.d, r[12]); cnt(c.rg, SR[r[11]]); cnt(c.uf, r[15]); cnt(c.mu, SM[r[10]]); cnt(c.ve, r[14]);
   });
+  // Devolução tardia (cashback): a ligação devolução → compra é a do próprio dash (cashDevLinks,
+  // tools/cashback_devolucoes.py). c.dv = [grupo, mês da compra, mês da devolução, valor], meses em AAAAMM, só 2026.
+  const li = t.indexOf('function cashDevLinks('), lf = li < 0 ? -1 : t.indexOf('\n}', li) + 2;
+  if (li >= 0) {
+    vm.runInContext(t.slice(li, lf) + '\nthis.links=cashDevLinks;', ctx);
+    const am = n => ym(Math.floor(n / 12), n % 12 + 1);
+    ctx.links(LD).forEach(l => {
+      const de = am(l.de), em = am(l.em); if (de < 202601 || em <= de) return;
+      (l.ref.c.dv || (l.ref.c.dv = [])).push([l.ref.k, de, em, Math.round(l.v * 100) / 100]);
+    });
+  }
   const top = o => Object.keys(o).sort((a, b) => o[b] - o[a])[0] || '';
   const clientes = Object.values(C).map(c => {
     const s = {}; Object.keys(c.s).forEach(k => { s[k] = Object.keys(c.s[k]).map(Number).sort().map(m => [m].concat(c.s[k][m].map(v => Math.round(v * 100) / 100))); });
     const prods = Object.values(c.p).filter(p => p[4] > 0).sort((a, b) => b[4] - a[4]);
     const p = [2026, 2025].map(a => prods.filter(x => x[0] === a).slice(0, 10).map(x => [x[1], x[2], Math.round(x[3]), Math.round(x[4])]));
-    return { n: c.n, d: top(c.d), rg: top(c.rg), uf: top(c.uf), mu: top(c.mu), ve: top(c.ve), ult: c.ult, s, p26: p[0], p25: p[1] };
+    return { n: c.n, d: top(c.d), rg: top(c.rg), uf: top(c.uf), mu: top(c.mu), ve: top(c.ve), ult: c.ult, s, dv: c.dv, p26: p[0], p25: p[1] };
   });
   return { G, clientes, corte };
 }
