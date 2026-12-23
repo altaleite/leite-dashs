@@ -52,8 +52,7 @@
     } catch (e) {}
     var s = g.LeiteAuth && LeiteAuth.getSession();
     if (!s) return aplicarPerfil('');
-    fetch(LeiteAuth.APPS_SCRIPT_URL + '?action=dash_keys&email=' + encodeURIComponent(s.email) + '&token=' + encodeURIComponent(s.token) +
-      '&expires=' + encodeURIComponent(s.expires)).then(function (r) { return r.json(); })
+    LeiteAuth.pedirComSessao('dash_keys')
       .then(function (d) { aplicarPerfil(d && d.ok ? d.perfil : ''); }, function () { aplicarPerfil(''); });
   })();
 

@@ -84,10 +84,8 @@
   function buscarHubIntegra() {
     var s = (g.LeiteAuth && LeiteAuth.getSession && LeiteAuth.getSession()) || null;
     if (!s) return Promise.resolve(null);
-    var url = LeiteAuth.APPS_SCRIPT_URL + '?action=hub_integra&email=' + encodeURIComponent(s.email) +
-      '&token=' + encodeURIComponent(s.token) + '&expires=' + encodeURIComponent(s.expires);
     var t = new Promise(function (ok) { setTimeout(function () { ok(null); }, 20000); });
-    return Promise.race([fetch(url).then(function (r) { return r.json(); }), t]).catch(function () { return null; });
+    return Promise.race([LeiteAuth.pedirComSessao('hub_integra'), t]).catch(function () { return null; });
   }
   function nkCli(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
   function buscar(id, temPainel) {

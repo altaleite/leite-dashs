@@ -26,6 +26,22 @@
     localStorage.removeItem(STORAGE_KEY);
   }
 
+  // Toda chamada ao servidor de login vai por POST, com os dados no corpo (Fael, 23/12/2026): sessão e código
+  // nunca vão no endereço. text/plain evita a consulta prévia (CORS) que o Apps Script não responde.
+  function pedir(action, dados, opcoes) {
+    var corpo = { action: action }, k, o = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' } };
+    for (k in dados || {}) corpo[k] = dados[k];
+    for (k in opcoes || {}) o[k] = opcoes[k];
+    o.body = JSON.stringify(corpo);
+    return fetch(APPS_SCRIPT_URL, o).then(function (r) { return r.json(); });
+  }
+  // O mesmo, com a sessão de quem está logado.
+  function pedirComSessao(action, dados, opcoes) {
+    var s = getSession() || {}, d = { email: s.email || '', token: s.token || '', expires: s.expires || '' };
+    for (var k in dados || {}) d[k] = dados[k];
+    return pedir(action, d, opcoes);
+  }
+
   // Revalida a sessão no servidor (Apps Script). Nunca confia só no que está
   // salvo localmente quando há internet — qualquer um pode editar o
   // localStorage, então a decisão final é sempre do servidor.
@@ -48,14 +64,7 @@
       return;
     }
 
-    var url = APPS_SCRIPT_URL +
-      '?action=verify' +
-      '&email=' + encodeURIComponent(session.email) +
-      '&token=' + encodeURIComponent(session.token) +
-      '&expires=' + encodeURIComponent(session.expires);
-
-    fetch(url)
-      .then(function (r) { return r.json(); })
+    pedirComSessao('verify')
       .then(function (data) {
         if (data.ok) {
           callback(true, session.email);
@@ -178,9 +187,7 @@
 
   // Passo 1 do login: pede ao servidor para mandar um código de 6 dígitos para o e-mail.
   function requestCode(email, callback) {
-    var url = APPS_SCRIPT_URL + '?action=request_code&email=' + encodeURIComponent(email);
-    fetch(url)
-      .then(function (r) { return r.json(); })
+    pedir('request_code', { email: email })
       .then(callback)
       .catch(function () {
         callback({ ok: false, error: 'falha de rede ao contatar o servidor de login' });
@@ -189,11 +196,7 @@
 
   // Passo 2 do login: confirma o código digitado; se bater, salva a sessão.
   function verifyCode(email, code, callback) {
-    var url = APPS_SCRIPT_URL +
-      '?action=verify_code&email=' + encodeURIComponent(email) +
-      '&code=' + encodeURIComponent(code);
-    fetch(url)
-      .then(function (r) { return r.json(); })
+    pedir('verify_code', { email: email, code: code })
       .then(function (data) {
         if (data.ok) {
           setSession({ email: data.email, token: data.token, expires: data.expires });
@@ -217,8 +220,7 @@
     var k = 'leiteUso.' + d;
     try { if (Number(sessionStorage.getItem(k) || 0) > Date.now() - 10 * 60e3) return; sessionStorage.setItem(k, String(Date.now())); } catch (e) {}
     try {
-      fetch(APPS_SCRIPT_URL + '?action=uso&d=' + encodeURIComponent(d) + '&email=' + encodeURIComponent(s.email) +
-        '&token=' + encodeURIComponent(s.token) + '&expires=' + encodeURIComponent(s.expires), { keepalive: true }).catch(function () {});
+      pedirComSessao('uso', { d: d }, { keepalive: true }).catch(function () {});
     } catch (e) {}
   }
 
@@ -230,6 +232,7 @@
     verifyCode: verifyCode,
     logout: logout,
     registrarUso: registrarUso,
+    pedirComSessao: pedirComSessao,
     APPS_SCRIPT_URL: APPS_SCRIPT_URL
   };
 })(window);
