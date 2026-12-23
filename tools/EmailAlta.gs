@@ -6,42 +6,66 @@
  * A logo vai dentro do e-mail (cid): o Outlook mostra sem pedir para "baixar imagens".
  */
 var LOGO_ALTA_CID = 'logoalta';
-var LOGO_ALTA_B64 = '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';
-var LOGO_ALTA_FAIXA = '<div style="background:#ffffff;padding:14px 20px;border:1px solid #e3e8f0;border-bottom:0;border-radius:10px 10px 0 0"><img src="cid:' + LOGO_ALTA_CID + '" width="165" height="40" alt="Alta" style="display:block;border:0;width:165px;height:40px"></div>';
+var LOGO_ALTA_B64 = 'iVBORw0KGgoAAAANSUhEUgAABLAAAACwCAMAAAAosGfuAAABgFBMVEX////+/v/+/v79/f79/f38/f78/P37/P37+/z6+/36+/z6+/v5+vz5+vv4+fv4+Pr3+Pv3+Pr29/nz9fjx9Pjw8/fv8vfu8f'
+  + 'bu8Pbt7/Xs7/Xs7/Tr7vXr7vTq7vTp7fPl6vLi5+/c4u3Z4OvY3urX3urW3erV3OnT2ujO1uXG0OLCzOC+yd26xdu3w9q2wtm0wdixvteuu9Wsu9WsutSrutWot9KistCer82drcybrMyZqsuXqcqW'
+  + 'qMqWqMmVqMmVp8mTpsiTpceSpMeQo8aPosaOocaOocWNocWLn8SInMKEmcB9k7x2jblyirdwiLZthrVrhbRpg7JmgLFfe65dea1deKxadqtZdapXdKpWc6lUcahTcahQbqZJaKNHZqFFZaBEZKBCYp'
+  + '8/YJ08XZw5W5o4Wpo3WZk0V5gwU5YvUpUtUZQsUJQrT5MqTpMpTpIoTZInTJEmS5EmS5AlSpAiSI8eRIwcQ4wbQosaQYoZQIoZQIkYP4kXP4kWPogVPYjpWq/lAAAT+0lEQVR42u2d+X/TxrbAR8pF'
+  + 'CF3sNKEUuH00ZLkkoQk09LLzunL7CiTsS6EkUEiahH0JwVGlmX/9aSRZXiTbSuLY0Hy/P5SizWN/7C9njo7OCAUA8Ikg+AgAAGEBACAsAEBYAAAICwAAYQEAwgIAQFgAAAgLABAWAADCAgBAWACAsA'
+  + 'AAEBYAAMICAIQFAICwAAAQFgAgLAAAhAUAgLAAAGEBACAsAACEBQAICwAAYQEAICwAQFgAAAgLABAWAADCAgBAWACAsAAAEBYAAMICAIQFAICwAAAQFgAgLAAAhAUAgLAAAGEBACAsAACEBQAICwAA'
+  + 'YQEAICwAQFjtQkp1XSrZ7Y/BV/d+ml7vOW7wn4ffPFAeXyOAbSEs6akfxCnld9lYUq4OCvFYeusYeHBs6c5kr/gdYQFsD2EFhjgnegNjed01lquuiT3GaeXmHHYYXD2dHhHC6kFYANtDWKGvClah68'
+  + 'aS3qhRML9cyTU39bSt1u6f3CuE7dhEWADbQ1iBr86Lgmma3TaWq26LHaYjruYMseSjX4LgShRs00RYANtDWImvum4sXx0RTiCscem3Pnjt1tlRoYMrS48cYQFsC2FV+arLxvLUrAiCJbPHeNhSPlK9'
+  + 'coQwdXBlIiyA7SKsGl9111i+mqzMTFsK62VRmLZjIiyA7SOs0Fe7TPMjMJYnH9s9egiWue9Nq7S7VO8nh74QwkJYANtGWClfddFYnvpPkkqbyZN29148OC5shAWwTYRVNx/sqrF8ubjbigImR4znKG'
+  + 'ENE/MXhIOwALaFsAJffZfyVbeM5anTyVhsMZdDP1K6/uqXgruEANtBWA181R1j+fL5XsNKBnAyn35kWAiBsAD+9sKq85VtW900lqsuVgZjmZ+/zFXt7ssJhAWwDYRV7ytRueVmmrs6bSwpVwaCAMuy'
+  + 'y8aczlXt7quvERbA319Ydb4qiPE7B0RS1mQWxemOGstV03o0QpT1OZbr1REWwHYQVuCr/63x1dgL9ejLrhlL95UxbMsYnDDt2FizeZrMICyAbSCslK9GX6mS+mNflbE6Oit01fXgpQvi4pLoiUd0XC'
+  + 'EsAISVGV+9Cn7ubr2xOhdj+d5oEGBZny2p8WgElrnnmWr9CDTCAvjbCyvbV6reWJ2bFXrqdhhgnVTyajyAgricI+2OsAD+7sIK+yHX+Op1/GPvVowV9ZWxnCdKrRwsV4IOu3mq3REWwN9aWGlfvUx+'
+  + '690xVtRXpiCO6i6iZ+KxBQpqnXZvLSzp+ny7AD5ZYUm3sa9CYx3ouLGivjLh8zi+etxjxQObUm0QFgB8wsIKfPV9Y191xVhRXxlHHNFZdr/8sI1l9i+3TLu3EpYvX/84q4ixAD5NYTWPr7pjLE99Gw'
+  + 'xph7irR+KqG+tIu7cSlquOi0t5F+EBgI9LWK3iq+hH/qijxor6yjjGmKcjIalWD5XT7kMlKTclrDU1I3ZeRlgAn6SwAl/9WOOrw6GvPL/eWLWZ9zNbaixPnQ3G5IjrkVgqIaAtfpPuZoTlqtlCUSAs'
+  + 'gE9SWNLL9JWv6jojhMb6Z4eMFfWVsY2hD1E45av5nVHafac41iqR3lRYrprfZ/QiLIBPUlgpX42+jLJG9xdTeazOGSvqK1PVnsFXE0YoIcPoW2qRMG8mLFc9HRROgRwWwKcorAa+WlN3xdDTVsbasj'
+  + 'xW2FfGtoyBlXK+ylW3krT7xRayaSIsVz0bDsvnc0RY0ve9AN+XfBMBPgphpX31IvLVnZ07xPCz9L3CamMVxNktMpbuK6O18muiFd25IVpbwhaDH5qn3RsLK5gPDuldQYTllbyEdBmprNkmPQpNAbov'
+  + 'rFR9e+KrgmUXxMjzVsbamllhua/MnmeV1Z5d9Us8Ukfcbh4eNRJW8G7v7g/36Llms9cPL19afjI3Ozv3ZHk1GgCBFkBXhZXy1b+rfKX/PlLfHCE01o6tjrHKfWVOV+nGV4u9RiysieZp9wbCCv7vso'
+  + 'iiNEecuHPrdsKtxzU3GPQth7lLE0P9IqT/0PjJmSd6O8oC6J6wWvgqjLgWZcpY+8vL/m2ZsaQ7ajiGtbvmxX01aUSDNYp/Nk27ZwvLU6+/EUmLelFDtdd8qVamR8PNTqHg2NGhPePTLxTV8QBdE1YT'
+  + 'XxmxkvrF+frZl6se7d/iPJYb95U5Xvd40N04tiuIC03nhJnC8tXskCj8I+lW7yT09ZyojcNmDglh9fbGUisU7EBcwV/+damEsQC6JKx0/VXZV7vKviqKqdXUPbKUsc6121jRk4M91h81jRmkLA0laf'
+  + 'fVZmn3LGF58qaRuXqZadn9S5VIzlNPJwJJOY4QxaHxI+ODdjCLtPVRBSHGlzAWQFeElctX33g6uZOued9SY0V9ZXSmqv51Lydp95vNQqwsYbnqXE+/4yRLAPVUAizxffW88fGgKFiWKcavLpWCDasL'
+  + 'V46I+MHroji0iLEAuiCsBr76q85X0s+ued/KWWG5r8yDutS6r5b7o1VV0zLLIazz4QTPTOewDqwkUaSv5vcHr20ZfVeioC7ccXcoLgErin+vUpUF0HFhpXw18iKqb7+b8pWrHiylK0i/2DJjxX1ljH'
+  + 'Hpp0KvqXjM1s75JsbKEpZU83fu3r4zFe1wxLflu4R3qm4RSn9lSPtqR/G+8t1QTTL4U707Et9nKIpLNNgC6LSw0r563thXv4nh562M1cZZoadOhI8930rN+jz1eyyOQjCNc9clrJhL0bvWle5Vn0bl'
+  + 'BU7q/Y6YVqWad7syGH0stjXwXhFiAXRUWOvz1W5bHE4b6+EXVb0b2misqK+MbQyvpfPq0h0pp90PNRFHtrB8zyt5F8rCuphUurtVCfdH+jxbDK3Vvpm/1O3YlE7UnwsAOiasdfrKsJ2smvc6Y51vk7'
+  + 'HKfWVmvA9uPR+8XGn3hhFWUi2f/fBzHGBlPGjo+7EpC8ZFnpoG6KSw0vn2lK8Kia/u7Tbs+BjZCWPFfWXEUPbu1X1RHz/HONI4ibVBYekugTqpb4k5merxcL584imEBdBBYQU/xp/y+6rXiGveDy/I'
+  + 'ThjLVb+GtwhHr17L4PrMgGnF1VNPGs7NNigsTz3UBQyW2POifrrpqpnyid8yJQTonLAiX/0jn69+6y1v6wvmSamw4+G+dhsr7CtjpR6dqaIqa+a2OcKSr0/3iWDWN7iaFtYNsRNhAXRaWNJt5KtiM1'
+  + '8VxA/pKdgWxFhRXxkdQRWyKVd+WuJ/GqbdN5rDCpg/uUOIvncIC+BjEFbKV8MZvjrmVvLtFRdpX6Vq3tscY0V9Zcw8OOJaoxBrw8LSqatHU7tPpB78QVgAXRBW2lfPYl/tTvvqfo2vtIkyat4f1q5M'
+  + '8d3mjBX1lTEtp9CQ8tM1jhhvlHbfRITlB4cvZo0LYQF0WlgpX4009NVfga/MOl8FP9t0zXtbjeV7o4ZjWo0zWJrYWJb1RwN3bEJYuoIhY6aJsAA6LqyGvvqtha+iqtA1dSV+gqfWWHtrZoU/bMJYrr'
+  + 'ojdpiWEF+fOv9dNuem9ojyqvWnt0JYmU2vEBZAp4UV+Orn3L66l4qv9Pqjxbhn1hYZK+wrY9n995sdNH+ox47S7vtWstPumxRW6nPz3Q8ewgLoqLAiX5n1vlrL8NVapq+uBDIpd31vbqwNtj+P+sro'
+  + 'pSfW3IaUkuVzHHG1QSKqfcJKlp9AWACdFFbaV8/TvjrawldxX9L6zPtcbXXD9xs0VthXxjL2vvD9ZgrxRsuN2dMNHdoqLD+S1er8zQtHB6OCVYQF0AlhpXw13MRX9/sa+UpvGVtM1bzP1cZYP27IWF'
+  + 'FfmcapqeTV4qpzs8d8mHloW4Tlh/vfzV6eHDQrBasIC6ADwkr76mnkq3u96flgta/O1fkqqnlP9Xmvi7E2NCuM+spYxQXZtKunVC/3lsOdU1skLBkWnM1PTw5oV9l9/Q7CAuiYsBr6qlLLXszpq13i'
+  + 'rMyoea8z1gZirKivTEFMtTJCJDaddjf3vslKu29aWPqc+cvjtl6Cor83rKXYg7AAOiSstK9S+faKr34vtvCVXghLei2ehF6/saK+MraYayksOZv08ZvJ8s5myxqk8m9N7g5mgb19VuCqveOnrz65El'
+  + '0RYQFstbDy+eqvvL4KtoXNg+uN9fmmjOXLF3sNyxFHWi/zIN3hch+/Mb/tEVZwws0xHVsVHSGs8e/vPtdbb3KXEKAjwgp8dSHTV/erfHV0rbGvroodtb7ylbywnKpumKs11k/rM5arLoaN+3J09Kws'
+  + 'n5Mdj21GWNJTf+hlcpzAnWL44pPoA/zgU9YA0BFhpX31tLGv7ufyle8fF2Mvs4xlb9RYYV8Z2zYO5zhHL59TTrufaK+wgk9herdw7OBUMX5TN3Z344eSEBZAB4TV0Ff3NuCrM7GvpkRRjLbVWFFfmY'
+  + 'a1oPWztmNG1ITG/PxlOu2+cWEF8dUZYYV93fun9VMAfvlEhAXQAWE19lVyL7C5r66kfSWnxK7giHYaS8oPgzrAar6kcyIseSeefWam3TcuLN08epcVri39qPrGAsIC6ISwGtdf7Tab5q/ONvKV1L4q'
+  + 'hMe0NtbPeY0V9ZXJWP4h+12pD4NJtXsbIyxP3RZF7auegwvBe68+EWEBbLmwUvHVUDl/lRFf/d5f3rYr8VVlPljUFehVvgqN9TptrL0bMpb0xgzbMva9ljKf38pvS/d299skLClXh8Jpsi1u1fgKYQ'
+  + 'F0QFip+Kq5r0SGr+wkvir76nhyxYIYe9XKWBdyGUv3lXGieWiuN+arhV1GZd7ZJmG56mZ4nq6tcBXCAuiosNYRX/21Dl/tqrpim4wV9ZUxikvSVzmNNVF2UjrttfF1CY8b0WT3ikRYAJ0VVuN6hpSv'
+  + 'XPWgyldn4v6iVzLmg8errpjPWDlmheW+MlO5ZeDKm0mTmdSa9hvOYfmHw5Fb4mHqTSEsgC0VlvRqfGWLoWW15vvVuXVHTJY8V2978JlItp1Wa57ediWJr+JtXiV/VWOs4ApVlOoz761jLE9NhjPCGz'
+  + 'JvVz2p3g/ES6qKifokVhNhXWq6kOr7gyJcSNX+U9WvtnEdYQFsobBSvhp7E+2o+MoOQpqIB59Vtv0Qb6vMB21xPr7m8TpfhZn3V6nXfvyVaa3DWFFfGdMwnig/79uLl5XXTWbsx3ULNTcR1kxTYT3/'
+  + 'PBKWtVAvLDnNQqoAWyesuvmgZXw1u7SwuLiweKtYDn9sY2x+MdqWxFe2mFxa+FNvm6ny1cTSn3rbQtpXobEe671VLCxf/6zHzG+suK+M6H+m8heayltJKVb9TLKhsLxyt9KCOCezhBX1i08/8OOVU2'
+  + 'YIC2ALhFXnq4DePtPWJKvOBOxxrPQ2K95mprZZImvJwOBsu47gwrVOa2osXy71WVYgrL7l/BGWr572x6O2e+pSTlKn8KPp4t2a4MtX8z3JGmFedTQaPc29ciC8ZEFcrdXZmprbUe4P8Q3CAmizsOrm'
+  + 'g2bV2u+WlW+bbTbfVmUss/GK8mVj/beJsUrB7M6Jct1+bhlItTYUjyesQqi6uvRLcVmpLkRdqzmpFJ9kW7OqJOPD3fJeL+oC4YhjNRPGNfV6KJ4y22IEYQG0V1gZvtLr+IW0bVt6dxWpeWMjY0lvLa'
+  + '5+Cm8olvyck0LXLw2I5J7ApegZ5eiKJfV7rDLbHHbVmqxOYp2JPhfbGFrWbZDd8GlB99bXD4Pwy1NHw7IGq2fX47LOwlbJi2O6fUNsrN/yDxIAYW3QV13FKoj/yzSWjlZu7I6yZVZP/6zelGNaqI3x'
+  + 'q9hRWbZ+Onzb+nHlYM/ykJGk5E58qL6kr55YUamGLQ5dW4kkNj89JsJG8klO3tYdeEKd6cutzRwQRTMOGi3j0B/6ioRZAO0RVpS/ssxPwlju7FSSLbNE38+P1/K9yblvRE91Hm3i9qt4z/LMoUpKzh'
+  + 'aHryzXCPJUIJ849TYwcer0yclhR4jenb1vdWuZl3t7Yp0NxjpTSzOjwX4hLk/EDSJE/3ePSnw3AdojrCC++u/H5qvQWL/UG0uq92dHRHI3UstAiOGph61S7768Pl6XUAv0s3/8xIxa/XF8T82uwEb9'
+  + '4yfnypeU/spwbCzdoS+iN/DR9x98rbPLojfR2eTZi5dO68v1CXH4vrobR3R6kENHL/PtBGiHsLSvirb1sWEXxcVU+cGSEE6h5qBAB9OtOja46pjoLdRevlAIPDKoXurexk71DkfvqFRdBa85IqxCKM'
+  + 'lgX7HY2xu85OHbsev9Y/r0ap1Zgc0OXlpVrnvYKFQGuY9vJ0BbpoQXxMfKz7Wxk6+We1PHWNkLS9QK69usq5tiRL3am7HDqnagr1ZO7dAbbcexrXD/kWulWKVSlk7pu6GObVtOsbevL9TgxWfBPwM6'
+  + 'wVXFIN9OgHYI69Kerw5++TFycGDPdM3Dzb56emj/wMFaBvZfay2s0/sH6i5+4MCBg/uOqDdD8QX/NTBQdclqBwYjePLT2J7IO32Dk5efKJWEfsGc9d5Ef7WYTtx6r8LnKOX7kYMDyRXH+XYCtENYy2'
+  + '/ffKysPK3vq5Ae67s3H1q/x/fhoa9jXgXoP16+jS747m3AytuYd8ElV+uSfEouPbgxM3Pj/rzeI6tya9qoCzOnjowMDg4fOTk9+16pJPW2Wrno2xW+nQBtmRICACAsAACEBQAICwAAYQEAICwAQFgA'
+  + 'AAgLAABhAQDCAgBAWACAsPgIAABhAQAgLABAWAAACAsAAGEBAMICAEBYAAAICwAQFgAAwgIAQFgAgLAAABAWAADCAgCEBQCAsAAAEBYAICwAAIQFAICwAABhAQAgLAAAhAUACAsAAGEBACAsAEBYAA'
+  + 'AICwAQFgAAwgIAQFgAgLAAABAWAADCAgCEBQCAsAAANsP/A/hePmAGXA2iAAAAAElFTkSuQmCC';
 
 function escAlta_(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+// Faixa com a logo, título e conteúdo. O azul é da própria imagem: no fundo preto o Outlook muda as cores do HTML,
+// mas não mexe na imagem, então a faixa fica igual nos dois modos (Fael, 23/12/2026).
 function molduraAlta_(titulo, corpo) {
-  return '<div style="font-family:Lato,Arial,sans-serif;color:#14213d;max-width:600px;font-size:15px;line-height:1.5">' + LOGO_ALTA_FAIXA +
-    '<div style="background:#153D88;color:#ffffff;padding:14px 20px;font-size:19px;font-weight:bold">' + escAlta_(titulo) + '</div>' +
-    '<div style="border:1px solid #e3e8f0;border-top:0;padding:16px 20px;border-radius:0 0 10px 10px">' + corpo + '</div></div>';
+  // Tabela e largura no atributo: o Outlook do Windows ignora max-width e padding em div.
+  return '<table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0" style="max-width:100%;margin:0 auto;border-collapse:collapse;font-family:Lato,Arial,sans-serif;font-size:15px;line-height:1.5;color:#14213d">' +
+    '<tr><td style="padding:0"><img src="cid:' + LOGO_ALTA_CID + '" width="600" alt="Alta" style="display:block;border:0;max-width:100%;height:auto"></td></tr>' +
+    '<tr><td style="padding:20px 26px 0;font-size:20px;line-height:1.3;font-weight:bold;color:#153D88">' + escAlta_(titulo) + '</td></tr>' +
+    '<tr><td style="padding:14px 26px 24px">' + corpo + '</td></tr></table>';
 }
 function textoAlta_(t) {
   return String(t || '').split(/\n{2,}/).map(function (p) {

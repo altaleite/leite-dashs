@@ -107,11 +107,9 @@ function montarEmail_(R, u) {
   var velho = (new Date() - parseData_(R.corte)) / 864e5 > 10;
   var td = 'padding:6px 8px;border-bottom:1px solid #eef1f6;text-align:right;white-space:nowrap';
   var th = 'padding:6px 8px;background:#eef2f8;text-align:right;font-weight:700;white-space:nowrap';
-  var h = '<div style="font-family:Lato,Arial,sans-serif;color:#14213d;max-width:680px">' + LOGO_ALTA_FAIXA +
-    '<div style="background:#153D88;color:#fff;padding:16px 20px">' +
-    '<div style="font-size:20px;font-weight:900">Resumo semanal' + (esc === 'todos' ? ' · Leite' : ' · ' + esc.replace(/^T:/, '')) + '</div>' +
-    '<div style="opacity:.85;font-size:13px">Vendas até ' + R.corte + '</div></div><div style="border:1px solid #e3e8f0;border-top:0;padding:16px 20px;border-radius:0 0 10px 10px">';
-  if (velho) h += '<p style="background:#fff4c2;padding:8px 10px;border-radius:6px;font-size:13px">A base de vendas não foi atualizada desde ' + R.corte + '. Os números são os mesmos da última semana.</p>';
+  var titulo = 'Resumo semanal · ' + (esc === 'todos' ? 'Leite' : esc.replace(/^T:/, ''));
+  var h = '<p style="margin:0 0 12px;font-size:13px;color:#5b6b82">Vendas até ' + R.corte + '</p>';
+  if (velho) h += '<p style="background:#fff4c2;color:#14213d;padding:8px 10px;border-radius:6px;font-size:13px">A base de vendas não foi atualizada desde ' + R.corte + '. Os números são os mesmos da última semana.</p>';
   if (esc === 'todos') {
     ['Técnico', 'Distrital'].forEach(function (t) {
       var l = (d.ranking[t] || []).filter(function (x) { return x.valor != null; });
@@ -153,8 +151,8 @@ function montarEmail_(R, u) {
     }
   }
   h += '<p style="margin:18px 0 6px"><a href="' + DASH_METAS_URL + '" style="background:#153D88;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:700">Abrir o dash Metas 2027</a></p>' +
-    '<p style="font-size:11px;color:#5b6b82">Meta de cada cliente = Budget 2027 do produto dividido com o mesmo percentual sobre o que ele comprou no período base. Sêmen: Power BI; Colostro e Alta LYTE: relatório do sistema, sem doações. E-mail automático dos Dashs Leite Alta.</p></div></div>';
-  return { assunto: 'Resumo semanal Leite · vendas até ' + R.corte, html: h };
+    '<p style="font-size:11px;color:#5b6b82">Meta de cada cliente = Budget 2027 do produto dividido com o mesmo percentual sobre o que ele comprou no período base. Sêmen: Power BI; Colostro e Alta LYTE: relatório do sistema, sem doações. E-mail automático dos Dashs Leite Alta.</p>';
+  return { assunto: 'Resumo semanal Leite · vendas até ' + R.corte, html: molduraAlta_(titulo, h) };
 }
 
 function parseData_(s) { var p = s.split('/'); return new Date(+p[2], +p[1] - 1, +p[0]); }
