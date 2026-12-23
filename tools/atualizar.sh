@@ -3,9 +3,12 @@
 #
 #   tools/atualizar.sh <pasta_htmls> <chaves.json> [--sem-publicar] [--aceitar painel,intel,...] [--rotacionar]
 #                      [--intel <PowerBI.xlsx> <AAAA-MM-DD fechamento> <achados_asbia.json>]
-#                      [--margem <exportacao_fiscal.xlsx>]
+#                      [--margem <exportacao_fiscal.xlsx>] [--sem-hub]
 #
 # 1. baixa o que está publicado (ramo dados) e tira o retrato dos números de hoje;
+# 1c. lê no Hub o técnico de cada cliente do CRIA e do Integra e troca só esse campo nos HTMLs da pasta e na Inteligência
+#    (tools/tecnicos_hub.py; sem lista à parte). Se o Hub não responder, para. O que veio fica em <pasta>/tecnicos_hub.json,
+#    que é o --hub do tools/metas/gerar_metas.py;
 # 2. com --intel (no fechamento do mês), refaz a Inteligência de Mercado (tools/inteligencia/motor.py + montar_html.py)
 #    a partir dos HTMLs mais novos da pasta; o motor para se o realizado não bater com o Painel;
 #    gera os dashs (tools/gerar.py), a ficha 360° (tools/c360/gerar_c360.py) e a base do Novos clientes do
@@ -19,6 +22,7 @@
 # --aceitar: dashs em que a mudança nos meses fechados é de propósito (ex.: base revisada). Vira aviso, não falha.
 # --rotacionar: troca as chaves de todos os dashs refeitos (a cada 3 meses). Sai um chaves_rotacao_<data>.gs ao lado do
 #   chaves.json: colar no Apps Script do login e rodar gravarChavesNovas logo depois de publicar.
+# --sem-hub: segue com os técnicos que já estão nos HTMLs (só se o Hub estiver fora do ar e a publicação não puder esperar).
 # --intel: só no fechamento do mês. Sem ele, a Inteligência fica como está (ela usa só meses fechados).
 # --margem: exportação fiscal nova ("Export") da Margem de Produtos Leite. Parte da base mais nova em
 #   <pasta_htmls>/../margem_fontes (Margem_base_AAAAMMDD.html; na 1ª vez, o Rev7 original), troca os anos do arquivo
@@ -26,12 +30,13 @@
 #   antigas), guarda a base nova lá e gera o Leite_Alta_Margem_<data>.html na pasta (tools/margem/ajustar.py).
 # Rodar na raiz do repositório (checkout da main). chaves.json e os HTMLs NUNCA vão ao GitHub.
 set -euo pipefail
-[ $# -ge 2 ] || { sed -n '2,28p' "$0"; exit 1; }
+[ $# -ge 2 ] || { sed -n '2,33p' "$0"; exit 1; }
 SRC=$(realpath "$1"); KEYS=$(realpath "$2"); shift 2
-PUBLICAR=1; ACEITAR=""; ROT=""; INTEL_PB=""; INTEL_FECH=""; INTEL_ASBIA=""; MARGEM_XLSX=""
+PUBLICAR=1; ACEITAR=""; ROT=""; INTEL_PB=""; INTEL_FECH=""; INTEL_ASBIA=""; MARGEM_XLSX=""; SEM_HUB=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --sem-publicar) PUBLICAR=0 ;;
+    --sem-hub) SEM_HUB=1 ;;
     --aceitar) ACEITAR="$2"; shift ;;
     --rotacionar) ROT=--rotacionar ;;
     --intel) [ $# -ge 4 ] || { echo "--intel precisa de: PowerBI.xlsx AAAA-MM-DD achados_asbia.json"; exit 1; }
@@ -53,6 +58,15 @@ python3 -I tools/conferir_publicacao.py retrato "$KEYS" . "$TMP/antes.json"
 
 # HTML-fonte mais novo de cada dash na pasta (o mesmo que o gerar.py usa)
 ult() { ls "$SRC"/Leite_Alta_"$1"_*.html 2>/dev/null | sort | tail -1; }
+
+if [ "$SEM_HUB" = 0 ]; then
+  echo "== 1c/4 técnicos do CRIA e do Integra direto do Hub"
+  # com --intel a Inteligência é refeita logo abaixo, já a partir destes HTMLs
+  python3 -I tools/tecnicos_hub.py "$SRC" "$KEYS" --site . --guardar "$SRC/tecnicos_hub.json" $([ -n "$INTEL_PB" ] || echo --intel) \
+    || { echo "NÃO PUBLICADO: não deu para trazer os técnicos do Hub (mensagem acima). Tente de novo ou use --sem-hub."; exit 1; }
+else
+  echo "== 1c/4 AVISO: --sem-hub, os técnicos são os que já estavam nos HTMLs"
+fi
 
 if [ -n "$INTEL_PB" ]; then
   echo "== 2/4 refazer a Inteligência de Mercado (fechamento $INTEL_FECH)"

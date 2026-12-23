@@ -9,7 +9,7 @@ Regras (mesmas dos outros dashs):
   consignado de raças tropicais; Hércules Porangaba (511SD01045) e Herói Bompasto (011SD01010) = corte.
 - Colostro e Alta LYTE: extração do sistema que o Fael manda (sem doação), NÃO o Power BI.
 - 2024 fica fora (só 2025 em diante).
-- Carteira do técnico = clientes CRIA/Integra cadastrados com ele (BASE_CLIENTS, igual aos dashs).
+- Carteira do técnico = clientes ativos do CRIA/Integra cadastrados com ele no Hub (--hub).
   Carteira do distrital = coluna DISTRITAL das vendas.
 - Meta (regra do Fael, 09/12/2026): o Budget 2027 de cada produto se divide entre os clientes com o
   mesmo percentual de crescimento; a meta do técnico/distrital é a soma dos clientes da carteira.
@@ -19,6 +19,7 @@ Regras (mesmas dos outros dashs):
 Uso:
   python3 gerar_metas.py --bi <powerbi.xlsx|.pkl> --corte 2026-11-30 --colostro <xlsx> --altalyte <xlsx>
       --cria <Leite_Alta_CRIA_*.html> --integra <Leite_Alta_Integra_*.html> --painel <Leite_Alta_Painel_*.html>
+      --hub <hub.json do tools/tecnicos_hub.py --guardar>   (técnico de cada cliente)
       [--base-ini AAAA-MM-DD --base-fim AAAA-MM-DD] --saida <Leite_Alta_Metas_AAAAMMDD.html>
       [--resumo <resumo_semanal.json>]
 
@@ -168,7 +169,13 @@ def montar(a):
     ajustes = json.load(open(a.ajustes, encoding='utf8')) if a.ajustes else None
     resp = json.load(open(a.responsavel, encoding='utf8')) if a.responsavel else None
     cad = ((ajustes or {}).get('integra|cadastro') or {}).get('c')
-    tec, conflitos = clientes_tecnicos([a.cria, a.integra], resp, cad)
+    if a.hub:   # técnico direto do Hub (tools/tecnicos_hub.py --guardar), sem lista à parte (Fael, 23/12/2026)
+        import tecnicos_hub as TH
+        tec, conflitos = collections.defaultdict(set), []
+        for cn, t in TH.donos(json.load(open(a.hub, encoding='utf8'))).items():
+            tec[t].add(cn)
+    else:
+        tec, conflitos = clientes_tecnicos([a.cria, a.integra], resp, cad)
     if conflitos:
         print(len(conflitos), 'clientes com técnico diferente no CRIA e no Integra (vale o do CRIA, ou o de --responsavel)')
     bud, ph = budget_painel(a.painel, ajustes)
@@ -309,7 +316,7 @@ def main():
     for k in ('bi', 'corte', 'colostro', 'altalyte', 'cria', 'integra', 'painel', 'saida'):
         p.add_argument('--' + k, required=True)
     p.add_argument('--base-ini', dest='base_ini', help='início do período base da meta (padrão: 12 meses até o corte)')
-    p.add_argument('--base-fim', dest='base_fim'); p.add_argument('--responsavel'); p.add_argument('--ajustes', help='json da aba Ajustes dos dashs {dash|chave: valor}'); p.add_argument('--resumo')
+    p.add_argument('--base-fim', dest='base_fim'); p.add_argument('--hub', help='hub.json do tools/tecnicos_hub.py --guardar: técnico de cada cliente direto do Hub (dispensa --responsavel)'); p.add_argument('--responsavel'); p.add_argument('--ajustes', help='json da aba Ajustes dos dashs {dash|chave: valor}'); p.add_argument('--resumo')
     a = p.parse_args()
     import pandas as pd
     if not a.base_fim: a.base_fim = a.corte

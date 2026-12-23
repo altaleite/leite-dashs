@@ -32,7 +32,7 @@ TECNICOS = {
     'Gustavo Sousa Gonçalves': ['Gustavo Gonçalves', 'Gustavo Sousa Gonçalves'],
     'Itamar Aguiar': ['Itamar Aguiar'],
     'Paula Marques Tiveron': ['Paula Tiveron', 'Paula Marques Tiveron'],
-    'Rafael Azevedo': ['Rafael Azevedo'],
+    'Rafael Azevedo': ['Rafael Azevedo', 'Rafael Alves de Azevedo'],
     'Rayce Aparecida Ferreira': ['Rayce Ferreira', 'Rayce Aparecida Ferreira'],
     'Ricardo Bertola Barra': ['Ricardo Bertola', 'Ricardo Bertola Barra'],
     'Timótheo Silveira': ['Timotheo Silveira', 'Timótheo Silveira'],
