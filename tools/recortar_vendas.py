@@ -8,21 +8,19 @@ Uso como módulo: recortar(html_texto, nome, livres, modo) -> (html_recortado, r
 
 Esses dashs guardam as vendas em `var DB = {"rows":[...]}`, uma linha por nota,
 com cliente (cli), distrital (dist), vendedor (vend), NF e cidade.
-- Linhas do distrital ficam iguais.
-- As demais viram linhas somadas "DEMAIS CLIENTES (fora da carteira)", sem cliente,
-  vendedor, NF nem cidade, agrupadas por operação, mês, produto, UF, regional e
-  distrital. Os totais de mercado, mapas e o ranking de distritais continuam certos.
-- O HTML pré-desenhado (tabelas, leituras, alertas) que cite cliente ou vendedor de
-  fora é esvaziado; o dash redesenha tudo ao abrir.
+- Só ficam as linhas da carteira. Desde 23/12/2026 (Fael: "isso não pode ocorrer de forma
+  alguma") nada de outra carteira vai no arquivo, nem somado: a linha "DEMAIS CLIENTES
+  (fora da carteira)" aparecia como cliente, com distrital e regional de outro.
+- O filtro da carteira (distrital ou regional) fica travado nela, sem "Todos": a meta que
+  existe é nacional e não pode ser comparada com as vendas de uma carteira.
+- A data de corte continua a da base inteira (é ela que diz até que dia comparar com o
+  ano anterior), mesmo que a última venda da carteira seja de antes.
+- O HTML pré-desenhado (tabelas, cartões, leituras) é esvaziado; o dash redesenha ao abrir.
 - DB_VERSION ganha o sufixo do recorte, para a base salva no navegador
   (AltaLYTE) não se misturar com a versão completa.
 """
 import re, json, hashlib
 import recortar as R
-
-OUTROS = R.OUTROS
-CAMPOS_SOMA = ('fat', 'kg', 'qtd')
-CAMPOS_FORA = ('cli', 'vend', 'nf', 'cidade', 'data')
 
 
 def _db(t):
@@ -52,6 +50,7 @@ def recortar(t, dist, livres=(), modo='distrital'):
     """livres = nomes que podem aparecer (distritais e técnicos da planilha)."""
     D = R.norm(dist) if modo == 'regional' else R.canon_dist(dist)
     da = _chave(modo)
+    campo = 'reg' if modo == 'regional' else 'dist'
     # complemento fixo (vendas que faltam no relatório do sistema): recorta igual à base
     comp = _comp(t)
     comp_rows = comp[2] if comp else []
@@ -63,13 +62,17 @@ def recortar(t, dist, livres=(), modo='distrital'):
     dists = set(R.norm(x) for x in DB.get('dists', [])) | set(R.norm(r.get('dist')) for r in rows + comp_rows)
     proib = nomes(rows + comp_rows) - ok - dists - {R.norm(x) for x in livres} - {D}
     if comp:
-        c_out = _cortar(comp_rows, D, da)
+        c_out = _cortar(comp_rows, D, da, campo)
         t = t[:comp[0]] + R._dump(c_out) + t[comp[1]:]
         s, e, DB = _db(t)
-    out = _cortar(rows, D, da)
+    out = _cortar(rows, D, da, campo)
     DB['rows'] = out
+    DB['dists'] = sorted({r['dist'] for r in out if r.get('dist')})
+    DB['ufs'] = sorted({r['uf'] for r in out if r.get('uf')})
+    DB.pop('real_forecast_2026', None)   # realizado nacional: é a soma das outras carteiras
     t = t[:s] + R._dump(DB) + t[e:]
-    return _depois(t, D, rows, out, proib, ok, meus, 'sel-reg' if modo == 'regional' else 'sel-dist')
+    t = _travar(t, D, 'sel-reg' if modo == 'regional' else 'sel-dist', DB, sorted({r['ano'] for r in rows if r.get('ano') and r.get('op') == 'V'}))
+    return _depois(t, D, rows, out, proib, ok, meus)
 
 
 def _comp(t):
@@ -80,49 +83,50 @@ def _comp(t):
     return m.end(), e, v
 
 
-def _cortar(rows, D, da=None):
-    da = da or _chave('distrital')
-    out = [r for r in rows if da(r) == D]
-    agg = {}
-    for r in rows:
-        if da(r) == D:
-            continue
-        key = tuple((k, json.dumps(v, ensure_ascii=False)) for k, v in sorted(r.items())
-                    if k not in CAMPOS_SOMA and k not in CAMPOS_FORA)
-        a = agg.get(key)
-        if a is None:
-            r2 = dict(r)
-            r2.update(cli=OUTROS, vend='', nf='', cidade='')
-            agg[key] = r2
-            out.append(r2)
-        else:
-            for k in CAMPOS_SOMA:
-                a[k] = (a.get(k) or 0) + (r.get(k) or 0)
-            if (r.get('data') or '') > (a.get('data') or ''):
-                a['data'] = r['data']
-    for r in out:
-        for k in CAMPOS_SOMA:
-            if isinstance(r.get(k), float):
-                r[k] = round(r[k], 3)
-    out.sort(key=lambda r: (r.get('data') or '', r.get('cli') == OUTROS))
-    return out
+def _cortar(rows, D, da, campo):
+    """Só as linhas da carteira, com o nome da carteira numa grafia só."""
+    return [dict(r, **{campo: D}) for r in rows if da(r) == D]
 
 
-def _depois(t, D, rows, out, proib, ok, meus, filtro='sel-dist'):
-    sufixo = hashlib.sha1(D.encode()).hexdigest()[:8]
+TRAVA = (
+    ("var o0=document.createElement('option');o0.value='todos';o0.textContent='Todos';sel.appendChild(o0);",
+     "if(sel.id!==SO_CARTEIRA.filtro){var o0=document.createElement('option');o0.value='todos';o0.textContent='Todos';sel.appendChild(o0);}"),
+    ("sel.value=vals.indexOf(cur)>=0?cur:'todos';",
+     "sel.value=vals.indexOf(cur)>=0?cur:(sel.id===SO_CARTEIRA.filtro?(vals[0]||''):'todos');"),
+)
+
+
+def _travar(t, D, filtro, DB, anos):
+    """Filtro preso na carteira e data de corte da base inteira."""
+    for velho, novo in TRAVA:
+        if t.count(velho) != 1:
+            raise RuntimeError('cascataFiltros mudou: não achei ' + velho[:60])
+        t = t.replace(velho, novo)
+    t, n = re.subn(r"(db\.ultima_data=datas\.length\?[^\n]*\n)",
+                   lambda m: m.group(1) + "  db.ultimo_mes=SO_CARTEIRA.ultimo_mes;db.ultima_data=SO_CARTEIRA.ultima_data;\n", t, count=1)
+    if n != 1:
+        raise RuntimeError('recomputarDB mudou: não achei a data de corte')
+    # anos do filtro = os da base inteira (carteira sem venda no ano abre zerada, não vazia)
+    t, n = re.subn(r'(function popularSelects\(\)\{.*?var anosSet=\{\};)',
+                   lambda m: m.group(1) + 'SO_CARTEIRA.anos.forEach(function(a){anosSet[a]=1;});', t, count=1, flags=re.S)
+    if n != 1:
+        raise RuntimeError('popularSelects mudou: não achei a lista de anos')
+    # quadro "Sobre estes dados": sem os totais em R$ da empresa
+    t = re.sub(r'<details class="sobre-dados">.*?</details>', lambda m: re.sub(r' \([^()]*R\$[^()]*\)', '', m.group(0)), t, count=1, flags=re.S)
+    i = re.search(r'var DB\s*=\s*', t).start()
+    so = {'nome': D, 'filtro': filtro, 'ultimo_mes': DB['ultimo_mes'], 'ultima_data': DB['ultima_data'], 'anos': anos}
+    return t[:i] + 'var SO_CARTEIRA = ' + R._dump(so) + ';\n' + t[i:]
+
+
+def _depois(t, D, rows, out, proib, ok, meus):
+    sufixo = hashlib.sha1((D + '|so').encode()).hexdigest()[:8]
     t = re.sub(r"(var DB_VERSION\s*=\s*')([^']*)'", lambda m: m.group(1) + m.group(2) + '-' + sufixo + "'", t, count=1)
 
+    t = R.esvaziar_desenhado(t)
     t = R.esvaziar_html_estatico(t, proib)
     t = esvaziar_por_id(t, proib)
     # nomes soltos em strings do código: troca por vazio
     t = re.sub(r'"([A-Z0-9][^"\\]{9,90})"', lambda m: '""' if R.norm(m.group(1)) in proib else m.group(0), t)
-    # abre já filtrado no distrital/regional (pode voltar para "Todos" e ver os totais)
-    pre = ("<script>window.addEventListener('load',function(){setTimeout(function(){"
-           "var s=document.getElementById('" + filtro + "');if(!s)return;"
-           "for(var i=0;i<s.options.length;i++){if(s.options[i].value===" + json.dumps(D) + "){"
-           "s.value=s.options[i].value;s.dispatchEvent(new Event('change',{bubbles:true}));break;}}},50);});</script>")
-    i = t.rfind('</body>')
-    t = t[:i] + pre + t[i:] if i >= 0 else t + pre
     rel = {'distrital': D, 'linhas': f'{len(rows)} -> {len(out)} ({len(meus)} da carteira)',
            'vazamentos': vazamentos(t, proib, ok)}
     return t, rel

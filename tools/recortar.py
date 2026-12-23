@@ -6,8 +6,10 @@ Uso como módulo: recortar(html_texto, distrital) -> (html_recortado, relatorio)
 O que muda no arquivo:
 - BASE_CLIENTS / BASE_SAIDAS: só clientes do distrital.
 - SALES (+ SALES_EXTRA no Integra): linhas dos clientes do distrital ficam iguais;
-  as demais viram uma linha agregada "DEMAIS CLIENTES (outros distritais)",
-  sem nome de cliente, para os totais de mercado continuarem certos.
+  Distrital e regional: as demais SAEM do arquivo, sem linha somada (Fael, 23/12/2026: nada de
+  outra carteira pode aparecer). Os totais "da empresa" passam a ser os da própria carteira.
+  Técnico (vê todos desde 21/12/2026; esta versão não é entregue): as demais viram uma linha
+  agregada "DEMAIS CLIENTES (fora da carteira)", sem nome de cliente.
 - SN (nomes da base de vendas): só os nomes que sobraram.
 - GEO.N (cadastro de mercado por cliente): só clientes do distrital.
 - HTML pré-desenhado (tabelas, listas e cartões salvos no arquivo) é esvaziado;
@@ -162,6 +164,7 @@ def recortar(t, dist, modo='distrital'):
     # cliente cadastrado no CRIA da carteira continua, só com as vendas dele.
     linha_ok, ok = _filtro_linhas(t, ok, modo, D)
     rel = {modo: D, 'clientes_permitidos': len(ok)}
+    so_carteira = modo in ('distrital', 'regional')
 
     # ---- base de clientes cadastrados
     for nm in ('BASE_CLIENTS', 'BASE_SAIDAS', 'BASE_CAND'):
@@ -207,7 +210,7 @@ def recortar(t, dist, modo='distrital'):
 
     # base Power BI: a linha agregada leva regional e distrital "FORA DA CARTEIRA"
     sr_r = _find_literal(t, 'SR') if i_vend is not None else None
-    if sr_r:
+    if sr_r and not so_carteira:
         SR2 = list(sr_r[2]) + [FORA]
         fora_i = len(SR2) - 1
 
@@ -216,7 +219,7 @@ def recortar(t, dist, modo='distrital'):
         if name not in sn_idx:
             sn_idx[name] = len(new_sn); new_sn.append(name)
         return sn_idx[name]
-    outros_i = idx(OUTROS)
+    outros_i = None if so_carteira else idx(OUTROS)
 
     out, out_x, new_split, agg = [], [], [], {}
     kept = 0
@@ -228,12 +231,12 @@ def recortar(t, dist, modo='distrital'):
         if norm(nm) in ok and linha_ok(r):
             r2 = list(r)
             if i in split_rows:
-                r2[0] = idx(SN[r[0]]) if norm(SN[r[0]]) in ok else outros_i
+                r2[0] = idx(SN[r[0]]) if norm(SN[r[0]]) in ok else (idx(nm) if so_carteira else outros_i)
                 new_split.append(len(out))
             else:
                 r2[0] = idx(nm)
             out.append(r2); out_x.append(x); kept += 1
-        else:
+        elif not so_carteira:
             if i_vend is not None:
                 # GENEX de fora da carteira: o que não é sêmen já fica fora de tudo no dash; sai
                 if 'GENEX' in norm(nm) and not str(SC[r[2]] if 0 <= r[2] < len(SC) else '').startswith(('LEITE ', 'CORTE ')):
@@ -252,7 +255,7 @@ def recortar(t, dist, modo='distrital'):
     for r in out:
         r[iv] = round(r[iv], 2) if isinstance(r[iv], float) else r[iv]
         r[iq] = round(r[iq], 3) if isinstance(r[iq], float) else r[iq]
-    rel['SALES'] = f'{len(sales)} linhas -> {len(out)} ({kept} da carteira, resto agregado)'
+    rel['SALES'] = f'{len(sales)} linhas -> {len(out)} ({kept} da carteira)'
     rel['SN'] = f'{len(SN)} -> {len(new_sn)}'
 
     # escreve de trás para frente para não deslocar posições
@@ -269,10 +272,17 @@ def recortar(t, dist, modo='distrital'):
         if not new_split:
             edits.append((sm.start(2), sm.end(2), "''"))
     edits.append((sn_s, sn_e, _dump(new_sn)))
-    if sr_r:
+    if sr_r and not so_carteira:
         edits.append((sr_r[0], sr_r[1], _dump(SR2)))
     g_s, g_e, G = _find_literal(t, 'GEO')
     nN = {k: v for k, v in G['N'].items() if norm(k) in ok}
+    if so_carteira:
+        # ficha de mercado (última compra, cidade, vendedor) que é de outro distrital/regional: sai, mesmo que o
+        # nome seja o de um cliente da carteira (homônimo, ou cliente que hoje compra com outro)
+        i_c = 1 if modo == 'regional' else 0
+        dono = [norm(x) if i_c else canon_dist(x) for x in G['R' if i_c else 'D']]
+        nN = {k: v for k, v in nN.items() if not (isinstance(v, list) and len(v) > 1 and isinstance(v[i_c], int)
+              and v[i_c] >= 0 and dono[v[i_c]] not in ('', norm(D)))}
     rel['GEO.N'] = f"{len(G['N'])} -> {len(nN)}"
     G['N'] = nN
     usados = set()
@@ -297,8 +307,11 @@ def recortar(t, dist, modo='distrital'):
         boas = [l for l in linhas if norm((re.findall(r"'([^']*)'", l) + [''])[0]) in ok]
         t = t[:i] + 'const DEMO_REGISTRY=[' + ''.join(boas) + '\n' + t[j:]
         rel['DEMO_REGISTRY'] = f'{len(linhas)} -> {len(boas)}'
+    if so_carteira:
+        t = so_da_carteira(t, D, max((r[13] for r in sales if len(r) > 13 and r[13]), default=''),
+                           sorted({r[8 if n_cols == 19 else -2] for r in sales}))
     # Cashback: a linha agregada "DEMAIS CLIENTES" não é cliente e não tem cash
-    if CASH_GANCHO in t:
+    elif CASH_GANCHO in t:
         t = t.replace(CASH_GANCHO, 'if(r.cliente===' + json.dumps(OUTROS) + ')return;' + CASH_GANCHO, 1)
         rel['cashback'] = 'DEMAIS CLIENTES fora do cash'
     proib = nomes_proibidos(t_orig, ok)
@@ -312,6 +325,83 @@ def recortar(t, dist, modo='distrital'):
     t = re.sub(r'(<td class="vip-names">)(.*?)(</td>)',
                lambda m: m.group(1) + ', '.join(x for x in m.group(2).split(', ') if norm(x) in ok) + m.group(3), t)
     return t, rel
+
+
+# Textos dos totais "da empresa", que na versão de distrital/regional são os da carteira.
+TEXTOS_CARTEIRA = (
+    ('faturamento da empresa', 'faturamento da carteira'),
+    ('da empresa</span>', 'da carteira</span>'),
+    ('total corporativo, inclui exportação e Direct Sales', 'todas as vendas da carteira'),
+    ('Total corporativo · base carregada', 'Só a carteira · base carregada'),
+    ('dentro do sêmen leite da Alta', 'dentro do sêmen leite da carteira'),
+    ('de ${fmtBRL(empLeite)} do departamento', 'de ${fmtBRL(empLeite)} do Leite na carteira'),
+    ('os totais de referência da empresa e do departamento Leite são o total corporativo do Power BI (inclui exportação e Direct Sales; da Genex só o sêmen)',
+     'os totais de referência são as vendas da própria carteira'),
+    ('dividido pelo total corporativo desses mesmos produtos', 'dividido pelo total da carteira nesses mesmos produtos'),
+    ('<b>Escopo:</b> todos os clientes do Power BI, inclusive Direct Sales e exportação.', '<b>Escopo:</b> só os clientes e as vendas desta carteira.'),
+    ('<b>Escopo</b>: todos os clientes da empresa com compra', '<b>Escopo</b>: todos os clientes da carteira com compra'),
+)
+CORTE_RE = re.compile(r"(\(state\.(?:salesAllRaw\|\|state\.)?salesRaw\|\|\[\]\)\.reduce\(\(a,r\)=>r\.date&&r\.date>a\?r\.date:a,)''\)")
+
+
+def so_da_carteira(t, nome, corte, anos):
+    """CRIA/Integra/Cashback de distrital ou regional, sem nenhum número de fora:
+    - totais da empresa embutidos no arquivo (EMP_*) saem; o dash recalcula com as vendas da carteira;
+    - a data de corte continua a da base inteira, mesmo que a última venda da carteira seja de antes;
+    - cartões e tabelas pré-desenhados (com os números de todos) são esvaziados;
+    - SO_CARTEIRA avisa as camadas do portal (notas-dados.js)."""
+    for nm in ('EMP_TOTAL', 'EMP_LEITE_DEP', 'EMP_SEM_LEITE', 'EMP_SEM_LEITE_DOSES'):
+        r = _find_literal(t, nm)
+        if r:
+            t = _replace(t, r[0], r[1], '{}')
+    if corte:
+        t, n = CORTE_RE.subn(lambda m: m.group(1) + "'" + corte + "')", t)
+        if n < 2:
+            raise RuntimeError('data de corte do dash não encontrada (mpCalc/lastSaleLabel)')
+    # anos do filtro = os da base inteira (carteira sem venda abre zerada, não vazia)
+    velho = 'new Set(state.records.map(r=>r.ano))'
+    if t.count(velho) != 1:
+        raise RuntimeError('years() do dash mudou: não achei a lista de anos')
+    t = t.replace(velho, 'new Set(SO_CARTEIRA.anos.concat(state.records.map(r=>r.ano)))')
+    for a, b in TEXTOS_CARTEIRA:
+        t = t.replace(a, b)
+    i = re.search(r'const EMP_TOTAL\s*=', t).start()
+    t = t[:i] + 'var SO_CARTEIRA=' + _dump({'nome': nome, 'anos': anos}) + ';\n' + t[i:]
+    return esvaziar_desenhado(t)
+
+
+_NUMERO = re.compile(r'R\$(?:&nbsp;|\s)*-?\d|\d{1,3}\.\d{3}|\d%')
+_VAZIAS = {'br', 'img', 'input', 'hr', 'meta', 'link', 'col', 'path', 'circle', 'rect', 'line'}
+
+
+def esvaziar_desenhado(t):
+    """Tira do HTML pré-desenhado (fora dos <script>) os números da versão completa: esvazia o menor
+    elemento com id que mostre valor, milhar ou percentual e que o próprio dash redesenha ao abrir."""
+    cod = ''.join(re.findall(r'<script\b[^>]*>(.*?)</script>', t, flags=re.S))
+    so_html = re.sub(r'<(script|style)\b.*?</\1>', lambda m: ' ' * len(m.group(0)), t, flags=re.S)
+    pilha, alvos = [], {}
+    for m in re.finditer(r'<(/?)(\w+)\b([^>]*)>|([^<]+)', so_html):
+        if m.group(4) is not None:
+            if _NUMERO.search(m.group(4)):
+                a = next((x for x in reversed(pilha) if x[1]), None)
+                if a:
+                    alvos[a[2]] = a
+        elif m.group(1):
+            for k in range(len(pilha) - 1, -1, -1):
+                if pilha[k][0] == m.group(2).lower():
+                    del pilha[k:]
+                    break
+        elif m.group(2).lower() not in _VAZIAS and not m.group(3).endswith('/'):
+            g = re.search(r'\bid="([^"]*)"', m.group(3))
+            pilha.append((m.group(2).lower(), g.group(1) if g else '', m.end(), m.start()))
+    for ini in sorted(alvos, reverse=True):
+        tag, ident, _, abre = alvos[ini]
+        if tag == 'select' or not re.search(r'[\'"#]' + re.escape(ident) + r'[\'"]', cod):
+            continue
+        fim = _fim_do_elemento(t, abre, tag)
+        if fim > ini:
+            t = t[:ini] + t[fim:]
+    return t
 
 
 def _sem_cidade(s):
