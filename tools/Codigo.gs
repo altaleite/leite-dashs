@@ -53,6 +53,7 @@ var GET_SESSAO_ATE = new Date('2026-12-26T00:00:00-03:00').getTime();
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  if (p.conferencia) return conferenciaResposta_();   // Conferencia.gs: o código daqui é o do GitHub?
   // Texto puro de propósito: a página antiga não entende a resposta e usa a validade local, sem derrubar a sessão.
   if (p.action && p.action !== 'saude' && Date.now() > GET_SESSAO_ATE) return ContentService.createTextOutput('Atualize a página.');
   return json_(acaoLogin_(p));
