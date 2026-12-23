@@ -11,7 +11,8 @@
     altalyte: { nome: 'AltaLYTE',         desc: 'Vendas de AltaLYTE por cliente, distrital e região.',          cor: '#E8740C' },
     neonatos: { nome: 'Mercado Neonatos', desc: 'Potencial de Colostro e AltaLYTE por estado, a partir da ASBIA.', cor: '#7B4FA0' },
     intel:    { nome: 'Inteligência de Mercado', desc: 'Toda a inteligência num lugar só: Visão geral cruzando mercado ASBIA × carteira × Neonatos, uma aba por pasta, Programas e Mercado ASBIA (leite e corte), com «Onde agir» por microrregião e a lista de quem visitar. Para gestores e coordenadores.', cor: '#3B5BDB' },
-    metas:    { nome: 'Metas 2027 por carteira', desc: 'Meta 2027 de cada cliente, técnico e distrital (Budget por produto dividido com o mesmo percentual), acompanhamento mês a mês, ranking e clientes sem compra.', cor: '#E8892B' },
+    // metas: oculto a pedido do Fael (23/12/2026). Arquivos, chaves e scripts continuam; para voltar, descomente:
+    // metas:    { nome: 'Metas 2027 por carteira', desc: 'Meta 2027 de cada cliente, técnico e distrital (Budget por produto dividido com o mesmo percentual), acompanhamento mês a mês, ranking e clientes sem compra.', cor: '#E8892B' },
     // Margem de Produtos Leite V10 (Fael, 21/12/2026): Gestor, Gestor de pasta e Coordenador(a) com MARGEM_ATIVA=SIM no servidor
     // (tools/margem/Margem.gs). Fica na Gestão do Leite, fora da grade de ações comerciais.
     margem:   { nome: 'Margem de Produtos Leite', desc: 'Rentabilidade, simulação de preço, oportunidades e planos de ação por área (sêmen europeu e tropical, Neonatos, Transição e Reprodução).', cor: '#153D88' },
