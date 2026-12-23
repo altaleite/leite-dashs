@@ -98,7 +98,7 @@ function primeEnviarPendentes() {
       url ? 'Acompanhe no Alta Prime: ' + url : 'Acompanhe no Alta Prime.'].join('\n');
     var error = '';
     try {
-      MailApp.sendEmail({ to: to.join(','), subject: (teste ? '[TESTE] ' : '') + 'Alta Prime | Nova encomenda ' + r.id + ' · ' + r.bull + ' · ' + r.qty + ' doses', body: body, name: 'Alta Prime', replyTo: r.ownerEmail });
+      enviarEmailAlta_({ to: to.join(','), titulo: 'Nova encomenda Alta Prime', subject: (teste ? '[TESTE] ' : '') + 'Alta Prime | Nova encomenda ' + r.id + ' · ' + r.bull + ' · ' + r.qty + ' doses', body: body, name: 'Alta Prime', replyTo: r.ownerEmail });
     } catch (e) { error = String(e).slice(0, 400); }
     primeLocked_(function () {
       var sh = primeSheet_();
