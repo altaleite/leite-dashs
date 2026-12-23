@@ -225,7 +225,7 @@ function chaves_() {
 
 /* ---------- planilha padronizada (rodar uma vez, e de novo se a lista mudar) ---------- */
 var PERFIS = ['Gestor', 'Coordenador(a)', 'Gestor de pasta', 'Administrativo', 'Técnico', 'Distrital', 'Regional'];
-var TECNICOS = ['Alexandre Scarpa', 'Alice Nasser Arantes', 'Ana Luiza Resende', 'Bianca Ribeiro de Souza', 'Fábio Nogueira Fogaça', 'Gustavo Sousa Gonçalves', 'Itamar Aguiar', 'Paula Marques Tiveron', 'Rafael Azevedo', 'Rayce Aparecida Ferreira', 'Ricardo Bertola Barra', 'Timótheo Silveira'];
+var TECNICOS = ['Alexandre Scarpa', 'Ana Luiza Resende', 'Bianca Ribeiro de Souza', 'Fábio Nogueira Fogaça', 'Gustavo Sousa Gonçalves', 'Itamar Aguiar', 'Paula Marques Tiveron', 'Rafael Azevedo', 'Rayce Aparecida Ferreira', 'Ricardo Bertola Barra', 'Timótheo Silveira'];
 var OPCOES_DASHS = ['todos', 'cria,integra,cashback', 'cria,integra', 'cria', 'integra', 'cashback',
   'painel', 'cria,integra,cashback,colostro,altalyte', 'colostro,altalyte'];
 var DISTRITAIS = ['ANDRE NAVARRO LOBATO', 'CLEONIR PROVENCI', "DARCI ANTONIO D'ANUNCIO", 'FRANCISCO HERMANO QUEIROZ CAVALCANTI', 'GLAUCO BARREIROS FREIRE', 'JORGE CARLOS DA SILVA DUARTE', 'JUSSARA FERNANDA MARTINS', 'LUIZ HENRIQUE LOPES COUTO', 'MARCO ANTONIO LOPES DE OLIVEIRA', 'MARCOS FLORIANO LONGAS', 'RODRIGO DA CUNHA RODRIGUES', 'RODRIGO DE PAULA LONGO DA CUNHA', 'RODRIGO GIRARDI FRIGONI', 'RODRIGO TAVEIRA PEIXOTO', 'SUSIANDRA KLOSTER MUNHOZ', 'TIAGO MOREIRA CARRARA', 'TIMOTHEO SOUZA SILVEIRA', 'WESLEY BEZERRA BANDEIRA'];
