@@ -8,7 +8,7 @@ Se der diferença, ou se um servidor não responder, o Hub manda um e-mail por d
 | Servidor | Arquivos no GitHub |
 |---|---|
 | Login dos Dashs e Gestão | `tools/*.gs`, `tools/gestao/`, `tools/margem/` |
-| Alta Prime | `tools/alta-prime/`, `tools/Conferencia.gs` |
+| Alta Prime | `tools/alta-prime/`, mais `EmailAlta.gs` e `Conferencia.gs` de `tools/` |
 | Hub | cadastro-alta-cria, `hub/apps-script/` |
 | Envio dos lembretes (conta altacriabr) | `LembretesEnvio.gs`, `EmailCria.gs` e `Conferencia.gs` de `hub/apps-script/` |
 | Formulário de cadastro | `formulario/apps-script/Code.gs`, mais `EmailCria.gs` e `Conferencia.gs` do Hub |
