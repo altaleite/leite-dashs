@@ -71,6 +71,7 @@ function acaoLogin_(p) {
       case 'uso':          return registrarUso_(p.email, p.token, p.expires, p.d);   // Acessos.gs (08/12/2026)
       case 'saude':        return saude_();   // 22/12/2026: conferência das configurações (sem valores)
       case 'trocar_chaves': return trocaChaves_(p.pedido, p.prova);   // TrocaChaves.gs (23/12/2026)
+      case 'hub_tecnicos': return hubTecnicos_(p.ts, p.prova);   // HubTecnicos.gs (23/12/2026)
       default:             return { ok: false, error: 'ação desconhecida' };
     }
   } catch (err) {

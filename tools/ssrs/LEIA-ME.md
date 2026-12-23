@@ -17,7 +17,8 @@ baixado pelo navegador do Fael (Edge, login do Windows) e juntado num CSV só.
 5b. `periodo_padrao.py`: CRIA, Integra e Cashback abrem sempre até o último mês com venda, mesmo parcial
    (pedido do Fael, 21/12/2026; desfaz a regra de 16/12 de abrir no último mês fechado). Idempotente.
 5c. `../cashback_devolucoes.py`: devolução feita depois de julho de uma compra de mar–jul sai do cash (Cashback, CRIA e Integra). Rodar em todo HTML novo desses três.
-6. `metas_manter.py`: Metas com realizado novo e as metas/budget/phasing publicados (servidor de Ajustes).
+6. `../metas/gerar_metas.py ... --hub <hub.json>`: técnico de cada cliente direto do Hub (`tools/tecnicos_hub.py --guardar`), sem lista à parte.
+   `metas_manter.py`: Metas com realizado novo e as metas/budget/phasing publicados (servidor de Ajustes).
 Depois: `tools/atualizar.sh <pasta_htmls_novos> chaves.json`.
 Antes dele, refazer a busca de clientes do Hub com o mesmo CSV: `tools/base_clientes_hub.py <PB.xlsx> <zip nov> <zip antigo>
 <pasta_htmls>/base_clientes_alta.csv --ssrs <csv>` (o `entradas_hub.py` barra a publicação se a lista ficar mais velha que o dash Integra).
