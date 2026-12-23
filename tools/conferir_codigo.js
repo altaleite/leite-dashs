@@ -19,7 +19,9 @@ const editor = id => `https://script.google.com/home/projects/${id}/edit`;
 
 const SERVIDORES = [
   { nome: 'Login dos Dashs e Gestão', url: () => url(path.join(DASHS, 'auth.js'), EXEC), editor: editor('1UbLgRlmrlOQotg0YWdw007Z-4rxhG4yr5aMoAzwcq253djX-POxqOHkn'),
-    arquivos: ['Codigo', 'Carteiras', 'Ajustes', 'EmailAlta', 'Prime', 'ResumoSemanal', 'PublicacaoRegional', 'TrocaChaves', 'HubTecnicos', 'gestao/Gestao', 'gestao/Avaliacao', 'gestao/Acessos', 'gestao/Tecnicas', 'margem/Margem', 'Conferencia'].map(T) },
+    arquivos: ['Codigo', 'Carteiras', 'Ajustes', 'EmailAlta', 'Prime', 'ResumoSemanal', 'TrocaChaves', 'HubTecnicos', 'gestao/Gestao', 'gestao/Avaliacao', 'gestao/Acessos', 'gestao/Tecnicas', 'margem/Margem', 'Conferencia'].map(T),
+    // Está no GitHub e fica fora do servidor de propósito. (PublicacaoRegional.gs também: a automação de regionais não foi ligada.)
+    foraDeProposito: ['margemV10InstalarHistorico'] },
   { nome: 'Hub', url: () => url(path.join(HUBREPO, 'hub/config.js'), EXEC), editor: editor('1JaD-vrybIWmXcWiUCow38c6N6Zzz5LPkRL_dXfk7Y49O-XbZVg2o4nLd'),
     arquivos: ['Code', 'Agenda', 'Backup', 'EmailCria', 'LembretesColeta', 'NovoCliente', 'Relatorios', 'Conferencia'].map(H) },
   { nome: 'Envio dos lembretes (altacriabr)', viaHub: true, editor: 'https://script.google.com/u/1/home/projects/1oY7uQN_LOxZzkKH300uGpSfrveXC7VyhMyLjqomApTnWvCLHRSOtzoEg/edit',
@@ -73,7 +75,8 @@ async function main() {
         if (!e.codigo) throw new Error('ainda não anotou o código na fila (falta o Conferencia.gs ou o LembretesEnvio.gs novo)');
         srv = e.codigo;
       } else { const { r, e } = await respostas.get(s); if (e) throw e; if (s.nome === 'Hub') hub = r; srv = r.codigo; }
-      const d = comparar(repo, srv), n = d.mudou.length + d.falta.length, itens = [];
+      const d = comparar(repo, srv); d.falta = d.falta.filter(k => !(s.foraDeProposito || []).includes(k));
+      const n = d.mudou.length + d.falta.length, itens = [];
       if (d.mudou.length) itens.push('diferente do GitHub: ' + d.mudou.join(', '));
       if (d.falta.length) itens.push('está no GitHub e não no servidor: ' + d.falta.join(', '));
       if (d.sobra.length) itens.push('só no servidor (aviso, não reprova): ' + d.sobra.join(', '));
