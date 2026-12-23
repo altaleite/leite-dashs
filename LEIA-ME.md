@@ -81,7 +81,7 @@ Inteligência de Mercado (Fael, 06/12/2026): só Gestor, Gestor de pasta e Coord
 Para Administrativo, a coluna "dashs" fica "todos" (o perfil é que limita).
 
 Neonatos e Market Share são mercado por estado (sem nome de cliente): distrital recebe a versão completa.
-Colostro e AltaLYTE: `tools/recortar_vendas.py` (vendas dos demais somadas, sem cliente, vendedor, NF nem cidade; abre já filtrado no distrital ou na regional). Mesma regra do CRIA/Integra/Cashback: nunca cliente de outra carteira.
+Colostro e AltaLYTE: `tools/recortar_vendas.py` (só as vendas da carteira; o filtro de distrital ou de regional fica travado nela). Mesma regra do CRIA/Integra/Cashback: nunca cliente de outra carteira.
 Quem decide é o `escopo_` do `tools/Codigo.gs`. A coluna "dashs" de Distrital e Regional fica "todos" (o perfil é que limita).
 
 Só leitura (Fael, 02/12/2026): Painel Executivo, Colostro, AltaLYTE, Mercado Neonatos e Market Share abrem no portal sem
@@ -90,7 +90,8 @@ aplicado pelo `dash.html`). O motor do budget do Painel mostra os números mas n
 nada salvo no navegador: todo mundo vê a versão publicada. Dados novos: o Fael manda pelo chat e o Claude publica.
 
 "Só os clientes dele" é uma versão do dash gerada sem os outros clientes (não é filtro escondido).
-As vendas dos demais clientes entram somadas como "DEMAIS CLIENTES (fora da carteira)", sem nome, para os totais de mercado ficarem certos.
+Desde 23/12/2026 (Fael) nada de outra carteira vai no arquivo de distrital e regional, nem somado: a linha "DEMAIS CLIENTES (fora da carteira)" saiu, e no CRIA/Integra/Cashback os totais "da empresa" viraram totais da carteira. `tools/conferir_publicacao.py` barra a publicação se aparecer.
+A data de corte e os anos do filtro continuam os da base inteira.
 Distrital também vê os clientes de mercado da região dele (aba Oportunidade).
 
 Carteira por regional (02/12/2026): perfil Regional com a carteira = nome da regional (ex.: RS TAPEJARA, do Felipe Secco).

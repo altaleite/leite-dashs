@@ -351,7 +351,7 @@
     var banner='<div role="status" style="margin:8px 16px;padding:9px 12px;border-radius:6px;background:'+(warning?'#fff3cd;color:#633f00':'#edf5ff;color:#153D88')+';font:600 13px system-ui">'+safe+'</div>';
     html = html.replace(/<body\b[^>]*>/i,function(m){return m+banner;});
     html=integrarMetasAno(html,carteira);
-    return injetarBudgetProduto(html,id,{notice:notice,warning:warning,em:d.ultimo&&d.ultimo.em,ref2026:c.ref2026||null},carteira);
+    return injetarBudgetProduto(html,id,{notice:notice,warning:warning,em:d.ultimo&&d.ultimo.em,ref2026:carteira?null:(c.ref2026||null)},carteira);
   }
 
   function salvar(id, valores) {

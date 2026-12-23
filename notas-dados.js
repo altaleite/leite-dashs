@@ -15,7 +15,7 @@
     'var m=document.body.innerText.match(/base (?:Power BI )?at[ée] (\\d{2}\\/\\d{2}\\/\\d{4})/i);' +
     'if(m)[].forEach.call(document.querySelectorAll(".sobre-corte"),function(e){e.textContent=m[1]})}catch(e){}},800)})<\/script>';
 
-  function itens(id, corte) {
+  function itens(id, corte, soCarteira) {
     var ate = 'até <span class="sobre-corte">' + (corte || 'a data mostrada no topo do dash') + '</span>';
     var l = [
       '<b>Fonte:</b> Power BI da empresa (faturamento líquido, com devoluções) de jan/2025 a 30/11/2026, a mesma base do Painel Executivo e do Cashback. ' +
@@ -23,15 +23,17 @@
         ', porque o Power BI deixou de ser atualizado (16/12/2026). Conferido: o dia 01/12, que estava nas duas bases, bate (diferença de R$ 177). 2024 fica fora.',
       '<b>Mês parcial:</b> o filtro abre sempre até o último mês com venda na base, mesmo em andamento (ex.: JAN–DEZ com a base até 18/12). No mês parcial, a comparação com 2025 usa dezembro/2025 só até o mesmo dia da última venda de 2026 (ex.: 01 a 18/12 nos dois anos), nunca o mês de 2025 fechado contra o de 2026 parcial. O dia de corte aparece no topo do dash. ' +
         'No relatório dos distritais, Direct Sales (Tiago Carrara) vem menor que no Power BI (serviços Genex e exportação ficam de fora).',
+      soCarteira ? '<b>Totais:</b> os totais e percentuais "da carteira" somam só as vendas desta carteira, dentro e fora do programa.' :
       '<b>Totais do departamento:</b> "Produtos do departamento Leite" e "Participação no departamento Leite" usam o total corporativo do Leite no Power BI, ' +
         'com Direct Sales e exportação. "Faturamento da empresa" é o total corporativo de todos os departamentos.',
-      '<b>Informado à mão (sem cliente):</b> out e nov/26 da assinatura do Alta Cow Watch, do MyDC e do Dairy Comp não vieram no Power BI nem no relatório dos distritais. ' +
+      soCarteira ? '' : '<b>Informado à mão (sem cliente):</b> out e nov/26 da assinatura do Alta Cow Watch, do MyDC e do Dairy Comp não vieram no Power BI nem no relatório dos distritais. ' +
         'O Fael informou os valores (R$ 511.117,93). Eles entram no total do departamento Leite (jan–nov/26 R$ 90,83 mi, igual ao Painel e ao deck), ' +
         'mas não têm cliente: ficam fora das vendas por cliente, das carteiras e de "Produtos do departamento Leite" do programa.',
       '<b>Genex:</b> só as compras de sêmen (leite e corte) entram; colostro, serviços e materiais vendidos à Genex ficam fora, também do budget.',
       '<b>Classificação:</b> segue o cadastro do Power BI. Simental Leiteiro, Hércules Porangaba e Herói Bompasto contam como corte.',
-      '<b>Carteira:</b> técnico, distrital e regional veem só os clientes da própria carteira; os totais do departamento continuam os da Alta.'
-    ];
+      soCarteira ? '<b>Carteira:</b> esta versão só tem os clientes e as vendas da sua carteira. Nada de outra carteira entra, nem somado.' :
+        '<b>Carteira:</b> distrital e regional recebem uma versão só com os clientes e as vendas da própria carteira, sem nada de outra, nem somado.'
+    ].filter(Boolean);
     if (id === 'cria') l.splice(1, 0, '<b>Quem é cliente Alta CRIA:</b> o cadastro vem do Alta CRIA Hub, ao vivo. Cliente novo entra só pelo formulário, com aprovação em Novos no Hub. Este dash é só leitura.');
     return l;
   }
@@ -97,6 +99,8 @@
   var MANUAL_2026 = { 9: 259148.10, 10: 251969.83 }; // índice do mês (9 = out, 10 = nov)
   function manualLeite(html, id) {
     if (html.indexOf('__npManualEmp') >= 0) return html;
+    // versão só com a carteira (distrital/regional, tools/recortar.py): o valor é da empresa inteira, não entra
+    if (html.indexOf('var SO_CARTEIRA=') >= 0) return html;
     var a = 'function refreshEmpSeries(){';
     if (html.split(a).length !== 2) { console.warn('NotasDados (' + id + '): total informado à mão não aplicado'); return html; }
     html = html.replace(a, function () {
@@ -119,7 +123,7 @@
     if (!NOMES[id] || /class="sobre-dados"/.test(html)) return html;
     var m = html.match(/base (?:Power BI )?at[ée] (\d{2}\/\d{2}\/\d{4})/i);
     var box = '<!--SOBRE-DADOS-->' + CSS + '<details class="sobre-dados"><summary>ⓘ Sobre estes dados: fonte, escopo e data de corte</summary><ul>' +
-      itens(id, m && m[1]).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>' + COPIA_DATA + '<!--/SOBRE-DADOS-->';
+      itens(id, m && m[1], html.indexOf('var SO_CARTEIRA=') >= 0).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>' + COPIA_DATA + '<!--/SOBRE-DADOS-->';
     // lugar certo: onde estava o quadro (marcador de fim que sobrou), senão logo após a introdução da Visão geral
     if (html.indexOf('<!--/SOBRE-DADOS-->') >= 0) return html.replace('<!--/SOBRE-DADOS-->', function () { return box; });
     var a = html.search(/<section class="page[^"]*" data-page="geral">/);

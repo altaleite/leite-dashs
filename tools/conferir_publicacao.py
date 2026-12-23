@@ -187,7 +187,16 @@ def conferir(chaves, site, antes, manual, aceitar):
             h = decifrar(site, did, e)
             sn = {R.norm(x) for x in (lit(h, 'SN') or [])}
             bc = {R.norm(c.get('cliente')) for c in (lit(h, 'BASE_CLIENTS') or [])}
-            fora = {x for x in sn | bc if x and x not in perm and 'DEMAIS CLIENTES' not in x}
+            if modo == 'tecnico':   # versão não entregue: a linha somada, sem nome, pode ficar
+                sn = {x for x in sn if 'DEMAIS CLIENTES' not in x}
+            fora = {x for x in sn | bc if x and x not in perm}
+            if modo != 'tecnico':   # nem somado, nem no total da empresa (Fael, 23/12/2026)
+                fora |= {k for k in ('EMP_TOTAL', 'EMP_LEITE_DEP', 'EMP_SEM_LEITE') if lit(h, k)}
+                if 'FORA DA CARTEIRA' in (lit(h, 'SR') or []): fora.add('FORA DA CARTEIRA')
+                campo, SR = (11 if modo == 'regional' else 12), lit(h, 'SR') or []
+                vd = json.loads(gzip.decompress(base64.b64decode(R.SALES_RE.search(h).group(2))))
+                de_quem = {SR[r[11]] if campo == 11 else r[12] for r in vd if len(r) == 19}
+                fora |= {'venda de ' + str(x) for x in de_quem if (R.norm if campo == 11 else R.canon_dist)(x) != R.norm(nome)}
             tot_v += 1
             if fora: ruins.append(f'{did} {esc}: {len(fora)} cliente(s) de fora, ex.: {sorted(fora)[:2]}')
     for did in ('colostro', 'altalyte'):
@@ -196,15 +205,17 @@ def conferir(chaves, site, antes, manual, aceitar):
             if esc == 'todos' or e['f'] == chaves[did]['todos']['f']: continue
             p = os.path.join(site, 'data', did, e['f'] + '.bin')
             if not os.path.exists(p): continue
-            D = lit(decifrar(site, did, e), 'DB')
+            h = decifrar(site, did, e)
+            D = lit(h, 'DB')
             campo = 'reg' if esc in reg else 'dist'
-            # fora da carteira só pode aparecer somado em "DEMAIS CLIENTES", sem cliente, vendedor, NF nem cidade
-            fora = {r.get('cli') or r.get('vend') or r.get('nf') for r in D['rows'] if R.norm(r.get(campo) or '') != R.norm(esc)
-                    and ('DEMAIS CLIENTES' not in str(r.get('cli') or '') or any(r.get(k) for k in ('vend', 'nf', 'cidade')))}
+            # nada de outra carteira, nem somado (Fael, 23/12/2026)
+            fora = {r.get('cli') or r.get(campo) for r in D['rows'] + (lit(h, 'DB_COMPLEMENTO') or [])
+                    if R.norm(r.get(campo) or '') != R.norm(esc) or 'DEMAIS CLIENTES' in str(r.get('cli') or '')}
+            if D.get('real_forecast_2026'): fora.add('realizado nacional (real_forecast_2026)')
             tot_v += 1
             if fora: ruins.append(f'{did} {esc}: linhas de {sorted(map(str, fora))[:2]}')
     if ruins: falhas += ['VAZAMENTO DE CARTEIRA ' + r for r in ruins]
-    else: ok.append(f'carteira: {tot_v} versões de técnico/distrital/regional sem cliente de fora')
+    else: ok.append(f'carteira: {tot_v} versões de técnico/distrital/regional sem cliente, venda ou total de fora')
 
     # 5. data de corte
     cs = {did: depois[did].get('corte') for did in ('cria', 'integra', 'cashback', 'colostro', 'altalyte', 'metas') if did in depois}
