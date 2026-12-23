@@ -93,6 +93,35 @@
     return HUB_DISTRITAIS.indexOf(resumoEmail(email)) < 0;
   }
 
-  g.LeiteDashs = { CATALOGO: CATALOGO, getKeys: getKeys, decrypt: decrypt, semHub: semHub,
+  // ---------- CASHBACK OCULTO (Fael, 23/12/2026) ----------
+  // "A partir do dia 25 de dez, pode ocultar TUDO de cashback": o resgate vale até 25/12, então some sozinho na
+  // virada para 26/12 (00h de Brasília), sem precisar publicar nada no dia. É ocultar, não apagar: os arquivos
+  // data/cashback, as chaves e as regras salvas no servidor continuam.
+  // PARA VOLTAR A MOSTRAR: troque a data por null (ou por outra data) na linha abaixo e publique. É só isso.
+  // Quem usa: portal (index.html), dash.html + sem-cashback.js (aba do CRIA e do Integra, textos), ficha.html,
+  // celular.html/celular.js e gestao/acessos.html.
+  var CASHBACK_ATE = '2026-12-26T00:00:00-03:00';
+  // Prévia: abrir qualquer página com ?semcash=1 mostra só para aquela aba como fica depois da virada.
+  var previa = false;
+  try {
+    if (/[?&]semcash=1\b/.test(location.search)) sessionStorage.setItem('leiteSemCash', '1');
+    previa = sessionStorage.getItem('leiteSemCash') === '1';
+  } catch (e) {}
+  function cashOculto() { return previa || (!!CASHBACK_ATE && Date.now() >= Date.parse(CASHBACK_ATE)); }
+  if (cashOculto()) delete CATALOGO.cashback;
+  // Tira o Cashback da liberação entregue às telas. A chave fica em d.baseCompras: a versão celular ainda lê dali
+  // as compras de cada cliente (sem mostrar nada de cashback).
+  function semCash(d) {
+    if (!d || !d.dashs || !d.dashs.cashback || !cashOculto()) return d;
+    var n = {}, k;
+    for (k in d) n[k] = d[k];
+    n.dashs = {};
+    for (k in d.dashs) if (k !== 'cashback') n.dashs[k] = d.dashs[k];
+    n.baseCompras = d.dashs.cashback;
+    return n;
+  }
+
+  g.LeiteDashs = { CATALOGO: CATALOGO, cashOculto: cashOculto,
+    getKeys: function (cb, fresh) { getKeys(function (e, d) { cb(e, semCash(d)); }, fresh); }, decrypt: decrypt, semHub: semHub,
     limpar: function () { try { sessionStorage.removeItem(CACHE_KEY); } catch (e) {} } };
 })(window);
