@@ -97,6 +97,8 @@ dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{f
   var CALOR = ['#eef2f6', '#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];
   var DASH_ORD = [], modoCol = 'n', gran = '', EQ = null;
   var EXTRA_DASH = { ficha: 'Ficha 360° do cliente' };
+  // cashback oculto desde 26/12/2026 (dashs.js): o histórico continua contado, sem o nome
+  if (window.LeiteDashs && LeiteDashs.cashOculto && LeiteDashs.cashOculto()) EXTRA_DASH.cashback = 'Dash fora do ar';
   var nomeDash = function(id){ return CAT[id] ? CAT[id].nome : (EXTRA_DASH[id] || id); };
   var diaKey = function(ms){ return new Date(ms).toLocaleDateString('en-CA', { timeZone: TZ }); };
   var dataBr = function(ms){ return new Date(ms).toLocaleDateString('pt-BR', { timeZone: TZ }); };

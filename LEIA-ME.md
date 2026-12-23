@@ -326,4 +326,8 @@ Gestão do Leite e Ficha 360° seguem o mesmo desenho por `padrao-alta.css` (nos
 - **Salvar alteração**: pílula como as outras; fica âmbar (classe `pendente`, posta por `ajustes.js`) enquanto há alteração não salva.
 - O botão flutuante "← Dashs Leite" do `auth.js` não aparece em tela que já tem a pílula `#voltar` no topo.
 
+- 23/12/2026: Cashback OCULTO sozinho a partir de 26/12/2026, 00h de Brasília (pedido do Fael; o resgate vale até 25/12). Some do portal, do link direto, das abas do CRIA e do Integra, da Ficha 360°, da versão celular e dos textos do Painel. É só ocultar: data/cashback, chaves, regras salvas e scripts continuam, e **a atualização mensal deve seguir gerando o Cashback** (a versão celular lê dali as compras dos clientes).
+  - Para voltar: em `dashs.js`, `CASHBACK_ATE = null` (ou outra data) e publicar.
+  - Para ver antes como fica: abrir o portal com `?semcash=1` (vale só para aquela aba do navegador).
+  - Onde: `dashs.js` (data e liberação), `sem-cashback.js` (abas e textos dentro dos dashs), `ficha.html`, `celular.js`, `ajustes.js`, `gestao/acessos.html`.
 - 23/12/2026: dash Metas OCULTO a pedido do Fael (entrada "metas" comentada no CATALOGO do dashs.js; some do portal, do celular e do link direto). Arquivos data/metas, chaves no Apps Script e scripts continuam. Resumo semanal segue desligado.

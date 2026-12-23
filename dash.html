@@ -14,6 +14,7 @@
 <script src="clientes-extra.js"></script>
 <script src="filtro-unico.js"></script>
 <script src="dados-ate.js"></script>
+<script src="sem-cashback.js"></script>
 <script src="camadas.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -72,6 +73,7 @@
   var info = LeiteDashs.CATALOGO[id];
   var msg = document.getElementById('msg'), pb = document.getElementById('pb'), err = document.getElementById('err');
   function falha(t){ msg.textContent = 'Não foi possível abrir'; err.innerHTML = t + '<br><br><a href="./">Voltar ao início</a>'; }
+  if (!info && id === 'cashback') return falha('O Cashback 2026 foi encerrado: o resgate valeu até 25/12.');
   if (!info) return falha('Dash desconhecido.');
   document.title = info.nome + ' · Dashs Leite Alta';
   document.getElementById('topoNome').textContent = info.nome;
@@ -118,7 +120,7 @@
       msg.textContent = 'Montando o dash…';
       // Margem V10 (21/12/2026): arquivo pronto, com servidor próprio; só a aparência (Padrão Alta, CSS) entra nele.
       [['Notas sobre dados', 'NotasDados'], ['Clientes extra', 'ClientesExtra'], ['Filtro único', 'FiltroUnico'],
-       ['Padrão Alta', 'PadraoAlta'], ['Só leitura', 'SomenteLeitura']].forEach(function(c){
+       ['Padrão Alta', 'PadraoAlta'], ['Só leitura', 'SomenteLeitura'], ['Sem cashback', 'SemCashback']].forEach(function(c){
         if (id === 'margem' && c[1] !== 'PadraoAlta') return;
         var mod = window[c[1]];
         if (!mod) { falhas.push({ camada: c[0], motivo: 'arquivo da camada não carregou' }); return; }

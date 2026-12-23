@@ -8,6 +8,9 @@
   var CACHE = 'leiteCelular.v1';
   var SEGS = { queima: ['Aproveita 100%', '#1E7D5A'], quase: ['Aproveita 50–99%', '#7BA33A'], esticar: ['Aproveita 25–49%', '#E0A21E'],
     longe: ['Aproveita menos de 25%', '#D9602B'], semgen: ['Sem sêmen no ano', '#B3261E'], baixo: ['Cash baixo', '#8A94A0'] };
+  // Cashback oculto desde 26/12/2026 (dashs.js, CASHBACK_ATE): a tela segue com clientes, compras, contatos e cadastro.
+  // As compras continuam vindo do arquivo do Cashback (d.baseCompras), sem mostrar nada de cash.
+  var SEM_CASH = LeiteDashs.cashOculto();
   var MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   var $ = function(id){ return document.getElementById(id); };
   var S = { d: null, cash: null, hub: null, todos: [], escopo: 'meus', dist: '', q: '', fCli: '', fCash: 'ligar', nCli: 40, nCash: 40 };
@@ -62,13 +65,15 @@
     });
   }
   function extrair(D, dias){
-    var cli = D.act.map(function(c){
+    var cli = (SEM_CASH ? D.rows : D.act).map(function(c){
       var cad = c.cad || {}, b = c.srcBulls || c.bulls || {}, tours = [], ult = -1, sem = 0;
       Object.keys(b).forEach(function(k){ var x = b[k]; if (!(x.q > 0 && x.v > 0)) return; sem += x.v; if (x.lk > ult) ult = x.lk; tours.push([(x.nome || k) + (x.tipo === 'sex' ? ' (sexado)' : ''), x.q, x.v]); });
       tours.sort(function(a, z){ return z[2] - a[2]; });
       return { n: c.nome, t: c.tecnico || '', d: c.distrital || '', r: c.regional || '', uf: c.estado || cad.estado || '', m: cad.municipio || '',
         doc: dig(cad.cnpj), cat: cad.categoria || '', cria: cad.altaCria === 'Sim', integ: cad.altaIntegra === 'Sim',
-        cash: +c.cash || 0, need: +c.need || 0, oc: +c.ocioso || 0, burn: +c.burn || 0, aprov: +c.aprov || 0, bY: +c.bY || 0, seg: c.seg, mg: c.merged ? 1 : 0,
+        cash: SEM_CASH ? 0 : +c.cash || 0, need: SEM_CASH ? 0 : +c.need || 0, oc: SEM_CASH ? 0 : +c.ocioso || 0, burn: SEM_CASH ? 0 : +c.burn || 0, aprov: SEM_CASH ? 0 : +c.aprov || 0,
+        // bY = compras do período que gera cash; sem o cashback, vale o sêmen de leite comprado no ano (eY)
+        bY: +(SEM_CASH ? c.eY : c.bY) || 0, seg: SEM_CASH ? '' : c.seg, mg: c.merged ? 1 : 0,
         ult: ult, tours: tours.slice(0, 5), nt: tours.length };
     });
     return { Y: D.Y, wl: D.wl, pct: D.pct, cap: D.cap, dias: dias, cli: cli, em: Date.now() };
@@ -123,17 +128,18 @@
         (ci ? Promise.resolve(ci) : LeiteDashs.decrypt('integra', ik).then(function(h){ var l = clientesIntegra(h); gravarCache(s.email, l, 'integ'); return l; }))
           .then(function(l){ S.integ = l; juntar(); render(); }).catch(function(x){ console.warn('Integra', x); });
       }
-      var key = d.dashs && d.dashs.cashback;
-      if (!key) { carga(''); $('heroSub').textContent = 'Seu usuário não tem o Cashback liberado. Cadastro e Hub continuam aqui.'; S.cash = { cli: [] }; juntar(); render(); return; }
-      var c = lerCache(s.email, 'cash');
+      var key = SEM_CASH ? d.baseCompras : d.dashs && d.dashs.cashback;
+      if (!key) { carga(''); $('heroSub').textContent = SEM_CASH ? 'Clientes, contatos e cadastro.' : 'Seu usuário não tem o Cashback liberado. Cadastro e Hub continuam aqui.'; S.cash = { cli: [] }; juntar(); render(); return; }
+      var c = lerCache(s.email, SEM_CASH ? 'compras' : 'cash');
       if (c) { S.cash = c; carga(''); juntar(); render(); return; }
       var aj = window.Ajustes ? Ajustes.buscar('cashback') : Promise.resolve(null);
-      carga('Baixando o Cashback…', 10);
-      LeiteDashs.decrypt('cashback', key, function(got, tot){ if (tot) carga('Baixando o Cashback…', 10 + Math.round(60 * got / tot)); })
+      var baixando = SEM_CASH ? 'Baixando os clientes…' : 'Baixando o Cashback…';
+      carga(baixando, 10);
+      LeiteDashs.decrypt('cashback', key, function(got, tot){ if (tot) carga(baixando, 10 + Math.round(60 * got / tot)); })
         .then(function(html){ return aj.then(function(a){ try { return a ? Ajustes.aplicar(html, 'cashback', a) : html; } catch (x) { return html; } }); })
-        .then(function(html){ carga('Calculando o cash de cada cliente…', 80); return calcularCash(html); })
-        .then(function(r){ S.cash = r; gravarCache(s.email, r, 'cash'); carga(''); juntar(); render(); })
-        .catch(function(x){ carga('Não consegui abrir o Cashback (' + esc(x && x.message || x) + '). <a href="dash.html?d=cashback">Abrir o dash completo</a>', 0, true); S.cash = { cli: [] }; juntar(); render(); });
+        .then(function(html){ carga(SEM_CASH ? 'Somando as compras de cada cliente…' : 'Calculando o cash de cada cliente…', 80); return calcularCash(html); })
+        .then(function(r){ S.cash = r; gravarCache(s.email, r, SEM_CASH ? 'compras' : 'cash'); carga(''); juntar(); render(); })
+        .catch(function(x){ carga(SEM_CASH ? 'Não consegui carregar as compras dos clientes (' + esc(x && x.message || x) + '). Cadastro e Hub continuam aqui.' : 'Não consegui abrir o Cashback (' + esc(x && x.message || x) + '). <a href="dash.html?d=cashback">Abrir o dash completo</a>', 0, true); S.cash = { cli: [] }; juntar(); render(); });
     });
   }
 
@@ -192,28 +198,28 @@
       return '<a class="acao" href="dash.html?d=' + k + '" style="border-left:3px solid ' + c.cor + '"><b>' + esc(c.nome) + '</b><span>Versão completa (melhor no computador).</span></a>'; }).join('') ||
       '<div class="vazio" style="grid-column:1/-1">Nenhum dash liberado para o seu e-mail.</div>';
     $('atalhos').innerHTML =
-      '<button class="acao" type="button" data-ir="clientes"><span class="ic">🔎</span><b>Consultar cliente</b><span>Cash, compras e contato.</span></button>' +
+      '<button class="acao" type="button" data-ir="clientes"><span class="ic">🔎</span><b>Consultar cliente</b><span>' + (SEM_CASH ? 'Compras e contato.' : 'Cash, compras e contato.') + '</span></button>' +
       '<a class="acao" href="' + FORM_URL + '" target="_blank" rel="noopener"><span class="ic" style="background:#fde9d6">➕</span><b>Novo cliente</b><span>Formulário do Alta CRIA.</span></a>' +
       (semHub ? '' : '<a class="acao larga" href="' + HUB_URL + '" target="_blank" rel="noopener"><span class="ic" style="background:#fde9d6">📋</span><span class="tx"><b>Alta CRIA Hub</b><br><span>Fichas, VIP e meu dia.</span></span></a>');
     // escopo: técnico escolhe carteira x todos; gestor/coordenação filtra por distrital
     var escHtml = '';
     if (S.papel === 'tecnico' && (d.carteira||d.minhaCarteira)) escHtml = '<div class="escopo"><button type="button" data-esc="meus">Minha carteira</button><button type="button" data-esc="todos">Todos os clientes</button></div>';
-    ['escopoCli', 'escopoCash'].forEach(function(id){ $(id).innerHTML = escHtml; });
+    ['escopoCli', 'escopoCash'].forEach(function(id){ if ($(id)) $(id).innerHTML = escHtml; });
   }
   function montarDistritais(){
     if (S.papel !== 'gestor' || S._dist) return;
     var ds = {}; S.todos.forEach(function(c){ if (c.d) ds[c.d] = 1; });
     var l = Object.keys(ds).sort(); if (l.length < 2) return; S._dist = 1;
     var h = '<select class="sel" data-dist><option value="">Todos os distritais</option>' + l.map(function(x){ return '<option>' + esc(x) + '</option>'; }).join('') + '</select>';
-    ['escopoCli', 'escopoCash'].forEach(function(id){ $(id).innerHTML = h; });
+    ['escopoCli', 'escopoCash'].forEach(function(id){ if ($(id)) $(id).innerHTML = h; });
   }
 
   function cartao(c, modo){
     var sg = SEGS[c.seg] || ['', '#c4cfe0'];
     var sub = [c.m || c.uf, modo === 'cash' ? (c.need ? 'pedido p/ usar tudo ' + brl(c.need) : '') : (c.contato || '')].filter(Boolean).join(' · ');
     var val = modo === 'cash' ? '<b>' + brl(c.cash) + '</b><span>' + (c.oc > 0 ? brl(c.oc) + ' parado' : 'cash') + '</span>'
-      : (c.cash > 0 ? '<b>' + brl(c.cash) + '</b><span>cash</span>' : (c.bY > 0 ? '<b>' + brl(c.bY) + '</b><span>compras ' + (S.cash.Y || '') + '</span>' : '<span>sem compras</span>'));
-    return '<button type="button" class="cli" data-i="' + S.todos.indexOf(c) + '"><span class="dot" style="background:' + sg[1] + '" title="' + esc(sg[0]) + '"></span>' +
+      : (c.cash > 0 ? '<b>' + brl(c.cash) + '</b><span>cash</span>' : (c.bY > 0 ? '<b>' + brl(c.bY) + '</b><span>' + (SEM_CASH ? 'sêmen ' : 'compras ') + (S.cash.Y || '') + '</span>' : '<span>sem compras</span>'));
+    return '<button type="button" class="cli" data-i="' + S.todos.indexOf(c) + '">' + (SEM_CASH ? '' : '<span class="dot" style="background:' + sg[1] + '" title="' + esc(sg[0]) + '"></span>') +
       '<span class="mid"><span class="nm">' + esc(c.n) + (c.vip ? '<span class="tag vip">VIP</span>' : '') + (c.cria ? '<span class="tag cria">CRIA</span>' : '') + (c.integ ? '<span class="tag int">INTEGRA</span>' : '') + '</span>' +
       '<span class="sub" style="display:block">' + esc(sub) + '</span></span><span class="val">' + val + '</span></button>';
   }
@@ -228,22 +234,28 @@
       oc = comCash.reduce(function(s, c){ return s + c.oc; }, 0);
     var C = S.cash || {};
     var dias = C.dias;
-    $('heroResg').innerHTML = dias ? '<div class="resg"><b>' + (dias.fase === 'fim' ? '✓' : dias.n) + '</b><span>' + esc(dias.t) + '</span></div>' : '';
+    $('heroResg').innerHTML = dias && !SEM_CASH ? '<div class="resg"><b>' + (dias.fase === 'fim' ? '✓' : dias.n) + '</b><span>' + esc(dias.t) + '</span></div>' : '';
     var nome = S.escopo === 'meus' && (S.d.carteira||S.d.minhaCarteira) ? 'sua carteira' : (S.dist ? 'a carteira de ' + primeiro(S.dist) : 'todos os clientes');
-    $('heroSub').textContent = C.cli && C.cli.length ? 'Cash de ' + Math.round((C.pct || .05) * 100) + '% das compras de ' + (C.wl || '') + '/' + (C.Y || '') + ', usado em até ' + Math.round((C.cap || .3) * 100) + '% do pedido de sêmen. Mostrando ' + nome + '.' : $('heroSub').textContent;
-    $('kpis').innerHTML =
+    $('heroSub').textContent = C.cli && C.cli.length ? SEM_CASH ? 'Clientes, compras de sêmen de leite em ' + (C.Y || '') + ' e contatos. Mostrando ' + nome + '.' : 'Cash de ' + Math.round((C.pct || .05) * 100) + '% das compras de ' + (C.wl || '') + '/' + (C.Y || '') + ', usado em até ' + Math.round((C.cap || .3) * 100) + '% do pedido de sêmen. Mostrando ' + nome + '.' : $('heroSub').textContent;
+    var compraram = L.filter(function(c){ return c.bY > 0; });
+    $('kpis').innerHTML = (SEM_CASH ?
+      '<div class="kpi"><small>Sêmen de leite ' + (C.Y || '') + '</small><b>' + brl(compraram.reduce(function(s, c){ return s + c.bY; }, 0)) + '</b><span>' + compraram.length.toLocaleString('pt-BR') + ' clientes compraram</span></div>' :
       '<div class="kpi gold"><small>Cash disponível</small><b>' + brl(tot) + '</b><span>' + comCash.length.toLocaleString('pt-BR') + ' clientes com cash</span></div>' +
       '<div class="kpi gold"><small>Cash parado</small><b>' + brl(oc) + '</b><span>não será usado no ritmo de sempre</span></div>' +
-      '<div class="kpi"><small>Pedido p/ usar 100%</small><b>' + brl(need) + '</b><span>em sêmen, no resgate</span></div>' +
+      '<div class="kpi"><small>Pedido p/ usar 100%</small><b>' + brl(need) + '</b><span>em sêmen, no resgate</span></div>') +
       '<div class="kpi"><small>Clientes</small><b>' + L.length.toLocaleString('pt-BR') + '</b><span>' + L.filter(function(c){ return c.vip; }).length + ' VIP · ' + L.filter(function(c){ return c.cria; }).length + ' no CRIA</span></div>';
+    if (!SEM_CASH) {
     var lig = comCash.filter(function(c){ return c.oc > 0; }).sort(function(a, b){ return b.oc - a.oc; }).slice(0, 5);
     $('ligarHoje').innerHTML = lig.length ? lig.map(function(c){ return cartao(c, 'cash'); }).join('') : '<div class="vazio">' + (C.cli ? 'Nenhum cliente com cash parado.' : 'Carregando…') + '</div>';
+    }
     $('notaFonte').innerHTML = C.cli && C.cli.length ? 'Números do <a href="dash.html?d=cashback">dash Cashback 2026</a> (base Power BI publicada, mesmas regras salvas no servidor)' +
       (S.hub ? '; cadastro, VIP e contatos do Alta CRIA Hub ao vivo.' : '.') + ' "Ligar hoje" = os 5 com mais cash parado.' : '';
+    if (SEM_CASH) $('notaFonte').innerHTML = C.cli && C.cli.length ? 'Compras: base de vendas dos dashs, sêmen de leite do ano, devoluções descontadas' + (S.hub ? '; cadastro, VIP e contatos do Alta CRIA Hub ao vivo.' : '.') : '';
     // clientes
     var q = norm(S.q), qd = dig(S.q);
     var F = { '': ['Todos', function(){ return true; }], vip: ['VIP', function(c){ return c.vip; }], cria: ['Alta CRIA', function(c){ return c.cria; }],
-      cash: ['Com cash', function(c){ return c.cash > 0; }], sem: ['Sem compra no ano', function(c){ return !(c.bY > 0); }] };
+      cash: ['Com cash', function(c){ return c.cash > 0; }], sem: [SEM_CASH ? 'Sem sêmen no ano' : 'Sem compra no ano', function(c){ return !(c.bY > 0); }] };
+    if (SEM_CASH) delete F.cash;
     $('chipsCli').innerHTML = Object.keys(F).map(function(k){ return '<button type="button" class="chip' + (S.fCli === k ? ' on' : '') + '" data-fcli="' + k + '">' + F[k][0] + '</button>'; }).join('');
     var LC = L.filter(F[S.fCli][1]).filter(function(c){
       if (!q) return true;
@@ -252,7 +264,8 @@
     $('listaCli').innerHTML = LC.length ? LC.slice(0, S.nCli).map(function(c){ return cartao(c, 'cli'); }).join('') +
       (LC.length > S.nCli ? '<button class="mais" type="button" data-mais="cli">Mostrar mais (' + (LC.length - S.nCli).toLocaleString('pt-BR') + ')</button>' : '')
       : '<div class="vazio">' + (S.todos.length ? 'Nenhum cliente encontrado.' : 'Carregando clientes…') + '</div>';
-    // cashback
+    // cashback (a aba sai da tela quando está oculto)
+    if (SEM_CASH) return;
     var seg = {}; Object.keys(SEGS).forEach(function(k){ seg[k] = { n: 0, v: 0 }; });
     comCash.forEach(function(c){ if (seg[c.seg]) { seg[c.seg].n++; seg[c.seg].v += c.cash; } });
     var ks = Object.keys(SEGS).filter(function(k){ return seg[k].n; });
@@ -288,7 +301,7 @@
       '<div style="padding:8px 0"><span>Usa no ritmo de sempre</span><b>' + brlCheio(c.burn) + ' (' + Math.round(ap * 100) + '%)</b></div>' +
       '<div style="padding:8px 0"><span>Fica parado</span><b>' + brlCheio(c.oc) + '</b></div></div></div>' : '';
     var compras = '<h2 class="sec"><span>Compras ' + (S.cash.Y || '') + '</span></h2><div class="linhas">' +
-      '<div><span>Total no ano</span><b>' + brlCheio(c.bY) + '</b></div>' +
+      '<div><span>' + (SEM_CASH ? 'Sêmen de leite no ano' : 'Total no ano') + '</span><b>' + brlCheio(c.bY) + '</b></div>' +
       '<div><span>Última compra de sêmen</span><b>' + mesK(c.ult) + '</b></div>' +
       (c.hubTec || c.intTec ? '<div><span>Técnico do programa</span><b>' + esc(c.hubTec || c.intTec) + '</b></div>' : '') +
       (c.t ? '<div><span>Vendedor (base de vendas)</span><b>' + esc(c.t) + '</b></div>' : '') + (c.d ? '<div><span>Distrital</span><b>' + esc(c.d) + '</b></div>' : '') +
@@ -332,7 +345,8 @@
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') fecharFicha(); });
   var tq; $('q').addEventListener('input', function(e){ clearTimeout(tq); tq = setTimeout(function(){ S.q = e.target.value; S.nCli = 40; render(); }, 150); });
 
-  var h0 = (location.hash || '').slice(1); if (/^(clientes|cash|cad)$/.test(h0)) ir(h0);
+  var h0 = (location.hash || '').slice(1); if (SEM_CASH) document.querySelectorAll('[data-v=cash],.so-cash').forEach(function(e){ e.remove(); });
+  if ((SEM_CASH ? /^(clientes|cad)$/ : /^(clientes|cash|cad)$/).test(h0)) ir(h0);
 
   // Mostra a tela com dados já prontos (d = liberação do login, cash = extrair(), hub = clientes do Hub).
   function mostrar(d, cash, hub, integ){
