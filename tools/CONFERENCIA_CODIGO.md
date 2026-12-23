@@ -36,5 +36,7 @@ Arquivo `.gs` novo entra também em `SERVIDORES`. Variável nova com dado privad
 - O conteúdo das variáveis privadas, que no GitHub ficam vazias. Aparecem como "privada".
 - Comentários fora de funções, o `appsscript.json` (permissões) e as propriedades do script. Destas, as obrigatórias
   são conferidas por `tools/conferir_servidores.py`.
+- `PublicacaoRegional.gs` (automação de regionais, não ligada) e `margemV10InstalarHistorico` (gatilho opcional da Margem)
+  estão no GitHub e ficam fora do servidor de propósito. Ao ligar um deles, tire a exceção do `conferir_codigo.js`.
 - Função que só existe no servidor sai como aviso e não reprova.
 - Projetos sem cópia no GitHub: Questionário Alta CRIA, lista de touros e Plataforma Azul.
