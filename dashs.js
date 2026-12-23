@@ -37,10 +37,7 @@
     } catch (e) {}
     var s = LeiteAuth.getSession();
     if (!s) return cb('sem sessão');
-    var url = LeiteAuth.APPS_SCRIPT_URL + '?action=dash_keys' +
-      '&email=' + encodeURIComponent(s.email) + '&token=' + encodeURIComponent(s.token) +
-      '&expires=' + encodeURIComponent(s.expires);
-    fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+    LeiteAuth.pedirComSessao('dash_keys').then(function (d) {
       if (!d.ok) return cb(d.error || 'acesso negado');
       try {
         var guarda = JSON.parse(JSON.stringify(d));
@@ -52,10 +49,24 @@
   }
 
   // ent = { k: chave base64, f: id do arquivo } entregue pelo Apps Script
+  // Se o arquivo saiu do ar, as chaves foram trocadas depois que esta aba pegou as dela (tools/trocar_chaves.py):
+  // pede as chaves de agora ao servidor e tenta mais uma vez.
   function decrypt(id, ent, onProgress) {
+    return abrir(id, ent, onProgress).catch(function (x) {
+      if (!x || !x.sumiu) throw x;
+      return new Promise(function (ok, falha) {
+        getKeys(function (e, d) {
+          var novo = !e && d.dashs && d.dashs[id.split('/').pop()];
+          if (!novo || !novo.k || novo.f === ent.f) return falha(x);
+          abrir(id, novo, onProgress).then(ok, falha);
+        }, true);
+      });
+    });
+  }
+  function abrir(id, ent, onProgress) {
     var keyB64 = ent.k;
     return fetch('data/' + id + '/' + ent.f + '.bin', { cache: 'no-cache' }).then(function (r) {
-      if (!r.ok) throw new Error('arquivo não encontrado');
+      if (!r.ok) { var erro = new Error('arquivo não encontrado'); erro.sumiu = r.status === 404; throw erro; }
       var total = +r.headers.get('content-length') || 0, got = 0, chunks = [], rd = r.body.getReader();
       function pump() {
         return rd.read().then(function (x) {

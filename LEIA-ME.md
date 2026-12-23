@@ -24,6 +24,22 @@ mesmo do `notas-dados.js`); alguma carteira de técnico/distrital/regional tem c
 Cashback não têm a mesma última venda. Mudança de propósito num mês fechado (base revisada):
 `--aceitar painel,cria,...`. O relatório fica em `<pasta_htmls>/conferencia_publicacao_<data>.md`.
 
+**Saiu alguém da equipe (Fael, 23/12/2026): trocar as chaves de todos os dashs.**
+
+1. Planilha de Acessos: ativo = NÃO na linha da pessoa (corta a entrada na hora).
+2. `python3 -I tools/trocar_chaves.py trocar <chaves.json> --tirar "T:Nome Completo"` (o `--tirar` só se ela tinha versão
+   de carteira). Recifra o que está publicado, sem mudar conteúdo, espera o site e só então o servidor passa para as
+   chaves novas. Ninguém precisa entrar de novo nem colar nada no Apps Script. Ninguém publica dados enquanto roda.
+3. Levar `tools/regionais_publicadas.json` para a main (PR), se mudou.
+4. Uma hora depois: `python3 -I tools/trocar_chaves.py limpar <chaves.json>` tira do site os arquivos com chave antiga.
+   Deu problema antes disso? `desfazer` volta às chaves de antes.
+
+Servidor: `tools/TrocaChaves.gs`. Teste: `python3 tools/testar_trocar_chaves.py`. Se o próprio chaves.json vazar, use o
+`--rotacionar` abaixo, que sorteia chaves sem relação com as antigas.
+
+Sessão (23/12/2026): as chamadas ao login vão por POST, com a sessão no corpo (`LeiteAuth.pedirComSessao`); nunca pôr
+email, código ou token no endereço. O GET antigo para de responder em 26/12/2026; só `?action=saude` continua.
+
 Troca de chaves (a cada 3 meses, prioridade 4 da auditoria): `tools/atualizar.sh <pasta> <chaves.json> --rotacionar`.
 Todo dash refeito ganha chave e arquivo novos em todas as versões; sai `chaves_rotacao_<data>.gs` ao lado do chaves.json
 (NUNCA publicar). Logo depois de publicar: colar esse arquivo no Apps Script do login e rodar `gravarChavesNovas` (só
