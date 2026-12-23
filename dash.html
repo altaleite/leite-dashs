@@ -47,6 +47,14 @@
   #topo.integra{border-bottom:0}#topo.integra img{height:22px}
   :is(#topo.cria,#topo.integra) .onde small{display:none}
   #topo :is(#ajSalvar,#voltar){padding:9px 14px;font-size:13px}
+/* Tamanho das letras (Fael, 23/12/2026: "fontes muito grandes"): notebook com Windows em 125% ou 150% amplia tudo;
+   aqui volta para um tamanho normal. Mesma regra no Hub (hub/layout.css), nos dashs, no portal e na Gestão. */
+:root{--z:1}
+@media (min-width:1001px) and (min-resolution:1.2dppx) and (max-resolution:1.39dppx){:root{--z:.9}}
+@media (min-width:1001px) and (min-resolution:1.4dppx) and (max-resolution:1.9dppx){:root{--z:.8}}
+  #topo,#load{zoom:var(--z)}
+  /* o dash abre numa área maior e é reduzido por fora: nada dentro dele muda de conta nem de posição */
+  @media (min-width:1001px){#fr{top:calc(52px * var(--z)) !important;width:calc(100% / var(--z)) !important;height:calc((100% - 52px * var(--z)) / var(--z)) !important;transform:scale(var(--z));transform-origin:0 0}}
   @media (max-width:980px){#ajInfo{display:none}}
   /* Botão de voltar ao portal: padrão único (Fael 21/12/2026) = pílula azul no canto direito da barra do topo. */
   #voltar{display:inline-flex;align-items:center;gap:6px;flex:none;background:#153D88;color:#fff;font:700 13.5px/1 Lato,system-ui,sans-serif;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);text-decoration:none;white-space:nowrap;cursor:pointer}
