@@ -96,8 +96,10 @@ function pedirCodigo_(email) {
   var codigo = String(Math.floor(100000 + Math.random() * 900000));
   cache.put('cod:' + u.email, codigo, MIN_CODIGO * 60);
   cache.remove('tent:' + u.email);
-  MailApp.sendEmail({
+  enviarEmailAlta_({ // EmailAlta.gs: moldura com a logo
     to: u.email,
+    titulo: 'Seu código de acesso',
+    corpo: '<p style="margin:0 0 6px">Seu código para entrar nos Dashs Leite:</p><p style="font-size:28px;font-weight:bold;letter-spacing:4px;margin:0 0 12px">' + codigo + '</p><p style="margin:0">Vale por ' + MIN_CODIGO + ' minutos. Se não foi você, ignore este e-mail.</p>',
     subject: 'Código de acesso · Dashs Leite Alta',
     body: 'Seu código: ' + codigo + '\n\nVale por ' + MIN_CODIGO + ' minutos. Se não foi você, ignore este e-mail.'
   });
