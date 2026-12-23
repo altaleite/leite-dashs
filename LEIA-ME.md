@@ -324,3 +324,5 @@ Gestão do Leite e Ficha 360° seguem o mesmo desenho por `padrao-alta.css` (nos
 - **Gráficos** (`graficos()` em `padrao-alta.js`): ano atual azul, ano anterior cinza, meta/budget roxo, produto com a cor dele; legenda em cima (rosca embaixo); eixo "R$ 500 mil" / "R$ 2 mi". Só aparência, os valores não mudam. No Integra, laranja vira azul-petróleo.
 - **Salvar alteração**: pílula como as outras; fica âmbar (classe `pendente`, posta por `ajustes.js`) enquanto há alteração não salva.
 - O botão flutuante "← Dashs Leite" do `auth.js` não aparece em tela que já tem a pílula `#voltar` no topo.
+
+- 23/12/2026: dash Metas OCULTO a pedido do Fael (entrada "metas" comentada no CATALOGO do dashs.js; some do portal, do celular e do link direto). Arquivos data/metas, chaves no Apps Script e scripts continuam. Resumo semanal segue desligado.
