@@ -19,7 +19,7 @@ const editor = id => `https://script.google.com/home/projects/${id}/edit`;
 
 const SERVIDORES = [
   { nome: 'Login dos Dashs e Gestão', url: () => url(path.join(DASHS, 'auth.js'), EXEC), editor: editor('1UbLgRlmrlOQotg0YWdw007Z-4rxhG4yr5aMoAzwcq253djX-POxqOHkn'),
-    arquivos: ['Codigo', 'Carteiras', 'Ajustes', 'EmailAlta', 'Prime', 'ResumoSemanal', 'PublicacaoRegional', 'gestao/Gestao', 'gestao/Avaliacao', 'gestao/Acessos', 'gestao/Tecnicas', 'margem/Margem', 'Conferencia'].map(T) },
+    arquivos: ['Codigo', 'Carteiras', 'Ajustes', 'EmailAlta', 'Prime', 'ResumoSemanal', 'PublicacaoRegional', 'TrocaChaves', 'HubTecnicos', 'gestao/Gestao', 'gestao/Avaliacao', 'gestao/Acessos', 'gestao/Tecnicas', 'margem/Margem', 'Conferencia'].map(T) },
   { nome: 'Hub', url: () => url(path.join(HUBREPO, 'hub/config.js'), EXEC), editor: editor('1JaD-vrybIWmXcWiUCow38c6N6Zzz5LPkRL_dXfk7Y49O-XbZVg2o4nLd'),
     arquivos: ['Code', 'Agenda', 'Backup', 'EmailCria', 'LembretesColeta', 'NovoCliente', 'Relatorios', 'Conferencia'].map(H) },
   { nome: 'Envio dos lembretes (altacriabr)', viaHub: true, editor: 'https://script.google.com/u/1/home/projects/1oY7uQN_LOxZzkKH300uGpSfrveXC7VyhMyLjqomApTnWvCLHRSOtzoEg/edit',

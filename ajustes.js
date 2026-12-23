@@ -84,10 +84,8 @@
   function buscarHubIntegra() {
     var s = (g.LeiteAuth && LeiteAuth.getSession && LeiteAuth.getSession()) || null;
     if (!s) return Promise.resolve(null);
-    var url = LeiteAuth.APPS_SCRIPT_URL + '?action=hub_integra&email=' + encodeURIComponent(s.email) +
-      '&token=' + encodeURIComponent(s.token) + '&expires=' + encodeURIComponent(s.expires);
     var t = new Promise(function (ok) { setTimeout(function () { ok(null); }, 20000); });
-    return Promise.race([fetch(url).then(function (r) { return r.json(); }), t]).catch(function () { return null; });
+    return Promise.race([LeiteAuth.pedirComSessao('hub_integra'), t]).catch(function () { return null; });
   }
   function nkCli(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
   function buscar(id, temPainel) {
@@ -424,7 +422,7 @@
         if (!V.budget && o.budget && typeof BASE_BUDGET !== 'undefined' &&
           JSON.stringify(o.budget.years || {}) !== JSON.stringify((BASE_BUDGET && BASE_BUDGET.years) || {})) quer.budget = 1;
       } catch (e) {}
-      Object.keys(o).forEach(function (k) { if (!quer[k]) delete o[k]; });
+      Object.keys(o).forEach(function (k) { if (!quer[k] || (A.semCash && /^cash_/.test(k))) delete o[k]; });   // cashback oculto: nada dele é salvo
       return o;
     };
     // depois de "Salvar alteração": o que foi salvo passa a ser a versão do servidor
@@ -477,6 +475,7 @@
         : A.dash === 'integra' ? 'Cadastro salva sozinho no servidor (vale para todos) · % de budget e cashback: «Salvar alteração» no topo'
         : A.dash === 'cria' ? 'Cadastro: só no Alta CRIA Hub · % de budget, cashback e VIPs: «Salvar alteração» no topo'
         : 'Para valer para todos: «Salvar alteração» no topo';
+      if (A.semCash) txt = txt.replace(' e cashback:', ':').replace(', cashback e VIPs', ' e VIPs');
       var html = '<span style="color:#64748b">' + txt + '</span>';
       window.idbStatus = function () {
         var es = document.querySelectorAll('.cl-save-stat,#clSaveStat');
@@ -674,7 +673,8 @@
   function aplicar(html, id, d, carteira) {
     if (!DASHS[id] || !d) return html;
     if (META_IDS[id]) return aplicarMetasProduto(html,id,d,carteira);
-    var A = { dash: id, ok: !!d.ok, valores: d.valores || {}, pode: !!(d.ok && d.pode), podeCad: !!(d.ok && (d.pode || d.podeCadastro)), ultimo: d.ultimo || null, hubIntegra: !!d.hubIntegra, hubVazio: !!d.hubVazio };
+    var A = { dash: id, ok: !!d.ok, valores: d.valores || {}, pode: !!(d.ok && d.pode), podeCad: !!(d.ok && (d.pode || d.podeCadastro)), ultimo: d.ultimo || null, hubIntegra: !!d.hubIntegra, hubVazio: !!d.hubVazio,
+      semCash: !!(g.LeiteDashs && LeiteDashs.cashOculto && LeiteDashs.cashOculto()) };
     var dados = JSON.stringify(A).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     var bloco;
     if (id === 'painel') {

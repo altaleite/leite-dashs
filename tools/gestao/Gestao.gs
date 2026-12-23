@@ -35,6 +35,8 @@ function doPost(e) {
   try { x = JSON.parse((e && e.postData && e.postData.contents) || '{}'); }
   catch (err) { return json_({ status: 400, body: { error: 'Pedido inválido.' } }); }
   try {
+    // Login, chaves dos dashs e cadastro do Hub (acaoLogin_, no Código.gs): sessão no corpo, nunca no endereço (23/12/2026).
+    if (x.action) return json_(acaoLogin_(x));
     if (x.acao === 'gestao') return json_(gestaoRotear_(x));
     // Botão "Salvar alteração" dos dashs (arquivo Ajustes.gs, no mesmo projeto; 04/12/2026).
     if (x.acao === 'ajustes') return json_(ajustesRotear_(x));

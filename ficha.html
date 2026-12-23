@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Ficha 360° do cliente · Dashs Leite Alta</title>
 <link rel="icon" type="image/png" href="icons/icon-32.png">
-<script src="auth.js"></script>
+<script src="auth.js?v=e9d4e240"></script>
 <script>LeiteAuth.guard({ hubUrl: location.href.replace(/ficha\.html.*$/, '') });</script>
 <script src="dashs.js"></script>
 <script src="hub-cria.js"></script>
@@ -153,6 +153,7 @@ html{zoom:var(--z)}
 (function(){
 'use strict';
 var FONTES = ['cria', 'integra', 'colostro', 'altalyte', 'cashback'];
+var SEM_CASH = LeiteDashs.cashOculto();   // cashback oculto desde 26/12/2026 (dashs.js)
 var NOME_G = {'LEITE EUROPEU CONVENCIONAL':'Sêmen Leite Europeu conv.','LEITE EUROPEU SEXADO':'Sêmen Leite Europeu sexado','LEITE TROPICAL CONVENCIONAL':'Sêmen Leite Tropical conv.','LEITE TROPICAL SEXADO':'Sêmen Leite Tropical sexado','CORTE ZEBU':'Sêmen Corte zebu','CORTE TAURINO':'Sêmen Corte taurino','CORTE PENDENTE':'Sêmen Corte (raça pendente)','BUFALOS':'Sêmen Búfalos','EMBRIAO':'Embrião','COLOSTRO':'Colostro','ALTA LYTE':'AltaLYTE','ALTA ID':'Alta ID','CAL 24':'Cal 24','VAS':'VAS (softwares)','COWWATCH SUBSCRIPTION':'Cow Watch assinatura','COWWATCH EQUIPAMENTOS':'Cow Watch equipamentos','ACESSORIOS NEONATOS':'Acessórios de neonatos','EQUIPAMENTOS':'Equipamentos','OUTROS DAIRY':'Outros Dairy','OUTROS':'Outros'};
 var COR_G = {'COWWATCH SUBSCRIPTION':'#0F7C8C','COWWATCH EQUIPAMENTOS':'#0F7C8C','COLOSTRO':'#2E7D32','ALTA LYTE':'#E8740C'};
 var COW = ['COWWATCH SUBSCRIPTION', 'COWWATCH EQUIPAMENTOS'];
@@ -336,7 +337,7 @@ function iniciar(){
   $('lista').onclick = function(ev){ var b = ev.target.closest('.it'); if (b) abrir(b.dataset.k, true); };
   window.addEventListener('hashchange', deHash);
   listar();
-  if (!deHash()) $('ficha').innerHTML = '<div class="boas"><h1>Ficha 360° do cliente</h1><p>Escolha um cliente ao lado para ver, numa tela só, compras, mix de produtos, Cow Watch, Colostro, AltaLYTE, cashback, programas e oportunidades.</p><p>' + int(S.lista.length) + ' clientes disponíveis para você.</p></div>' + sobre();
+  if (!deHash()) $('ficha').innerHTML = '<div class="boas"><h1>Ficha 360° do cliente</h1><p>Escolha um cliente ao lado para ver, numa tela só, compras, mix de produtos, Cow Watch, Colostro, AltaLYTE, ' + (SEM_CASH ? '' : 'cashback, ') + 'programas e oportunidades.</p><p>' + int(S.lista.length) + ' clientes disponíveis para você.</p></div>' + sobre();
 }
 function deHash(){ var m = /[#&]c=([^&]+)/.exec(location.hash); if (!m) return false; var k = N(decodeURIComponent(m[1])); if (S.C[k]) { abrir(k, false); return true; } return false; }
 function listar(){
@@ -390,9 +391,10 @@ function abrir(k, porClique){
   // Cow Watch, Colostro, AltaLYTE
   h += '<div class="grid2">' + cowCard(c) + (S.fontes.colostro || S.fontes.altalyte ? prodCard(c) : '') + '</div>';
   // programas + cashback
-  h += '<div class="grid2">' + progCard(c) + cashCard(c, cb) + '</div>';
-  // top produtos + contatos
-  h += '<div class="grid2">' + topCard(c) + contatoCard(c) + '</div>';
+  h += SEM_CASH ? '<div class="grid2">' + progCard(c) + contatoCard(c) + '</div>' + topCard(c)
+    : '<div class="grid2">' + progCard(c) + cashCard(c, cb) + '</div>' +
+    // top produtos + contatos
+    '<div class="grid2">' + topCard(c) + contatoCard(c) + '</div>';
   h += sobre();
   $('ficha').innerHTML = h;
   $('ficha').querySelector('.acoes').onclick = function(ev){ var b = ev.target.closest('button'); if (!b) return;
@@ -511,7 +513,7 @@ function contatoCard(c){
 function sobre(){
   var f = S.fontes, P = S.cash;
   return '<div class="sobre"><b>ⓘ Sobre estes dados</b><ul>' +
-    '<li>Vendas: Power BI, a mesma base dos dashs Alta CRIA, Alta Integra e Cashback, de jan/' + (S.A - 1) + ' até ' + dataBR(S.corte) + ' (2024 fica fora). Valores em R$ com devoluções descontadas; as linhas de produto seguem a classificação dos dashs.</li>' +
+    '<li>Vendas: Power BI, a mesma base dos dashs ' + (SEM_CASH ? 'Alta CRIA e Alta Integra' : 'Alta CRIA, Alta Integra e Cashback') + ', de jan/' + (S.A - 1) + ' até ' + dataBR(S.corte) + ' (2024 fica fora). Valores em R$ com devoluções descontadas; as linhas de produto seguem a classificação dos dashs.</li>' +
     (f.colostro || f.altalyte ? '<li>Colostro e AltaLYTE: extração do sistema usada nos dashs Colostro e AltaLYTE (' + (S.corte_col && S.corte_lyte && S.corte_col !== S.corte_lyte ? 'Colostro até ' + dataBR(S.corte_col) + ' e AltaLYTE até ' + dataBR(S.corte_lyte) : 'dados até ' + dataBR(S.corte_col || S.corte_lyte)) + ', mês corrente incluído, sem doações). Pode diferir um pouco do Power BI.</li>' : '') +
     '<li>Programas: Alta CRIA ' + (S.hubOk ? 'pelo cadastro ao vivo do Alta CRIA Hub' : 'pela última atualização do dash CRIA') + '; Alta Integra pelo cadastro publicado no dash Integra.</li>' +
     (P ? '<li>Cashback: ' + P.pct + '% sobre compras de ' + MES[Math.min(P.mi, P.mf)] + ' a ' + MES[Math.max(P.mi, P.mf)] + '/' + S.A + ', fora ' + (P.excl || []).map(function(g){ return NOME_G[g] || g; }).join(', ') + ', já sem as devoluções dessas compras, mesmo as feitas depois. Clientes juntados no dash Cashback aparecem aqui separados.</li>' : '') +

@@ -26,6 +26,7 @@ Mexeu em uma propriedade no código, atualize a lista do código e esta página.
 | `AVALIACAO_PLANILHA_ID` | não (criada sozinha) | Planilha de leitura das avaliações dos encontros |
 | `RESUMO_KEY` | só quando ligar o resumo semanal | Chave do `data/metas/resumo.bin` (é a `metas_resumo` do chaves.json) |
 | `PUBLICACAO_REGIONAL_OPERADOR` | só se ativar a automação de regionais | Quem pode publicar regional pela automação |
+| `TROCA_LOTE`, `TROCA_ANTES_<dash>` | não (controle interno) | Última troca de chaves e as chaves de antes dela, para o `desfazer` (tools/TrocaChaves.gs) |
 | `MARGEM_PRECOS_VERIFICADO_EM`, `PUBLICACAO_REGIONAL_<lote>` | não (controle interno) | Marcações que o próprio servidor grava |
 
 ## Hub (repo cadastro-alta-cria)

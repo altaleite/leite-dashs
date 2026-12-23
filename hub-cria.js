@@ -18,9 +18,7 @@
   function buscarLogin() {
     var s = g.LeiteAuth && LeiteAuth.getSession && LeiteAuth.getSession();
     if (!s) return Promise.resolve(null);
-    var url = LeiteAuth.APPS_SCRIPT_URL + '?action=hub_cria&email=' + encodeURIComponent(s.email) +
-      '&token=' + encodeURIComponent(s.token) + '&expires=' + encodeURIComponent(s.expires);
-    return comTempo(fetch(url).then(function (r) { return r.json(); }), 25000).then(function (d) {
+    return comTempo(LeiteAuth.pedirComSessao('hub_cria'), 25000).then(function (d) {
       if (d && d.ok && d.clientes) return { status: 'ok', clientes: d.clientes, ids: d.ids || null, completo: !!d.completo, em: d.em, via: 'login' };
       if (d && /desconhecida/.test(d.error || '')) return null;      // Apps Script dos dashs ainda sem a ação
       return { status: 'erro' };

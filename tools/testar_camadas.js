@@ -10,7 +10,7 @@
 const fs = require('fs'), path = require('path');
 globalThis.window = globalThis;
 const raiz = path.resolve(__dirname, '..');
-for (const f of ['dashs.js', 'notas-dados.js', 'clientes-extra.js', 'filtro-unico.js', 'padrao-alta.js', 'somente-leitura.js', 'camadas.js'])
+for (const f of ['dashs.js', 'notas-dados.js', 'clientes-extra.js', 'filtro-unico.js', 'padrao-alta.js', 'somente-leitura.js', 'sem-cashback.js', 'camadas.js'])
   require(path.join(raiz, f));
 
 const pasta = process.argv[2];
@@ -18,7 +18,9 @@ if (!pasta) { console.error('uso: node tools/testar_camadas.js <pasta_htmls>'); 
 const NOMES = { Painel: 'painel', CRIA: 'cria', Integra: 'integra', Cashback: 'cashback', Colostro: 'colostro', AltaLYTE: 'altalyte',
   Neonatos: 'neonatos', MarketShare: 'share', Inteligencia: 'intel', Metas: 'metas', Margem: 'margem' };
 const CAMADAS = [['Notas sobre dados', 'NotasDados'], ['Clientes extra', 'ClientesExtra'], ['Filtro único', 'FiltroUnico'],
-  ['Padrão Alta', 'PadraoAlta'], ['Só leitura', 'SomenteLeitura']];
+  ['Padrão Alta', 'PadraoAlta'], ['Só leitura', 'SomenteLeitura'], ['Sem cashback', 'SemCashback']];
+// Cashback oculto desde 26/12/2026 (dashs.js): testa sempre como fica com ele oculto, mesmo antes da data.
+LeiteDashs.cashOculto = () => true;
 
 const maisNovo = {};
 for (const f of fs.readdirSync(pasta).sort()) {

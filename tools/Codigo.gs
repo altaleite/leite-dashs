@@ -46,23 +46,38 @@ var MAX_TENTATIVAS = 5;       // erros de código antes de bloquear por 15 min
 // Rode esta função uma vez no editor (botão Executar) para autorizar o e-mail e a planilha.
 function autorizar() { abaAcessos_(); MailApp.getRemainingDailyQuota(); }
 
+// Sessão e código de acesso só por POST (Fael, 23/12/2026): no endereço (GET) eles podem ficar em registro de
+// rede e em histórico. O doPost fica no Gestao.gs e chama acaoLogin_ quando o corpo traz "action".
+// Por GET sobra só a saude. Até GET_SESSAO_ATE o GET antigo ainda responde, para quem está com página aberta.
+var GET_SESSAO_ATE = new Date('2026-12-26T00:00:00-03:00').getTime();
+
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.conferencia) return conferenciaResposta_();   // Conferencia.gs: o código daqui é o do GitHub?
+  // Texto puro de propósito: a página antiga não entende a resposta e usa a validade local, sem derrubar a sessão.
+  if (p.action && p.action !== 'saude' && Date.now() > GET_SESSAO_ATE) return ContentService.createTextOutput('Atualize a página.');
+  return json_(acaoLogin_(p));
+}
+
+// Todas as ações do login, com os dados já lidos (do corpo do POST). Devolve o objeto da resposta.
+function acaoLogin_(p) {
   try {
     switch (p.action) {
-      case 'request_code': return json_(pedirCodigo_(p.email));
-      case 'verify_code':  return json_(conferirCodigo_(p.email, p.code));
-      case 'verify':       return json_({ ok: !!sessaoValida_(p.email, p.token, p.expires) });
-      case 'dash_keys':    return json_(chavesDashs_(p.email, p.token, p.expires));
-      case 'hub_cria':     return json_(hubCriaDash_(p.email, p.token, p.expires));
-      case 'hub_integra':  return json_(hubIntegraDash_(p.email, p.token, p.expires));   // 17/12/2026
-      case 'uso':          return json_(registrarUso_(p.email, p.token, p.expires, p.d));   // Acessos.gs (08/12/2026)
-      case 'saude':        return json_(saude_());   // 22/12/2026: conferência das configurações (sem valores)
-      default:             return json_({ ok: false, error: 'ação desconhecida' });
+      case 'request_code': return pedirCodigo_(p.email);
+      case 'verify_code':  return conferirCodigo_(p.email, p.code);
+      case 'verify':       return { ok: !!sessaoValida_(p.email, p.token, p.expires) };
+      case 'dash_keys':    return chavesDashs_(p.email, p.token, p.expires);
+      case 'hub_cria':     return hubCriaDash_(p.email, p.token, p.expires);
+      case 'hub_integra':  return hubIntegraDash_(p.email, p.token, p.expires);   // 17/12/2026
+      case 'uso':          return registrarUso_(p.email, p.token, p.expires, p.d);   // Acessos.gs (08/12/2026)
+      case 'saude':        return saude_();   // 22/12/2026: conferência das configurações (sem valores)
+      case 'trocar_chaves': return trocaChaves_(p.pedido, p.prova);   // TrocaChaves.gs (23/12/2026)
+      case 'hub_tecnicos': return hubTecnicos_(p.ts, p.prova);   // HubTecnicos.gs (23/12/2026)
+      default:             return { ok: false, error: 'ação desconhecida' };
     }
   } catch (err) {
-    return json_({ ok: false, error: 'erro no servidor' });
+    console.error(err && err.stack || err);
+    return { ok: false, error: 'erro no servidor' };
   }
 }
 

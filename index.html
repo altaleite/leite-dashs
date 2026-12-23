@@ -196,7 +196,7 @@ html{zoom:var(--z)}body,#gate{min-height:calc(100vh / var(--z)) !important}
 
     <p class="ver" id="ver">Alta Genetics · Departamento de Leite</p></main>
 </div>
-<script src="auth.js"></script>
+<script src="auth.js?v=e9d4e240"></script>
 <script src="dashs.js"></script>
 <script>
 (function(){
@@ -302,7 +302,10 @@ html{zoom:var(--z)}body,#gate{min-height:calc(100vh / var(--z)) !important}
       var ids = Object.keys(LeiteDashs.CATALOGO).filter(function(k){ return d.dashs && d.dashs[k] && k !== 'cria' && k !== 'integra' && k !== 'margem'; });
       var temCria = !!(d.dashs && d.dashs.cria), temIntegra = !!(d.dashs && d.dashs.integra), hub = hubSessao();
       // Leite no celular: para quem tem Cashback, CRIA ou Integra
-      if (d.dashs && (d.dashs.cashback || d.dashs.cria || d.dashs.integra)) document.getElementById('celCard').hidden = false;
+      if (d.dashs && (d.dashs.cashback || d.dashs.cria || d.dashs.integra)) {
+        document.getElementById('celCard').hidden = false;
+        if (LeiteDashs.cashOculto()) document.querySelector('#celCard small').textContent = 'Clientes e cadastro no campo';
+      }
       // Celular direto na versão leve (auditoria do bioma, 21/12/2026): no telefone, a 1ª entrada da sessão vai para
       // celular.html. Voltar pelo "← Dashs Leite" (ou abrir ?completa) fica no portal completo até fechar o navegador.
       if (d.dashs && (d.dashs.cashback || d.dashs.cria || d.dashs.integra)) try {
