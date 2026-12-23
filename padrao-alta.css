@@ -40,3 +40,45 @@ html[data-gl=avaliacoes] .abas button.on{background:#153D88 !important;color:#ff
 /* Equipe Leite: os três números de cima no mesmo cartão */
 html[data-gl=equipe] .stat{display:flex;flex-direction:column;border:1px solid #e3e9f2 !important;border-top:4px solid #153D88 !important;border-radius:18px !important;box-shadow:0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.06);padding:14px 18px !important;font-size:12px;color:#5b6b82}
 html[data-gl=equipe] .stat strong{font-size:clamp(19px,1.75vw,24px) !important;font-weight:900;letter-spacing:-.02em;color:#14213d !important}
+
+/* ENQUADRAMENTO PARA A TELA DO COMPUTADOR (23/12/2026, o mesmo dos dashs, bloco "ENQUADRAMENTO" de padrao-alta.js).
+ * Barra do topo de 52px, sempre presa. O nome da tela já está nela: o cabeçalho grande vira uma linha com a
+ * explicação e os botões. Os filtros ficam numa faixa branca presa logo abaixo e a página usa a largura toda. */
+@media (min-width:1001px){
+html:has(#gl-topo){scroll-padding-top:110px}
+html #gl-topo#gl-topo{position:sticky !important;top:0;z-index:70 !important;height:52px;min-height:52px !important;padding:0 20px !important;flex-wrap:nowrap !important}
+html #gl-topo :is(a.gl-logo,img){display:block !important}
+html #gl-topo .gl-rot{text-transform:none !important;letter-spacing:0 !important;font-size:14px !important;color:#5f7088 !important}
+html #gl-topo a.gl-inicio{padding:9px 14px !important;font-size:13px !important}
+html:has(#gl-topo) body > main{max-width:none !important;width:auto !important;margin:0 !important;padding:0 20px 32px !important}
+html:has(#gl-topo) main > .hero{display:flex !important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;min-height:0 !important;margin:10px 0 !important;padding:0 !important;background:none !important;border-radius:0 !important;box-shadow:none !important;color:#5b6b82 !important;overflow:visible !important}
+html:has(#gl-topo) main > .hero::before,html:has(#gl-topo) main > .hero::after{display:none !important}
+html:has(#gl-topo) main > .hero > div:first-child:not(.eyebrow){flex:1 1 600px;max-width:none !important}
+html:has(#gl-topo) :is(main > .hero,main > .hero > div) > :is(.eyebrow,h1),html[data-gl=avaliacoes] main > h1{display:none !important}
+html:has(#gl-topo) main > .hero p,html[data-gl=avaliacoes] main > p.sub{max-width:none !important;margin:0 !important;font-size:12.5px !important;line-height:1.45 !important;color:#5b6b82 !important;opacity:1 !important}
+html[data-gl=avaliacoes] main > p.sub{margin:10px 0 !important}
+html:has(#gl-topo) .hero .btn.claro{background:#153D88 !important;color:#fff !important;border:1px solid #153D88 !important}
+html:has(#gl-topo) .hero .btn.vidro{background:#fff !important;color:#153D88 !important;border:1px solid #c9d5ea !important}
+/* faixa de filtros */
+html:has(#gl-topo) main > .barra{position:sticky !important;top:52px;z-index:40;display:flex !important;flex-wrap:nowrap !important;align-items:center;gap:8px 10px !important;margin:0 -20px 12px !important;padding:7px 20px !important;background:#fff !important;border:0 !important;border-top:1px solid #edf1f7 !important;border-bottom:1px solid #e3e9f2 !important;border-radius:0 !important;box-shadow:0 4px 12px rgba(20,33,61,.06) !important}
+html:has(#gl-topo) main > .barra > *{flex:0 0 auto;margin-top:0 !important;margin-bottom:0 !important}
+html:has(#gl-topo) main > .barra > :is(select,input:not([type=checkbox])){flex:0 1 200px;min-width:110px !important;height:30px !important;min-height:30px !important;padding:0 10px !important;font-size:13px !important;border-radius:9px !important}
+html:has(#gl-topo) main > .barra .chk{margin-left:auto !important;font-size:12px !important}
+html:has(#gl-topo) main > .barra :is(.seg,.pilulas){padding:2px !important}
+html:has(#gl-topo) main > .barra :is(.seg,.pilulas) button{min-height:26px !important;padding:3px 10px !important;font-size:12.5px !important}
+/* abas e títulos de Equipe, Balanço, Viagem e Avaliações */
+html:has(#gl-topo) main .tabs{margin:0 0 10px !important;gap:6px !important}
+html:has(#gl-topo) :is(.tabs button,.tabs .btn){min-height:28px !important;padding:5px 13px !important;font-size:12.5px !important}
+html:has(#gl-topo) #dashboard{margin-top:10px !important;padding:0 !important}
+html:has(#gl-topo) .dash-head{display:flex !important;align-items:center !important;justify-content:space-between;gap:16px;margin:0 0 10px !important;padding:0 !important}
+html:has(#gl-topo) .dash-head :is(h1,.eyebrow){display:none !important}
+html:has(#gl-topo) .dash-head p{margin:0 !important;font-size:12.5px !important;line-height:1.45 !important}
+html:has(#gl-topo) .panel{padding:14px 16px !important;margin-bottom:12px !important;border-radius:14px !important}
+html:has(#gl-topo) .panel :is(h2,h3){font-size:16px !important;margin-top:0 !important}
+html:has(#gl-topo) :is(.grid2,.charts){gap:12px !important;margin-bottom:12px !important}
+html[data-gl=equipe] main .title{margin:0 0 10px !important;align-items:center !important}
+html[data-gl=equipe] main .title h2{font-size:18px !important;margin:0 !important}
+html[data-gl=equipe] input.search{height:32px !important;min-height:32px !important;padding:0 12px !important;font-size:13px !important}
+html .kpis{gap:10px !important}
+html .kpis > .kpi,html[data-gl=equipe] .stat{padding:9px 14px !important;border-top-width:3px !important;border-radius:14px !important}
+}

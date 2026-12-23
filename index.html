@@ -115,6 +115,19 @@ a.dash:hover::after{opacity:1;transform:translateX(3px)}
 /* entrada animada */
 .rise{opacity:0;transform:translateY(14px);animation:rise .55s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes rise{to{opacity:1;transform:none}}
+/* Tela do computador (23/12/2026): a página usa a largura toda e a faixa de cima ocupa menos altura, para os
+   cartões aparecerem já na primeira tela (referência: 1280 x 600). */
+@media (min-width:1001px){
+  .bar .in{max-width:1680px;height:52px;padding:0 28px}
+  main{max-width:1680px;padding:14px 28px 48px}
+  .hero{min-height:0;padding:20px 28px 18px;border-radius:20px}
+  .hero h1{font-size:30px;margin:4px 0}.hero p.lead{font-size:14px;max-width:none}.hero .meta{margin-top:10px}
+  .quick{grid-template-columns:repeat(auto-fill,minmax(180px,220px));gap:10px;margin-top:14px}.q{padding:9px 12px}.q .ic{width:32px;height:32px}
+  .sec{margin-top:22px}.sec-h{margin-bottom:10px;align-items:center}.sec-h h2{font-size:19px}.sec-h p{font-size:13px;margin-top:2px}
+  .projs{gap:14px}.proj .top{padding:16px 20px 12px}.proj .logo{height:44px}.proj .top p{margin-top:8px;font-size:13px}.proj .items{grid-template-columns:1fr 1fr;padding:12px}.pi{padding:11px 12px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
+  .dash{display:block;padding:13px 34px 13px 64px;border-radius:16px;min-height:66px}.dash .ic{position:absolute;left:14px;top:14px;width:38px;height:38px;border-radius:11px;flex:none}.dash b{font-size:15px}.dash span{font-size:12.5px;line-height:1.4}a.dash::after{right:14px;top:14px}
+}
 @media (prefers-reduced-motion:reduce){.rise,.hero::before{animation:none;opacity:1;transform:none}}
 
 .ver{color:#8593aa;font-size:12.5px;margin-top:50px;text-align:center}
@@ -170,7 +183,7 @@ a.dash:hover::after{opacity:1;transform:translateX(3px)}
       <div class="projs">
         <div class="proj" id="projCria" style="--c:#E8892B" hidden><div class="top"><span class="kind">Programa</span><div class="logo"><img src="logos/alta-cria.png" alt="Alta CRIA" style="max-height:62px"></div>
           <p>Clientes, técnicos, VIP e financeiro no Hub; os resultados no dash.</p></div><div class="items" id="itemsCria"></div></div>
-        <div class="proj" id="projIntegra" style="--c:#3AA6DD" hidden><div class="top"><span class="kind">Projeto</span><div class="logo"><img src="logos/alta-integra.png" alt="Alta Integra" style="max-height:34px"></div>
+        <div class="proj" id="projIntegra" style="--c:#016FD8" hidden><div class="top"><span class="kind">Projeto</span><div class="logo"><img src="logos/alta-integra.png" alt="Alta Integra" style="max-height:34px"></div>
           <p>Cadastro e acompanhamento no Hub; clientes, produtos e municípios no dash.</p></div><div class="items" id="itemsIntegra"></div></div>
       </div>
     </section>

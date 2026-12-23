@@ -392,6 +392,127 @@
       '.topwrap .filters{' + CARTAO + 'margin-top:8px !important}'
   };
 
+  // ---------- ENQUADRAMENTO (23/12/2026, Fael: "aproveitar a capacidade da tela do computador") ----------
+  // Medida de referência: notebook com 1280 x 600 px úteis. Igual em todos os dashs:
+  //   1. abas e filtros numa faixa só (.alta-fixo), sempre presa no topo, com os filtros numa linha;
+  //   2. sem o cartão azul de cima: o nome e a logo já estão na barra do portal. O que ele explicava (base, data de
+  //      corte, observações) vira uma linha pequena (.alta-info) no começo da página, que rola junto;
+  //   3. cartões, títulos e tabelas com menos respiro; a página usa a largura toda.
+  // QUADRO: abas, filtros e info de cada dash (seletores). Margem não recebe script: resolve só no CSS dela.
+  var QUADRO = {
+    painel: { abas: '#businessNav', filtros: '.alta-filtros', info: 'body > header' },
+    cria: { abas: '.topwrap .tabs-shell', filtros: '#filters', info: '.topwrap .top-actions', dentro: '.topwrap' },
+    colostro: { abas: '.tabs', filtros: '.filtros', info: '.hdr' },
+    intel: { abas: '#tabs', info: 'body > .hdr' },
+    neonatos: { abas: '.vtabs', filtros: '.wrap > .filters', info: '.wrap > .intro' }
+  };
+  QUADRO.integra = QUADRO.cashback = QUADRO.cria; QUADRO.altalyte = QUADRO.colostro; QUADRO.share = QUADRO.neonatos;
+
+  // Roda dentro do dash, depois dos scripts de MOLDURA.
+  function enquadrar(Q) {
+    document.addEventListener('DOMContentLoaded', function () {
+      function q(s) { return s && document.querySelector(s); }
+      var abas = q(Q.abas), fil = q(Q.filtros), info = q(Q.info), fixo = q(Q.dentro);
+      if (!abas && !fil) return;
+      if (!fixo) { fixo = document.createElement('div'); document.body.insertBefore(fixo, document.body.firstChild); if (abas) fixo.appendChild(abas); if (fil) fixo.appendChild(fil); }
+      fixo.classList.add('alta-fixo', 'no-print');
+      if (info) { info.classList.add('alta-info'); [].forEach.call(info.querySelectorAll('h1 br'), function (b) { b.replaceWith(' '); }); fixo.parentNode.insertBefore(info, fixo.nextSibling); }
+      // altura da faixa, para o que rolar até uma seção não parar escondido embaixo dela
+      function alt() { document.documentElement.style.setProperty('--fixo', fixo.offsetHeight + 'px'); }
+      alt(); if (window.ResizeObserver) new ResizeObserver(alt).observe(fixo);
+    });
+  }
+
+  var LINHA_FILTROS = ':is(.topwrap .filters,.alta-fixo .filters,.filtros,.alta-filtros)';
+  var CSS_QUADRO =
+    'html{scroll-padding-top:calc(var(--fixo,90px) + 8px)}' +
+    '.alta-fixo{position:sticky !important;top:0 !important;z-index:60 !important;background:#fff !important;margin:0 !important;padding:0 !important;border-bottom:1px solid ' + PA.borda + ' !important;box-shadow:0 4px 12px rgba(20,33,61,.06) !important}' +
+    // abas: uma linha, encostadas à esquerda
+    ':is(.alta-fixo .tabs-shell,.alta-fixo > .tabs,.alta-fixo > .vtabs,.alta-fixo > #tabs.alta-abas,.alta-fixo #businessNav #tabs){background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;padding:5px 14px !important;position:static !important}' +
+    '.alta-fixo #businessNav{padding:0 !important;position:static !important}' +
+    '.alta-fixo .tabs-shell .tab,.alta-fixo > .tabs .tab,.alta-fixo > .vtabs > button,.alta-fixo #businessNav #tabs .tab,.topwrap .tabmore-btn{font-size:12.5px !important;line-height:16px !important;padding:6px 11px !important;margin:0 !important;border-radius:9px !important}' +
+    '.alta-fixo > #tabs.alta-abas > button{padding:3px 10px !important;border-radius:9px !important}' +
+    // filtros: uma linha; cada campo encolhe até caber e não passa de 230px
+    LINHA_FILTROS + '{background:none !important;border:0 !important;border-top:1px solid #edf1f7 !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;padding:5px 20px 7px !important;gap:0 8px !important;position:static !important;max-width:none !important;width:auto !important}' +
+    ':is(.topwrap .filters,.filtros):not([style*="none"]){display:flex !important;flex-wrap:nowrap !important;align-items:flex-end !important}' +
+    ':is(.topwrap .filters,.filtros) > :is(.fgroup,.fg){flex:1 1 0 !important;max-width:230px !important}' +
+    ':is(.topwrap .filters,.filtros) > :is(.fclear,.alta-limpar){flex:none !important;height:28px !important;padding:0 13px !important;font-size:12px !important}' +
+    '.alta-fixo ' + ROTULO_FILTRO.split(',').join(',.alta-fixo ') + '{font-size:9.5px !important;letter-spacing:.03em !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.alta-fixo :is(.fgroup,.fg){gap:1px !important}' +
+    '.alta-fixo ' + CAMPO + '{height:28px !important;min-height:28px !important;padding:0 6px !important;font-size:12.5px !important;border-radius:8px !important;text-overflow:ellipsis}' +
+    '.alta-fixo .seg button{min-height:26px !important;padding:2px 12px !important;font-size:12.5px !important;line-height:1.15 !important}' +
+    '.alta-fixo .seg{padding:2px !important}' +
+    // a linha que explica os dados
+    'html body .alta-info.alta-info{position:static !important;display:flex !important;flex-wrap:wrap;align-items:baseline !important;justify-content:flex-start !important;gap:2px 16px !important;box-sizing:border-box;width:auto !important;max-width:none !important;min-height:0 !important;margin:9px 20px 0 !important;font-size:12px !important;line-height:1.45 !important;background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;padding:0 !important}' +
+    'html body .alta-info.alta-info *{color:#5b6b82 !important;text-shadow:none !important}' +
+    'html body .alta-info.alta-info :is(b,strong,h1){color:#14213d !important}' +
+    '.alta-info :is(.demo-flag,.hdr-badge){all:unset;font-size:12px !important;line-height:1.45 !important}' +
+    // página e cartões
+    'body > main,.wrap{padding:10px 20px 32px !important;max-width:none !important}' +
+    KPI_GRADE + '{gap:10px !important;margin-top:0 !important}' +
+    KPI + '{padding:9px 14px !important;border-top-width:3px !important;border-radius:14px !important}' +
+    KPI_ROTULO + '{font-size:10.5px !important;letter-spacing:.03em !important;line-height:1.25 !important;min-height:0 !important;margin:0 !important}' +
+    KPI_NUMERO + '{font-size:clamp(18px,1.6vw,22px) !important;margin:2px 0 !important}' +
+    KPI_APOIO + '{font-size:11.5px !important;line-height:1.3 !important;margin-top:0 !important}' +
+    '.card:not(.kpi),.exec-card,.fold,.ach,.brief .bx,.panel:not(#filters){border-radius:14px !important}' +
+    '.card:not(.kpi):not(.pad0){padding:12px 14px !important}' +
+    'p.tab-intro{max-width:none !important;margin:0 0 8px !important}td > input.bd-in{padding:2px 8px !important;min-height:0 !important;height:26px !important}' +
+    '.section-h{margin:4px 0 8px !important;gap:4px 12px !important;align-items:baseline !important}' +
+    '.section-h h2,.exec-toolbar h1,.subhead h2{font-size:18px !important;line-height:1.3 !important}' +
+    'details.sobre-dados{margin:8px 0 !important;padding:6px 14px !important;border-radius:12px !important;font-size:12.5px !important}' +
+    'details.sobre-dados > summary{padding:0 !important;margin:0 !important;min-height:0 !important}' +
+    'table:not(' + DENSA + ') :is(th,td){padding:6px 10px !important}' +
+    '@media (max-width:1000px){.alta-fixo{position:static !important}:is(.topwrap .filters,.filtros):not([style*="none"]){display:grid !important;grid-template-columns:repeat(auto-fill,minmax(130px,1fr)) !important}}';
+
+  // O que só um dash precisa para entrar no mesmo enquadramento.
+  var CSS_QUADRO_DE = {
+    cria: '.topwrap header.top{padding:0 !important;margin:0 !important;background:none !important;border-radius:0 !important;box-shadow:none !important}.topwrap .top-row{display:none !important}' +
+      // Clientes cadastrados: situação, ordem e Excel numa linha só
+      '#ciGridWrap:not([style*="none"]){display:flex !important;flex-wrap:wrap;align-items:center;gap:8px 18px}#ciGridWrap > *{margin:0 !important}#ciGridWrap > :is(.ci-count,.ci-grid){flex:1 0 100%}#ciGridWrap > .ci-bar-top{order:1}#ciGridWrap > :is(.ci-count,.ci-grid){order:2}#ciGrid ~ *{order:3}' +
+      '#ciGridWrap > .ci-filt{display:flex !important;align-items:center;gap:14px;flex:1 1 300px;justify-content:flex-end;padding:0 !important}#ciFilt .ci-f{display:flex !important;flex-direction:row !important;align-items:center;gap:8px;white-space:nowrap;margin:0 !important}#ciFilt select{width:auto !important;height:30px !important;min-height:30px !important;padding:0 8px !important}#ciFilt .hint{font-size:11.5px !important;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    // o nome da área está no filtro "Ver"; fica só a linha de base e data
+    painel: '.alta-info :is(.hbar,.htitle){display:block !important;position:static !important;margin:0 !important;padding:0 !important;text-align:left !important;width:auto !important;max-width:none !important}' +
+      'html body .alta-info .htitle{font-size:0 !important;line-height:0 !important}html body .alta-info .htitle small{display:inline !important;font-size:12px !important;line-height:1.45 !important;margin-right:14px !important}' +
+      'body > details.sobre-dados,#neoBaseSistema{margin-left:20px !important;margin-right:20px !important}body > main{padding-top:8px !important}.exec-shell{max-width:none !important}' +
+      '.alta-filtros{display:flex !important;align-items:flex-end !important}.alta-filtros .business-picker{flex:0 0 260px !important;gap:1px !important}.alta-filtros .scope-bar{flex:1 1 auto !important;min-height:0 !important;display:grid !important;grid-template-columns:auto 1fr !important;gap:0 14px !important;font-size:12px !important;line-height:15px !important}' +
+      '.alta-filtros .scope-bar > details{grid-row:1 / 3}.alta-filtros .scope-bar > details > summary{min-height:28px !important;height:28px !important;border-radius:8px !important}.alta-filtros .scope-bar :is(#scopeAmount,#scopeNotice){grid-column:2;margin:0 !important;width:auto !important;line-height:15px !important}' +
+      '@media (max-width:1000px){.alta-filtros{flex-wrap:wrap}.alta-filtros .business-picker{flex:1 0 100% !important}.alta-filtros .scope-bar{grid-template-columns:1fr !important}.alta-filtros .scope-bar > *{grid-column:1 !important;grid-row:auto !important}}',
+    colostro: '.alta-info .hdr-left{display:none !important}.alta-info .hdr-right{display:flex !important;flex-wrap:wrap;gap:2px 16px !important}' +
+      '.alta-fixo > .tabs .tab{font-size:12px !important;padding:6px 6px !important;letter-spacing:-.01em}' +
+      'body > details.sobre-dados{margin:8px 20px 0 !important}',
+    intel: '.alta-info .t{display:contents !important}.alta-info h1{display:none !important}.alta-info .selo{background:#eef3fb !important;border:0 !important;border-radius:99px !important;padding:1px 10px !important;margin:0 !important;font-size:11.5px !important}' +
+      '.alta-info .ia{display:contents !important}.alta-info .lead{flex:1 1 560px !important;max-width:none !important;font-size:12.5px !important;line-height:1.5 !important;margin:0 !important}.alta-info .pulse{display:none !important}' +
+      '.alta-info .cont{display:flex !important;gap:2px 16px !important;flex-wrap:wrap;margin:0 !important}.alta-info .cont > div{all:unset;font-size:12px !important}.alta-info .cont :is(b,span){display:inline !important;font-size:12px !important;margin:0 3px 0 0 !important}.alta-info .cont b{font-size:14px !important}' +
+      '.alta-fixo > #tabs.alta-abas > button{flex:1 1 auto !important;min-width:0 !important;overflow:hidden;padding:3px 8px !important}.alta-fixo > #tabs.alta-abas .n{font-size:12.5px !important}.alta-fixo > #tabs.alta-abas .v{font-size:11px !important}.alta-fixo > #tabs.alta-abas > button *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    neonatos: '.alta-info .eyebrow{display:none !important}.alta-info > div:first-child{flex:1 1 620px;max-width:none !important}' +
+      'html body .alta-info h1{font-size:18px !important;line-height:1.3 !important;margin:0 !important;color:#14213d !important}html body .alta-info h1 span{color:#153D88 !important}.alta-info p{font-size:12.5px !important;margin:0 !important;max-width:none !important}' +
+      '.alta-info .asof{all:unset;font-size:12px !important;text-align:right}.alta-info .asof small{display:none !important}.alta-info .asof strong{display:block;font-size:12px !important;font-weight:400 !important;margin:0 !important;color:#5b6b82 !important}' +
+      '.wrap{padding-top:8px !important}',
+    // Margem: só CSS. Áreas e menu na 1ª linha, filtros na 2ª, as duas presas no topo.
+    margem: 'html body{padding-top:0 !important;position:relative}' +
+      // o período das notas fiscais (texto do cabeçalho) vira a linha pequena no começo da página, como nos outros
+      'html body > header{all:unset !important;position:absolute !important;top:102px !important;left:20px !important;right:20px !important;z-index:1 !important;font-size:12px !important;line-height:17px !important;color:#5b6b82 !important}html body > header .headwrap.headwrap.headwrap,html body > header .headwrap.headwrap *{all:unset !important}html body > header .headwrap.headwrap :is(img,small,h1,a,style,script){display:none !important}#sectionhead{padding-top:22px !important}@media (max-width:1000px){html body > header{position:static !important;display:block !important;margin:6px 20px !important}#sectionhead{padding-top:0 !important}}' +
+      'body > main{display:flex !important;flex-flow:row wrap !important;align-content:flex-start;padding:0 20px 32px !important;margin:0 !important}' +
+      'body > main > *{flex:1 0 100%;min-width:0;max-width:100%;order:3;box-sizing:border-box}' +
+      'html body #areatiles,html body .navwrap{flex:0 0 auto !important;height:42px !important;margin:0 !important;padding:4px 0 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;background:#fff !important;position:sticky !important;top:0 !important;z-index:60 !important;display:flex !important;align-items:center !important;order:-3}' +
+      'html body #areatiles{width:auto !important;margin-left:-20px !important;padding-left:14px !important}html body .navwrap{flex:1 1 0 !important;margin-right:-20px !important;padding:0 20px 0 14px !important;order:-2}html body .navwrap::before{content:"";width:1px;height:22px;background:' + PA.borda + ';margin-right:10px;flex:none}.navwrap nav{flex:1}' +
+      ':is(#areatiles .areaTile,.navwrap #nav > button){padding:6px 11px !important;min-height:0 !important;height:28px !important;font-size:12.5px !important;line-height:16px !important;border-radius:9px !important}#areatiles .areaTile .tilelabel{font-size:12.5px !important;line-height:16px !important}' +
+      'html body #filters.panel:not([style*="none"]){order:-1;display:flex !important;flex-wrap:wrap;align-items:flex-end;gap:0 14px;flex:1 0 calc(100% + 40px) !important;max-width:none !important;margin:0 -20px 8px !important;padding:5px 20px 7px !important;border:0 !important;border-top:1px solid #edf1f7 !important;border-bottom:1px solid ' + PA.borda + ' !important;border-radius:0 !important;box-shadow:0 4px 12px rgba(20,33,61,.06) !important;background:#fff !important;position:sticky !important;top:42px !important;z-index:55 !important}' +
+      '#filters > .filters{flex:1 1 520px;margin:0 !important;gap:0 8px !important;align-items:flex-end !important}#filters .field label{font-size:9.5px !important;letter-spacing:.03em !important;margin:0 0 1px !important;line-height:12px !important}#filters :is(select,input:not([type=checkbox])){height:28px !important;min-height:28px !important;padding:0 6px !important;font-size:12.5px !important;border-radius:8px !important}#filters #reset{height:28px !important;min-height:28px !important;padding:0 13px !important;font-size:12px !important}' +
+      '#filters > details.advanced{flex:0 0 auto;margin:0 !important;padding:0 0 5px !important;border:0 !important}#filters > details.advanced[open]{flex:1 0 100%;padding-top:6px !important}#filters > details.advanced > summary{padding:0 !important;font-size:12px !important}' +
+      '#sectionhead,#sectionhead .subhead{margin:0 !important;padding:0}#sectionhead{margin-bottom:8px !important}' +
+      '@media (max-width:1000px){html body :is(#areatiles,.navwrap,#filters.panel){position:static !important;flex:1 0 100% !important;height:auto !important;flex-wrap:wrap}}'
+  };
+  CSS_QUADRO_DE.integra = CSS_QUADRO_DE.cashback = CSS_QUADRO_DE.cria;
+  CSS_QUADRO_DE.altalyte = CSS_QUADRO_DE.colostro; CSS_QUADRO_DE.share = CSS_QUADRO_DE.neonatos + '.alta-fixo .filters{align-items:flex-end !important;gap:2px 14px !important}';
+
+  // Cada programa com a sua cor também dentro do dash (mesma regra do Hub): aba aberta em azul-marinho com âmbar no
+  // Alta CRIA e em azul vivo no Alta Integra.
+  var CSS_PROGRAMA = {
+    cria: '.topwrap .tabs-shell .tab.active,.topwrap .tabmore-btn.active{background:#0A1E47 !important;box-shadow:inset 0 -3px 0 #F9B000 !important}.topwrap{border-bottom:2px solid #F9B000 !important}',
+    integra: '.topwrap .tabs-shell .tab.active,.topwrap .tabmore-btn.active{background:#016FD8 !important}.topwrap{border-bottom:2px solid #016FD8 !important}'
+  };
+
   // ---------- GRÁFICOS IGUAIS (22/12/2026) ----------
   // Uma regra só para os gráficos de todos os dashs (Chart.js), aplicada quando cada gráfico é criado:
   //   ano atual = azul Alta · ano anterior = cinza · meta/budget = roxo · produto continua com a cor dele;
@@ -501,8 +622,9 @@
       '<script>(' + graficos.toString() + ')(' + JSON.stringify(FONTE) + ',' + JSON.stringify(GRAF) + ',' + JSON.stringify(TROCA_COR[id] || {}) + ')<\/script>';
     var mo = MOLDURA[id] || {};
     if (mo.js) head += '<script>' + mo.js + '<\/script>';
+    if (QUADRO[id]) head += '<script>(' + enquadrar.toString() + ')(' + JSON.stringify(QUADRO[id]) + ')<\/script>';
     var cor = (g.LeiteDashs && LeiteDashs.CATALOGO && LeiteDashs.CATALOGO[id] && LeiteDashs.CATALOGO[id].cor) || '#153D88';
-    var estilo = '<style id="padrao-alta">' + CSS_BASE + ':root{--alta-c:' + cor + '}' + (aj.css || '') + KIT + (mo.css || '') + (SVG_CORES[id] || '') + '</style>';
+    var estilo = '<style id="padrao-alta">' + CSS_BASE + ':root{--alta-c:' + cor + '}' + (aj.css || '') + KIT + (mo.css || '') + CSS_QUADRO + (CSS_QUADRO_DE[id] || '') + (CSS_PROGRAMA[id] || '') + (SVG_CORES[id] || '') + '</style>';
     // fonte e script no começo do <head>; o estilo no fim, para vencer o CSS do dash
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + html;
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, estilo + '</head>') : estilo + html;
