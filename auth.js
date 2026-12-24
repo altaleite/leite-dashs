@@ -33,7 +33,17 @@
     for (k in dados || {}) corpo[k] = dados[k];
     for (k in opcoes || {}) o[k] = opcoes[k];
     o.body = JSON.stringify(corpo);
-    return fetch(APPS_SCRIPT_URL, o).then(function (r) { return r.json(); });
+    // De vez em quando o Google entrega o pedido vazio e o servidor responde "ação desconhecida" (Fael, 24/12/2026:
+    // o portal abriu sem nenhum dash). Nada foi executado, então repetir é seguro: mais 2 tentativas. Se não der,
+    // vale como falha de rede, para não mostrar esse texto nem derrubar a sessão de quem está logado.
+    function tentar(espera) {
+      return fetch(APPS_SCRIPT_URL, o).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || d.ok || d.error !== 'ação desconhecida') return d;
+        if (!espera.length) throw new Error('pedido chegou vazio ao servidor');
+        return new Promise(function (ok) { setTimeout(ok, espera[0]); }).then(function () { return tentar(espera.slice(1)); });
+      });
+    }
+    return tentar([600, 1500]);
   }
   // O mesmo, com a sessão de quem está logado.
   function pedirComSessao(action, dados, opcoes) {
