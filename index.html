@@ -103,13 +103,12 @@ a.dash:hover{transform:translateY(-4px);box-shadow:0 16px 34px -14px color-mix(i
 .dash .ic svg{width:23px;height:23px}
 a.dash:hover .ic{background:var(--c);color:#fff}
 .dash b{font-size:16.5px;font-weight:900;display:block}
-.dash span{color:var(--muted);font-size:13.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dash span{color:var(--muted);font-size:13.5px;line-height:1.5;display:block;overflow-wrap:break-word}
 a.dash::after{content:'→';position:absolute;right:20px;top:22px;color:var(--c);font-weight:900;font-size:18px;opacity:.35;transition:transform .18s,opacity .18s}
 a.dash:hover::after{opacity:1;transform:translateX(3px)}
-.dash .st{display:block;font-size:12.5px;font-weight:700;color:var(--c);-webkit-line-clamp:unset}
+.dash .st{display:block;font-size:12.5px;font-weight:700;color:var(--c)}
 .dash .st a{color:var(--alta);text-decoration:none;border-bottom:1px solid rgba(21,61,136,.3)}
 .dash .st a:hover{border-color:var(--alta)}
-.dash.links span{-webkit-line-clamp:unset}
 .empty{color:var(--muted);background:#fff;border:1px dashed #c9d4e6;border-radius:16px;padding:18px}
 
 /* entrada animada */
@@ -131,7 +130,7 @@ html{zoom:var(--z)}body,#gate{min-height:calc(100vh / var(--z)) !important}
   .sec{margin-top:22px}.sec-h{margin-bottom:10px;align-items:center}.sec-h h2{font-size:19px}.sec-h p{font-size:13px;margin-top:2px}
   .projs{gap:14px}.proj .top{padding:16px 20px 12px}.proj .logo{height:44px}.proj .top p{margin-top:8px;font-size:13px}.proj .items{grid-template-columns:1fr 1fr;padding:12px}.pi{padding:11px 12px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
-  .dash{display:block;padding:13px 34px 13px 64px;border-radius:16px;min-height:66px}.dash .ic{position:absolute;left:14px;top:14px;width:38px;height:38px;border-radius:11px;flex:none}.dash b{font-size:15px}.dash span{font-size:12.5px;line-height:1.4}a.dash::after{right:14px;top:14px}
+  .dash{display:block;padding:13px 16px 14px;border-radius:16px;min-height:66px}.dash .ic{position:absolute;left:14px;top:14px;width:38px;height:38px;border-radius:11px;flex:none}/* ícone e título na mesma linha; a descrição, inteira, usa a largura toda do cartão */.dash b{display:flex;align-items:center;min-height:40px;padding:0 24px 0 48px;margin-bottom:7px;font-size:15px;line-height:1.25}.dash span{font-size:12.5px;line-height:1.4}a.dash::after{right:14px;top:14px}
 }
 @media (prefers-reduced-motion:reduce){.rise,.hero::before{animation:none;opacity:1;transform:none}}
 
