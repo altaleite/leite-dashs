@@ -33,7 +33,7 @@
         '.hdr-brand i{width:1px;height:24px;background:rgba(255,255,255,.35);display:block}' +
         '.hdr-sub{font-size:12px !important;color:rgba(255,255,255,.75) !important;margin-top:2px}' +
         '.hdr-badge{font-size:11.5px !important;font-weight:700 !important;background:rgba(255,255,255,.1) !important;border:1px solid rgba(255,255,255,.18)}' +
-        '.btn-upload{font-size:12px !important;font-weight:700 !important;border-radius:8px !important}',
+        '.btn-upload{font-size:13px !important;font-weight:700 !important;border-radius:8px !important}',
       html: function (h) {
         return h
           .replace(/<div class="hdr-brand">[^<]*<\/div>/, '<div class="hdr-brand"><img src="' + logo() + '" alt="Alta"><i></i><span>' + nome + '</span></div>')
@@ -93,8 +93,8 @@
   // ---------------------------------------------------------------------------
   // CARTÕES E FILTROS IGUAIS (21/12/2026). Um desenho só para os 11 dashs. Cada dash usa classes próprias;
   // as listas abaixo dizem qual classe faz qual papel. Dash novo: incluir a classe na lista, não criar estilo.
-  //   Cartão de número: branco, raio 18, faixa de 4px em cima na cor do dash (nunca do lado), rótulo 11px em
-  //   maiúsculas, número 24px/900, apoio 12px. Mini-cartão (dentro de outro cartão): cinza-claro, raio 12.
+  //   Cartão de número: branco, raio 18, faixa de 4px em cima na cor do dash (nunca do lado), rótulo 12px em
+  //   maiúsculas, número 24px/900, apoio 12,5px. Mini-cartão (dentro de outro cartão): cinza-claro, raio 12.
   //   Filtro: cartão branco logo abaixo das abas, rótulo em cima, campo de 32px, colunas da mesma largura,
   //   botão "Limpar" em pílula. Botões de escolha (Neonatos, Market Share): pílula azul, também 32px.
   // Cor de número com significado (verde/vermelho escrito no próprio dash) continua valendo: a cor aqui vai
@@ -116,10 +116,10 @@
       'border-radius:18px !important;box-shadow:' + PA.sombraCartao + ' !important;padding:14px 18px !important;min-width:0;text-align:left !important}' +
     '.kpis3 > .kpi::before{display:none !important}' +
     KPI_GRADE + '{gap:14px !important}' +
-    KPI_ROTULO + '{font-size:11px !important;font-weight:700 !important;letter-spacing:.05em !important;text-transform:uppercase !important;color:#5b6b82 !important;line-height:1.35 !important;opacity:1 !important;text-align:left !important}' +
+    KPI_ROTULO + '{font-size:12px !important;font-weight:700 !important;letter-spacing:.05em !important;text-transform:uppercase !important;color:#5b6b82 !important;line-height:1.35 !important;opacity:1 !important;text-align:left !important}' +
     KPI_NUMERO + '{font-size:clamp(19px,1.75vw,24px) !important;font-weight:900 !important;letter-spacing:-.02em !important;line-height:1.2 !important;margin:4px 0 !important;text-align:left !important;font-variant-numeric:tabular-nums}' +
     ':is(' + KPI_NUMERO + '):not(.up):not(.down):not(.pos):not(.neg){color:#14213d}' +
-    KPI_APOIO + '{font-size:12px !important;line-height:1.4 !important;text-align:left !important}' +
+    KPI_APOIO + '{font-size:12.5px !important;line-height:1.4 !important;text-align:left !important}' +
     '.cards > .kpi > strong{color:#14213d !important}.cards > .kpi.primarykpi > strong{color:#1e7d5a !important}' +
     // faixa de números do Cashback (era uma tira dividida): vira cartões separados
     '.cash-kpis{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;overflow:visible !important}' +
@@ -136,7 +136,7 @@
     CAMPO + '{height:32px !important;min-height:32px !important;box-sizing:border-box !important;padding:0 10px !important;font-size:13px !important;font-weight:400 !important;' +
       'border-radius:10px !important;border:1px solid ' + PA.borda + ' !important;background-color:#f7f9fc !important;color:#14213d !important}' +
     CAMPO + ':focus{outline:2px solid rgba(21,61,136,.3) !important;border-color:#153D88 !important;background-color:#fff !important}' +
-    ROTULO_FILTRO + '{font-size:10.5px !important;font-weight:700 !important;letter-spacing:.05em !important;text-transform:uppercase !important;color:#5b6b82 !important;line-height:1.3 !important;opacity:1 !important}' +
+    ROTULO_FILTRO + '{font-size:11.5px !important;font-weight:700 !important;letter-spacing:.05em !important;text-transform:uppercase !important;color:#5b6b82 !important;line-height:1.3 !important;opacity:1 !important}' +
     // a barra de filtros
     '.filters,.filtros,.barra,.alta-filtros{' + CARTAO + 'padding:10px 16px 12px !important;gap:8px 12px !important;align-items:end !important}' +
     // (há telas em que o dash esconde a barra de filtros, com display:none no próprio elemento: continua escondida)
@@ -160,7 +160,7 @@
       '.seg{border-radius:16px !important}}';
   // ---------------------------------------------------------------------------
   // TABELAS E BOTÕES IGUAIS (21/12/2026). Mesma ideia: as listas dizem qual classe faz qual papel.
-  //   Tabela: cabeçalho azul-claro (#edf3fa), 11px/700 em maiúsculas; linhas de 13px separadas por um fio; linha de
+  //   Tabela: cabeçalho azul-claro (#edf3fa), 12px/700 em maiúsculas; linhas de 13px separadas por um fio; linha de
   //   total no mesmo azul-claro, 900. Tabela densa (calendário, mês a mês, edição de valores) mantém o respiro dela.
   //   Botão: pílula. Principal = azul cheio; comum = branco com borda; pequeno (canto de cartão, linha de tabela) = 28px.
   // Cor com significado (convencional/sexado, VIP, verde/vermelho, linhas destacadas) continua do dash.
@@ -172,13 +172,13 @@
   var BTN_COR = '.cc-btn.sm:is(.conv,.sex),.vip-mk';   // só o formato; a cor diz o tipo
   function algum(l) { return ':is(' + l + ')'; }
   KIT +=
-    'table thead th,table tr > th{background:#edf3fa !important;color:#536780 !important;font-size:11px !important;font-weight:700 !important;letter-spacing:.04em !important;text-transform:uppercase !important;border-bottom:1px solid #d8e2f0 !important;line-height:1.3 !important}' +
-    'table' + DENSA + ' th{letter-spacing:.01em !important}table.actmatrix th{font-size:10px !important;letter-spacing:0 !important}' +
+    'table thead th,table tr > th{background:#edf3fa !important;color:#536780 !important;font-size:12px !important;font-weight:700 !important;letter-spacing:.04em !important;text-transform:uppercase !important;border-bottom:1px solid #d8e2f0 !important;line-height:1.3 !important}' +
+    'table' + DENSA + ' th{letter-spacing:.01em !important}table.actmatrix th{font-size:12px !important;letter-spacing:0 !important}' +
     // Portfólio (cliente x produto): com muitos produtos a coluna do nome encolhia até uma letra por linha
     'table.actmatrix :is(td,th):first-child{min-width:190px !important}' +
     'table.sem-tbl :is(th,td){border-left:0 !important;border-right:0 !important;border-top:0 !important}' +
     'table:not(' + DENSA + ') :is(th,td){padding:8px 10px !important}' +
-    'table:not(' + DENSA + ') td{font-size:13px;border-bottom-color:#e7edf6 !important;font-variant-numeric:tabular-nums}' +
+    'table td{font-size:13px !important}table:not(' + DENSA + ') td{border-bottom-color:#e7edf6 !important;font-variant-numeric:tabular-nums}' +
     'thead th.sortable:not(.sort-asc):not(.sort-desc)::after{opacity:.4 !important}' +
     ':is(thead th.sortable,th.sortable):hover{background:#dfe9f6 !important;color:#153D88 !important}' +
     ':is(th.sorted,th.sort-asc,th.sort-desc){color:#153D88 !important}.actmatrix thead th.sorted{background:#153D88 !important;color:#fff !important}' +
@@ -187,7 +187,7 @@
     // botões
     algum(BTN_PRINCIPAL + ',' + BTN_COMUM + ',' + BTN_PEQUENO + ',' + BTN_COR) + '{border-radius:100px !important;font-weight:700 !important;line-height:1.2 !important;box-sizing:border-box !important;box-shadow:none !important;cursor:pointer}' +
     algum(BTN_PRINCIPAL + ',' + BTN_COMUM) + '{min-height:32px !important;height:auto !important;padding:6px 16px !important;font-size:13px !important}' +
-    algum(BTN_PEQUENO + ',' + BTN_COR) + '{min-height:28px !important;height:auto !important;padding:4px 12px !important;font-size:12px !important}' +
+    algum(BTN_PEQUENO + ',' + BTN_COR) + '{min-height:28px !important;height:auto !important;padding:4px 12px !important;font-size:13px !important}' +
     algum(BTN_PRINCIPAL) + '{background:#153D88 !important;border:1px solid #153D88 !important;color:#fff !important}' +
     algum(BTN_PRINCIPAL) + ':hover{background:#0d1e3d !important}' +
     algum(BTN_COMUM + ',' + BTN_PEQUENO) + '{background:#fff !important;border:1px solid #c9d5ea !important;color:#153D88 !important}' +
@@ -195,11 +195,11 @@
     algum(BTN_PRINCIPAL + ',' + BTN_COMUM + ',' + BTN_PEQUENO) + ':disabled{opacity:.5 !important;cursor:default !important}' +
     // PNG/Excel do cartão ficam juntos, no canto direito
     '.png-btn{white-space:nowrap}.card-h > .png-btn{flex:none}.card-h > :is(.png-btn,[style*="margin-left:auto"]) + .png-btn{margin-left:0 !important}' +
-    '.sorthead{font-size:11px !important;font-weight:700 !important;text-transform:uppercase !important;letter-spacing:.04em !important}' +
-    '.cash-link{color:#153D88 !important;font-weight:700 !important;font-size:12px !important}.exec-link{color:#153D88 !important;font-size:13px !important;font-weight:700 !important}' +
+    '.sorthead{font-size:12px !important;font-weight:700 !important;text-transform:uppercase !important;letter-spacing:.04em !important}' +
+    '.cash-link{color:#153D88 !important;font-weight:700 !important;font-size:13px !important}.exec-link{color:#153D88 !important;font-size:13px !important;font-weight:700 !important}' +
     // escolhas que ainda eram caixinhas ou abas sublinhadas: mesma pílula dos outros botões de escolha
     ':is(.pa-seg,.ph-seg,.cc-tabs){display:inline-flex !important;flex-wrap:wrap;background:#eef2f8 !important;border:0 !important;border-radius:100px !important;padding:3px !important;gap:2px !important;overflow:visible !important}' +
-    ':is(.pa-seg,.ph-seg,.cc-tabs) button{border:0 !important;border-radius:100px !important;margin:0 !important;min-height:28px;padding:4px 14px !important;font-size:12.5px !important;font-weight:700 !important;background:transparent !important;color:#33445e !important}' +
+    ':is(.pa-seg,.ph-seg,.cc-tabs) button{border:0 !important;border-radius:100px !important;margin:0 !important;min-height:28px;padding:4px 14px !important;font-size:13px !important;font-weight:700 !important;background:transparent !important;color:#33445e !important}' +
     ':is(.pa-seg,.ph-seg,.cc-tabs) button.on{background:#153D88 !important;color:#fff !important}' +
     '@media (max-width:700px){:is(.pa-seg,.ph-seg,.cc-tabs){border-radius:16px !important}}';
   function pilulas(sel, ativa) {
@@ -301,7 +301,7 @@
         '.hdr-brand img,.hdr-brand i{display:none !important}' +
         '.tabs{' + CARTAO + 'margin:0 24px !important;padding:5px 6px !important}' +
         '.filtros{margin:8px 24px 0 !important}' +
-        '.filtros > .sep{display:none !important}.fg:has(> #sel-ate) > .fl{font-size:0 !important}.fg:has(> #sel-ate) > .fl::after{content:"Até";font-size:10.5px}' +
+        '.filtros > .sep{display:none !important}.fg:has(> #sel-ate) > .fl{font-size:0 !important}.fg:has(> #sel-ate) > .fl::after{content:"Até";font-size:11.5px}' +
         pilulas('.tabs .tab', '.tabs .tab.active') +
         '.tabs .tab{margin-right:2px;padding:8px 14px !important}' +
         'html body :is(#tbl-clientes,#tbl-inativos,#tbl-perdidos) td:nth-child(n+7){white-space:nowrap}' +
@@ -430,17 +430,17 @@
     // abas: uma linha, encostadas à esquerda
     ':is(.alta-fixo .tabs-shell,.alta-fixo > .tabs,.alta-fixo > .vtabs,.alta-fixo > #tabs.alta-abas,.alta-fixo #businessNav #tabs){background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;padding:5px 14px !important;position:static !important}' +
     '.alta-fixo #businessNav{padding:0 !important;position:static !important}' +
-    '.alta-fixo .tabs-shell .tab,.alta-fixo > .tabs .tab,.alta-fixo > .vtabs > button,.alta-fixo #businessNav #tabs .tab,.topwrap .tabmore-btn{font-size:12.5px !important;line-height:16px !important;padding:6px 11px !important;margin:0 !important;border-radius:9px !important}' +
+    '.alta-fixo .tabs-shell .tab,.alta-fixo > .tabs .tab,.alta-fixo > .vtabs > button,.alta-fixo #businessNav #tabs .tab,.topwrap .tabmore-btn{font-size:13px !important;line-height:16px !important;padding:6px 11px !important;margin:0 !important;border-radius:9px !important}' +
     '.alta-fixo > #tabs.alta-abas > button{padding:3px 10px !important;border-radius:9px !important}' +
     // filtros: uma linha; cada campo encolhe até caber e não passa de 230px
     LINHA_FILTROS + '{background:none !important;border:0 !important;border-top:1px solid #edf1f7 !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;padding:5px 20px 7px !important;gap:0 8px !important;position:static !important;max-width:none !important;width:auto !important}' +
     ':is(.topwrap .filters,.filtros):not([style*="none"]){display:flex !important;flex-wrap:nowrap !important;align-items:flex-end !important}' +
     ':is(.topwrap .filters,.filtros) > :is(.fgroup,.fg){flex:1 1 0 !important;max-width:230px !important}' +
-    ':is(.topwrap .filters,.filtros) > :is(.fclear,.alta-limpar){flex:none !important;height:28px !important;padding:0 13px !important;font-size:12px !important}' +
-    '.alta-fixo ' + ROTULO_FILTRO.split(',').join(',.alta-fixo ') + '{font-size:9.5px !important;letter-spacing:.03em !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    ':is(.topwrap .filters,.filtros) > :is(.fclear,.alta-limpar){flex:none !important;height:28px !important;padding:0 13px !important;font-size:13px !important}' +
+    '.alta-fixo ' + ROTULO_FILTRO.split(',').join(',.alta-fixo ') + '{font-size:11.5px !important;letter-spacing:0 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.alta-fixo :is(.fgroup,.fg){gap:1px !important}' +
-    '.alta-fixo ' + CAMPO + '{height:28px !important;min-height:28px !important;padding:0 6px !important;font-size:12.5px !important;border-radius:8px !important;text-overflow:ellipsis}' +
-    '.alta-fixo .seg button{min-height:26px !important;padding:2px 12px !important;font-size:12.5px !important;line-height:1.15 !important}' +
+    '.alta-fixo ' + CAMPO + '{height:28px !important;min-height:28px !important;padding:0 6px !important;font-size:13px !important;border-radius:8px !important;text-overflow:ellipsis}' +
+    '.alta-fixo .seg button{min-height:26px !important;padding:2px 12px !important;font-size:13px !important;line-height:1.15 !important}' +
     '.alta-fixo .seg{padding:2px !important}' +
     // a linha que explica os dados
     'html body .alta-info.alta-info{position:static !important;display:flex !important;flex-wrap:wrap;align-items:baseline !important;justify-content:flex-start !important;gap:2px 16px !important;box-sizing:border-box;width:auto !important;max-width:none !important;min-height:0 !important;margin:9px 20px 0 !important;font-size:12px !important;line-height:1.45 !important;background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;padding:0 !important}' +
@@ -451,9 +451,9 @@
     'body > main,.wrap{padding:10px 20px 32px !important;max-width:none !important}' +
     KPI_GRADE + '{gap:10px !important;margin-top:0 !important}' +
     KPI + '{padding:9px 14px !important;border-top-width:3px !important;border-radius:14px !important}' +
-    KPI_ROTULO + '{font-size:10.5px !important;letter-spacing:.03em !important;line-height:1.25 !important;min-height:0 !important;margin:0 !important}' +
+    KPI_ROTULO + '{font-size:12px !important;letter-spacing:.03em !important;line-height:1.25 !important;min-height:0 !important;margin:0 !important}' +
     KPI_NUMERO + '{font-size:clamp(18px,1.6vw,22px) !important;margin:2px 0 !important}' +
-    KPI_APOIO + '{font-size:11.5px !important;line-height:1.3 !important;margin-top:0 !important}' +
+    KPI_APOIO + '{font-size:12.5px !important;line-height:1.3 !important;margin-top:0 !important}' +
     '.card:not(.kpi),.exec-card,.fold,.ach,.brief .bx,.panel:not(#filters){border-radius:14px !important}' +
     '.card:not(.kpi):not(.pad0){padding:12px 14px !important}' +
     'p.tab-intro{max-width:none !important;margin:0 0 8px !important}td > input.bd-in{padding:2px 8px !important;min-height:0 !important;height:26px !important}' +
@@ -469,7 +469,7 @@
     cria: '.topwrap header.top{padding:0 !important;margin:0 !important;background:none !important;border-radius:0 !important;box-shadow:none !important}.topwrap .top-row{display:none !important}' +
       // Clientes cadastrados: situação, ordem e Excel numa linha só
       '#ciGridWrap:not([style*="none"]){display:flex !important;flex-wrap:wrap;align-items:center;gap:8px 18px}#ciGridWrap > *{margin:0 !important}#ciGridWrap > :is(.ci-count,.ci-grid){flex:1 0 100%}#ciGridWrap > .ci-bar-top{order:1}#ciGridWrap > :is(.ci-count,.ci-grid){order:2}#ciGrid ~ *{order:3}' +
-      '#ciGridWrap > .ci-filt{display:flex !important;align-items:center;gap:14px;flex:1 1 300px;justify-content:flex-end;padding:0 !important}#ciFilt .ci-f{display:flex !important;flex-direction:row !important;align-items:center;gap:8px;white-space:nowrap;margin:0 !important}#ciFilt select{width:auto !important;height:30px !important;min-height:30px !important;padding:0 8px !important}#ciFilt .hint{font-size:11.5px !important;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '#ciGridWrap > .ci-filt{display:flex !important;align-items:center;gap:14px;flex:1 1 300px;justify-content:flex-end;padding:0 !important}#ciFilt .ci-f{display:flex !important;flex-direction:row !important;align-items:center;gap:8px;white-space:nowrap;margin:0 !important}#ciFilt select{width:auto !important;height:30px !important;min-height:30px !important;padding:0 8px !important}#ciFilt .hint{font-size:11.5px !important;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:1000px){#ciGridWrap > .ci-filt{flex-wrap:wrap;justify-content:flex-start}#ciFilt .hint{white-space:normal !important;flex:1 0 100% !important}}',
     // o nome da área está no filtro "Ver"; fica só a linha de base e data
     painel: '.alta-info :is(.hbar,.htitle){display:block !important;position:static !important;margin:0 !important;padding:0 !important;text-align:left !important;width:auto !important;max-width:none !important}' +
       'html body .alta-info .htitle{font-size:0 !important;line-height:0 !important}html body .alta-info .htitle small{display:inline !important;font-size:12px !important;line-height:1.45 !important;margin-right:14px !important}' +
@@ -478,12 +478,15 @@
       '.alta-filtros .scope-bar > details{grid-row:1 / 3}.alta-filtros .scope-bar > details > summary{min-height:28px !important;height:28px !important;border-radius:8px !important}.alta-filtros .scope-bar :is(#scopeAmount,#scopeNotice){grid-column:2;margin:0 !important;width:auto !important;line-height:15px !important}' +
       '@media (max-width:1000px){.alta-filtros{flex-wrap:wrap}.alta-filtros .business-picker{flex:1 0 100% !important}.alta-filtros .scope-bar{grid-template-columns:1fr !important}.alta-filtros .scope-bar > *{grid-column:1 !important;grid-row:auto !important}}',
     colostro: '.alta-info .hdr-left{display:none !important}.alta-info .hdr-right{display:flex !important;flex-wrap:wrap;gap:2px 16px !important}' +
-      '.alta-fixo > .tabs .tab{font-size:12px !important;padding:6px 6px !important;letter-spacing:-.01em}' +
+      '.alta-fixo > .tabs .tab{font-size:13px !important;padding:6px 6px !important;letter-spacing:-.01em}' +
+      // mapa maior, para as siglas do Nordeste e do DF não se encostarem
+      '@media (min-width:1001px){#mapa-brasil,#mapa-brasil svg{height:560px !important;max-height:none !important}}' +
       'body > details.sobre-dados{margin:8px 20px 0 !important}',
-    intel: '.alta-info .t{display:contents !important}.alta-info h1{display:none !important}.alta-info .selo{background:#eef3fb !important;border:0 !important;border-radius:99px !important;padding:1px 10px !important;margin:0 !important;font-size:11.5px !important}' +
+    // (na tabela de estados, título comprido quebra em duas linhas em vez de empurrar a tabela para fora)
+    intel: '.tbl-wrap.tuf th{white-space:normal !important}@media (max-width:1000px){.t > .x{white-space:normal !important;min-width:0}}.alta-info .t{display:contents !important}.alta-info h1{display:none !important}.alta-info .selo{background:#eef3fb !important;border:0 !important;border-radius:99px !important;padding:1px 10px !important;margin:0 !important;font-size:11.5px !important}' +
       '.alta-info .ia{display:contents !important}.alta-info .lead{flex:1 1 560px !important;max-width:none !important;font-size:12.5px !important;line-height:1.5 !important;margin:0 !important}.alta-info .pulse{display:none !important}' +
       '.alta-info .cont{display:flex !important;gap:2px 16px !important;flex-wrap:wrap;margin:0 !important}.alta-info .cont > div{all:unset;font-size:12px !important}.alta-info .cont :is(b,span){display:inline !important;font-size:12px !important;margin:0 3px 0 0 !important}.alta-info .cont b{font-size:14px !important}' +
-      '.alta-fixo > #tabs.alta-abas > button{flex:1 1 auto !important;min-width:0 !important;overflow:hidden;padding:3px 8px !important}.alta-fixo > #tabs.alta-abas .n{font-size:12.5px !important}.alta-fixo > #tabs.alta-abas .v{font-size:11px !important}.alta-fixo > #tabs.alta-abas > button *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.alta-fixo > #tabs.alta-abas > button{flex:1 1 auto !important;min-width:0 !important;overflow:hidden;padding:3px 8px !important}.alta-fixo > #tabs.alta-abas .n{font-size:13px !important}.alta-fixo > #tabs.alta-abas .v{font-size:11.5px !important}.alta-fixo > #tabs.alta-abas > button *{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     neonatos: '.alta-info .eyebrow{display:none !important}.alta-info > div:first-child{flex:1 1 620px;max-width:none !important}' +
       'html body .alta-info h1{font-size:18px !important;line-height:1.3 !important;margin:0 !important;color:#14213d !important}html body .alta-info h1 span{color:#153D88 !important}.alta-info p{font-size:12.5px !important;margin:0 !important;max-width:none !important}' +
       '.alta-info .asof{all:unset;font-size:12px !important;text-align:right}.alta-info .asof small{display:none !important}.alta-info .asof strong{display:block;font-size:12px !important;font-weight:400 !important;margin:0 !important;color:#5b6b82 !important}' +
@@ -496,10 +499,10 @@
       'body > main > *{flex:1 0 100%;min-width:0;max-width:100%;order:3;box-sizing:border-box}' +
       'html body #areatiles,html body .navwrap{flex:0 0 auto !important;height:42px !important;margin:0 !important;padding:4px 0 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;background:#fff !important;position:sticky !important;top:0 !important;z-index:60 !important;display:flex !important;align-items:center !important;order:-3}' +
       'html body #areatiles{width:auto !important;margin-left:-20px !important;padding-left:14px !important}html body .navwrap{flex:1 1 0 !important;margin-right:-20px !important;padding:0 20px 0 14px !important;order:-2}html body .navwrap::before{content:"";width:1px;height:22px;background:' + PA.borda + ';margin-right:10px;flex:none}.navwrap nav{flex:1}' +
-      ':is(#areatiles .areaTile,.navwrap #nav > button){padding:6px 11px !important;min-height:0 !important;height:28px !important;font-size:12.5px !important;line-height:16px !important;border-radius:9px !important}#areatiles .areaTile .tilelabel{font-size:12.5px !important;line-height:16px !important}' +
+      ':is(#areatiles .areaTile,.navwrap #nav > button){padding:6px 11px !important;min-height:0 !important;height:28px !important;font-size:13px !important;line-height:16px !important;border-radius:9px !important}#areatiles .areaTile .tilelabel{font-size:13px !important;line-height:16px !important}' +
       'html body #filters.panel:not([style*="none"]){order:-1;display:flex !important;flex-wrap:wrap;align-items:flex-end;gap:0 14px;flex:1 0 calc(100% + 40px) !important;max-width:none !important;margin:0 -20px 8px !important;padding:5px 20px 7px !important;border:0 !important;border-top:1px solid #edf1f7 !important;border-bottom:1px solid ' + PA.borda + ' !important;border-radius:0 !important;box-shadow:0 4px 12px rgba(20,33,61,.06) !important;background:#fff !important;position:sticky !important;top:42px !important;z-index:55 !important}' +
-      '#filters > .filters{flex:1 1 520px;margin:0 !important;gap:0 8px !important;align-items:flex-end !important}#filters .field label{font-size:9.5px !important;letter-spacing:.03em !important;margin:0 0 1px !important;line-height:12px !important}#filters :is(select,input:not([type=checkbox])){height:28px !important;min-height:28px !important;padding:0 6px !important;font-size:12.5px !important;border-radius:8px !important}#filters #reset{height:28px !important;min-height:28px !important;padding:0 13px !important;font-size:12px !important}' +
-      '#filters > details.advanced{flex:0 0 auto;margin:0 !important;padding:0 0 5px !important;border:0 !important}#filters > details.advanced[open]{flex:1 0 100%;padding-top:6px !important}#filters > details.advanced > summary{padding:0 !important;font-size:12px !important}' +
+      '#filters > .filters{flex:1 1 520px;margin:0 !important;gap:0 8px !important;align-items:flex-end !important}#filters .field label{font-size:11.5px !important;letter-spacing:0 !important;margin:0 0 1px !important;line-height:12px !important}#filters :is(select,input:not([type=checkbox])){height:28px !important;min-height:28px !important;padding:0 6px !important;font-size:13px !important;border-radius:8px !important}#filters #reset{height:28px !important;min-height:28px !important;padding:0 13px !important;font-size:13px !important}' +
+      '#filters > details.advanced{flex:0 0 auto;margin:0 !important;padding:0 0 5px !important;border:0 !important}#filters > details.advanced[open]{flex:1 0 100%;padding-top:6px !important}#filters > details.advanced > summary{padding:0 !important;font-size:13px !important}' +
       '#sectionhead,#sectionhead .subhead{margin:0 !important;padding:0}#sectionhead{margin-bottom:8px !important}' +
       '@media (max-width:1000px){html body :is(#areatiles,.navwrap,#filters.panel){position:static !important;flex:1 0 100% !important;height:auto !important;flex-wrap:wrap}}'
   };
@@ -566,6 +569,8 @@
       m = /^\s*([-−+]?)(\d+)\.(\d+)\s*%\s*$/.exec(t);
       return m ? m[1] + m[2] + ',' + m[3] + '%' : t;
     }
+    // letra mínima também nos eixos, títulos e números escritos no gráfico
+    function minimo(x) { if (x && x.font && x.font.size < 11.5) x.font = Object.assign({}, x.font, { size: 11.5 }); }
     function arrumar(cfg) {
       if (!cfg || !cfg.data || !Array.isArray(cfg.data.datasets)) return;
       var ds = cfg.data.datasets, redondo = /^(doughnut|pie|polarArea|radar)$/.test(cfg.type);
@@ -582,11 +587,13 @@
         lb.usePointStyle = true; lb.pointStyle = 'rectRounded'; lb.boxWidth = 10; lb.boxHeight = 10; lb.padding = 14; lb.color = G.texto;
         lb.font = Object.assign({}, lb.font, { size: 12 });
       }
+      minimo(pl.title); minimo(pl.subtitle); minimo(pl.datalabels);
       for (var k in o.scales || {}) {
         var e = o.scales[k]; if (!e) continue;
         e.grid = e.grid || {}; if (typeof e.grid.color !== 'function') e.grid.color = G.grade;
         var tk = e.ticks = e.ticks || {};
         if (typeof tk.color !== 'function') tk.color = G.texto;
+        minimo(tk); minimo(e.title);
         if (typeof tk.callback === 'function' && !tk.callback.__alta) {
           (function (cb) { tk.callback = function () { return eixo(cb.apply(this, arguments)); }; tk.callback.__alta = 1; })(tk.callback);
         }
@@ -608,12 +615,59 @@
         return new Proxy(v, { construct: function (T, a) { try { arrumar(a[1]); } catch (e) { console.warn('Padrão Alta: gráfico', e); } return Reflect.construct(T, a); } });
       } catch (e) { return v; }
     }
+    // textos desenhados à mão no gráfico (ctx.font = '700 10px Lato')
+    try {
+      var P2 = CanvasRenderingContext2D.prototype, F = Object.getOwnPropertyDescriptor(P2, 'font');
+      Object.defineProperty(P2, 'font', { configurable: true, enumerable: true, get: F.get, set: function (v) {
+        F.set.call(this, typeof v === 'string' ? v.replace(/(\d*\.?\d+)px/, function (m, n) { return +n < 11.5 ? '11.5px' : m; }) : v);
+      } });
+    } catch (e) {}
     try { Object.defineProperty(window, 'Chart', { configurable: true, get: function () { return P; }, set: function (v) { if (v === P) return; C = v; P = typeof v === 'function' ? ligar(v) : v; } }); } catch (e) {}
     // quando a Lato termina de carregar as alturas mudam: avisa o dash para recalcular cabeçalhos fixos e gráficos
     try { document.fonts && document.fonts.ready.then(function () { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60); }); } catch (e) {}
   }
 
+  // ---------- LETRA MÍNIMA (Fael, 24/12/2026: "nada abaixo de 11,5") ----------
+  // Os dashs escrevem letras de 9 a 11px em muitos lugares (estilos e textos montados pelo script). Em vez de uma
+  // lista de classes, toda letra menor que 11,5 sobe para 11,5 na abertura; dash novo já entra na regra.
+  // Impressão (@media print) fica como está. O texto de 0px (escondido de propósito) também.
+  var MINIMA = 11.5;
+  function letraMinima(html) {
+    function sobe(t) {
+      return t.replace(/((?:font-size|font|fontSize)["']?\s*[:=]\s*["']?(?:[\w-]+\s+){0,3}?)(\d*\.?\d+)px/g, function (m, antes, n) {
+        return +n > 1 && +n < MINIMA ? antes + MINIMA + 'px' : m;
+      });
+    }
+    var saida = '', i = 0, m, re = /@media\s+print\s*\{/g;
+    while ((m = re.exec(html))) {
+      var f = re.lastIndex, nivel = 1;
+      while (nivel && f < html.length) { var c = html.charAt(f++); if (c === '{') nivel++; else if (c === '}') nivel--; }
+      saida += sobe(html.slice(i, m.index)) + html.slice(m.index, f); i = re.lastIndex = f;
+    }
+    return saida + sobe(html.slice(i));
+  }
+
+  // textos em medida relativa (small, em), que a troca de px não alcança
+  var CSS_MINIMA = ':is(.scope-client,.scope-parent,.pa-dn,.pa-up,td.prod) small,s.cc-lst{font-size:11.5px !important}';
+  // Desenhos SVG encolhem junto com a caixa (mapa dos estados, barras da Intel): no computador, a letra compensa.
+  // Roda dentro do dash (vai como texto no <head>).
+  function letraSvg() {
+    var espera;
+    function ajustar() {
+      var tela = matchMedia('(min-width:1001px)').matches;
+      [].forEach.call(document.querySelectorAll('svg[viewBox] text,svg[viewBox] tspan[font-size]'), function (t) {
+        if (t.__px === undefined) t.__px = parseFloat(getComputedStyle(t).fontSize) || 0;
+        var m = tela && t.__px && t.getClientRects().length && t.getScreenCTM(), esc = m ? Math.hypot(m.a, m.b) : 1;
+        t.style.fontSize = esc * t.__px < 11.45 && m ? (11.5 / esc).toFixed(2) + 'px' : '';
+      });
+    }
+    function logo() { clearTimeout(espera); espera = setTimeout(ajustar, 60); }
+    addEventListener('resize', logo); addEventListener('click', logo, true);
+    document.addEventListener('DOMContentLoaded', function () { logo(); new MutationObserver(logo).observe(document.body, { childList: true, subtree: true }); });
+  }
+
   function aplicar(html, id) {
+    html = letraMinima(html);
     var aj = AJUSTES[id] || {};
     if (aj.html) html = aj.html(html);
     var head =
@@ -621,10 +675,11 @@
       '<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">' +
       '<script>(' + graficos.toString() + ')(' + JSON.stringify(FONTE) + ',' + JSON.stringify(GRAF) + ',' + JSON.stringify(TROCA_COR[id] || {}) + ')<\/script>';
     var mo = MOLDURA[id] || {};
+    if (id !== 'margem') head += '<script>(' + letraSvg.toString() + ')()<\/script>';
     if (mo.js) head += '<script>' + mo.js + '<\/script>';
     if (QUADRO[id]) head += '<script>(' + enquadrar.toString() + ')(' + JSON.stringify(QUADRO[id]) + ')<\/script>';
     var cor = (g.LeiteDashs && LeiteDashs.CATALOGO && LeiteDashs.CATALOGO[id] && LeiteDashs.CATALOGO[id].cor) || '#153D88';
-    var estilo = '<style id="padrao-alta">' + CSS_BASE + ':root{--alta-c:' + cor + '}' + (aj.css || '') + KIT + (mo.css || '') + CSS_QUADRO + (CSS_QUADRO_DE[id] || '') + (CSS_PROGRAMA[id] || '') + (SVG_CORES[id] || '') + '</style>';
+    var estilo = '<style id="padrao-alta">' + CSS_BASE + ':root{--alta-c:' + cor + '}' + (aj.css || '') + KIT + (mo.css || '') + CSS_MINIMA + CSS_QUADRO + (CSS_QUADRO_DE[id] || '') + (CSS_PROGRAMA[id] || '') + (SVG_CORES[id] || '') + '</style>';
     // fonte e script no começo do <head>; o estilo no fim, para vencer o CSS do dash
     html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + html;
     html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, estilo + '</head>') : estilo + html;

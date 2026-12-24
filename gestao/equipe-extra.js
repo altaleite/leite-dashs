@@ -89,8 +89,8 @@
     '.gl-bloco{margin:0 auto;box-sizing:border-box;border:1px solid #dce6ef;border-radius:14px;background:#f7fafd;padding:14px 16px 18px}' +
     '.gl-bloco+.gl-bloco{margin-top:16px}' +
     '.gl-bh{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;color:#17334f;margin-bottom:12px}' +
-    '.gl-bh .gl-av{width:28px;height:28px;border-radius:50%;background:#e5f0f9;color:#0869a8;display:grid;place-items:center;font-weight:700;font-size:11px;overflow:hidden}' +
-    '.gl-rot{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#61778d;text-align:center;margin:4px 0 8px}' +
+    '.gl-bh .gl-av{width:28px;height:28px;border-radius:50%;background:#e5f0f9;color:#0869a8;display:grid;place-items:center;font-weight:700;font-size:11.5px;overflow:hidden}' +
+    '.gl-rot{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#61778d;text-align:center;margin:4px 0 8px}' +
     '.gl-gr+.gl-gr{margin-top:14px;padding-top:12px;border-top:1px dashed #c9dceb}' +
     '.gl-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.gl-grid>div{display:flex;flex-direction:column}' +
     /* Recorte da foto */

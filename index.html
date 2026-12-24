@@ -82,7 +82,7 @@ main{max-width:1240px;margin:0 auto;padding:24px 5vw 70px}
 .proj[hidden]{display:none}
 .proj .top{padding:24px 24px 18px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,#fff),#fff 70%);border-bottom:1px solid var(--line);position:relative}
 .proj .top::before{content:'';position:absolute;left:0;top:0;right:0;height:5px;background:var(--c)}
-.proj .kind{position:absolute;top:18px;right:20px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c);background:#fff;border:1px solid color-mix(in srgb,var(--c) 40%,#fff);border-radius:100px;padding:4px 10px}
+.proj .kind{position:absolute;top:18px;right:20px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c);background:#fff;border:1px solid color-mix(in srgb,var(--c) 40%,#fff);border-radius:100px;padding:4px 10px}
 .proj .logo{height:52px;display:flex;align-items:center}.proj .logo img{max-height:52px;max-width:230px;display:block}
 .proj .top p{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
 .proj .items{padding:14px;display:grid;gap:10px}
@@ -115,11 +115,10 @@ a.dash:hover::after{opacity:1;transform:translateX(3px)}
 /* entrada animada */
 .rise{opacity:0;transform:translateY(14px);animation:rise .55s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes rise{to{opacity:1;transform:none}}
-/* Tamanho das letras (Fael, 23/12/2026: "fontes muito grandes"): notebook com Windows em 125% ou 150% amplia tudo;
-   aqui volta para um tamanho normal. Mesma regra no Hub (hub/layout.css), nos dashs, no portal e na Gestão. */
+/* Tamanho das letras (Fael, 24/12/2026): notebook com Windows em 150% amplia tudo; aqui a tela volta para 90%.
+   Em 125% e em 100% não há redução. Mesma regra nos dashs, na Ficha 360°, no portal, na Gestão e no Alta Prime. */
 :root{--z:1}
-@media (min-width:1001px) and (min-resolution:1.2dppx) and (max-resolution:1.39dppx){:root{--z:.9}}
-@media (min-width:1001px) and (min-resolution:1.4dppx) and (max-resolution:1.9dppx){:root{--z:.8}}
+@media (min-width:1001px) and (min-resolution:1.4dppx) and (max-resolution:1.9dppx){:root{--z:.9}}
 html{zoom:var(--z)}body,#gate{min-height:calc(100vh / var(--z)) !important}
 /* Tela do computador (23/12/2026): a página usa a largura toda e a faixa de cima ocupa menos altura, para os
    cartões aparecerem já na primeira tela (referência: 1280 x 600). */
