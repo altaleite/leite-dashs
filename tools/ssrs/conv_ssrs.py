@@ -9,6 +9,14 @@ def br(x):
     except: return 0.0
 c=pd.read_csv(csv,dtype=str,encoding='utf-8-sig')
 c=c.apply(lambda s:s.str.strip() if s.dtype==object else s)
+# Nota sem distrital (24/12/2026: sêmen de corte a R$ 7, 20 linhas): vale o distrital da mesma regional no próprio CSV,
+# que é também o distrito cujo relatório trouxe a linha.
+sem=c.DMNAME.isna()
+if sem.any():
+    dm=c[~sem].groupby('REVENUEBU1').DMNAME.agg(lambda s:s.mode()[0])
+    c.loc[sem,'DMNAME']=c.REVENUEBU1[sem].map(dm)
+    assert c.DMNAME.notna().all(), 'nota sem distrital e com regional desconhecida'
+    print('notas sem distrital, preenchidas pela regional:', int(sem.sum()))
 b=pd.read_pickle(basepk)
 b['COD']=b.PRODUTO.str.split(' - ').str[0].str.strip()
 ref=b.sort_values('DATA').groupby('COD').last()
