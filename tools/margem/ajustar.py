@@ -8,6 +8,7 @@ O HTML tem custo, margem e nomes de clientes: rodar só na pasta privada, nunca 
 Pente fino de 21/12/2026 (Rev7). O que este script troca, sempre por trecho exato (falha se o trecho sumir):
 - "Voltar aos Dashs Leite" abria o portal DENTRO da moldura: agora sai para a janela toda (target=_top).
 - Cabeçalho mostra o período das notas fiscais (data de corte visível, regra do Fael para todos os dashs).
+- Visão geral avisa quando os últimos dias vieram sem comissão (24/12/2026); some sozinho quando a comissão chega.
 - Visão geral diz o escopo: não é o faturamento do departamento do Painel Executivo.
 - Rodapé e aba Fontes falavam de "prévia local" e "Revisão 6": viram o texto do portal.
 - Some a frase "O significado formal da sigla não foi fornecido".
@@ -22,6 +23,33 @@ import sys
 def data_br(iso):
     a, m, d = iso.split('-')
     return f'{d}/{m}/{a}'
+
+
+def aviso_comissao(D):
+    """Texto de aviso se os últimos dias da base vieram sem comissão (o sistema lança dias depois da nota).
+
+    Conta, do último dia para trás, os dias com pelo menos 20 vendas (FI) e 80% do valor delas com comissão zero;
+    para no primeiro dia normal. Sem dia assim, devolve '' e o dash fica sem aviso.
+    """
+    dias = {}
+    for r in D:
+        if r[5] == 'FI' and r[12] > 0:
+            t = dias.setdefault(r[1], [0, 0.0, 0.0])
+            t[0] += 1
+            t[1] += r[12]
+            t[2] += r[12] if r[10] == 0 else 0
+    faltam = []
+    for dia in sorted(dias, reverse=True):
+        n, total, sem = dias[dia]
+        if n < 20 or sem < 0.8 * total:
+            break
+        faltam.append(dia)
+    if not faltam:
+        return ''
+    ini, fim = data_br(faltam[-1]), data_br(faltam[0])
+    quando = f'notas de {fim}' if ini == fim else f'notas de {ini} a {fim}'
+    return (f' ATENÇÃO: as {quando} vieram do sistema ainda quase sem comissão. Até a próxima base fiscal, a '
+            f'margem desse período (e a do mês) aparece maior do que vai ficar.')
 
 
 def ajustar(html):
@@ -44,7 +72,7 @@ def ajustar(html):
     trocar('Rentabilidade · simulação de precificação · 2025–2026',
            f'Rentabilidade · simulação de precificação · notas fiscais de {data_br(ini)} a {data_br(fim)}')
     trocar('não é lucro líquido.',
-           'não é lucro líquido. Escopo: notas fiscais de sêmen de leite (europeu e tropical), Neonatos e '
+           'não é lucro líquido.' + aviso_comissao(M['d']) + ' Escopo: notas fiscais de sêmen de leite (europeu e tropical), Neonatos e '
            'Transição e Reprodução. Não é o faturamento do departamento do Painel Executivo, que soma outras '
            'linhas e usa a base comercial. Neonatos aqui soma Colostro, SOS Beef, AltaLYTE e os materiais '
            '(sondas, mamadeiras, bicos, refratômetros, jaquetas, sacos); no Power BI o AltaLYTE e esses materiais '
