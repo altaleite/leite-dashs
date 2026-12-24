@@ -11,17 +11,17 @@ html .kpis{gap:14px !important}
 html .kpis > .kpi{display:flex !important;flex-direction:column;background:#fff !important;border:1px solid #e3e9f2 !important;border-top:4px solid var(--c,#153D88) !important;border-radius:18px !important;box-shadow:0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.06) !important;padding:14px 18px !important;min-width:0}
 html .kpis > .kpi.attention{border-top-color:#e4a34a !important}
 html .kpis > .kpi > b,html .kpis > .kpi > strong{display:block;font-size:clamp(19px,1.75vw,24px) !important;font-weight:900 !important;letter-spacing:-.02em !important;line-height:1.2 !important;margin:4px 0 !important;color:#14213d !important;overflow-wrap:anywhere}
-html .kpis > .kpi > .l,html .kpis > .kpi > .kpi-label,html .kpis > .kpi > small:first-child,html .kpis > .kpi:not(:has(> .l)) > b + span{font-size:11px !important;font-weight:700 !important;letter-spacing:.05em !important;text-transform:uppercase !important;color:#5b6b82 !important;line-height:1.35 !important}
+html .kpis > .kpi > .l,html .kpis > .kpi > .kpi-label,html .kpis > .kpi > small:first-child,html .kpis > .kpi:not(:has(> .l)) > b + span{font-size:12px !important;font-weight:700 !important;letter-spacing:.05em !important;text-transform:uppercase !important;color:#5b6b82 !important;line-height:1.35 !important}
 html .kpis > .kpi:not(:has(> .l)) > b + span{order:-1}
-html .kpis > .kpi > em,html .kpis > .kpi > .small,html .kpis > .kpi > small:not(:first-child),html .kpis > .kpi:has(> .l) > span{font-size:12px !important;line-height:1.4 !important}
+html .kpis > .kpi > em,html .kpis > .kpi > .small,html .kpis > .kpi > small:not(:first-child),html .kpis > .kpi:has(> .l) > span{font-size:12.5px !important;line-height:1.4 !important}
 
 /* Tabelas e botões iguais aos dos dashs (21/12/2026; o desenho está em padrao-alta.js, bloco "TABELAS E BOTÕES IGUAIS").
  * Botões só nas telas da Gestão (têm a barra #gl-topo): os formulários respondidos por fora ficam como estão. */
-html :is(main,.wrap,body) table > thead th,html table tr > th{background:#edf3fa !important;color:#536780 !important;font-size:11px !important;font-weight:700 !important;letter-spacing:.04em !important;text-transform:uppercase !important;border-bottom:1px solid #d8e2f0 !important;padding:8px 10px !important;line-height:1.3 !important}
-html table td{font-size:13px;padding:8px 10px !important;border-bottom-color:#e7edf6 !important;font-variant-numeric:tabular-nums}
+html :is(main,.wrap,body) table > thead th,html table tr > th{background:#edf3fa !important;color:#536780 !important;font-size:12px !important;font-weight:700 !important;letter-spacing:.04em !important;text-transform:uppercase !important;border-bottom:1px solid #d8e2f0 !important;padding:8px 10px !important;line-height:1.3 !important}
+html table td{font-size:13px !important;padding:8px 10px !important;border-bottom-color:#e7edf6 !important;font-variant-numeric:tabular-nums}
 html tr.tot > td{background:#edf3fa !important;font-weight:900 !important;border-top:1px solid #d8e2f0 !important}
 html:has(#gl-topo) :is(.btn,button.sec,button.secondary,button.ghost,button.perigo,a.secondary){border-radius:100px !important;min-height:32px;padding:6px 16px !important;font-size:13px !important;font-weight:700 !important;line-height:1.2 !important}
-html:has(#gl-topo) .btn.mini{min-height:28px;padding:4px 12px !important;font-size:12px !important}
+html:has(#gl-topo) .btn.mini{min-height:28px;padding:4px 12px !important;font-size:13px !important}
 html:has(#gl-topo) :is(.btn:not(.claro):not(.vidro):not(.sec):not(.secondary):not(.perigo):not(.gl-excluir)){background:#153D88 !important;color:#fff !important}
 html:has(#gl-topo) :is(.btn:not(.claro):not(.vidro):not(.sec):not(.secondary):not(.perigo):not(.gl-excluir)):hover{background:#0d1e3d !important}
 html:has(#gl-topo) :is(.btn.sec,.btn.secondary,button.sec,button.secondary,button.ghost,a.secondary):not(.active):not(.link-button){background:#fff !important;color:#153D88 !important;border:1px solid #c9d5ea !important}
@@ -38,7 +38,7 @@ html[data-gl=avaliacoes] .abas button{border:0 !important;border-radius:14px !im
 html[data-gl=avaliacoes] .abas button.on{background:#153D88 !important;color:#fff !important}html[data-gl=avaliacoes] .abas button.on small{color:rgba(255,255,255,.8) !important}
 @media (max-width:700px){html:has(#gl-topo) .seg{border-radius:16px !important;flex-wrap:wrap}}
 /* Equipe Leite: os três números de cima no mesmo cartão */
-html[data-gl=equipe] .stat{display:flex;flex-direction:column;border:1px solid #e3e9f2 !important;border-top:4px solid #153D88 !important;border-radius:18px !important;box-shadow:0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.06);padding:14px 18px !important;font-size:12px;color:#5b6b82}
+html[data-gl=equipe] .stat{display:flex;flex-direction:column;border:1px solid #e3e9f2 !important;border-top:4px solid #153D88 !important;border-radius:18px !important;box-shadow:0 1px 2px rgba(20,33,61,.06),0 4px 14px rgba(20,33,61,.06);padding:14px 18px !important;font-size:12.5px;color:#5b6b82}
 html[data-gl=equipe] .stat strong{font-size:clamp(19px,1.75vw,24px) !important;font-weight:900;letter-spacing:-.02em;color:#14213d !important}
 
 /* ENQUADRAMENTO PARA A TELA DO COMPUTADOR (23/12/2026, o mesmo dos dashs, bloco "ENQUADRAMENTO" de padrao-alta.js).
@@ -63,12 +63,12 @@ html:has(#gl-topo) .hero .btn.vidro{background:#fff !important;color:#153D88 !im
 html:has(#gl-topo) main > .barra{position:sticky !important;top:52px;z-index:40;display:flex !important;flex-wrap:nowrap !important;align-items:center;gap:8px 10px !important;margin:0 -20px 12px !important;padding:7px 20px !important;background:#fff !important;border:0 !important;border-top:1px solid #edf1f7 !important;border-bottom:1px solid #e3e9f2 !important;border-radius:0 !important;box-shadow:0 4px 12px rgba(20,33,61,.06) !important}
 html:has(#gl-topo) main > .barra > *{flex:0 0 auto;margin-top:0 !important;margin-bottom:0 !important}
 html:has(#gl-topo) main > .barra > :is(select,input:not([type=checkbox])){flex:0 1 200px;min-width:110px !important;height:30px !important;min-height:30px !important;padding:0 10px !important;font-size:13px !important;border-radius:9px !important}
-html:has(#gl-topo) main > .barra .chk{margin-left:auto !important;font-size:12px !important}
+html:has(#gl-topo) main > .barra .chk{margin-left:auto !important;font-size:13px !important}
 html:has(#gl-topo) main > .barra :is(.seg,.pilulas){padding:2px !important}
-html:has(#gl-topo) main > .barra :is(.seg,.pilulas) button{min-height:26px !important;padding:3px 10px !important;font-size:12.5px !important}
+html:has(#gl-topo) main > .barra :is(.seg,.pilulas) button{min-height:26px !important;padding:3px 10px !important;font-size:13px !important}
 /* abas e títulos de Equipe, Balanço, Viagem e Avaliações */
 html:has(#gl-topo) main .tabs{margin:0 0 10px !important;gap:6px !important}
-html:has(#gl-topo) :is(.tabs button,.tabs .btn){min-height:28px !important;padding:5px 13px !important;font-size:12.5px !important}
+html:has(#gl-topo) :is(.tabs button,.tabs .btn){min-height:28px !important;padding:5px 13px !important;font-size:13px !important}
 html:has(#gl-topo) #dashboard{margin-top:10px !important;padding:0 !important}
 html:has(#gl-topo) .dash-head{display:flex !important;align-items:center !important;justify-content:space-between;gap:16px;margin:0 0 10px !important;padding:0 !important}
 html:has(#gl-topo) .dash-head :is(h1,.eyebrow){display:none !important}
@@ -83,9 +83,10 @@ html .kpis{gap:10px !important}
 html .kpis > .kpi,html[data-gl=equipe] .stat{padding:9px 14px !important;border-top-width:3px !important;border-radius:14px !important}
 }
 
-/* Tamanho das letras (Fael, 23/12/2026: "fontes muito grandes"): notebook com Windows em 125% ou 150% amplia tudo;
-   aqui volta para um tamanho normal. Mesma regra no Hub (hub/layout.css), nos dashs, no portal e na Gestão. */
+/* Tamanho das letras (Fael, 24/12/2026): notebook com Windows em 150% amplia tudo; aqui a tela volta para 90%.
+   Em 125% e em 100% não há redução. Mesma regra nos dashs, na Ficha 360°, no portal, na Gestão e no Alta Prime. */
 html{--z:1}
-@media (min-width:1001px) and (min-resolution:1.2dppx) and (max-resolution:1.39dppx){html:has(#gl-topo){--z:.9}}
-@media (min-width:1001px) and (min-resolution:1.4dppx) and (max-resolution:1.9dppx){html:has(#gl-topo){--z:.8}}
+@media (min-width:1001px) and (min-resolution:1.4dppx) and (max-resolution:1.9dppx){html:has(#gl-topo){--z:.9}}
 html:has(#gl-topo){zoom:var(--z)}
+/* celular: a escolha da pessoa encolhia até não caber o nome */
+@media (max-width:1000px){html:has(#gl-topo) main > .barra > :is(select,input:not([type=checkbox])){min-width:150px !important}}

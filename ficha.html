@@ -41,7 +41,7 @@ b,strong{font-weight:700}
 #q{width:100%;padding:11px 14px;border:1px solid #cfd8e6;border-radius:10px;font:inherit;font-size:14px;outline:0}
 #q:focus{border-color:var(--azul);box-shadow:0 0 0 3px rgba(21,61,136,.12)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
-.chip{border:1px solid #cfd8e6;background:#fff;border-radius:99px;padding:5px 11px;font:700 12px Lato,sans-serif;color:var(--sub);cursor:pointer}
+.chip{border:1px solid #cfd8e6;background:#fff;border-radius:99px;padding:5px 11px;font:700 13px Lato,sans-serif;color:var(--sub);cursor:pointer}
 .chip.on{background:var(--azul);border-color:var(--azul);color:#fff}
 #lista{overflow:auto;margin:4px -6px 0;padding:0 6px}
 #lista .it{display:block;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:9px 10px;cursor:pointer;font:inherit;color:inherit;border-left:3px solid transparent}
@@ -61,14 +61,14 @@ b,strong{font-weight:700}
 .hero h1{margin:0;font-size:clamp(20px,2.4vw,28px);font-weight:900;line-height:1.15}
 .hero .loc{color:#c9d8f2;margin-top:6px;font-size:14px}
 .hero .acoes{display:flex;gap:8px;flex-wrap:wrap}
-.hero .acoes button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:99px;padding:7px 14px;font:700 12.5px Lato,sans-serif;cursor:pointer}
+.hero .acoes button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:99px;padding:7px 14px;font:700 13px Lato,sans-serif;cursor:pointer}
 .hero .acoes button:hover{background:rgba(255,255,255,.22)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;position:relative;z-index:1}
 .tag{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 11px;font:700 12px Lato,sans-serif;background:rgba(255,255,255,.14);color:#fff}
 .tag::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c,#fff)}
 .tag.off{opacity:.55}
 .resp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px;margin-top:18px;position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.16);padding-top:14px}
-.resp small{display:block;color:#9fb6dd;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.resp small{display:block;color:#9fb6dd;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em}
 .resp span{font-weight:700;font-size:13.5px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
 .kpis.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -76,7 +76,7 @@ b,strong{font-weight:700}
 .kpi{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:14px 16px;border-top:3px solid var(--c,var(--azul))}
 .kpi small{display:block;color:var(--sub);font-size:12px}
 .kpi b{display:block;font-size:22px;font-weight:900;margin:3px 0 2px;letter-spacing:-.01em}
-.kpi em{font-style:normal;font-size:12px;color:var(--sub)}
+.kpi em{font-style:normal;font-size:12.5px;color:var(--sub)}
 .up{color:var(--ok)!important;font-weight:700}.down{color:var(--ruim)!important;font-weight:700}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .card{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:18px 20px;margin-bottom:16px;min-width:0}
@@ -118,19 +118,19 @@ svg text{font-family:Lato,sans-serif}
   .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .card,.kpi{break-inside:avoid}.card{border-color:#d9dfe8}
 }
-/* Tamanho das letras (Fael, 23/12/2026: "fontes muito grandes"): notebook com Windows em 125% ou 150% amplia tudo;
-   aqui volta para um tamanho normal. Mesma regra no Hub (hub/layout.css), nos dashs, no portal e na Gestão. */
+/* Tamanho das letras (Fael, 24/12/2026): notebook com Windows em 150% amplia tudo; aqui a tela volta para 90%.
+   Em 125% e em 100% não há redução. Mesma regra nos dashs, na Ficha 360°, no portal, na Gestão e no Alta Prime. */
 :root{--z:1}
-@media (min-width:1001px) and (min-resolution:1.2dppx) and (max-resolution:1.39dppx){:root{--z:.9}}
-@media (min-width:1001px) and (min-resolution:1.4dppx) and (max-resolution:1.9dppx){:root{--z:.8}}
+@media (min-width:1001px) and (min-resolution:1.4dppx) and (max-resolution:1.9dppx){:root{--z:.9}}
 html{zoom:var(--z)}
 /* Tela do computador (23/12/2026): barra de 52px, lista mais estreita e a ficha usando a largura toda. */
 @media (min-width:1001px){
 #topo{height:52px;padding:0 20px}#voltar{padding:9px 14px;font-size:13px}
 #app{max-width:none;padding:12px 20px 40px;gap:14px;grid-template-columns:290px minmax(0,1fr)}
-#busca{top:64px;max-height:calc(100vh / var(--z) - 76px);padding:12px}#busca p.s{margin-bottom:8px}#q{padding:8px 12px}.chips{margin:8px 0 4px;gap:4px}.chip{padding:4px 9px;font-size:11.5px}#lista .it{padding:7px 9px}
+#busca{top:64px;max-height:calc(100vh / var(--z) - 76px);padding:12px}#busca p.s{margin-bottom:8px}#q{padding:8px 12px}.chips{margin:8px 0 4px;gap:4px}.chip{padding:4px 9px}#lista .it{padding:7px 9px}
 .hero{padding:14px 20px}.hero h1{font-size:21px}.hero .tit{flex-wrap:nowrap}.hero .acoes{flex:none}.kpis.n5{grid-template-columns:repeat(5,minmax(0,1fr))}.hero .loc{margin-top:2px;font-size:13px}.tags{margin-top:8px}.resp{margin-top:10px;padding-top:8px;gap:6px 18px}
 .kpis{margin:10px 0}.card{padding:14px 16px !important}
+.kpis.n5 > .kpi > small:first-child{letter-spacing:.02em !important}.kpis.n5 > .kpi > b{margin-top:auto !important;padding-top:3px}
 }
 </style>
 <link rel="stylesheet" href="padrao-alta.css"></head><body>

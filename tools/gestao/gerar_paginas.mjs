@@ -83,7 +83,9 @@ paginas[FORM_BALANCO] = injeta(await txt(b.publicPage()), publica('balanco'));
 paginas[FORM_MEXICO] = injeta(await txt(e.publicPage()), publica('viagem'));
 
 // Conferência: nenhuma tela pode levar dado interno (e-mails, telefones) para o site público.
-for (const [f, html] of Object.entries(paginas)) {
+for (let [f, html] of Object.entries(paginas)) {
+  // Letra mínima de 11,5px nas telas da Gestão (Fael, 24/12/2026); a origem ainda traz 10,5 e 11.
+  if (f.startsWith('gestao/')) html = html.replace(/((?:font-size|font): ?(?:\d{3} )?)(\d*\.?\d+)px/g, (m, a, n) => (+n > 1 && +n < 11.5 ? a + '11.5px' : m));
   const emails = (html.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) || []).filter(x => !/exemplo\.com$/.test(x));
   const fones = html.match(/\(\d\d\) ?9? ?\d{4}-\d{4}/g) || [];
   if (emails.length || fones.length) throw new Error(`${f}: dado interno no HTML: ${[...emails, ...fones].slice(0, 5)}`);

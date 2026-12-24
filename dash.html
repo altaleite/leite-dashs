@@ -48,11 +48,10 @@
   #topo.integra{border-bottom:0}#topo.integra img{height:22px}
   :is(#topo.cria,#topo.integra) .onde small{display:none}
   #topo :is(#ajSalvar,#voltar){padding:9px 14px;font-size:13px}
-/* Tamanho das letras (Fael, 23/12/2026: "fontes muito grandes"): notebook com Windows em 125% ou 150% amplia tudo;
-   aqui volta para um tamanho normal. Mesma regra no Hub (hub/layout.css), nos dashs, no portal e na Gestão. */
+/* Tamanho das letras (Fael, 24/12/2026): notebook com Windows em 150% amplia tudo; aqui a tela volta para 90%.
+   Em 125% e em 100% não há redução. Mesma regra nos dashs, na Ficha 360°, no portal, na Gestão e no Alta Prime. */
 :root{--z:1}
-@media (min-width:1001px) and (min-resolution:1.2dppx) and (max-resolution:1.39dppx){:root{--z:.9}}
-@media (min-width:1001px) and (min-resolution:1.4dppx) and (max-resolution:1.9dppx){:root{--z:.8}}
+@media (min-width:1001px) and (min-resolution:1.4dppx) and (max-resolution:1.9dppx){:root{--z:.9}}
   #topo,#load{zoom:var(--z)}
   /* o dash abre numa área maior e é reduzido por fora: nada dentro dele muda de conta nem de posição */
   @media (min-width:1001px){#fr{top:calc(52px * var(--z)) !important;width:calc(100% / var(--z)) !important;height:calc((100% - 52px * var(--z)) / var(--z)) !important;transform:scale(var(--z));transform-origin:0 0}}
