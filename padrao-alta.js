@@ -388,6 +388,9 @@
       '.topwrap .tabmore-btn{border:0 !important;border-radius:100px !important;padding:7px 14px !important;font-weight:700 !important;color:#33445e !important}' +
       '.topwrap .tabmore-btn:hover{background:#e8eefb !important;color:#153D88 !important}.topwrap .tabmore-btn.active{background:#153D88 !important;color:#fff !important}' +
       '.tabmore-menu{background:#fff !important;border:1px solid ' + PA.borda + ' !important;border-radius:14px !important;box-shadow:0 10px 24px rgba(20,33,61,.18) !important}' +
+      // ao abrir, o dash tira o menu de dentro das abas e põe no fim da página: os itens precisam de cor própria
+      'html body .tabmore-menu .tab{background:transparent !important;color:#33445e !important;border:0 !important;border-radius:9px !important;box-shadow:none !important;margin:0 !important;padding:8px 12px !important;font-size:13px !important;font-weight:700 !important;line-height:16px !important}' +
+      'html body .tabmore-menu .tab:hover{background:#e8eefb !important;color:#153D88 !important}html body .tabmore-menu .tab.active{background:#153D88 !important;color:#fff !important}' +
       '.topwrap .tabs-shell > *{align-items:center !important}.wrap{max-width:none !important}' +
       '.topwrap .filters{' + CARTAO + 'margin-top:8px !important}'
   };
@@ -512,8 +515,8 @@
   // Cada programa com a sua cor também dentro do dash (mesma regra do Hub): aba aberta em azul-marinho com âmbar no
   // Alta CRIA e em azul vivo no Alta Integra.
   var CSS_PROGRAMA = {
-    cria: '.topwrap .tabs-shell .tab.active,.topwrap .tabmore-btn.active{background:#0A1E47 !important;box-shadow:inset 0 -3px 0 #F9B000 !important}.topwrap{border-bottom:2px solid #F9B000 !important}',
-    integra: '.topwrap .tabs-shell .tab.active,.topwrap .tabmore-btn.active{background:#016FD8 !important}.topwrap{border-bottom:2px solid #016FD8 !important}'
+    cria: '.topwrap .tabs-shell .tab.active,.topwrap .tabmore-btn.active,html body .tabmore-menu .tab.active{background:#0A1E47 !important;box-shadow:inset 0 -3px 0 #F9B000 !important}.topwrap{border-bottom:2px solid #F9B000 !important}',
+    integra: '.topwrap .tabs-shell .tab.active,.topwrap .tabmore-btn.active,html body .tabmore-menu .tab.active{background:#016FD8 !important}.topwrap{border-bottom:2px solid #016FD8 !important}'
   };
 
   // ---------- GRÁFICOS IGUAIS (22/12/2026) ----------
