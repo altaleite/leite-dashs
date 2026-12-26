@@ -57,7 +57,7 @@ function vendasDash() {
     if (!cli || OUTROS.test(N(cli)) || ano < ANO0) return;
     const [grupo, linha] = ctx.cls(r[1], SC[r[2]] || '', r[4]);
     const x = ctx.qtdAjusta({ grupo, linha, codigo: r[1], produto: SP[r[3]] || r[1], qtd: r[5] });
-    const c = C[cli] || (C[cli] = { n: cli, s: {}, p: {}, d: {}, rg: {}, uf: {}, mu: {}, ve: {}, ult: '' });
+    const c = C[cli] || (C[cli] = { n: cli, s: {}, p: {}, d: {}, rg: {}, uf: {}, mu: {}, ult: '' });
     const k = gIdx(grupo), key = ym(ano, mes);
     LD.push({ k: cli, cod: r[1], q: x.un || 0, v: r[6], d: r[13] || '', ref: { c, k } });
     const S = c.s[k] || (c.s[k] = {}); const v = S[key] || (S[key] = [0, 0, 0]);
@@ -68,7 +68,7 @@ function vendasDash() {
     }
     const dt = r[13] || ''; if (r[6] > 0 && dt > c.ult) c.ult = dt; if (dt > corte) corte = dt;
     const cnt = (o, v) => { if (v) o[v] = (o[v] || 0) + Math.abs(r[6]) + 1; };
-    cnt(c.d, r[12]); cnt(c.rg, SR[r[11]]); cnt(c.uf, r[15]); cnt(c.mu, SM[r[10]]); cnt(c.ve, r[14]);
+    cnt(c.d, r[12]); cnt(c.rg, SR[r[11]]); cnt(c.uf, r[15]); cnt(c.mu, SM[r[10]]);
   });
   // Devolução tardia (cashback): a ligação devolução → compra é a do próprio dash (cashDevLinks,
   // tools/cashback_devolucoes.py). c.dv = [grupo, mês da compra, mês da devolução, valor], meses em AAAAMM, só 2026.
@@ -86,13 +86,13 @@ function vendasDash() {
     const s = {}; Object.keys(c.s).forEach(k => { s[k] = Object.keys(c.s[k]).map(Number).sort().map(m => [m].concat(c.s[k][m].map(v => Math.round(v * 100) / 100))); });
     const prods = Object.values(c.p).filter(p => p[4] > 0).sort((a, b) => b[4] - a[4]);
     const p = [2026, 2025].map(a => prods.filter(x => x[0] === a).slice(0, 10).map(x => [x[1], x[2], Math.round(x[3]), Math.round(x[4])]));
-    return { n: c.n, d: top(c.d), rg: top(c.rg), uf: top(c.uf), mu: top(c.mu), ve: top(c.ve), ult: c.ult, s, dv: c.dv, p26: p[0], p25: p[1] };
+    return { n: c.n, d: top(c.d), rg: top(c.rg), uf: top(c.uf), mu: top(c.mu), ult: c.ult, s, dv: c.dv, p26: p[0], p25: p[1] };
   });
   return { G, clientes, corte };
 }
 
 const CAMPOS_PROG = ['cliente', 'nome2', 'nome3', 'codigo', 'fazenda', 'proprietario', 'categoria', 'regional', 'municipio', 'estado',
-  'tecnico', 'distrital', 'vendedor', 'gerReg', 'vacasLact', 'leiteDia', 'mediaVaca', 'software', 'altaIntegra', 'entrada',
+  'tecnico', 'distrital', 'vacasLact', 'leiteDia', 'mediaVaca', 'software', 'altaIntegra', 'entrada',
   'coletaJan', 'criaJan', 'coletaAbr', 'coletaSet', 'questionario', 'status', 'vip', 'perfil', 'contato1', 'tel1', 'cargo1',
   'contato2', 'tel2', 'cargo2', 'email', 'saidaEm', 'motivo', 'situacao', 'monitoramento', 'projeto', 'obs'];
 function programa(lista) {
@@ -120,13 +120,13 @@ function vendasProduto() {
   const C = {};
   (DB.rows || []).concat(comp).forEach(r => {
     if ((r.op !== 'V' && r.op !== 'D') || !r.cli || OUTROS.test(N(r.cli)) || r.ano < ANO0) return;
-    const c = C[r.cli] || (C[r.cli] = { n: r.cli, d: r.dist || '', rg: r.reg || '', uf: r.uf || '', mu: r.cidade || '', ve: r.vend || '', ult: '', m: {}, pr: {} });
+    const c = C[r.cli] || (C[r.cli] = { n: r.cli, d: r.dist || '', rg: r.reg || '', uf: r.uf || '', mu: r.cidade || '', ult: '', m: {}, pr: {} });
     const k = ym(r.ano, r.mes), v = c.m[k] || (c.m[k] = [0, 0, 0]);
     v[0] += r.fat || 0; v[1] += r.qtd || 0; v[2] += r.kg || 0;
     c.pr[r.prod] = (c.pr[r.prod] || 0) + (r.fat || 0);
     if (r.op === 'V' && (r.data || '') > c.ult) c.ult = r.data;
   });
-  const clientes = Object.values(C).map(c => ({ n: c.n, d: c.d, rg: c.rg, uf: c.uf, mu: c.mu, ve: c.ve, ult: c.ult,
+  const clientes = Object.values(C).map(c => ({ n: c.n, d: c.d, rg: c.rg, uf: c.uf, mu: c.mu, ult: c.ult,
     m: Object.keys(c.m).map(Number).sort().map(k => [k].concat(c.m[k].map(v => Math.round(v * 100) / 100))), pr: c.pr }));
   return { clientes, corte: DB.ultima_data || '' };
 }

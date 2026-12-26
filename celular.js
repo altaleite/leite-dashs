@@ -169,9 +169,8 @@
       if (!c.m) c.m = x.m;
     });
     // Minha carteira (técnico): clientes do programa com o nome dele no Hub (CRIA) ou no cadastro do Integra.
-    // O técnico do Cashback é o da venda (outra pessoa), por isso não entra nessa conta.
     var cart = S.d && (S.d.carteira||S.d.minhaCarteira);
-    cli.forEach(function(c){ c.meu = !cart || S.papel !== 'tecnico' ? true : !!(c.hid || nomeBate(c.hubTec, cart) || nomeBate(c.intTec, cart) || nomeBate(c.t, cart)); });
+    cli.forEach(function(c){ c.meu = !cart || S.papel !== 'tecnico' ? true : !!(c.hid || nomeBate(c.hubTec, cart) || nomeBate(c.intTec, cart)); });
     S.todos = cli;
   }
   function noEscopo(){
@@ -304,7 +303,7 @@
       '<div><span>' + (SEM_CASH ? 'Sêmen de leite no ano' : 'Total no ano') + '</span><b>' + brlCheio(c.bY) + '</b></div>' +
       '<div><span>Última compra de sêmen</span><b>' + mesK(c.ult) + '</b></div>' +
       (c.hubTec || c.intTec ? '<div><span>Técnico do programa</span><b>' + esc(c.hubTec || c.intTec) + '</b></div>' : '') +
-      (c.t ? '<div><span>Vendedor (base de vendas)</span><b>' + esc(c.t) + '</b></div>' : '') + (c.d ? '<div><span>Distrital</span><b>' + esc(c.d) + '</b></div>' : '') +
+      (c.r ? '<div><span>Regional</span><b>' + esc(c.r) + '</b></div>' : '') + (c.d ? '<div><span>Distrital</span><b>' + esc(c.d) + '</b></div>' : '') +
       (c.vacas ? '<div><span>Vacas em lactação</span><b>' + c.vacas.toLocaleString('pt-BR') + '</b></div>' : '') +
       (c.doc ? '<div><span>CPF/CNPJ</span><b>' + esc(c.doc) + '</b></div>' : '') + '</div>' +
       (c.tours && c.tours.length ? '<h2 class="sec"><span>Touros que mais comprou</span><span style="text-transform:none;letter-spacing:0;font-weight:700">' + c.nt + ' no total</span></h2><div class="linhas"><ul class="touros">' +

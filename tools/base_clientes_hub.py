@@ -151,6 +151,10 @@ def main(a, ssrs=()):
             'ult': u['dt'].strftime('%Y-%m-%d') if pd.notna(u['dt']) else '', 'valor': float(g['v'].sum()), **extra,
         }
 
+    # sem vendedor (Fael, 26/12/2026): a coluna fica, vazia, porque o Hub espera por ela. O gerente regional continua:
+    # é por ele que o Hub sugere o responsável da regional no cliente novo (hub/js/novo-cliente.js).
+    for r in base.values():
+        r['vendedor'] = ''
     cols = ['cliente', 'cpfCnpj', 'municipio', 'estado', 'regional', 'distrital', 'gerReg', 'vendedor', 'perfil', 'ult', 'valor']
     rows = sorted(base.values(), key=lambda r: -r['valor'])
     with open(saida, 'w', newline='', encoding='utf-8') as f:
