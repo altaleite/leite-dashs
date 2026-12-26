@@ -100,6 +100,9 @@ if [ -n "$MARGEM_XLSX" ]; then
   python3 -I tools/margem/ajustar.py "$MF/Margem_base_$ASOF.html" "$SRC"
 fi
 
+echo "== 1d/4 tirar o vendedor (só regional e distrital, decisão do Fael de 26/12/2026)"
+python3 -I tools/sem_vendedor.py "$SRC" || { echo "NÃO PUBLICADO: não deu para tirar o vendedor de algum dash (mensagem acima)."; exit 1; }
+
 echo "== 2/4 gerar os dashs, a ficha 360° e o Novos clientes do Hub"
 echo "Fontes desta rodada:"; for n in Painel CRIA Integra Cashback Colostro AltaLYTE Neonatos MarketShare Inteligencia Metas Margem; do echo "  $n: $(basename "$(ult $n)" 2>/dev/null)"; done
 python3 -I tools/gerar.py "$SRC" . "$KEYS" $ROT

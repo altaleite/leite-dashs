@@ -211,9 +211,9 @@ LeiteDashs.getKeys(function(e, d){
 /* ---------- junta as fontes num cliente só ---------- */
 function cli(nome){
   var k = N(nome); if (!k) return null;
-  return S.C[k] || (S.C[k] = { k: k, n: nome, s: {}, p26: [], p25: [], prog: {}, col: null, lyte: null, d: '', rg: '', uf: '', mu: '', ve: '', ult: '' });
+  return S.C[k] || (S.C[k] = { k: k, n: nome, s: {}, p26: [], p25: [], prog: {}, col: null, lyte: null, d: '', rg: '', uf: '', mu: '', ult: '' });
 }
-function geo(c, x){ ['d','rg','uf','mu','ve'].forEach(function(f){ if (!c[f] && x[f]) c[f] = x[f]; }); if ((x.ult || '') > c.ult) c.ult = x.ult; }
+function geo(c, x){ ['d','rg','uf','mu'].forEach(function(f){ if (!c[f] && x[f]) c[f] = x[f]; }); if ((x.ult || '') > c.ult) c.ult = x.ult; }
 function montar(){
   ['cria','integra'].forEach(function(k){
     var F = S.fontes[k]; if (!F) return;
@@ -373,7 +373,7 @@ function abrir(k, porClique){
     (S.fontes.colostro ? tag(c.temCol, 'Colostro', '#7bd389', c.temCol ? 'compra' : 'não compra') : '') +
     (S.fontes.altalyte ? tag(c.temLyte, 'AltaLYTE', '#f5a25d', c.temLyte ? 'compra' : 'não compra') : '') +
     (prog.perfil ? tag(true, prog.perfil, '#c9d8f2') : '') + '</div>';
-  h += '<div class="resp">' + [['Técnico', prog.tecnico], ['Distrital', c.d || prog.distrital], ['Regional', c.rg || prog.regional], ['Vendedor', c.ve || prog.vendedor]]
+  h += '<div class="resp">' + [['Técnico', prog.tecnico], ['Distrital', c.d || prog.distrital], ['Regional', c.rg || prog.regional]]
     .map(function(x){ return '<div><small>' + x[0] + '</small><span>' + esc(x[1] || '—') + '</span></div>'; }).join('') + '</div></div>';
   // KPIs
   h += '<div class="kpis' + (cb ? '' : ' n5') + '">' +

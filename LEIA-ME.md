@@ -315,7 +315,7 @@ Pedido do Fael: meta 2027 até o cliente, técnico e distrital, com acompanhamen
   roda o dash num quadro escondido e lê o resultado que ele mesmo calcula (`cashD`). Os números são exatamente os do dash.
 - Clientes: cashback + cadastro do Alta CRIA Hub (`hub-cria.js`, ação `hub_cria`, já na carteira) + lista publicada do Integra
   (`BASE_CLIENTS` da versão que a pessoa recebe). "Minha carteira" do técnico = clientes com o nome dele no Hub ou no Integra
-  (o técnico do Cashback é o vendedor da venda, outra pessoa). Técnico pode trocar para "Todos" (Cashback completo, regra de 07/12).
+  (o Cashback não tem técnico: desde 26/12/2026 nenhum dash mostra vendedor, ver `tools/sem_vendedor.py`). Técnico pode trocar para "Todos" (Cashback completo, regra de 07/12).
 - Cadastro: cliente novo só pelo formulário (link, WhatsApp, copiar); atalho para as fichas do Hub (`#ficha=ID` abre direto a ficha). Registro de visitas fica fora daqui (outro projeto do Fael, 09/12).
 - Nada novo é publicado: o resultado fica só na aba do navegador (sessionStorage, 30 min). Registro de uso: tela `celular` no painel de Acessos.
 - Se o Cashback for regerado com outro código e `cashD`/`cashDias` mudarem de nome, a tela avisa "Não consegui abrir o Cashback".
