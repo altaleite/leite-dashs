@@ -40,11 +40,21 @@
     return achar(id, junto);
   }
 
-  function escrever(data) {
+  // Painel: o acumulado vai até o último mês fechado, e o quadro do mês em andamento tem a própria data (27/12/2026)
+  function emAndamento(id, fr) {
+    if (id !== 'painel') return '';
+    try {
+      var s = fr.contentDocument.querySelector('.sobre-dados');
+      var m = s && new RegExp('realizado at[ée] ' + D + ', e aparece no quadro').exec(s.textContent);
+      return m ? m[1] : '';
+    } catch (e) { return ''; }
+  }
+
+  function escrever(data, parcial) {
     var onde = document.querySelector('#topo .onde'); if (!onde || !data) return;
     var e = document.getElementById('topoDados');
     if (!e) { e = document.createElement('i'); e.id = 'topoDados'; onde.appendChild(e); }
-    e.textContent = 'Dados até ' + data; e.title = 'Último dia com dados neste dash';
+    e.textContent = parcial && parcial !== data ? 'Meses fechados até ' + data + ' · mês em andamento até ' + parcial : 'Dados até ' + data; e.title = 'Último dia com dados neste dash';
   }
 
   // alguns dashs só escrevem a frase depois de montar a primeira tela: tenta por até 15 s
@@ -52,7 +62,7 @@
     var t = 0;
     (function vez() {
       var d = ''; try { d = procurar(id, fr.contentDocument); } catch (e) {}
-      if (d) return escrever(d);
+      if (d) return escrever(d, emAndamento(id, fr));
       if (++t < 15) return setTimeout(vez, 1000);
       console.warn('Dados até: frase com a data não achada no dash ' + id);
     })();

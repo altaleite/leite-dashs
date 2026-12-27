@@ -165,7 +165,7 @@ def main(src, site, keyfile):
         alvos = []
         G = R._find_literal(t, 'GEO')[2] if recorta else None
         if 'distrital' in recorta:
-            alvos += [('distrital', d) for d in sorted(set(R.canon_dist(x) for x in G['D']))]
+            alvos += [('distrital', d) for d in sorted(set(R.canon_dist(x) for x in G['D']) | {d for d in lista_gs('DISTRITAIS') if d in chaves.get(did, {})})]
         if 'tecnico' in recorta:
             alvos += [('tecnico', k) for k in sorted(R.TECNICOS)]
         if 'distrital' in recorta:
@@ -174,7 +174,8 @@ def main(src, site, keyfile):
             if modo == 'regional' and nome in bloqueados[did]:
                 continue
             escopo = 'T:' + nome if modo == 'tecnico' else nome
-            if not R.clientes_permitidos(t, nome, modo):
+            # carteira que ficou vazia (ex.: saiu o que era de antes de 2025) abre zerada para quem já tinha acesso
+            if not R.clientes_permitidos(t, nome, modo) and escopo not in chaves.get(did, {}):
                 continue
             h, rel = R.recortar(t, nome, modo)
             e = entrada(chaves, did, escopo); usados.add(e['f'])
