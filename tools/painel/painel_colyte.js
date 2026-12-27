@@ -46,8 +46,12 @@
             meses.forEach(i => {
                 const ps = parc.filter(x => x.i === i);
                 const datas = [...new Set(ps.map(x => ateLin(x.l)))];
-                h += '<br><b>' + MES[i].charAt(0).toUpperCase() + MES[i].slice(1) + ' em andamento</b> (parcial' + (datas.length === 1 ? ' até ' + dataBR(datas[0]).slice(0, 5) : '') + '): ' +
-                    ps.map(x => x.l.lab + (datas.length > 1 ? ' até ' + dataBR(ateLin(x.l)).slice(0, 5) : '') + ' ' + brl(x.base) + (x.fc > 0 ? ' (' + Math.round(100 * x.base / x.fc) + '% do forecast de ' + brl(x.fc) + ')' : '')).join(' · ') +
+                // Colostro com o SOS Beef dentro, como na tabela do Painel e no dash Colostro (Fael, 27/12/2026)
+                const txt = (lab, x, extra) => lab + (datas.length > 1 ? ' até ' + dataBR(ateLin(x.l)).slice(0, 5) : '') + ' ' + brl(x.base) + (x.fc > 0 ? ' (' + Math.round(100 * x.base / x.fc) + '% do forecast de ' + brl(x.fc) + ')' : '') + (extra || '');
+                const c = ps.find(x => x.l.id === 'colostro'), s = ps.find(x => x.l.id === 'sos_beef'), itens = [];
+                if (c && s) itens.push(txt('Colostro', { l: c.l, base: c.base + s.base, fc: c.fc + s.fc }, ', sendo ' + brl(c.base) + ' de pacote e balde e ' + brl(s.base) + ' de SOS Beef'));
+                ps.forEach(x => { if (!(c && s && (x === c || x === s))) itens.push(txt(x.l.lab, x)); });
+                h += '<br><b>' + MES[i].charAt(0).toUpperCase() + MES[i].slice(1) + ' em andamento</b> (parcial' + (datas.length === 1 ? ' até ' + dataBR(datas[0]).slice(0, 5) : '') + '): ' + itens.join(' · ') +
                     '. O Painel continua com o forecast do mês até o Power BI fechar o mês.';
             });
         }
