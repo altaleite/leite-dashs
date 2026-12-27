@@ -22,3 +22,17 @@ baixado pelo navegador do Fael (Edge, login do Windows) e juntado num CSV só.
 Depois: `tools/atualizar.sh <pasta_htmls_novos> chaves.json`.
 Antes dele, refazer a busca de clientes do Hub com o mesmo CSV: `tools/base_clientes_hub.py <PB.xlsx> <zip nov> <zip antigo>
 <pasta_htmls>/base_clientes_alta.csv --ssrs <csv>` (o `entradas_hub.py` barra a publicação se a lista ficar mais velha que o dash Integra).
+
+## Base única (Fael, 27/12/2026)
+
+Só 2025 e 2026 em todos os dashs. De jan/2025 a nov/2026 é histórico oficial congelado (não gerar de novo); de dezembro/2026
+em diante vale o Excel do BI que a equipe extrai (colunas do BI + NOTA FISCAL e PERFIL, sem vendedor). Regional e distrital
+valem por linha do arquivo: o mesmo cliente pode ter mais de um no mês. Não corrigir nem completar nada: na dúvida, perguntar.
+
+1. `montar_base.py` + `serve.py`/`importar.js`/`aplicar.py` (CRIA, Integra, Cashback) com o mês novo no lugar do antigo.
+2. `colyte_dezembro.py <base.pkl> <dash_no_ar.html> <saida.html> <colostro|altalyte>` (base.pkl com NF e PERFIL).
+   Venda do histórico que está no BI e falta no dash: `--incluir "CLIENTE|AAAA-MM-DD"` (nome fica só no comando, nunca no repo).
+3. `so_2025.py <entrada.html> <saida.html>` no Painel, CRIA, Integra e Cashback.
+4. `../painel/painel_colyte.py` e depois `../painel/painel_dezembro.py <base.pkl> <painel.html> <saida.html> AAAA-MM`: quadro do
+   mês em andamento, realizado ao lado do forecast. Some sozinho quando o mês fecha.
+5. `tools/atualizar.sh`. Só na 1ª vez precisa de `--aceitar colostro,altalyte` (saem os meses de antes de 2025).

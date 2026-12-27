@@ -38,7 +38,7 @@
         const A = B.ates || {}, aCol = A.colostro || B.ate, aLyte = A.alta_lyte || B.ate;
         const ateTxt = aCol === aLyte ? 'até <b>' + dataBR(aCol) + '</b>' : 'Colostro até <b>' + dataBR(aCol) + '</b> e AltaLYTE até <b>' + dataBR(aLyte) + '</b>';
         const ateLin = l => l.id === 'alta_lyte' ? aLyte : aCol;
-        let h = '<b>Colostro e AltaLYTE · base do sistema</b> (a mesma dos dashs Colostro e AltaLYTE), ' + ateTxt + '. ';
+        let h = '<b>Colostro e AltaLYTE · base única do Power BI</b> (a mesma dos dashs Colostro, AltaLYTE, Alta CRIA e Integra), ' + ateTxt + '. ';
         if (!difs.length) h += 'Meses fechados de 2025 e 2026: <b style="color:#1E7B3A">conferem com o realizado do Painel (Power BI) ✓</b>. ';
         else h += 'Meses fechados: <b style="color:#B3261E">diferença com o Power BI</b> em ' + difs.slice(0, 4).map(x => x.l.lab + ' ' + MES[x.i] + '/' + String(x.ano).slice(2) + ' (' + (x.d > 0 ? '+' : '') + brl(x.d) + ')').join(', ') + (difs.length > 4 ? ' e mais ' + (difs.length - 4) : '') + '. O Painel segue o Power BI. ';
         if (parc.length) {

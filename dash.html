@@ -72,7 +72,7 @@
   var info = LeiteDashs.CATALOGO[id];
   var msg = document.getElementById('msg'), pb = document.getElementById('pb'), err = document.getElementById('err');
   function falha(t){ msg.textContent = 'Não foi possível abrir'; err.innerHTML = t + '<br><br><a href="./">Voltar ao início</a>'; }
-  if (!info && id === 'cashback') return falha('O Cashback 2026 foi encerrado: o resgate valeu até 25/12.');
+  if (!info && id === 'cashback') { msg.textContent = 'Programa encerrado'; err.innerHTML = 'O Cashback foi encerrado em 25/12/2026.<br><br><a href="./">Voltar ao início</a>'; return; }
   if (!info) return falha('Dash desconhecido.');
   document.title = info.nome + ' · Dashs Leite Alta';
   document.getElementById('topoNome').textContent = info.nome;
