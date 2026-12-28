@@ -349,5 +349,5 @@ Gestão do Leite e Ficha 360° seguem o mesmo desenho por `padrao-alta.css` (nos
 - 23/12/2026: dash Metas OCULTO a pedido do Fael (entrada "metas" comentada no CATALOGO do dashs.js; some do portal, do celular e do link direto). Arquivos data/metas, chaves no Apps Script e scripts continuam. Resumo semanal segue desligado.
 
 ## Guia do Alta CRIA (23/12/2026)
-`guia-alta-cria/`: página pública com regras, agenda 2027, coleta e contatos, cópia corrigida do guia feito no ChatGPT (sem link para o formulário de cadastro, de propósito). As datas são as da aba Agenda do Hub: mudou lá, mudar aqui também. O `#regras` abre direto na aba de regras.
+`guia-alta-cria/`: página pública com regras, agenda 2027, coleta e contatos, cópia corrigida do guia feito no ChatGPT (sem link para o formulário de cadastro, de propósito). As datas são as da aba Agenda do Hub: mudou lá, mudar aqui também. O `#regras` abre direto na aba de regras. A página é pública e vai para clientes: só entram os eventos gerais.
 - Portal com "ação desconhecida" (24/12/2026): o Google às vezes entrega o pedido vazio ao servidor de login. O `auth.js` (função `pedir`) repete até 3 vezes e, se não der, trata como falha de rede, sem encerrar a sessão. Mudou o `auth.js`: atualizar o `?v=` (8 primeiros do md5) em todas as telas.
