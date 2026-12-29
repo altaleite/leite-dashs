@@ -95,6 +95,9 @@ main{padding:10px 10px 50px}.graf{grid-auto-columns:minmax(44px,1fr)}.barra>*{ma
   // Conta(s) que administram e testam o portal: ficam fora do número da equipe. Só o resumo (FNV-1a) do e-mail,
   // porque o repositório é público. Não tem relação com a função "Administrativo", que é equipe.
   var ADMIN = ['db58ecc5'];
+  // Contas que dividem a mesma carteira de propósito (Fael, 28/12/2026): resumo dos e-mails em ordem, separados por vírgula.
+  // Se entrar uma terceira conta na carteira, o aviso volta.
+  var DIVIDEM = ['2a31e91b'];
   // Dash que saiu do ar: o histórico conta, mas ele não concorre a "qual dash importa".
   var FORA = { cashback: 'Dash encerrado em 25/12/2026', metas: 'Metas 2027 por carteira (oculto desde 23/12/2026)' };
   var CAT = (window.LeiteDashs && LeiteDashs.CATALOGO) || {};
@@ -301,6 +304,7 @@ main{padding:10px 10px 50px}.graf{grid-auto-columns:minmax(44px,1fr)}.barra>*{ma
       var arr = [], feitos = {};
       base.forEach(function(p){ if (p.semNome) arr.push('<b>' + esc(p.rot) + '</b> (' + esc(p.perfil) + '): a coluna "nome" está vazia na planilha de acessos.'); });
       base.forEach(function(p){ if (!p.gemeas.length || feitos[p.email]) return; var g = [p].concat(p.gemeas); g.forEach(function(x){ feitos[x.email] = 1; });
+        if (DIVIDEM.indexOf(resumoEmail(g.map(function(x){ return x.email; }).sort().join(','))) >= 0) return;
         arr.push('Carteira <b>' + esc(carteira(p.carteira)) + '</b> está em ' + g.length + ' contas: ' + g.map(function(x){ return esc(x.semNome && x.rot.indexOf('Conta sem nome') === 0 ? 'conta sem nome' : x.rot) + (x.ult ? ' (último acesso ' + br(x.ult) + ')' : ' (nunca entrou)'); }).join(' e ') + '.'); });
       h += '<details class="panel txt"' + (arr.length ? ' open' : '') + '><summary>Cadastro a arrumar (' + arr.length + ')</summary>' + (arr.length ? '<ul><li>' + arr.join('</li><li>') + '</li></ul>' : '<p class="sub">Nada pendente.</p>') +
         (function(b){ return b.length ? '<p class="sub" style="margin:8px 0 0">Contas bloqueadas, fora de todos os números: ' + b.map(function(p){ return esc(p.rot); }).join(', ') + '.</p>' : ''; })(D.pessoas.filter(function(p){ return !p.ativo && p.papel && (!perfil || p.perfil === perfil); }).sort(porNome)) + '</details>';
