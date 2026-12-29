@@ -5,374 +5,362 @@
 <script>window.PONTE_MODULO='acessos';</script><script src="ponte.js?v=25dcf925"></script><script src="navegacao.js?v=e098b3ce"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Acessos aos Dashs Leite | Alta Leite</title>
 <style>
-:root{--navy:#153D88;--ink:#17334f;--muted:#61788d;--line:#dce6ee;--bg:#f2f6fa;--ok:#147755;--mid:#a86a00;--bad:#b3261e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.45}
-main{max-width:1280px;margin:auto;padding:22px 18px 70px}
-.hero{background:linear-gradient(135deg,#0d1e3d 0%,#153D88 60%,#2a63c4 100%);color:#fff;border-radius:18px;padding:24px 26px;margin-bottom:16px}
-.hero h1{font-size:28px;font-weight:900;margin:0 0 4px}.hero p{margin:0;color:#d6e2f7;font-size:14px;max-width:900px}
-.barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
-.pilulas{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px}
-.pilulas button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:13.5px;padding:7px 14px;border-radius:999px;cursor:pointer}
+:root{--navy:#153D88;--ink:#14213d;--muted:#52637a;--line:#dfe6f0;--bg:#f5f7fb;--ok:#147755;--mid:#8a5600;--bad:#a3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.45;font-size:14px}
+main{max-width:1280px;margin:auto;padding:14px 16px 60px}
+.hero h1{font-size:22px;font-weight:900;margin:0 0 2px}.hero p{margin:0 0 10px;color:var(--muted);font-size:13.5px}
+.barra{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.pilulas{display:inline-flex;background:#eef2f8;border-radius:999px;padding:3px}
+.pilulas button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:13px;padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .pilulas button.on{background:var(--navy);color:#fff}
-select,label.chk{font:inherit;font-size:14px}select{border:1px solid #c9d6e2;border-radius:999px;padding:7px 12px;background:#fff;color:var(--ink);font-weight:700}
-label.chk{display:inline-flex;gap:6px;align-items:center;color:var(--muted)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}.kpi b{display:block;font-size:30px;font-weight:900;line-height:1.1}.kpi span{font-size:13px;color:var(--muted)}
-.kpi small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;overflow:auto}
-.panel h2{font-size:18px;margin:0 0 2px;font-weight:900}.panel .sub{color:var(--muted);margin:0 0 12px;font-size:13.5px}
-.gr{display:grid;grid-template-columns:1fr 1fr;gap:16px}.gr .panel{margin-bottom:0}.gr{margin-bottom:16px}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);white-space:nowrap;cursor:pointer;user-select:none}th.n,td.n{text-align:right;white-space:nowrap}
-td.n{font-variant-numeric:tabular-nums;font-weight:700}
-td small{display:block;color:var(--muted);font-size:12px}
-tr.pes{cursor:pointer}tr.pes:hover td{background:#f6f9fd}
-.st{display:inline-flex;gap:5px;align-items:center;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
-.st.ok{background:#dcf2e8;color:var(--ok)}.st.mid{background:#fff4d9;color:var(--mid)}.st.bad{background:#fdecea;color:var(--bad)}.st.off{background:#eef2f6;color:var(--muted)}
-.chip{display:inline-block;background:#eef3fa;color:var(--navy);border-radius:7px;padding:1px 7px;margin:1px 3px 1px 0;font-size:12.5px;font-weight:700;white-space:nowrap}
-.bar{display:flex;align-items:center;gap:8px}.bar i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--navy);min-width:2px}
-.chart{position:relative;height:190px;display:flex;align-items:flex-end;gap:2px;padding:8px 0 0;border-bottom:1px solid #c9d6e2}
-.chart{justify-content:space-around}.chart .c{flex:1;max-width:46px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:default;min-width:3px}
-.chart .c i{display:block;background:var(--navy);border-radius:4px 4px 0 0;min-height:0}
-.chart .c.fds i{background:#8fa6cc}.chart .c:hover i{background:#2a63c4}
-.eixo{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
-#tip{position:fixed;pointer-events:none;background:#0d1e3d;color:#fff;font-size:12.5px;padding:7px 10px;border-radius:8px;display:none;z-index:50;max-width:260px}
-.vazio{padding:26px;text-align:center;color:var(--muted)}
-.notice{border-left:4px solid #1f63c6;background:#eaf2fd;padding:12px 15px;border-radius:9px;font-size:13.5px;margin:0 0 16px;color:#20406b}.erro{border-left-color:var(--bad);background:#fdecea;color:var(--bad)}
-.sobre{font-size:13.5px;color:#33445e}.sobre li{margin:4px 0}
-dialog{border:0;border-radius:16px;padding:0;max-width:720px;width:96%;box-shadow:0 20px 60px #0004}dialog::backdrop{background:#0d1e3d88}
-dialog .in{padding:22px}dialog h2{margin:0 0 2px;font-size:20px}dialog .fechar{float:right;background:#e7eef8;color:var(--navy);border:0;border-radius:9px;padding:7px 12px;font-weight:700;cursor:pointer}
-.lctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
-.lctl .pilulas button{font-size:13px;padding:6px 12px}
-.lbt{border:1px solid #c9d6e2;background:#fff;color:var(--navy);font:inherit;font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px;cursor:pointer}.lbt:hover{background:#eef3fa}
-.leg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-.leg span{display:inline-flex;align-items:center;gap:6px;background:#f4f7fb;border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 10px;font-size:13px;font-weight:700}
-.leg span i{width:12px;height:12px;border-radius:3px;display:inline-block}
-.cols{display:grid;gap:6px;align-items:end;height:300px;padding-top:4px}
-.col{display:flex;flex-direction:column;height:100%;min-width:0;cursor:pointer}
-.col .cv{font-size:12px;font-weight:700;text-align:center;color:var(--ink);height:16px;font-variant-numeric:tabular-nums}
-.col .ca{flex:1;display:flex;align-items:flex-end;border-bottom:1px solid #c9d6e2}
-.col .cb{width:100%;max-width:54px;margin:auto auto 0;display:flex;flex-direction:column-reverse;gap:2px;border-radius:4px 4px 0 0;overflow:hidden}
-.col .cb i{display:block;min-height:2px}
-.col:hover .cb{outline:2px solid #17334f;outline-offset:1px}
-.col .cn{font-size:11.5px;line-height:1.2;text-align:center;color:var(--muted);height:30px;padding-top:4px;overflow:hidden;word-break:normal;overflow-wrap:normal;hyphens:none}
-.col.cortada .cb{position:relative}.col.cortada .cb:after{content:'';position:absolute;left:-2px;right:-2px;top:14px;height:7px;background:#fff;transform:skewY(-12deg)}
-.esc{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--muted);margin-left:6px}.esc i{display:inline-block;width:14px;height:12px;border-radius:2px}
-.mapa{display:grid;gap:2px;font-size:12px;align-items:stretch}
-.mapa .mh{font-size:11.5px;color:var(--muted);text-align:center;white-space:nowrap;height:16px}
-.mapa .mp{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px;align-self:center}
-.mapa .mc{border-radius:3px;min-height:22px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;cursor:default}
-.mapa .mc:hover{outline:2px solid #17334f;outline-offset:0}
-.mapa .mt{text-align:right;align-self:center;font-variant-numeric:tabular-nums}
-#tip .pl{font-size:12.5px;margin-top:2px}#tip .pl small{color:#c6d4ee}
-#tip.big{max-width:420px}#tip .lin{margin-top:6px;padding-top:6px;border-top:1px solid #ffffff2e}#tip .lin:first-of-type{border-top:0;padding-top:0}
-#tip .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-#tip .pd{color:#c6d4ee;font-size:12px}
-@media (max-width:860px){.gr{grid-template-columns:1fr}}
+select,input[type=search]{font:inherit;font-size:13px;border:1px solid #c9d6e2;border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink)}
+:is(button,select,input,summary,tr,a):focus-visible{outline:2px solid #1f63c6;outline-offset:2px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.panel h2{font-size:16px;margin:0 0 2px;font-weight:900}.sub{color:var(--muted);margin:0 0 10px;font-size:13.5px}
+.aviso{border-left:4px solid #c98512;background:#fff7e6;color:#5c3d00;padding:9px 13px;border-radius:9px;font-size:13.5px;margin:0 0 12px}
+.erro{border-left-color:var(--bad);background:#fdecea;color:var(--bad)}
+.resumo{background:#0d1e3d;color:#fff;border-radius:14px;padding:12px 18px;margin:0 0 12px}
+.resumo ol{margin:0;padding-left:20px}.resumo li{font-size:15px;line-height:1.45;margin:2px 0}
+.resp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.r{background:#fff;border:1px solid var(--line);border-top:4px solid var(--c,#153D88);border-radius:14px;padding:12px 16px;min-width:0}
+.r h2{font-size:14px;margin:0;font-weight:900;color:var(--ink)}
+.per{font-size:12.5px;color:var(--muted);font-weight:700}
+.r .g{font-size:34px;font-weight:900;line-height:1.1;letter-spacing:-.02em;margin:6px 0 0}.r .g small{font-size:15px;font-weight:700;letter-spacing:0;color:var(--muted)}
+.r .g.txt{font-size:24px;line-height:1.25;padding:3px 0}
+.r p{margin:3px 0 0;font-size:13.5px}.r ul{list-style:none;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line)}
+.r li{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:2px 0}.r li b{white-space:nowrap}
+.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}.gr .panel{margin:0}
+.num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.5fr);gap:0;padding:0}
+.num>div{padding:11px 16px;border-left:1px solid var(--line);min-width:0}.num>div:first-child{border-left:0}
+.num b.v{font-size:21px;font-weight:900;margin-right:6px}.num .t{font-weight:700}.num small{display:block;font-size:12.5px;color:var(--muted)}
+.num .adm{background:#f7f9fc;border-radius:0 14px 14px 0}
+.rol{overflow-x:auto}.graf{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(30px,1fr);min-width:100%;height:196px}
+.graf .c{display:flex;flex-direction:column;align-items:center;padding:0 2px;min-width:0}
+.graf .c.fds{background:#f5f7fb}.graf .c.fer{background:#fff3d6}
+.graf .m{height:17px;font-size:11.5px;font-weight:700;color:var(--mid);white-space:nowrap}
+.graf .ca{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid #b9c6d8}
+.graf .ca b{font-size:13px;line-height:18px}.graf .ca i{display:block;width:70%;max-width:40px;background:var(--navy);border-radius:4px 4px 0 0}
+.graf .c.fds .ca i,.graf .c.fer .ca i{background:#7f97c0}
+.graf .d{font-size:11.5px;color:var(--muted);line-height:1.25;text-align:center;height:32px;padding-top:3px;white-space:nowrap}.graf .d b{color:var(--ink)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted);margin-top:8px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.grupo{border-top:1px solid var(--line);padding:9px 0}.grupo:first-of-type{border-top:0;padding-top:2px}.grupo:last-child{padding-bottom:0}
+.grupo p{margin:3px 0 6px;font-size:13.5px}
+.ac{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;background:#e8eefb;color:var(--navy)}
+.ac.l{background:#dcf2e8;color:#0f5c41}.ac.x{background:#fdecea;color:var(--bad)}.ac.n{background:#eef2f6;color:var(--muted)}
+.pn{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:9px;padding:4px 9px;margin:0 5px 5px 0;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;text-align:left}.pn:hover{background:#f2f6fc}.pn small{color:var(--muted);font-size:12.5px}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,34%) 122px;gap:4px 12px;align-items:center;padding:6px 0;border-top:1px solid #edf1f7;font-size:13.5px}
+.dl:first-of-type{border-top:0}.dl small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}.dl .tr{height:10px;background:#eef2f8;border-radius:5px}.dl .tr i{display:block;height:10px;border-radius:5px;background:var(--navy)}
+.dl .q{text-align:right}.dl.fim .tr i{background:#a3b1c2}.dl.fim{color:var(--muted)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}th.o{cursor:pointer}td.n,th.n{text-align:right}
+td small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}tr.pes{cursor:pointer}tr.pes:hover td{background:#f6f9fd}
+.fr{font-size:20px;font-weight:900;white-space:nowrap}.fr small{display:inline;font-size:12.5px;font-weight:700;margin-left:6px}
+.fita{display:inline-grid;grid-auto-flow:column;gap:2px}.fita i{width:9px;height:16px;border-radius:2px;background:#e6ebf3}.fita i.s{background:var(--navy)}.fita i.f{background:#fbe3ae}.fita i.s.f{background:#7f97c0}
+.st{font-weight:700;font-size:13px}.st.ok{color:var(--ok)}.st.mid{color:var(--mid)}.st.bad{color:var(--bad)}.st.off{color:var(--muted)}
+.chip{display:inline-block;background:#eef3fa;color:var(--navy);border-radius:7px;padding:1px 7px;margin:1px 3px 1px 0;font-size:12.5px;font-weight:700}
+.tag{display:inline-block;background:#fff3d6;color:var(--mid);border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;margin-left:4px}
+details.panel>summary{cursor:pointer;font-weight:900;font-size:15px}details.panel[open]>summary{margin-bottom:8px}
+.txt li{margin:4px 0;font-size:13.5px}.txt ul{margin:0;padding-left:20px}
+.vazio{padding:20px;text-align:center;color:var(--muted)}
+dialog{border:0;border-radius:16px;padding:0;max-width:660px;width:96%;box-shadow:0 20px 60px #0004;color:var(--ink)}dialog::backdrop{background:#0d1e3d88}
+dialog .in{padding:20px}dialog h2{margin:0;font-size:19px}.bt{background:#e7eef8;color:var(--navy);border:0;border-radius:9px;padding:7px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}dialog .fechar{float:right}
+@media (min-width:1001px){.dls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}.dls .dl:nth-child(2){border-top:0}}
+@media (max-width:1000px){.resp,.gr{grid-template-columns:minmax(0,1fr)}.num{grid-template-columns:repeat(2,minmax(0,1fr))}.num>div{border-left:0;border-top:1px solid var(--line)}.num>div:first-child{border-top:0}.num>div:nth-child(2){border-top:0}.num .adm{border-radius:0 0 14px 0}}
+@media (max-width:700px){
+main{padding:10px 10px 50px}.graf{grid-auto-columns:minmax(44px,1fr)}.barra>*{max-width:100%}.barra select,.barra input{flex:1 1 150px;min-height:40px}.barra .pilulas{width:100%}.barra .pilulas button{flex:1;padding:9px 4px}
+.resumo{padding:12px 14px}.num{grid-template-columns:minmax(0,1fr)}.num>div:nth-child(2){border-top:1px solid var(--line)}.num .adm{border-radius:0 0 14px 14px}
+.dl{grid-template-columns:minmax(0,1fr) 112px}.dl .tr{grid-column:1/-1;grid-row:2}
+#tabP thead{display:none}#tabP,#tabP tbody{display:block}#tabP tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px}
+#tabP td{display:block;border:0;padding:0 !important;text-align:left;min-width:0}#tabP td[data-t]::before{content:attr(data-t);display:block;font-size:12px;color:var(--muted);font-weight:700}#tabP td.w{grid-column:1/-1}#tabP td.x{display:none}#tabP td:nth-child(2){grid-column:1/-1}#tabP td:nth-child(2) small{display:inline;margin-left:6px}
+}
+@media print{.barra{display:none !important}}
 </style></head><body>
 <main>
-  <div class="hero"><h1>Acessos aos Dashs Leite</h1>
-    <p>Quem entra no portal, quantas vezes, quais dashs e telas abre e quem não está acessando. Só gerência e coordenação veem esta tela.</p>
-    <p id="desde" style="margin-top:8px;font-weight:700;color:#fff"></p></div>
+  <div class="hero"><h1>Acessos aos Dashs</h1><p id="desde">Uso recente da equipe, quem precisa de apoio e quais dashs importam. Só gerência e coordenação veem esta tela.</p></div>
   <div class="barra">
-    <div class="pilulas" id="per"><button data-d="0" class="on" id="bDesde">Desde o início</button><button data-d="7">7 dias</button><button data-d="30">30 dias</button><button data-d="90">90 dias</button></div>
+    <div class="pilulas" id="per" role="group" aria-label="Período"><button data-d="7">7 dias</button><button data-d="14" class="on">14 dias</button><button data-d="30">30 dias</button><button data-d="90">90 dias</button><button data-d="0">Tudo</button></div>
     <select id="fPerfil" aria-label="Função"><option value="">Todas as funções</option></select>
-    <label class="chk"><input type="checkbox" id="fInat"> Mostrar quem está bloqueado (ativo = NÃO)</label>
+    <input type="search" id="busca" placeholder="Buscar pessoa ou dash" aria-label="Buscar pessoa ou dash">
+    <div class="pilulas" id="quem" role="group" aria-label="Quem entra na conta"><button data-q="eq" class="on">Equipe sem administração</button><button data-q="tudo">Com administração</button></div>
   </div>
   <div id="conteudo"><div class="vazio">Carregando os acessos…</div></div>
 </main>
-<div id="tip"></div>
-<dialog id="dlg"><div class="in"><button class="fechar" id="fechar" type="button">Fechar</button><div id="dlgC"></div></div></dialog>
+<dialog id="dlg"><div class="in"><button class="bt fechar" id="fechar" type="button">Fechar</button><div id="dlgC"></div></div></dialog>
 <script>
+/* Acessos aos Dashs (refeito em 28/12/2026 a pedido do Fael: "tela de decisão em 10 segundos").
+ * Só leitura: usa a mesma rota /api/admin/acessos. Permissão, login e chaves não mudam (quem decide é o servidor). */
 (function(){
-  var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var TZ = 'America/Sao_Paulo', DIA = 864e5;
-  var INICIO_DASH = Date.UTC(2026, 11, 8, 12, 0);   // abertura de cada dash/tela registrada a partir de 08/12/2026
+  var DASH_INI = '2026-12-08';            // abertura de cada dash/tela só é registrada a partir deste dia
+  var SEMANA = 7, PARADO = 14, REVER = 60; // dias corridos: "ativo na semana", "parado" e "rever acesso"
+  // Conta(s) que administram e testam o portal: ficam fora do número da equipe. Só o resumo (FNV-1a) do e-mail,
+  // porque o repositório é público. Não tem relação com a função "Administrativo", que é equipe.
+  var ADMIN = ['db58ecc5'];
+  // Dash que saiu do ar: o histórico conta, mas ele não concorre a "qual dash importa".
+  var FORA = { cashback: 'Dash encerrado em 25/12/2026', metas: 'Metas 2027 por carteira (oculto desde 23/12/2026)' };
   var CAT = (window.LeiteDashs && LeiteDashs.CATALOGO) || {};
-  var TELAS = { equipe: 'Equipe Leite', planejamento: 'Ações e eventos 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacoes: 'Avaliação dos encontros', acessos: 'Acessos', celular: 'Leite no celular' };
-  var MODS = { central: 'Equipe Leite', planejamento: 'Ações e eventos 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacao: 'Avaliação dos encontros' };
-  var D = null, dias = 0, perfil = '', inat = false, ordem = { col: 'ult', desc: true };
-  // Gráfico de linhas por pessoa: quem está no gráfico (e-mails; '*' = equipe toda), cor fixa de cada um e agrupamento.
-  var CORES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2'];
-  var CALOR = ['#eef2f6', '#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];
-  var DASH_ORD = [], modoCol = 'n', gran = '', EQ = null;
-  var EXTRA_DASH = { ficha: 'Ficha 360° do cliente' };
-  // cashback oculto desde 26/12/2026 (dashs.js): o histórico continua contado, sem o nome
-  if (window.LeiteDashs && LeiteDashs.cashOculto && LeiteDashs.cashOculto()) EXTRA_DASH.cashback = 'Dash fora do ar';
-  var nomeDash = function(id){ return CAT[id] ? CAT[id].nome : (EXTRA_DASH[id] || id); };
+  if (!(window.LeiteDashs && LeiteDashs.cashOculto && LeiteDashs.cashOculto())) delete FORA.cashback;
+  if (CAT.metas) delete FORA.metas;
+  var OUTROS = { ficha: 'Ficha 360° do cliente' };
+  var DICA = { painel: 'faturamento, budget e forecast', cria: 'clientes e produtos do programa Alta CRIA', integra: 'clientes e produtos do programa Alta Integra', colostro: 'vendas de colostro', altalyte: 'vendas do eletrólito AltaLYTE',
+    neonatos: 'potencial de Colostro e AltaLYTE por estado', intel: 'mercado e carteira cruzados, onde agir', share: 'participação da Alta no mercado de sêmen', margem: 'rentabilidade e simulação de preço', ficha: 'tudo de um cliente numa página' };
+  var TELAS = { equipe: 'Equipe Leite', planejamento: 'Ações e eventos 2027', tecnicas: 'Ações técnicas 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacoes: 'Avaliação dos encontros', acessos: 'Acessos aos Dashs', celular: 'Leite no celular' };
+  var MODS = { central: 'Equipe Leite', planejamento: 'Ações e eventos 2027', tecnicas: 'Ações técnicas 2027', balanco: 'Balanço 2026', viagem: 'Viagem México', avaliacao: 'Avaliação dos encontros' };
+  // Feriados nacionais de data fixa. 24/12 e 31/12 são véspera, marcados porque o movimento cai.
+  var FERIADOS = { '01-01': 'Ano-Novo', '04-21': 'Tiradentes', '05-01': 'Trabalho', '09-07': 'Independência', '10-12': 'Aparecida', '11-02': 'Finados', '11-15': 'República', '11-20': 'Consc. Negra', '12-24': 'Véspera', '12-25': 'Natal', '12-31': 'Véspera' };
+  var D = null, dias = 14, perfil = '', busca = '', comAdm = false, ordem = { col: 'nome', desc: false }, hoje = '', p0 = '';
+
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var diaKey = function(ms){ return new Date(ms).toLocaleDateString('en-CA', { timeZone: TZ }); };
-  var dataBr = function(ms){ return new Date(ms).toLocaleDateString('pt-BR', { timeZone: TZ }); };
-  var horaBr = function(ms){ return new Date(ms).toLocaleString('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+  var mais = function(k, n){ return new Date(Date.parse(k + 'T12:00:00Z') + n * DIA).toISOString().slice(0, 10); };
+  var entre = function(a, b){ return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / DIA); };
+  var br = function(k){ return k.slice(8) + '/' + k.slice(5, 7); };
+  var brA = function(k){ return br(k) + '/' + k.slice(0, 4); };
+  var faixa = function(a, b){ return a === b ? br(a) : br(a) + ' a ' + br(b); };
   var num = function(n){ return Number(n || 0).toLocaleString('pt-BR'); };
   var pct = function(a, b){ return b ? Math.round(100 * a / b) + '%' : '–'; };
-  var nomeDe = function(p){ return p.nome || p.email; };
-  var chave = function(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
-  // Carteira do técnico costuma ser o próprio nome: só mostra quando diz algo a mais.
-  var cart = function(p){ return p.carteira && chave(p.carteira) !== chave(p.nome) ? '<small>' + esc(p.carteira) + '</small>' : ''; };
+  var pl = function(n, s, p){ return num(n) + ' ' + (n === 1 ? s : p); };
+  var sem = function(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+  var titulo = function(t){ return String(t || '').toLowerCase().replace(/(^|[\s.])(\S)/g, function(_, a, b){ return a + b.toUpperCase(); }).replace(/ (D[aeo]s?|E) /g, function(m){ return m.toLowerCase(); }); };
+  var carteira = function(c){ return String(c || '').replace(/^([A-Z]{2}) (.+)$/, function(m, uf, r){ return /^(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$/.test(uf) ? uf + ' ' + titulo(r) : m; }).replace(/^(?![A-Z]{2} ).*$/, titulo); };
+  var nomeDash = function(id){ return FORA[id] || (CAT[id] ? CAT[id].nome : OUTROS[id] || titulo(id)); };
+  var haDias = function(k){ var d = entre(k, hoje); return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : 'há ' + d + ' dias'; };
+  var lista = function(o){ return Object.keys(o); };
+  var soma = function(o){ return lista(o).reduce(function(a, k){ return a + o[k]; }, 0); };
+  var porNome = function(a, b){ return a.rot.localeCompare(b.rot, 'pt-BR'); };
+  function resumoEmail(s){ var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
+  function feriado(k){ return FERIADOS[k.slice(5)] || (k === sextaSanta(k.slice(0, 4)) ? 'Sexta Santa' : ''); }
+  function sextaSanta(ano){ var a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = b >> 2, e = b % 4, g = Math.floor((8 * b + 13) / 25), h = (19 * a + b - d - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), x = h + l - 7 * m + 114;
+    return mais(ano + '-' + ('0' + Math.floor(x / 31)).slice(-2) + '-' + ('0' + (x % 31 + 1)).slice(-2), -2); }
+  function fds(k){ var d = new Date(k + 'T12:00:00Z').getUTCDay(); return d === 0 || d === 6; }
 
-  function api(){
-    return fetch('/api/admin/acessos').then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d && d.error || 'Erro ' + r.status); return d; }); });
+  // Nome na tela: o do cadastro. Sem nome no cadastro, sai do e-mail (nome.sobrenome) e fica marcado para completar.
+  function rotulo(p){
+    if (p.nome.trim()) return p.nome.trim();
+    if (p.papel === '' && !p.ativo) return 'Conta removida da planilha';
+    var u = p.email.split('@')[0];
+    if (/^[a-z]+\.[a-z]+$/.test(u)) return titulo(u.replace('.', ' '));
+    return 'Conta sem nome' + (p.carteira ? ' (carteira ' + carteira(p.carteira) + ')' : '');
   }
 
-  function haDias(ms){
-    var d = Math.floor((new Date(diaKey(D.agora)) - new Date(diaKey(ms))) / DIA);
-    return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : 'há ' + d + ' dias';
+  // Uma vez, ao carregar: tudo por dia corrido (fuso de Brasília), sem hora.
+  function preparar(){
+    hoje = diaKey(D.agora);
+    var por = {};
+    D.pessoas = D.pessoas.filter(function(p){ return p.email !== 'sistema'; });
+    D.pessoas.forEach(function(p, i){ p.i = i; por[p.email] = p; p.rot = rotulo(p); p.semNome = !p.nome.trim(); p.adm = ADMIN.indexOf(resumoEmail(p.email)) >= 0; p.dia = {}; p.evs = []; });
+    p0 = hoje;
+    D.eventos.forEach(function(e){
+      var p = por[e[1]]; if (!p) return;
+      var k = diaKey(e[0]); if (k < p0) p0 = k;
+      var x = p.dia[k] = p.dia[k] || { P: 0, D: {}, T: {}, S: 0 };
+      if (e[2] === 'P') x.P++; else if (e[2] === 'D') x.D[e[3]] = (x.D[e[3]] || 0) + 1;
+      else if (e[2] === 'T') x.T[e[3]] = (x.T[e[3]] || 0) + 1; else if (e[2] === 'E' || e[2] === 'A') x.S++;
+      p.evs.push(e);
+    });
+    var cart = {};
+    D.pessoas.forEach(function(p){ if (p.ativo && p.carteira) (cart[sem(p.carteira)] = cart[sem(p.carteira)] || []).push(p); });
+    D.pessoas.forEach(function(p){
+      var ks = lista(p.dia).sort(); p.ult = ks[ks.length - 1] || ''; p.prim = ks[0] || '';
+      var c = conta([p], p0, hoje); p.dashTot = c.dashs; p.todos = c.porDash;
+      p.gemeas = p.ativo && p.carteira ? cart[sem(p.carteira)].filter(function(q){ return q !== p; }) : [];
+      p.soFora = c.dashs > 0 && lista(c.porDash).every(function(id){ return FORA[id]; });
+    });
+    D.pessoas.forEach(situacao);
   }
-  function status(p){
-    if (!p.ativo) return '<span class="st off">⊘ Bloqueado</span>';
-    if (!p.ultTudo) return '<span class="st bad">✕ Nunca entrou</span>';
-    var d = (D.agora - p.ultTudo) / DIA;
-    if (d <= 7) return '<span class="st ok">✓ Ativo na semana</span>';
-    if (d <= 30) return '<span class="st mid">! Sem entrar há ' + Math.floor(d) + ' dias</span>';
-    return '<span class="st bad">✕ Sem entrar há ' + Math.floor(d) + ' dias</span>';
+  // Situação e ação sugerida: regra única, sempre pelos dias corridos até hoje (não muda com o filtro de período).
+  function situacao(p){
+    var d = p.ult ? entre(p.ult, hoje) : null;
+    if (!p.ativo) { p.sit = ['off', 'Bloqueado']; p.acao = null; return; }
+    p.sit = !p.ult ? ['bad', 'Nunca entrou'] : d < SEMANA ? ['ok', 'Ativo na semana'] : d < PARADO ? ['ok', 'Ativo em 14 dias'] : ['mid', 'Sem entrar ' + haDias(p.ult)];
+    if (p.adm) { p.acao = null; return; }
+    if (!p.ult) p.acao = 'liberar';
+    else if (d >= REVER) p.acao = 'rever';
+    else if (d >= PARADO) p.acao = 'retomar';
+    else if (!p.dashTot && p.ult >= DASH_INI) p.acao = 'zero';
+    else p.acao = p.soFora ? 'fora' : null;
   }
+  var ACOES = {
+    liberar: ['l', 'Liberar', 'Nunca entraram', 'Confirmar se o código chega por e-mail e fazer a primeira entrada junto.'],
+    rever: ['x', 'Rever acesso', 'Acesso talvez desnecessário', 'Sem entrar há ' + REVER + ' dias ou mais. Confirmar com a pessoa antes de remover.'],
+    retomar: ['', 'Treinar', 'Não entram há ' + PARADO + ' dias ou mais', 'Perguntar o que atrapalhou e mostrar o dash que serve à função.'],
+    zero: ['', 'Treinar', 'Entraram e não abriram nenhum dash', 'Abrir o primeiro dash junto.'],
+    fora: ['', 'Treinar', 'Só usaram o dash que foi encerrado', 'Estão ativos, mas podem parar. Apresentar outro dash da função.']
+  };
+  var chipAcao = function(a){ return a ? '<span class="ac ' + ACOES[a][0] + '">' + ACOES[a][1] + '</span>' : '<span class="ac n">Nenhuma</span>'; };
+
+  function conta(ps, a, b){
+    var r = { ent: 0, dashs: 0, alt: 0, quem: {}, porDash: {}, qDash: {}, uDash: {}, porTela: {}, qTela: {}, uTela: {} };
+    ps.forEach(function(p){ lista(p.dia).forEach(function(k){
+      if (k < a || k > b) return; var x = p.dia[k];
+      r.quem[p.email] = 1; r.ent += x.P; r.alt += x.S;
+      [['D', 'Dash'], ['T', 'Tela']].forEach(function(t){ lista(x[t[0]]).forEach(function(id){
+        var n = x[t[0]][id]; if (t[0] === 'D') r.dashs += n;
+        r['por' + t[1]][id] = (r['por' + t[1]][id] || 0) + n; (r['q' + t[1]][id] = r['q' + t[1]][id] || {})[p.email] = 1;
+        if (!(r['u' + t[1]][id] > k)) r['u' + t[1]][id] = k; }); });
+    }); });
+    r.n = lista(r.quem).length; return r;
+  }
+  // Comparação só quando o período anterior está inteiro dentro do que foi registrado.
+  function comp(agora, antes, a, b){ var d = agora - antes; return (d > 0 ? '▲ ' + num(d) + ' a mais' : d < 0 ? '▼ ' + num(-d) + ' a menos' : 'igual') + ' que em ' + faixa(a, b) + ' (' + num(antes) + ')'; }
 
   function montar(){
-    var ini = dias ? D.agora - dias * DIA : 0;
-    var granEf = gran || ((D.agora - Math.max(ini, D.p0 || D.agora)) / DIA > 45 ? 'semana' : 'dia');
-    var balde = function(k){ return granEf === 'semana' ? segunda(k) : k; };
-    var pessoas = D.pessoas.filter(function(p){ return (inat || p.ativo) && (!perfil || p.perfil === perfil); });
-    var porEmail = {}; pessoas.forEach(function(p){
-      porEmail[p.email] = p; p.ultTudo = 0; p.ult = 0; p.entradas = 0; p.diasSet = {}; p.dashs = {}; p.telas = {}; p.edicoes = 0; p.evs = []; p.bk = {};
-    });
-    var porDia = {}, porDash = {}, porTela = {}, entradas = 0, aberturas = 0, edicoes = 0, primeiro = Infinity;
-    D.eventos.forEach(function(e){
-      var p = porEmail[e[1]]; if (!p) return;
-      if (e[0] < primeiro) primeiro = e[0];
-      if (e[0] > p.ultTudo) p.ultTudo = e[0];
-      p.evs.push(e);
-      if (e[0] < ini) return;
-      if (e[0] > p.ult) p.ult = e[0];
-      var k = diaKey(e[0]); p.diasSet[k] = 1;
-      if (e[2] === 'P' || e[2] === 'D') { var bk = p.bk[balde(k)] = p.bk[balde(k)] || { n: 0, d: {} }; if (e[2] === 'P') bk.n++; else bk.d[e[3]] = (bk.d[e[3]] || 0) + 1; }
-      (porDia[k] = porDia[k] || {})[e[1]] = 1;
-      if (e[2] === 'P') { p.entradas++; entradas++; }
-      else if (e[2] === 'D') { p.dashs[e[3]] = (p.dashs[e[3]] || 0) + 1; aberturas++;
-        var x = porDash[e[3]] = porDash[e[3]] || { n: 0, q: {}, ult: 0 }; x.n++; x.q[e[1]] = 1; if (e[0] > x.ult) x.ult = e[0]; }
-      else if (e[2] === 'T') { p.telas[e[3]] = (p.telas[e[3]] || 0) + 1;
-        var t = porTela[e[3]] = porTela[e[3]] || { n: 0, q: {}, ult: 0 }; t.n++; t.q[e[1]] = 1; if (e[0] > t.ult) t.ult = e[0]; }
-      else if (e[2] === 'E' || e[2] === 'A') { p.edicoes++; edicoes++; }
-    });
-    var ativos = pessoas.filter(function(p){ return p.ativo; });
-    var entraram = ativos.filter(function(p){ return p.ult; });
-    var semAcesso = ativos.filter(function(p){ return !p.ult; }).sort(function(a, b){ return (a.ultTudo || 0) - (b.ultTudo || 0) || nomeDe(a).localeCompare(nomeDe(b), 'pt-BR'); });
-    var inicioReal = Math.max(ini, primeiro === Infinity ? D.agora : primeiro);
-    var rotPer = dias ? 'últimos ' + dias + ' dias' : 'desde ' + dataBr(primeiro === Infinity ? D.agora : primeiro);
+    var base = D.pessoas.filter(function(p){ return p.ativo && (!perfil || p.perfil === perfil); });
+    var adms = base.filter(function(p){ return p.adm; }), eq = base.filter(function(p){ return comAdm || !p.adm; }).sort(porNome);
+    var ped = dias ? mais(hoje, 1 - dias) : p0, ini = ped < p0 ? p0 : ped, iniD = ini < DASH_INI ? DASH_INI : ini;
+    var rot = faixa(ini, hoje), rotD = faixa(iniD, hoje), nd = entre(ini, hoje) + 1, ndD = entre(iniD, hoje) + 1;
+    var c = conta(eq, ini, hoje), aIni = dias ? mais(ped, -dias) : '', aFim = mais(ped, -1);
+    var ant = dias && aIni >= p0 ? conta(eq, aIni, aFim) : null, antD = ant && aIni >= DASH_INI ? ant : null;
+    var i7 = mais(hoje, 1 - SEMANA), i14 = mais(hoje, 1 - PARADO), c7 = conta(eq, i7, hoje), c14 = conta(eq, i14, hoje);
+    var a7 = mais(i7, -7) >= p0 ? conta(eq, mais(i7, -7), mais(i7, -1)) : null;
+    var nunca = eq.filter(function(p){ return !p.ult; }), par = eq.filter(function(p){ return p.ult && entre(p.ult, hoje) >= PARADO; });
+    var zero = eq.filter(function(p){ return p.ult >= DASH_INI && !p.dashTot; }), semReg = eq.filter(function(p){ return p.ult && p.ult < DASH_INI; });
+    var ajuda = eq.filter(function(p){ return p.acao && p.acao !== 'fora'; }), risco = eq.filter(function(p){ return p.acao === 'fora'; });
+    var rank = lista(c.porDash).sort(function(a, b){ return lista(c.qDash[b]).length - lista(c.qDash[a]).length || c.porDash[b] - c.porDash[a] || nomeDash(a).localeCompare(nomeDash(b), 'pt-BR'); });
+    var noAr = rank.filter(function(id){ return !FORA[id]; }), top = noAr[0], nq = function(id){ return lista(c.qDash[id]).length; };
+    var nFora = rank.filter(function(id){ return FORA[id]; }).reduce(function(s, id){ return s + c.porDash[id]; }, 0);
+    var empate = top ? noAr.filter(function(id){ return nq(id) === nq(top) && c.porDash[id] === c.porDash[top]; }) : [];
+    var fer7 = []; for (var k = i7; k <= hoje; k = mais(k, 1)) if (feriado(k) && feriado(k) !== 'Véspera') fer7.push(feriado(k) + ' (' + br(k) + ')');
+    var grupoRot = (comAdm ? 'com administração' : 'equipe sem administração') + (perfil ? ', ' + perfil : '');
+    var h = '', q = sem(busca);
 
-    var h = '';
-    h += '<div class="kpis">' +
-      kpi(num(ativos.length), 'pessoas com acesso liberado', perfil || 'todas as funções') +
-      kpi(num(entraram.length), 'entraram no período', pct(entraram.length, ativos.length) + ' de quem tem acesso') +
-      kpi(num(semAcesso.length), 'não entraram no período', semAcesso.filter(function(p){ return !p.ultTudo; }).length + ' nunca entraram') +
-      kpi(num(entradas), 'entradas no portal', rotPer) +
-      kpi(num(aberturas), 'dashs abertos', 'registrado desde 08/12/2026') +
-      kpi(num(edicoes), 'alterações salvas', 'Gestão do Leite e botão Salvar dos dashs') + '</div>';
+    // Avisos de limite dos dados
+    var av = [];
+    if (dias && ped < p0) av.push('Você escolheu ' + dias + ' dias, mas os dados começam em ' + brA(p0) + '. Aqui aparecem ' + pl(nd, 'dia', 'dias') + ' (' + rot + ').');
+    if (iniD > ini) av.push('Dashs abertos só são registrados desde ' + brA(DASH_INI) + '. Por isso entradas (' + rot + ') e dashs abertos (' + rotD + ') têm períodos diferentes e não devem ser divididos um pelo outro.');
+    var aviso = av.length ? '<div class="aviso"><b>Atenção ao período.</b> ' + av.join(' ') + '</div>' : '';
 
-    // Pessoas por dia
-    var ks = [], d0 = new Date(diaKey(inicioReal) + 'T12:00:00Z'), d1 = new Date(diaKey(D.agora) + 'T12:00:00Z');
-    for (var d = d0; d <= d1; d = new Date(d.getTime() + DIA)) ks.push(d.toISOString().slice(0, 10));
-    var max = Math.max.apply(null, ks.map(function(k){ return porDia[k] ? Object.keys(porDia[k]).length : 0; }).concat([1]));
-    h += '<div class="panel"><h2>Pessoas que entraram, por dia</h2><p class="sub">Cada barra é um dia (' + rotPer + '). Sábados e domingos em azul claro. Passe o mouse para ver quem entrou.</p>' +
-      '<div class="chart" id="chart">' + ks.map(function(k){
-        var q = porDia[k] ? Object.keys(porDia[k]) : [], dt = new Date(k + 'T12:00:00Z'), fds = dt.getUTCDay() === 0 || dt.getUTCDay() === 6;
-        return '<div class="c' + (fds ? ' fds' : '') + '" data-k="' + k + '"><i style="height:' + (100 * q.length / max) + '%"></i></div>'; }).join('') + '</div>' +
-      '<div class="eixo"><span>' + k2br(ks[0]) + '</span><span>máx. ' + max + ' pessoas num dia</span><span>' + k2br(ks[ks.length - 1]) + '</span></div></div>';
+    if (!q) {
+      h += '<div class="resumo" aria-label="Resumo"><ol>' +
+        '<li><b>' + c7.n + ' de ' + pl(eq.length, 'pessoa', 'pessoas') + '</b> ' + (c7.n < 2 ? 'entrou' : 'entraram') + ' nos últimos 7 dias.' + (fer7.length ? ' A semana teve ' + fer7.join(' e ') + ', então menos movimento é normal.' : '') + '</li>' +
+        '<li>' + (ajuda.length ? '<b>' + pl(ajuda.length, 'pessoa precisa', 'pessoas precisam') + ' de apoio</b>: ' + [nunca.length ? pl(nunca.length, 'nunca entrou', 'nunca entraram') : '', par.length ? pl(par.length, 'parou', 'pararam') + ' há 14 dias ou mais' : '', zero.length ? pl(zero.length, 'não abriu dash', 'não abriram dash') : ''].filter(Boolean).join(', ') + '.' : '<b>Ninguém precisa de apoio agora.</b>') +
+          (risco.length ? ' ' + (risco.length === 1 ? 'Mais <b>1</b> só usava o dash encerrado e pode parar.' : 'Mais <b>' + risco.length + '</b> só usavam o dash encerrado e podem parar.') : '') + '</li>' +
+        '<li>' + (top ? '<b>' + esc(empate.slice(0, 2).map(nomeDash).join(' e ')) + '</b> ' + (empate.length > 1 ? 'são os dashs que mais gente usa' : 'é o dash que mais gente usa') + ' (' + pl(nq(top), 'pessoa', 'pessoas') + (empate.length > 1 ? ' cada' : '') + ', ' + rotD + ').' : 'Nenhum dash no ar foi aberto no período.') + (nFora ? ' O que já saiu do ar respondeu por ' + pct(nFora, c.dashs) + ' das aberturas.' : '') + '</li></ol></div>' + aviso;
 
-    // Toda a equipe de uma vez: colunas por pessoa (dash empilhado) + mapa de entradas pessoa × dia
-    var bks = []; ks.forEach(function(k){ var b = balde(k); if (bks[bks.length - 1] !== b) bks.push(b); });
-    var eq = pessoas.filter(function(p){ return p.ativo || p.ultTudo; });
-    var nd = function(p){ return soma(p.dashs); };
-    var porCol = eq.slice().sort(function(a, b){ return nd(b) - nd(a) || b.entradas - a.entradas || nomeDe(a).localeCompare(nomeDe(b), 'pt-BR'); });
-    var porMapa = eq.slice().sort(function(a, b){ return b.entradas - a.entradas || nd(b) - nd(a) || nomeDe(a).localeCompare(nomeDe(b), 'pt-BR'); });
-    EQ = { col: porCol, mapa: porMapa, bks: bks, gran: granEf, fim: diaKey(D.agora) };
-    var usados = {}; eq.forEach(function(p){ Object.keys(p.dashs).forEach(function(id){ usados[grupo(id)] = 1; }); });
-    var leg = DASH_ORD.filter(function(id){ return usados[id]; }).concat(usados.outros ? ['outros'] : []);
-    // Quem está muito acima dos outros (ex.: quem administra o portal) ganha coluna cortada, para não achatar a equipe.
-    var v1 = porCol.length ? nd(porCol[0]) : 0, v2 = porCol.length > 1 ? nd(porCol[1]) : 0;
-    var corte = v2 > 0 && v1 > 3 * v2, maxCol = Math.max(1, corte ? Math.ceil(v2 * 1.25) : v1);
-    h += '<div class="panel"><h2>Dashs abertos por pessoa: a equipe toda de uma vez</h2><p class="sub">Uma coluna por pessoa (' + eq.length + '), da que mais abre dashs para a que menos abre. Cada cor é um dash. ' +
-      (corte && modoCol !== 'p' ? 'A primeira coluna está cortada (≈) porque é bem maior que as outras. ' : '') + 'Passe o mouse na coluna para ver as entradas no portal e quantos % foram em cada dash; clique para ver o histórico (' + rotPer + '; a abertura de cada dash é registrada desde 08/12/2026).</p>' +
-      '<div class="lctl"><div class="pilulas" id="modo"><button data-m="n"' + (modoCol === 'n' ? ' class="on"' : '') + '>Quantidade</button><button data-m="p"' + (modoCol === 'p' ? ' class="on"' : '') + '>% de cada dash</button></div></div>' +
-      '<div class="leg">' + leg.map(function(id){ return '<span><i style="background:' + corDash(id) + '"></i>' + esc(id === 'outros' ? 'Outros' : nomeDash(id)) + '</span>'; }).join('') + '</div>' +
-      (eq.length ? '<div class="cols" id="cols" style="grid-template-columns:repeat(' + eq.length + ',minmax(0,1fr))">' + porCol.map(function(p, i){
-        var tot = nd(p), g = agrupar(p.dashs), alt = modoCol === 'p' ? (tot ? 100 : 0) : Math.min(100, 100 * tot / maxCol), cortada = modoCol !== 'p' && tot > maxCol;
-        return '<div class="col' + (cortada ? ' cortada' : '') + '" data-i="' + i + '"' + (cortada ? ' title="Coluna cortada: valor bem acima do resto da equipe"' : '') + '><div class="cv">' + (modoCol === 'p' && tot ? '' : tot) + '</div><div class="ca"><div class="cb" style="height:' + alt + '%">' +
-          ordemDash(g).map(function(id){ return '<i style="background:' + corDash(id) + ';flex:' + g[id] + '"></i>'; }).join('') + '</div></div>' +
-          '<div class="cn" title="' + esc(nomeDe(p)) + '">' + esc(curto(p)) + '</div></div>'; }).join('') + '</div>'
-        : '<div class="vazio">Ninguém neste filtro.</div>') + '</div>';
-    var maxP = porMapa.map(function(p){ return bks.reduce(function(m, b){ var x = p.bk[b]; return x && x.n > m ? x.n : m; }, 0); }).sort(function(a, b){ return b - a; });
-    var maxN = Math.max(1, maxP.length > 1 && maxP[0] > 2 * maxP[1] ? maxP[1] : (maxP[0] || 1)), maisN = maxP[0] > maxN;
-    EQ.maxN = maxN;
-    var un = granEf === 'semana' ? 'semana' : 'dia';
-    h += '<div class="panel"><h2>Mapa de entradas: pessoa × ' + un + '</h2><p class="sub">Cada linha é uma pessoa e cada quadradinho um ' + un +
-      ' (' + rotPer + '). Quanto mais escuro, mais entradas no portal. Passe o mouse para ver as entradas e o % de cada dash naquele ' + un + '.</p>' +
-      '<div class="lctl"><div class="pilulas" id="gran"><button data-g="dia"' + (granEf === 'dia' ? ' class="on"' : '') + '>Por dia</button><button data-g="semana"' + (granEf === 'semana' ? ' class="on"' : '') + '>Por semana</button></div>' +
-      '<span class="esc">0 <i style="background:' + CALOR[0] + '"></i>' + CALOR.slice(1).map(function(c){ return '<i style="background:' + c + '"></i>'; }).join('') + ' ' + (maisN ? maxN + ' ou mais' : maxN) + ' entradas</span></div>' +
-      '<div class="mapa" id="mapa" style="grid-template-columns:minmax(120px,190px) repeat(' + bks.length + ',minmax(14px,1fr)) 52px">' +
-      '<div></div>' + bks.map(function(b, j){ var mostra = bks.length <= 20 || j % Math.ceil(bks.length / 15) === 0; return '<div class="mh">' + (mostra ? k2br(b) : '') + '</div>'; }).join('') + '<div class="mh mt">Total</div>' +
-      porMapa.map(function(p, i){
-        return '<div class="mp" title="' + esc(nomeDe(p)) + '">' + esc(nomeDe(p)) + '</div>' + bks.map(function(b, j){
-          var x = p.bk[b], n = x ? x.n : 0;
-          return '<div class="mc" data-i="' + i + '" data-j="' + j + '" style="background:' + calor(n) + ';color:' + (n / maxN > .45 ? '#fff' : '#17334f') + '">' + (n && bks.length <= 31 ? n : '') + '</div>'; }).join('') +
-          '<div class="mt"><b>' + p.entradas + '</b></div>'; }).join('') + '</div></div>';
-    // Quem não acessa + por função
-    var funcs = {}; ativos.forEach(function(p){ var f = p.perfil || '(sem função)'; var x = funcs[f] = funcs[f] || { t: 0, e: 0 }; x.t++; if (p.ult) x.e++; });
-    h += '<div class="gr"><div class="panel"><h2>Quem não entrou no período</h2><p class="sub">Pessoas com acesso liberado (ativo = SIM) que não entraram no período (' + rotPer + ').</p>' +
-      (semAcesso.length ? '<table><thead><tr><th>Pessoa</th><th>Função</th><th>Último acesso</th></tr></thead><tbody>' + semAcesso.map(function(p){
-        return '<tr class="pes" data-e="' + esc(p.email) + '"><td><b>' + esc(nomeDe(p)) + '</b>' + cart(p) + '</td><td>' + esc(p.perfil) + '</td><td>' +
-          (p.ultTudo ? dataBr(p.ultTudo) + '<small>' + haDias(p.ultTudo) + '</small>' : '<span class="st bad">✕ Nunca entrou</span>') + '</td></tr>'; }).join('') + '</tbody></table>'
-        : '<div class="vazio">Todos entraram no período. ✓</div>') + '</div>' +
-      '<div class="panel"><h2>Adesão por função</h2><p class="sub">Quantos de cada função entraram no período.</p><table><thead><tr><th>Função</th><th class="n">Liberados</th><th class="n">Entraram</th><th>Adesão</th></tr></thead><tbody>' +
-      Object.keys(funcs).sort(function(a, b){ return funcs[b].t - funcs[a].t; }).map(function(f){ var x = funcs[f], v = x.t ? x.e / x.t : 0;
-        return '<tr><td>' + esc(f) + '</td><td class="n">' + x.t + '</td><td class="n">' + x.e + '</td><td><div class="bar"><i style="width:' + Math.round(v * 120) + 'px"></i>' + pct(x.e, x.t) + '</div></td></tr>'; }).join('') +
-      '</tbody></table></div></div>';
+      h += '<div class="resp">' +
+        '<section class="r"><h2>1. A equipe está usando?</h2><span class="per">Últimos 7 dias: ' + faixa(i7, hoje) + '</span><div class="g">' + c7.n + '/' + eq.length + ' <small>' + pct(c7.n, eq.length) + ' ativos na semana</small></div>' +
+          '<p>' + (a7 ? comp(c7.n, a7.n, mais(i7, -7), mais(i7, -1)) : 'Sem semana anterior completa para comparar') + '</p><ul>' +
+          '<li><span>Ativos em 14 dias (' + faixa(i14, hoje) + ')</span><b>' + c14.n + '/' + eq.length + '</b></li><li><span>Entraram alguma vez (desde ' + br(p0) + ')</span><b>' + (eq.length - nunca.length) + '/' + eq.length + '</b></li></ul></section>' +
+        '<section class="r" style="--c:#c98512"><h2>2. Quem precisa de apoio?</h2><span class="per">Situação em ' + br(hoje) + '</span><div class="g">' + ajuda.length + '/' + eq.length + ' <small>' + (ajuda.length === 1 ? 'pessoa' : 'pessoas') + '</small></div>' +
+          '<p>Nomes e ação sugerida logo abaixo</p><ul><li><span>Nunca entraram (desde ' + br(p0) + ')</span><b>' + nunca.length + '</b></li><li><span>Pararam há 14 dias ou mais</span><b>' + par.length + '</b></li>' +
+          '<li><span>Entraram e abriram 0 dash (desde ' + br(DASH_INI) + ')</span><b>' + zero.length + '</b></li></ul></section>' +
+        '<section class="r" style="--c:#0F7C8C"><h2>3. Qual dash importa?</h2><span class="per">Dashs no ar: ' + rotD + '</span><div class="g txt">' + (top ? esc(empate.slice(0, 2).map(nomeDash).join(' e ')) : 'Nenhum aberto') + '</div>' +
+          '<p>Pela quantidade de pessoas diferentes</p><ul>' + noAr.slice(0, 3).map(function(id){ return '<li><span>' + esc(nomeDash(id)) + '</span><b>' + pl(nq(id), 'pessoa', 'pessoas') + ', ' + num(c.porDash[id]) + '×</b></li>'; }).join('') + '</ul></section></div>';
 
-    // Dashs e telas
-    var antes = ini < INICIO_DASH ? ' A abertura de cada dash começou a ser registrada em 08/12/2026; antes disso só existe a entrada no portal.' : '';
-    h += '<div class="gr">' + tabUso('Dashs mais abertos', 'Quantas vezes cada dash foi aberto e por quantas pessoas.' + antes, porDash, nomeDe, nomeDash) +
-      tabUso('Telas da Gestão do Leite', 'Aberturas das telas de gestão (inclui esta).' + (antes ? ' A abertura das telas começou a ser registrada em 08/12/2026.' : ''), porTela, nomeDe, function(k){ return TELAS[k] || k; }) + '</div>';
+      // Quem precisa de apoio + função
+      h += '<div class="gr"><div class="panel"><h2>Quem precisa de apoio e o que fazer</h2><p class="sub">Situação em ' + br(hoje) + ', em ordem alfabética. A ação é sugestão; nada muda sozinho.</p>' +
+        (['liberar', 'retomar', 'zero', 'rever', 'fora'].map(function(a){ var g = eq.filter(function(p){ return p.acao === a; }); if (!g.length) return '';
+          return '<div class="grupo">' + chipAcao(a) + ' <b>' + ACOES[a][2] + ' (' + g.length + ')</b><p>' + ACOES[a][3] + '</p>' + g.map(function(p){ return '<button type="button" class="pn" data-e="' + p.i + '">' + esc(p.rot) + ' <small>' + esc(p.perfil) + (p.ult ? ', ' + br(p.ult) : '') + '</small></button>'; }).join('') + '</div>'; }).join('') || '<div class="vazio">Ninguém precisa de apoio agora.</div>') + '</div>';
+      var fs = {}; eq.forEach(function(p){ var x = fs[p.perfil] = fs[p.perfil] || { t: 0, e: 0, a: {} }; x.t++; if (c.quem[p.email]) x.e++; if (p.acao) x.a[ACOES[p.acao][1]] = (x.a[ACOES[p.acao][1]] || 0) + 1; });
+      h += '<div class="panel"><h2>Adoção por função</h2><p class="sub">Quem entrou pelo menos uma vez em ' + rot + '.</p>' +
+        '<table><thead><tr><th>Função</th><th>Entraram</th><th>Ação do grupo</th></tr></thead><tbody>' + lista(fs).sort(function(a, b){ return a.localeCompare(b, 'pt-BR'); }).map(function(f){ var x = fs[f];
+          return '<tr><td>' + esc(f || 'Sem função') + '</td><td><span class="fr">' + x.e + '/' + x.t + '<small>' + pct(x.e, x.t) + '</small></span></td>' + '<td>' + (lista(x.a).sort().map(function(a){ return esc(a) + ': ' + x.a[a]; }).join('<br>') || 'Nenhuma') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
 
-    // Por pessoa
-    var lista = pessoas.slice();
-    var val = { nome: function(p){ return nomeDe(p).toLowerCase(); }, perfil: function(p){ return (p.perfil || '').toLowerCase(); }, ult: function(p){ return p.ultTudo || 0; },
-      dias: function(p){ return Object.keys(p.diasSet).length; }, ent: function(p){ return p.entradas; }, dash: function(p){ return soma(p.dashs); }, ed: function(p){ return p.edicoes; } };
-    lista.sort(function(a, b){ var x = val[ordem.col](a), y = val[ordem.col](b); var r = x < y ? -1 : x > y ? 1 : 0; return ordem.desc ? -r : r; });
-    var th = function(c, t, n){ return '<th data-c="' + c + '"' + (n ? ' class="n"' : '') + '>' + t + (ordem.col === c ? (ordem.desc ? ' ▾' : ' ▴') : '') + '</th>'; };
-    h += '<div class="panel"><h2>Acesso por pessoa</h2><p class="sub">Números do período (' + rotPer + '). Clique no título da coluna para ordenar e na pessoa para ver o histórico.</p>' +
-      '<table id="tabP"><thead><tr>' + th('nome', 'Pessoa') + th('perfil', 'Função') + th('ult', 'Último acesso') + th('dias', 'Dias com acesso', 1) + th('ent', 'Entradas no portal', 1) + th('dash', 'Dashs abertos', 1) + '<th>Mais abertos</th>' + th('ed', 'Alterações', 1) + '<th>Situação</th></tr></thead><tbody>' +
-      lista.map(function(p){
-        var top = Object.keys(p.dashs).sort(function(a, b){ return p.dashs[b] - p.dashs[a]; }).slice(0, 3);
-        return '<tr class="pes" data-e="' + esc(p.email) + '"><td><b>' + esc(nomeDe(p)) + '</b><small>' + esc(p.email) + '</small></td><td>' + esc(p.perfil) + cart(p) + '</td>' +
-          '<td>' + (p.ultTudo ? horaBr(p.ultTudo) + '<small>' + haDias(p.ultTudo) + '</small>' : '–') + '</td>' +
-          '<td class="n">' + Object.keys(p.diasSet).length + '</td><td class="n">' + p.entradas + '</td><td class="n">' + soma(p.dashs) + '</td>' +
-          '<td>' + (top.map(function(k){ return '<span class="chip">' + esc(nomeDash(k)) + ' · ' + p.dashs[k] + '</span>'; }).join('') || '<small>–</small>') + '</td>' +
-          '<td class="n">' + p.edicoes + '</td><td>' + status(p) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+      // Gráfico: pessoas por dia (ou por semana, acima de 45 dias)
+      var bal = [], semanal = nd > 45;
+      if (!semanal) for (k = ini; k <= hoje; k = mais(k, 1)) bal.push([k, k]);
+      else for (k = ini; k <= hoje; ) { var f = mais(k, 6 - (new Date(k + 'T12:00:00Z').getUTCDay() + 6) % 7); if (f > hoje) f = hoje; bal.push([k, f]); k = mais(f, 1); }
+      var vs = bal.map(function(b){ return conta(eq, b[0], b[1]).n; }), mx = Math.max.apply(null, vs.concat([1]));
+      h += '<div class="panel"><h2>Pessoas que entraram por ' + (semanal ? 'semana' : 'dia') + '</h2><p class="sub">' + rot + ', ' + grupoRot + '. O número em cima da barra é a quantidade de pessoas.</p><div class="rol" id="rol" tabindex="0" role="group" aria-label="Pessoas por ' + (semanal ? 'semana' : 'dia') + '"><div class="graf">' + bal.map(function(b, i){
+        var fe = ''; for (var z = b[0]; z <= b[1]; z = mais(z, 1)) if (feriado(z) && (!fe || fe === 'Véspera')) fe = feriado(z);
+        return '<div class="c' + (fe ? ' fer' : !semanal && fds(b[0]) ? ' fds' : '') + '"><div class="m">' + fe + '</div><div class="ca"><b>' + vs[i] + '</b><i style="height:' + Math.round(100 * vs[i] / mx) + 'px"></i></div><div class="d"><b>' + br(b[0]) + '</b><br>' +
+          (semanal ? 'a ' + br(b[1]) : new Date(b[0] + 'T12:00:00Z').toLocaleDateString('pt-BR', { weekday: 'short', timeZone: 'UTC' }).replace('.', '')) + '</div></div>'; }).join('') + '</div></div>' +
+        '<div class="leg"><span><i style="background:#fff3d6;border:1px solid #ecd08a"></i>Feriado nacional ou véspera</span>' + (semanal ? '' : '<span><i style="background:#e6ebf3"></i>Fim de semana</span>') + '<span>Queda nesses dias é esperada.</span></div></div>';
 
-    h += '<div class="panel sobre"><h2>Sobre os dados</h2><ul>' +
-      '<li><b>Fonte:</b> aba Registro da planilha de acessos (Acessos Dashs Leite), gravada pelo servidor de login a cada acesso. Pessoas, funções e carteiras: aba Acessos.</li>' +
-      '<li><b>Desde quando:</b> entradas no portal desde ' + dataBr(primeiro === Infinity ? D.agora : primeiro) + '. Abertura de cada dash e de cada tela da Gestão do Leite desde 08/12/2026.</li>' +
-      '<li><b>Entrada no portal:</b> conta quando a pessoa abre o portal e o servidor libera os dashs. Abrir de novo no mesmo navegador em menos de 30 minutos não conta outra vez.</li>' +
-      '<li><b>Dash aberto:</b> cada vez que a pessoa abre um dash. Recarregar o mesmo dash em menos de 10 minutos não conta outra vez.</li>' +
-      '<li><b>Alterações:</b> salvamentos na Gestão do Leite (Equipe, Planejamento, Viagem, Avaliação) e no botão "Salvar alteração" dos dashs.</li>' +
-      '<li><b>Horários</b> no fuso de Brasília. Dados lidos em ' + horaBr(D.agora) + '; recarregue a página para atualizar.</li></ul></div>';
+      h += '<div class="panel num"><div><b class="v">' + num(c.ent) + '</b><span class="t">entradas no portal</span><small>' + rot + ' (' + pl(nd, 'dia', 'dias') + ')</small><small>' + (ant ? comp(c.ent, ant.ent, aIni, aFim) : semComp(ini, p0)) + '</small></div>' +
+        '<div><b class="v">' + num(c.dashs) + '</b><span class="t">dashs abertos</span><small>' + rotD + ' (' + pl(ndD, 'dia', 'dias') + ')</small><small>' + (antD ? comp(c.dashs, antD.dashs, aIni, aFim) : semComp(ini, DASH_INI)) + '</small></div>' +
+        '<div><b class="v">' + num(c.alt) + '</b><span class="t">' + (c.alt === 1 ? 'alteração salva' : 'alterações salvas') + '</span><small>' + rot + '</small><small>' + (ant ? comp(c.alt, ant.alt, aIni, aFim) : semComp(ini, p0)) + '</small></div>' +
+        '<div class="adm"><span class="t">Administração e testes' + (comAdm ? ' (somados ao lado)' : ' (fora da conta)') + '</span><small>' + (adms.length ? esc(adms.map(function(p){ return p.rot; }).join(', ')) + ', ' + rot + '</small><small>' + (function(x){ return pl(x.ent, 'entrada', 'entradas') + ', ' + pl(x.dashs, 'dash aberto', 'dashs abertos') + ' e ' + pl(x.alt, 'alteração', 'alterações'); })(conta(adms, ini, hoje)) : 'Nenhuma conta neste filtro') + '</small></div></div>';
+    } else h += aviso;
 
-    document.getElementById('conteudo').innerHTML = h;
-    ligar(porDia, porEmail);
-  }
-  function segunda(k){ var d = new Date(k + 'T12:00:00Z'); return new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * DIA).toISOString().slice(0, 10); }
-  function grupo(id){ return DASH_ORD.indexOf(id) >= 0 ? id : 'outros'; }
-  function corDash(id){ var i = DASH_ORD.indexOf(id); return i >= 0 ? CORES[i] : '#a3b1c2'; }
-  function agrupar(o){ var g = {}; Object.keys(o).forEach(function(id){ var k = grupo(id); g[k] = (g[k] || 0) + o[id]; }); return g; }
-  function ordemDash(g){ return DASH_ORD.concat(['outros']).filter(function(id){ return g[id]; }); }
-  function curto(p){ var n = nomeDe(p); if (n.indexOf('@') > 0) return n.split('@')[0]; var a = n.trim().split(/\s+/); return a.length > 1 ? a[0] + ' ' + a[a.length - 1] : a[0]; }
-  function calor(n){ if (!n) return CALOR[0]; var f = Math.min(1, n / EQ.maxN); return CALOR[Math.max(1, Math.ceil(f * (CALOR.length - 1)))]; }
-  function rotBalde(b){
-    if (EQ.gran !== 'semana') return new Date(b + 'T12:00:00Z').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });
-    var fim = new Date(new Date(b + 'T12:00:00Z').getTime() + 6 * DIA).toISOString().slice(0, 10); if (fim > EQ.fim) fim = EQ.fim;
-    return 'Semana de ' + k2br(b) + ' a ' + k2br(fim);
-  }
-  function listaDash(o, antes){
-    var g = agrupar(o), tot = soma(g), ids = Object.keys(g).sort(function(a, b){ return g[b] - g[a]; });
-    if (!tot) return '<div class="pd">' + (antes ? 'Antes de 08/12 não há registro por dash.' : 'Nenhum dash aberto.') + '</div>';
-    return '<div class="pd">' + tot + ' dash' + (tot === 1 ? '' : 's') + ' aberto' + (tot === 1 ? '' : 's') + ':</div>' + ids.map(function(id){
-      return '<div class="pl"><span class="sw" style="background:' + corDash(id) + '"></span>' + esc(id === 'outros' ? 'Outros (' + Object.keys(o).filter(function(x){ return grupo(x) === 'outros'; }).map(nomeDash).join(', ') + ')' : nomeDash(id)) +
-        ' <b>' + Math.round(100 * g[id] / tot) + '%</b> <small>(' + g[id] + ')</small></div>'; }).join('');
-  }
-  // escala da tela (padrao-alta.css, --z): o mouse vem na medida da janela; left/top, na da página
-  function zTela(){ return parseFloat(getComputedStyle(document.documentElement).zoom) || 1; }
-  function mostrarTip(ev, html){
-    var tip = document.getElementById('tip'); tip.className = 'big'; tip.innerHTML = html; tip.style.display = 'block';
-    var tw = tip.offsetWidth, th = tip.offsetHeight;
-    var z = zTela(), x = ev.clientX / z, y = ev.clientY / z;
-    tip.style.left = (x + 16 + tw > innerWidth / z ? x - 16 - tw : x + 16) + 'px';
-    tip.style.top = Math.max(8, Math.min(y + 14, innerHeight / z - th - 8)) + 'px';
-  }
-  function esconderTip(){ var tip = document.getElementById('tip'); tip.style.display = 'none'; tip.className = ''; }
-  function k2br(k){ var a = String(k || '').split('-'); return a.length === 3 ? a[2] + '/' + a[1] : ''; }
-  function kpi(v, t, s){ return '<div class="kpi"><b>' + v + '</b><span>' + t + '</span>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</div>'; }
-  function soma(o){ return Object.keys(o).reduce(function(a, k){ return a + o[k]; }, 0); }
-  function tabUso(tit, sub, obj, _n, nome){
-    var ks = Object.keys(obj).sort(function(a, b){ return obj[b].n - obj[a].n; });
-    var max = ks.length ? obj[ks[0]].n : 1;
-    return '<div class="panel"><h2>' + tit + '</h2><p class="sub">' + sub + '</p>' + (ks.length ?
-      '<table><thead><tr><th>Nome</th><th>Aberturas</th><th class="n">Pessoas</th><th>Última</th></tr></thead><tbody>' + ks.map(function(k){ var x = obj[k];
-        return '<tr><td>' + esc(nome(k)) + '</td><td><div class="bar"><i style="width:' + Math.round(110 * x.n / max) + 'px"></i>' + x.n + '</div></td><td class="n">' + Object.keys(x.q).length + '</td><td>' + dataBr(x.ult) + '</td></tr>'; }).join('') + '</tbody></table>'
-      : '<div class="vazio">Nenhuma abertura registrada no período.</div>') + '</div>';
-  }
-  function descEv(e){
-    if (e[2] === 'L') return 'Entrou com código por e-mail';
-    if (e[2] === 'P') return 'Entrou no portal';
-    if (e[2] === 'D') return 'Abriu o dash ' + nomeDash(e[3]);
-    if (e[2] === 'T') return 'Abriu a tela ' + (TELAS[e[3]] || e[3]);
-    if (e[2] === 'E') return 'Salvou alteração em ' + (MODS[e[3]] || e[3]);
-    if (e[2] === 'A') return 'Salvou alteração no dash ' + nomeDash(e[3]);
-    return e[3] || 'Outro';
-  }
-  function ligar(porDia, porEmail){
-    var tip = document.getElementById('tip');
-    document.querySelectorAll('#gran button').forEach(function(b){ b.onclick = function(){ gran = b.dataset.g; montar(); }; });
-    document.querySelectorAll('#modo button').forEach(function(b){ b.onclick = function(){ modoCol = b.dataset.m; montar(); }; });
-    document.querySelectorAll('#cols .col').forEach(function(c){
-      var p = EQ.col[c.dataset.i];
-      c.addEventListener('mousemove', function(ev){ mostrarTip(ev, '<b>' + esc(nomeDe(p)) + '</b>' + (p.perfil ? ' · ' + esc(p.perfil) : '') + '<div class="pd">' + p.entradas + ' entrada' + (p.entradas === 1 ? '' : 's') + ' no portal · ' + Object.keys(p.diasSet).length + ' dia(s) com acesso</div>' + listaDash(p.dashs, false)); });
-      c.addEventListener('mouseleave', esconderTip);
-      c.onclick = function(){ esconderTip(); var r = document.querySelector('#tabP tr.pes[data-e="' + CSS.escape(p.email) + '"]'); if (r) r.click(); };
-    });
-    document.querySelectorAll('#mapa .mc').forEach(function(c){
-      var p = EQ.mapa[c.dataset.i], b = EQ.bks[c.dataset.j];
-      c.addEventListener('mousemove', function(ev){ var x = p.bk[b] || { n: 0, d: {} };
-        var antes = EQ.gran === 'semana' ? segunda(diaKey(INICIO_DASH)) > b : b < diaKey(INICIO_DASH);
-        mostrarTip(ev, '<b>' + esc(nomeDe(p)) + '</b><div class="pd">' + esc(rotBalde(b)) + ' · ' + x.n + ' entrada' + (x.n === 1 ? '' : 's') + ' no portal</div>' + listaDash(x.d, antes)); });
-      c.addEventListener('mouseleave', esconderTip);
-    });
-    document.querySelectorAll('#chart .c').forEach(function(c){
-      c.addEventListener('mousemove', function(ev){
-        var q = porDia[c.dataset.k] ? Object.keys(porDia[c.dataset.k]) : [];
-        tip.innerHTML = '<b>' + new Date(c.dataset.k + 'T12:00:00Z').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }) + ' · ' + q.length + ' pessoa' + (q.length === 1 ? '' : 's') + '</b>' +
-          (q.length ? '<br>' + q.map(function(e){ return esc(nomeDe(porEmail[e])); }).sort().join('<br>') : '');
-        tip.style.display = 'block';
-        var z = zTela(); tip.style.left = Math.min(ev.clientX / z + 14, innerWidth / z - 270) + 'px'; tip.style.top = (ev.clientY / z + 14) + 'px';
-      });
-      c.addEventListener('mouseleave', function(){ tip.style.display = 'none'; });
-    });
-    document.querySelectorAll('#tabP th[data-c]').forEach(function(t){
-      t.onclick = function(){ var c = t.dataset.c; ordem = { col: c, desc: ordem.col === c ? !ordem.desc : (c !== 'nome' && c !== 'perfil') }; montar(); };
-    });
-    document.querySelectorAll('tr.pes').forEach(function(r){
-      r.onclick = function(){ var p = porEmail[r.dataset.e]; if (!p) return;
-        var evs = p.evs.slice().sort(function(a, b){ return b[0] - a[0]; }).slice(0, 80);
-        document.getElementById('dlgC').innerHTML = '<h2>' + esc(nomeDe(p)) + '</h2><p class="sub" style="color:var(--muted);margin:0 0 12px">' + esc(p.email) + ' · ' + esc(p.perfil) + (p.carteira ? ' · ' + esc(p.carteira) : '') + '</p>' +
-          (evs.length ? '<table><thead><tr><th>Quando</th><th>O quê</th></tr></thead><tbody>' + evs.map(function(e){ return '<tr><td>' + horaBr(e[0]) + '</td><td>' + esc(descEv(e)) + '</td></tr>'; }).join('') + '</tbody></table>' +
-            (p.evs.length > 80 ? '<p class="sub" style="color:var(--muted)">Mostrando os 80 mais recentes de ' + p.evs.length + '.</p>' : '')
-          : '<div class="vazio">Nenhum acesso registrado.</div>');
-        document.getElementById('dlg').showModal(); };
-    });
-  }
-  document.getElementById('fechar').onclick = function(){ document.getElementById('dlg').close(); };
-  document.querySelectorAll('#per button').forEach(function(b){
-    b.onclick = function(){ document.querySelectorAll('#per button').forEach(function(x){ x.classList.toggle('on', x === b); }); dias = Number(b.dataset.d); if (D) montar(); };
-  });
-  document.getElementById('fPerfil').onchange = function(){ perfil = this.value; if (D) montar(); };
-  document.getElementById('fInat').onchange = function(){ inat = this.checked; if (D) montar(); };
-  api().then(function(d){
-    D = d;
-    D.p0 = d.eventos.reduce(function(m, e){ return Math.min(m, e[0]); }, Infinity);
-    if (D.p0 === Infinity) D.p0 = 0;
-    // Cor fixa de cada dash (os 7 mais abertos por toda a equipe); o resto vira "Outros".
-    var cont = {}; d.eventos.forEach(function(e){ if (e[2] === 'D') cont[e[3]] = (cont[e[3]] || 0) + 1; });
-    DASH_ORD = Object.keys(cont).sort(function(a, b){ return cont[b] - cont[a]; }).slice(0, CORES.length);
-    // Primeiro registro de entrada = quando o controle começou a valer (30/11/2026).
-    var p0 = d.eventos.reduce(function(m, e){ return Math.min(m, e[0]); }, Infinity);
-    if (p0 < Infinity) {
-      document.getElementById('bDesde').textContent = 'Desde ' + dataBr(p0).slice(0, 5);
-      document.getElementById('desde').textContent = 'Controle de entrada valendo desde ' + horaBr(p0).replace(',', ' às') + ' (' + Math.floor((d.agora - p0) / DIA) + ' dias).';
+    // Busca: acha a pessoa pelo nome, função ou carteira, e também quem abriu o dash digitado
+    var dq = rank.filter(function(id){ return !q || sem(nomeDash(id)).indexOf(q) >= 0; });
+    var pq = eq.filter(function(p){ return !q || sem(p.rot + ' ' + p.perfil + ' ' + p.carteira).indexOf(q) >= 0 || dq.some(function(id){ return c.qDash[id][p.email]; }); });
+    if (q) h += '<p class="sub">Busca por <b>' + esc(busca.trim()) + '</b> (' + rot + '): ' + pl(pq.length, 'pessoa', 'pessoas') + ' e ' + pl(dq.length, 'dash', 'dashs') + '. Quem abriu o dash buscado também aparece.</p>';
+
+    var mxQ = Math.max.apply(null, rank.map(nq).concat([1]));
+    if (dq.length || !q) h += '<div class="panel"><h2>Uso de cada dash</h2><p class="sub">' + rotD + ', ' + grupoRot + '. Do que mais gente usa para o que menos gente usa. Nem toda função tem acesso a todos os dashs.</p>' +
+      '<div class="dls">' + (dq.filter(function(id){ return !FORA[id]; }).concat(dq.filter(function(id){ return FORA[id]; })).map(function(id){ var f = FORA[id];
+        return '<div class="dl' + (f ? ' fim' : '') + '"><div><b>' + esc(nomeDash(id)) + '</b><small>' + (f ? 'fora do ar, só histórico' : esc(DICA[id] || '')) + '</small></div><div class="tr"><i style="width:' + Math.round(100 * nq(id) / mxQ) + '%"></i></div><div class="q"><b>' + pl(nq(id), 'pessoa', 'pessoas') + '</b><small>' + pl(c.porDash[id], 'abertura', 'aberturas') + '</small><small>última em ' + br(c.uDash[id]) + '</small></div></div>'; }).join('') || '<div class="vazio">Nenhum dash aberto no período.</div>') + '</div>' +
+      '<p class="sub" style="margin:10px 0 0"><b>ASBIA</b>: Associação Brasileira de Inseminação Artificial, que reúne os números do mercado de sêmen. <b>Market share</b>: fatia da Alta nesse mercado.</p></div>';
+
+    var val = { nome: function(p){ return sem(p.rot); }, perfil: function(p){ return sem(p.perfil) + ' ' + sem(p.rot); }, sit: function(p){ return (!p.acao ? '9' : ({ liberar: 1, rever: 2, retomar: 3, zero: 4, fora: 5 })[p.acao]) + sem(p.rot); } };
+    pq.sort(function(a, b){ var r = val[ordem.col](a).localeCompare(val[ordem.col](b), 'pt-BR'); return ordem.desc ? -r : r; });
+    var th = function(col, t){ return '<th class="o" data-c="' + col + '" tabindex="0">' + t + (ordem.col === col ? (ordem.desc ? ' ▾' : ' ▴') : '') + '</th>'; };
+    h += '<div class="panel"><h2>Pessoa por pessoa</h2><p class="sub">Entradas em ' + rot + '; dashs abertos em ' + rotD + '. A fita mostra os últimos 14 dias (' + faixa(i14, hoje) + '): azul é dia com acesso, amarelo é feriado ou véspera. Clique na pessoa para ver o histórico.</p>' +
+      (pq.length ? '<div class="rol"><table id="tabP"><thead><tr>' + th('nome', 'Pessoa') + '<th>Último acesso</th><th>14 dias</th><th class="n">Entradas</th><th class="n">Dashs</th><th>Mais abertos</th>' + th('sit', 'Situação') + '<th>Ação sugerida</th></tr></thead><tbody>' + pq.map(function(p){
+        var x = conta([p], ini, hoje), fita = '', nf = 0; for (var k = i14; k <= hoje; k = mais(k, 1)) { if (p.dia[k]) nf++; fita += '<i class="' + (p.dia[k] ? 's ' : '') + (feriado(k) ? 'f' : '') + '"></i>'; }
+        var t3 = lista(x.porDash).sort(function(a, b){ return x.porDash[b] - x.porDash[a]; }).slice(0, 2);
+        return '<tr class="pes" data-e="' + p.i + '" tabindex="0"><td class="w"><b>' + esc(p.rot) + '</b>' + (p.semNome ? '<span class="tag">completar nome</span>' : '') + '<small>' + esc(p.perfil) + (p.carteira && sem(p.carteira) !== sem(p.nome) ? ', ' + esc(carteira(p.carteira)) : '') + '</small></td>' +
+          '<td data-t="Último acesso">' + (p.ult ? br(p.ult) + '<small>' + haDias(p.ult) + '</small>' : 'Nunca') + '</td><td class="x" data-t="14 dias"><span class="fita" role="img" aria-label="' + pl(nf, 'dia', 'dias') + ' com acesso em 14">' + fita + '</span><small>' + pl(nf, 'dia', 'dias') + '</small></td>' +
+          '<td class="n x" data-t="Entradas"><b>' + x.ent + '</b></td><td class="n x" data-t="Dashs">' + (p.ult && p.ult < DASH_INI ? '<small>sem registro</small>' : '<b>' + x.dashs + '</b>') + '</td><td class="x">' + (t3.map(function(id){ return '<span class="chip">' + esc(FORA[id] ? (id === 'metas' ? 'Metas (oculto)' : 'Dash encerrado') : nomeDash(id)) + ' ' + x.porDash[id] + '×</span>'; }).join('') || '–') + '</td>' +
+          '<td data-t="Situação"><span class="st ' + p.sit[0] + '">' + p.sit[1] + '</span></td><td data-t="Ação sugerida">' + (p.adm ? 'Administração' : chipAcao(p.acao)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="vazio">Ninguém encontrado.</div>') + '</div>';
+
+    if (!q) {
+      // Cadastro: aponta o que arrumar; a correção é na planilha, por uma pessoa
+      var arr = [], feitos = {};
+      base.forEach(function(p){ if (p.semNome) arr.push('<b>' + esc(p.rot) + '</b> (' + esc(p.perfil) + '): a coluna "nome" está vazia na planilha de acessos.'); });
+      base.forEach(function(p){ if (!p.gemeas.length || feitos[p.email]) return; var g = [p].concat(p.gemeas); g.forEach(function(x){ feitos[x.email] = 1; });
+        arr.push('Carteira <b>' + esc(carteira(p.carteira)) + '</b> está em ' + g.length + ' contas: ' + g.map(function(x){ return esc(x.semNome && x.rot.indexOf('Conta sem nome') === 0 ? 'conta sem nome' : x.rot) + (x.ult ? ' (último acesso ' + br(x.ult) + ')' : ' (nunca entrou)'); }).join(' e ') + '.'); });
+      h += '<details class="panel txt"' + (arr.length ? ' open' : '') + '><summary>Cadastro a arrumar (' + arr.length + ')</summary>' + (arr.length ? '<ul><li>' + arr.join('</li><li>') + '</li></ul>' : '<p class="sub">Nada pendente.</p>') +
+        (function(b){ return b.length ? '<p class="sub" style="margin:8px 0 0">Contas bloqueadas, fora de todos os números: ' + b.map(function(p){ return esc(p.rot); }).join(', ') + '.</p>' : ''; })(D.pessoas.filter(function(p){ return !p.ativo && p.papel && (!perfil || p.perfil === perfil); }).sort(porNome)) + '</details>';
+
+      var tl = lista(c.porTela).sort(function(a, b){ return lista(c.qTela[b]).length - lista(c.qTela[a]).length || c.porTela[b] - c.porTela[a]; });
+      h += '<details class="panel"><summary>Telas da Gestão do Leite (' + rotD + ')</summary>' + (tl.length ? '<table><thead><tr><th>Tela</th><th class="n">Pessoas</th><th class="n">Aberturas</th><th>Última</th></tr></thead><tbody>' + tl.map(function(t){ return '<tr><td>' + esc(TELAS[t] || titulo(t)) + '</td><td class="n">' + lista(c.qTela[t]).length + '</td><td class="n">' + c.porTela[t] + '</td><td>' + br(c.uTela[t]) + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="vazio">Nenhuma abertura no período.</div>') + '</details>';
+
+      var viu = D.pessoas.map(function(p){ var n = 0, u = ''; lista(p.dia).forEach(function(k){ var x = p.dia[k].T.acessos; if (x) { n += x; if (k > u) u = k; } }); return [p, n, u]; }).filter(function(x){ return x[1]; }).sort(function(a, b){ return a[2] < b[2] ? 1 : a[2] > b[2] ? -1 : porNome(a[0], b[0]); });
+      h += '<details class="panel"><summary>Quem abriu esta tela (desde ' + br(DASH_INI) + ')</summary><p class="sub">Cada abertura desta tela fica registrada, inclusive a sua.</p>' + (viu.length ? '<table><thead><tr><th>Pessoa</th><th class="n">Vezes</th><th>Última</th></tr></thead><tbody>' + viu.map(function(x){ return '<tr><td>' + esc(x[0].rot) + '</td><td class="n">' + x[1] + '</td><td>' + br(x[2]) + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="vazio">Nenhuma abertura registrada.</div>') + '</details>';
+
+      h += '<details class="panel txt"><summary>Como ler esta tela</summary><ul>' +
+        '<li><b>Período:</b> dias corridos no fuso de Brasília, contando hoje. "7 dias" em ' + br(hoje) + ' é ' + faixa(i7, hoje) + '. Antes a conta era de 168 horas e pegava um pedaço do oitavo dia.</li>' +
+        '<li><b>Ativo na semana:</b> entrou em pelo menos um dos últimos 7 dias corridos. <b>Parado:</b> último acesso há 14 dias ou mais.</li>' +
+        '<li><b>Equipe sem administração:</b> tira só a conta que administra e testa os dashs. A função "Administrativo" continua na equipe.</li>' +
+        '<li><b>Entrada no portal:</b> abrir de novo no mesmo navegador em menos de 30 minutos não conta. <b>Dash aberto:</b> reabrir o mesmo em menos de 10 minutos não conta. Um não é etapa do outro.</li>' +
+        '<li><b>Alterações salvas:</b> salvamentos na Gestão do Leite e no botão "Salvar alteração" dos dashs.</li>' +
+        '<li><b>O que não aparece aqui:</b> o uso do Alta CRIA Hub, que tem login próprio. Alguém parado aqui pode estar trabalhando no Hub.</li>' +
+        '<li><b>Feriados:</b> só nacionais e vésperas de Natal e Ano-Novo.</li>' +
+        '<li><b>Fonte:</b> abas Registro e Acessos da planilha de acessos, lidas em ' + brA(hoje) + '. Entradas desde ' + brA(p0) + '; dashs e telas desde ' + brA(DASH_INI) + '.</li></ul></details>';
     }
-    var fs = {}; d.pessoas.forEach(function(p){ if (p.perfil) fs[p.perfil] = 1; });
-    document.getElementById('fPerfil').innerHTML += Object.keys(fs).sort(function(a, b){ return a.localeCompare(b, 'pt-BR'); }).map(function(f){ return '<option>' + esc(f) + '</option>'; }).join('');
+    $('conteudo').innerHTML = h;
+    ligar();
+  }
+  function semComp(ini, lim){ return !dias ? 'Todo o histórico, sem período anterior' : 'Sem comparação: o período anterior não tem dados completos (começam em ' + br(lim) + ')'; }
+
+  function abrir(p){
+    var ks = lista(p.dia).sort().reverse(), det = false, x = conta([p], p0, hoje);
+    function pinta(){
+      $('dlgC').innerHTML = '<h2>' + esc(p.rot) + '</h2><p class="sub">' + esc(p.perfil) + (p.carteira && sem(p.carteira) !== sem(p.nome) ? ', carteira ' + esc(carteira(p.carteira)) : '') + (det ? '<br>' + esc(p.email) : '') + '</p>' +
+        '<p class="sub"><b>' + pl(x.ent, 'entrada', 'entradas') + '</b> desde ' + br(p0) + ' · <b>' + pl(x.dashs, 'dash aberto', 'dashs abertos') + '</b> desde ' + br(DASH_INI) + ' · <b>' + pl(x.alt, 'alteração', 'alterações') + '</b></p>' + (p.acao ? '<p>' + chipAcao(p.acao) + ' ' + ACOES[p.acao][3] + '</p>' : '') +
+        (ks.length ? '<table><thead><tr><th>Dia</th><th>O que fez</th></tr></thead><tbody>' + (det ? p.evs.slice().sort(function(a, b){ return b[0] - a[0]; }).slice(0, 80).map(function(e){ return '<tr><td>' + new Date(e[0]).toLocaleString('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</td><td>' + esc(desc(e)) + '</td></tr>'; }).join('')
+          : ks.map(function(k){ var d = p.dia[k], t = [];
+            if (d.P) t.push(pl(d.P, 'entrada', 'entradas')); lista(d.D).forEach(function(i){ t.push(nomeDash(i) + (d.D[i] > 1 ? ' ' + d.D[i] + '×' : '')); }); lista(d.T).forEach(function(i){ t.push(TELAS[i] || titulo(i)); }); if (d.S) t.push(pl(d.S, 'alteração', 'alterações'));
+            return '<tr><td>' + br(k) + '</td><td>' + esc(t.join(' · ') || 'Login') + '</td></tr>'; }).join('')) + '</tbody></table>' + (det && p.evs.length > 80 ? '<p class="sub">80 registros mais recentes de ' + p.evs.length + '.</p>' : '') : '<div class="vazio">Nenhum acesso registrado.</div>') +
+        '<p style="margin:12px 0 0"><button type="button" class="bt" id="verDet">' + (det ? 'Ocultar e-mail e horários' : 'Mostrar e-mail e horários') + '</button></p>';
+      $('verDet').onclick = function(){ det = !det; pinta(); };
+    }
+    pinta(); $('dlg').showModal();
+  }
+  function desc(e){ return e[2] === 'L' ? 'Entrou com código por e-mail' : e[2] === 'P' ? 'Entrou no portal' : e[2] === 'D' ? 'Abriu: ' + nomeDash(e[3]) : e[2] === 'T' ? 'Abriu a tela ' + (TELAS[e[3]] || titulo(e[3])) : e[2] === 'E' ? 'Salvou em ' + (MODS[e[3]] || titulo(e[3])) : e[2] === 'A' ? 'Salvou no dash ' + nomeDash(e[3]) : 'Outro registro'; }
+
+  function tecla(el, f){ el.onclick = f; if (el.tagName !== 'BUTTON') el.onkeydown = function(ev){ if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); f(); } }; }
+  function ligar(){
+    document.querySelectorAll('[data-e]').forEach(function(r){ tecla(r, function(){ var p = D.pessoas[r.dataset.e]; if (p) abrir(p); }); });
+    document.querySelectorAll('#tabP th[data-c]').forEach(function(t){ tecla(t, function(){ var c = t.dataset.c; ordem = { col: c, desc: ordem.col === c && !ordem.desc }; montar(); }); });
+    var r = $('rol'); if (r) r.scrollLeft = r.scrollWidth;
+  }
+  function grupoBt(id, f){ document.querySelectorAll('#' + id + ' button').forEach(function(b){ b.onclick = function(){ document.querySelectorAll('#' + id + ' button').forEach(function(x){ x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); f(b); if (D) montar(); }; b.setAttribute('aria-pressed', b.classList.contains('on')); }); }
+  grupoBt('per', function(b){ dias = Number(b.dataset.d); });
+  grupoBt('quem', function(b){ comAdm = b.dataset.q === 'tudo'; });
+  $('fPerfil').onchange = function(){ perfil = this.value; if (D) montar(); };
+  $('busca').oninput = function(){ busca = this.value; if (D) montar(); };
+  $('fechar').onclick = function(){ $('dlg').close(); };
+
+  fetch('/api/admin/acessos').then(function(r){ return r.json().then(function(d){ if (!r.ok) throw new Error(d && d.error || 'Erro ' + r.status); return d; }); }).then(function(d){
+    D = d; preparar();
+    var fs = {}; D.pessoas.forEach(function(p){ if (p.ativo && p.perfil) fs[p.perfil] = 1; });
+    $('fPerfil').innerHTML += lista(fs).sort(function(a, b){ return a.localeCompare(b, 'pt-BR'); }).map(function(f){ return '<option>' + esc(f) + '</option>'; }).join('');
     montar();
-  }).catch(function(e){
-    document.getElementById('conteudo').innerHTML = '<div class="notice erro">' + esc(e.message) + '</div>';
-  });
+  }).catch(function(e){ $('conteudo').innerHTML = '<div class="aviso erro">' + esc(e.message) + '</div>'; });
 })();
 </script>
 </body></html>
