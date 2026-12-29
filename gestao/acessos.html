@@ -188,7 +188,7 @@ main{padding:10px 10px 50px}.graf{grid-auto-columns:minmax(44px,1fr)}.barra>*{ma
     rever: ['x', 'Rever acesso', 'Acesso talvez desnecessário', 'Sem entrar há ' + REVER + ' dias ou mais. Confirmar com a pessoa antes de remover.'],
     retomar: ['', 'Treinar', 'Não entram há ' + PARADO + ' dias ou mais', 'Perguntar o que atrapalhou e mostrar o dash que serve à função.'],
     zero: ['', 'Treinar', 'Entraram e não abriram nenhum dash', 'Abrir o primeiro dash junto.'],
-    fora: ['', 'Treinar', 'Só usaram o dash que foi encerrado', 'Estão ativos, mas podem parar. Apresentar outro dash da função.']
+    fora: ['', 'Treinar', 'Entram, mas não abriram nenhum dash que continua no ar', 'Desde 08/12, só abriram um dash que já saiu do ar (o encerrado em 25/12). Como ele acabou, podem deixar de entrar. Mostrar outro dash que sirva à função.']
   };
   var chipAcao = function(a){ return a ? '<span class="ac ' + ACOES[a][0] + '">' + ACOES[a][1] + '</span>' : '<span class="ac n">Nenhuma</span>'; };
 
@@ -196,7 +196,8 @@ main{padding:10px 10px 50px}.graf{grid-auto-columns:minmax(44px,1fr)}.barra>*{ma
     var r = { ent: 0, dashs: 0, alt: 0, quem: {}, porDash: {}, qDash: {}, uDash: {}, porTela: {}, qTela: {}, uTela: {} };
     ps.forEach(function(p){ lista(p.dia).forEach(function(k){
       if (k < a || k > b) return; var x = p.dia[k];
-      r.quem[p.email] = 1; r.ent += x.P; r.alt += x.S;
+      r.quem[p.email] = 1; r.ent += Math.max(1, x.P);   // dia com acesso sempre tem ao menos 1 entrada (só login também é entrar; Fael, 29/12/2026)
+      r.alt += x.S;
       [['D', 'Dash'], ['T', 'Tela']].forEach(function(t){ lista(x[t[0]]).forEach(function(id){
         var n = x[t[0]][id]; if (t[0] === 'D') r.dashs += n;
         r['por' + t[1]][id] = (r['por' + t[1]][id] || 0) + n; (r['q' + t[1]][id] = r['q' + t[1]][id] || {})[p.email] = 1;
@@ -237,7 +238,7 @@ main{padding:10px 10px 50px}.graf{grid-auto-columns:minmax(44px,1fr)}.barra>*{ma
       h += '<div class="resumo" aria-label="Resumo"><ol>' +
         '<li><b>' + c7.n + ' de ' + pl(eq.length, 'pessoa', 'pessoas') + '</b> ' + (c7.n < 2 ? 'entrou' : 'entraram') + ' nos últimos 7 dias.' + (fer7.length ? ' A semana teve ' + fer7.join(' e ') + ', então menos movimento é normal.' : '') + '</li>' +
         '<li>' + (ajuda.length ? '<b>' + pl(ajuda.length, 'pessoa precisa', 'pessoas precisam') + ' de apoio</b>: ' + [nunca.length ? pl(nunca.length, 'nunca entrou', 'nunca entraram') : '', par.length ? pl(par.length, 'parou', 'pararam') + ' há 14 dias ou mais' : '', zero.length ? pl(zero.length, 'não abriu dash', 'não abriram dash') : ''].filter(Boolean).join(', ') + '.' : '<b>Ninguém precisa de apoio agora.</b>') +
-          (risco.length ? ' ' + (risco.length === 1 ? 'Mais <b>1</b> só usava o dash encerrado e pode parar.' : 'Mais <b>' + risco.length + '</b> só usavam o dash encerrado e podem parar.') : '') + '</li>' +
+          (risco.length ? ' ' + (risco.length === 1 ? 'Mais <b>1</b> ainda entra, mas só abria o dash encerrado em 25/12.' : 'Mais <b>' + risco.length + '</b> ainda entram, mas só abriam o dash encerrado em 25/12.') : '') + '</li>' +
         '<li>' + (top ? '<b>' + esc(empate.slice(0, 2).map(nomeDash).join(' e ')) + '</b> ' + (empate.length > 1 ? 'são os dashs que mais gente usa' : 'é o dash que mais gente usa') + ' (' + pl(nq(top), 'pessoa', 'pessoas') + (empate.length > 1 ? ' cada' : '') + ', ' + rotD + ').' : 'Nenhum dash no ar foi aberto no período.') + (nFora ? ' O que já saiu do ar respondeu por ' + pct(nFora, c.dashs) + ' das aberturas.' : '') + '</li></ol></div>' + aviso;
 
       h += '<div class="resp">' +
@@ -246,14 +247,14 @@ main{padding:10px 10px 50px}.graf{grid-auto-columns:minmax(44px,1fr)}.barra>*{ma
           '<li><span>Ativos em 14 dias (' + faixa(i14, hoje) + ')</span><b>' + c14.n + '/' + eq.length + '</b></li><li><span>Entraram alguma vez (desde ' + br(p0) + ')</span><b>' + (eq.length - nunca.length) + '/' + eq.length + '</b></li></ul></section>' +
         '<section class="r" style="--c:#c98512"><h2>2. Quem precisa de apoio?</h2><span class="per">Situação em ' + br(hoje) + '</span><div class="g">' + ajuda.length + '/' + eq.length + ' <small>' + (ajuda.length === 1 ? 'pessoa' : 'pessoas') + '</small></div>' +
           '<p>Nomes e ação sugerida logo abaixo</p><ul><li><span>Nunca entraram (desde ' + br(p0) + ')</span><b>' + nunca.length + '</b></li><li><span>Pararam há 14 dias ou mais</span><b>' + par.length + '</b></li>' +
-          '<li><span>Entraram e abriram 0 dash (desde ' + br(DASH_INI) + ')</span><b>' + zero.length + '</b></li></ul></section>' +
+          '<li><span>Entraram e abriram 0 dash (desde ' + br(DASH_INI) + ')</span><b>' + zero.length + '</b></li><li><span>À parte: só abriam o dash encerrado</span><b>' + risco.length + '</b></li></ul></section>' +
         '<section class="r" style="--c:#0F7C8C"><h2>3. Qual dash importa?</h2><span class="per">Dashs no ar: ' + rotD + '</span><div class="g txt">' + (top ? esc(empate.slice(0, 2).map(nomeDash).join(' e ')) : 'Nenhum aberto') + '</div>' +
           '<p>Pela quantidade de pessoas diferentes</p><ul>' + noAr.slice(0, 3).map(function(id){ return '<li><span>' + esc(nomeDash(id)) + '</span><b>' + pl(nq(id), 'pessoa', 'pessoas') + ', ' + num(c.porDash[id]) + '×</b></li>'; }).join('') + '</ul></section></div>';
 
       // Quem precisa de apoio + função
       h += '<div class="gr"><div class="panel"><h2>Quem precisa de apoio e o que fazer</h2><p class="sub">Situação em ' + br(hoje) + ', em ordem alfabética. A ação é sugestão; nada muda sozinho.</p>' +
         (['liberar', 'retomar', 'zero', 'rever', 'fora'].map(function(a){ var g = eq.filter(function(p){ return p.acao === a; }); if (!g.length) return '';
-          return '<div class="grupo">' + chipAcao(a) + ' <b>' + ACOES[a][2] + ' (' + g.length + ')</b><p>' + ACOES[a][3] + '</p>' + g.map(function(p){ return '<button type="button" class="pn" data-e="' + p.i + '">' + esc(p.rot) + ' <small>' + esc(p.perfil) + (p.ult ? ', ' + br(p.ult) : '') + '</small></button>'; }).join('') + '</div>'; }).join('') || '<div class="vazio">Ninguém precisa de apoio agora.</div>') + '</div>';
+          return '<div class="grupo">' + chipAcao(a) + ' <b>' + ACOES[a][2] + ' (' + g.length + ')</b><p>' + ACOES[a][3] + '</p>' + g.map(function(p){ return '<button type="button" class="pn" data-e="' + p.i + '">' + esc(p.rot) + ' <small>' + esc(p.perfil) + (a === 'fora' ? ', ' + pl(p.dashTot, 'abertura', 'aberturas') + ', todas no encerrado' : '') + (p.ult ? ', último acesso ' + br(p.ult) : '') + '</small></button>'; }).join('') + '</div>'; }).join('') || '<div class="vazio">Ninguém precisa de apoio agora.</div>') + '</div>';
       var fs = {}; eq.forEach(function(p){ var x = fs[p.perfil] = fs[p.perfil] || { t: 0, e: 0, a: {} }; x.t++; if (c.quem[p.email]) x.e++; if (p.acao) x.a[ACOES[p.acao][1]] = (x.a[ACOES[p.acao][1]] || 0) + 1; });
       h += '<div class="panel"><h2>Adoção por função</h2><p class="sub">Quem entrou pelo menos uma vez em ' + rot + '.</p>' +
         '<table><thead><tr><th>Função</th><th>Entraram</th><th>Ação do grupo</th></tr></thead><tbody>' + lista(fs).sort(function(a, b){ return a.localeCompare(b, 'pt-BR'); }).map(function(f){ var x = fs[f];
@@ -319,7 +320,7 @@ main{padding:10px 10px 50px}.graf{grid-auto-columns:minmax(44px,1fr)}.barra>*{ma
         '<li><b>Período:</b> dias corridos no fuso de Brasília, contando hoje. "7 dias" em ' + br(hoje) + ' é ' + faixa(i7, hoje) + '. Antes a conta era de 168 horas e pegava um pedaço do oitavo dia.</li>' +
         '<li><b>Ativo na semana:</b> entrou em pelo menos um dos últimos 7 dias corridos. <b>Parado:</b> último acesso há 14 dias ou mais.</li>' +
         '<li><b>Equipe sem administração:</b> tira só a conta que administra e testa os dashs. A função "Administrativo" continua na equipe.</li>' +
-        '<li><b>Entrada no portal:</b> abrir de novo no mesmo navegador em menos de 30 minutos não conta. <b>Dash aberto:</b> reabrir o mesmo em menos de 10 minutos não conta. Um não é etapa do outro.</li>' +
+        '<li><b>Entrada no portal:</b> todo dia com acesso conta pelo menos 1, mesmo que a pessoa só tenha feito o login. Abrir de novo no mesmo navegador em menos de 30 minutos não conta. <b>Dash aberto:</b> reabrir o mesmo em menos de 10 minutos não conta. Um não é etapa do outro.</li>' +
         '<li><b>Alterações salvas:</b> salvamentos na Gestão do Leite e no botão "Salvar alteração" dos dashs.</li>' +
         '<li><b>O que não aparece aqui:</b> o uso do Alta CRIA Hub, que tem login próprio. Alguém parado aqui pode estar trabalhando no Hub.</li>' +
         '<li><b>Feriados:</b> só nacionais e vésperas de Natal e Ano-Novo.</li>' +
@@ -337,8 +338,8 @@ main{padding:10px 10px 50px}.graf{grid-auto-columns:minmax(44px,1fr)}.barra>*{ma
         '<p class="sub"><b>' + pl(x.ent, 'entrada', 'entradas') + '</b> desde ' + br(p0) + ' · <b>' + pl(x.dashs, 'dash aberto', 'dashs abertos') + '</b> desde ' + br(DASH_INI) + ' · <b>' + pl(x.alt, 'alteração', 'alterações') + '</b></p>' + (p.acao ? '<p>' + chipAcao(p.acao) + ' ' + ACOES[p.acao][3] + '</p>' : '') +
         (ks.length ? '<table><thead><tr><th>Dia</th><th>O que fez</th></tr></thead><tbody>' + (det ? p.evs.slice().sort(function(a, b){ return b[0] - a[0]; }).slice(0, 80).map(function(e){ return '<tr><td>' + new Date(e[0]).toLocaleString('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</td><td>' + esc(desc(e)) + '</td></tr>'; }).join('')
           : ks.map(function(k){ var d = p.dia[k], t = [];
-            if (d.P) t.push(pl(d.P, 'entrada', 'entradas')); lista(d.D).forEach(function(i){ t.push(nomeDash(i) + (d.D[i] > 1 ? ' ' + d.D[i] + '×' : '')); }); lista(d.T).forEach(function(i){ t.push(TELAS[i] || titulo(i)); }); if (d.S) t.push(pl(d.S, 'alteração', 'alterações'));
-            return '<tr><td>' + br(k) + '</td><td>' + esc(t.join(' · ') || 'Login') + '</td></tr>'; }).join('')) + '</tbody></table>' + (det && p.evs.length > 80 ? '<p class="sub">80 registros mais recentes de ' + p.evs.length + '.</p>' : '') : '<div class="vazio">Nenhum acesso registrado.</div>') +
+            t.push(pl(Math.max(1, d.P), 'entrada', 'entradas') + (d.P || lista(d.D).length || lista(d.T).length || d.S ? '' : ' (só o login ficou registrado)')); lista(d.D).forEach(function(i){ t.push(nomeDash(i) + (d.D[i] > 1 ? ' ' + d.D[i] + '×' : '')); }); lista(d.T).forEach(function(i){ t.push(TELAS[i] || titulo(i)); }); if (d.S) t.push(pl(d.S, 'alteração', 'alterações'));
+            return '<tr><td>' + br(k) + '</td><td>' + esc(t.join(' · ')) + '</td></tr>'; }).join('')) + '</tbody></table>' + (det && p.evs.length > 80 ? '<p class="sub">80 registros mais recentes de ' + p.evs.length + '.</p>' : '') : '<div class="vazio">Nenhum acesso registrado.</div>') +
         '<p style="margin:12px 0 0"><button type="button" class="bt" id="verDet">' + (det ? 'Ocultar e-mail e horários' : 'Mostrar e-mail e horários') + '</button></p>';
       $('verDet').onclick = function(){ det = !det; pinta(); };
     }
