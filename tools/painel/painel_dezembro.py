@@ -1,11 +1,15 @@
 """Painel Executivo: realizado do mês em andamento, ao lado do forecast (pedido do Fael, 27/12/2026).
-Uso: python3 -I painel_dezembro.py <base.pkl> <painel.html> <saida.html> [AAAA-MM]
+Uso: python3 -I painel_dezembro.py <base.pkl> <painel.html> <saida.html> [AAAA-MM] [--assinaturas <assinaturas.json>]
+--assinaturas: Cow Watch, MyDC e Dairy Comp do mês, informados à mão (formato em tools/ssrs/assinaturas_mes.py; fora do repositório).
 
 Mostra em "Visão geral" e em "Fechamento 2026" quanto o mês já vendeu por linha, com a data do último lançamento, e o
 total geral da base (com corte e os outros produtos). Não troca o forecast nem o acumulado de meses fechados: isso só
 muda quando o mês fechar. A linha de cada produto é a do próprio Painel (painel_dezembro.js). Idempotente."""
 import sys, json, re, os, subprocess, tempfile
 import pandas as pd
+ASS = None
+if '--assinaturas' in sys.argv:
+    k = sys.argv.index('--assinaturas'); ASS = json.load(open(sys.argv[k + 1], encoding='utf8')); del sys.argv[k:k + 2]
 base, src, dst = sys.argv[1:4]; mes = sys.argv[4] if len(sys.argv) > 4 else '2026-12'
 INI, FIM = '<!--MES-ANDAMENTO-->', '<!--/MES-ANDAMENTO-->'
 b = pd.read_pickle(base); b = b[pd.to_datetime(b.DATA).dt.strftime('%Y-%m') == mes]
@@ -19,12 +23,16 @@ with tempfile.TemporaryDirectory() as tmp:
 sem_genex = b[~(b.CLIENTE.str.upper().str.contains('GENEX') & ~b.GLCLASS.fillna('').str.upper().str.contains(r'^(?:LEITE|CORTE)'))]
 r['geral'] = {'f': round(float((sem_genex.PRECO * sem_genex.QUANTIDADE).sum()), 2), 'd': int(sem_genex.QUANTIDADE.sum())}
 r['mes'] = int(mes[5:]) - 1
+if ASS:
+    assert ASS['mes'] == mes, ASS['mes']; v = round(sum(ASS['linhas'].values()), 2)
+    r['linhas']['pr'] += v; r['total'] += v; r['geral']['f'] = round(r['geral']['f'] + v, 2); r['ass'] = {**ASS['linhas'], 'total': v}
 assert abs(sum(r['linhas'].values()) - r['total']) < .05, r
 js = """<script>const MES_ANDAMENTO=%s;
 (function(){
     const L=[['Sêmen','semen'],['Colostro','colostro'],['Alta LYTE','lyte'],['Reprodução & Transição','rt'],['Pecuária de Precisão','pr']];
     const nomes=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-    const SEM_ASS='sem as assinaturas Cow Watch, MyDC e Dairy Comp, que vêm de outra fonte';
+    const ASS=MES_ANDAMENTO.ass,R$=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    const SEM_ASS=ASS?'com '+R$(ASS.total)+' de assinaturas informadas à mão (Cow Watch '+R$(ASS.acw_sub)+', MyDC '+R$(ASS.mydc)+', Dairy Comp '+R$(ASS.dairy_comp)+')':'sem as assinaturas Cow Watch, MyDC e Dairy Comp, que vêm de outra fonte';
     function forecastMes(){
         const i=MES_ANDAMENTO.mes;
         const ar=id=>DEPT_AREAS.find(a=>a.id===id), neo=ids=>ids.reduce((s,id)=>s+nFatM('a2026',id,i),0);
