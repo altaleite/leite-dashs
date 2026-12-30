@@ -16,6 +16,8 @@ for n, v in B['EMP'].items():
     t = t[:s0] + d(v) + t[e:]
 t, nn = re.subn(r"jan/2025 a \d\d/\d\d/2026 \(Power BI até 30/11 \+ relatório de vendas dos distritais de 01 a \d\d/\d\d\)",
                 f"jan/2025 a {ult} (Power BI até 30/11 + relatório de vendas dos distritais de 01 a {ult[:5]})", t)
+# dezembro/2026 em diante é a base única do BI, não mais o relatório dos distritais (27/12/2026)
+t = t.replace('(Power BI até 30/11/2026 + distritais em dezembro', '(base única do Power BI')
 t, nst = re.subn(r"const EMBED_STAMP='\d{8}[^']*'", f"const EMBED_STAMP='{stamp}'", t, count=1); assert nst == 1
 open(dst, 'w', encoding='utf8').write(t)
 print(dst.split('/')[-1], len(B['sales']), 'linhas', B['after'])

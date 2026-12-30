@@ -7,7 +7,7 @@ data/hub/<id>.bin (mesma chave todo mês, em chaves.json > hub > clientes), e o 
 de lá sozinho. Nenhum passo manual no Hub.
 
 Fontes (mesma regra dos dashs a partir de 02/12/2026):
-  - Power BI (DadosGerenteVendasNew*.xlsx): referência. Dá a lista de nomes, valor
+  - Power BI (DadosGerenteVendasNew*.xlsx, ou o .pkl da base oficial): referência. Dá a lista de nomes, valor
     vendido (PRECO x QUANTIDADE), última compra, distrital, regional, vendedor, cidade/UF.
   - Zip distrital (Vendas_distritais_*.zip): completa o que o Power BI não tem
     (CPF/CNPJ, perfil Leite/Corte, gerente regional, vendedor principal) e traz nomes
@@ -22,6 +22,10 @@ Mês que não está no Power BI (dez/26 em diante, tools/ssrs/LEIA-ME.md): somar
 (VendasPorPeriodoAnalitico) com --ssrs. Vale a mesma regra dos dashs: o Power BI fica até a véspera do
 primeiro mês do CSV e o CSV entra dali em diante.
   python3 -I tools/base_clientes_hub.py POWERBI.xlsx ZIP_NOVO.zip ZIP_ANTIGO.zip SAIDA.csv --ssrs VENDAS_DEZ.csv [...]
+Desde a base única (27/12/2026), o mês novo é o Excel do BI (com NOTA FISCAL e PERFIL): somar com --bi. O CSV do SSRS, se vier
+junto, só completa CPF/CNPJ, gerente regional e perfil de quem está na base; venda e data são sempre do Excel do BI. Perfil
+"Confirmar" fica vazio (Fael, 30/12/2026).
+  python3 -I tools/base_clientes_hub.py POWERBI.xlsx ZIP_NOVO.zip ZIP_ANTIGO.zip SAIDA.csv --bi VENDAS_DEZ.xlsx [--ssrs VENDAS_DEZ.csv]
 O tools/entradas_hub.py não deixa publicar se esta lista ficar mais velha que o dash Integra.
 """
 import csv
@@ -78,21 +82,25 @@ def ler_ssrs(paths):
     return pb, z
 
 
-def main(a, ssrs=()):
+def main(a, ssrs=(), bi=()):
     pb_path, zip_novo = a[0], a[1]
     zip_antigo = a[2] if len(a) == 4 else None
     saida = a[-1]
 
     # ---------- Power BI ----------
-    pb = pd.read_excel(pb_path)
+    pb = pd.read_pickle(pb_path) if pb_path.endswith('.pkl') else pd.read_excel(pb_path)
     pb['DATA'] = pd.to_datetime(pb['DATA'])
     pb = pb[pb['DATA'].dt.year >= 2025]
     z_ssrs = None
     if ssrs:
         novo, z_ssrs = ler_ssrs(ssrs)
+    if bi:
+        novo = pd.concat([pd.read_excel(p) for p in bi], ignore_index=True)
+        novo['DATA'] = pd.to_datetime(novo['DATA'])
+    if ssrs or bi:
         corte = novo['DATA'].min().replace(day=1)
         pb = pd.concat([pb[pb['DATA'] < corte], novo], ignore_index=True)
-        print(f"SSRS: {len(novo)} linhas de {novo['DATA'].min():%d/%m/%Y} a {novo['DATA'].max():%d/%m/%Y}; Power BI até {corte - pd.Timedelta(days=1):%d/%m/%Y}")
+        print(f"{'BI' if bi else 'SSRS'}: {len(novo)} linhas de {novo['DATA'].min():%d/%m/%Y} a {novo['DATA'].max():%d/%m/%Y}; Power BI até {corte - pd.Timedelta(days=1):%d/%m/%Y}")
     pb = pb.copy()
     pb['valor'] = pb['PRECO'].astype(float) * pb['QUANTIDADE'].astype(float)
     pb['k'] = pb['CLIENTE'].map(norm)
@@ -126,6 +134,9 @@ def main(a, ssrs=()):
     z['v'] = pd.to_numeric(z['Valor  Venda'], errors='coerce').fillna(0)
     z['k'] = z['Nome Cliente'].map(norm)
     z = z.sort_values('dt')
+    if bi:   # quem só aparece no CSV antigo do SSRS não entra: vale o Excel do BI
+        so = set(z_ssrs['Nome Cliente'].map(norm)) - set(base) if z_ssrs is not None else set()
+        z = z[~(z['k'].isin(so) & (z['dt'] >= corte))]
     so_zip = 0
     for k, g in z.groupby('k'):
         u = g.iloc[-1]
@@ -151,6 +162,12 @@ def main(a, ssrs=()):
             'ult': u['dt'].strftime('%Y-%m-%d') if pd.notna(u['dt']) else '', 'valor': float(g['v'].sum()), **extra,
         }
 
+    if bi:   # perfil do Excel do BI para quem não tem perfil no cadastro
+        for k, v in novo.assign(k=novo['CLIENTE'].map(norm)).groupby('k')['PERFIL']:
+            v = set(v.dropna().map(limpa))
+            if k in base and not base[k]['perfil'] and len(v) == 1 and v <= {'Leite', 'Corte', 'Ambos'}:
+                base[k]['perfil'] = v.pop()
+
     # sem vendedor (Fael, 26/12/2026): a coluna fica, vazia, porque o Hub espera por ela. O gerente regional continua:
     # é por ele que o Hub sugere o responsável da regional no cliente novo (hub/js/novo-cliente.js).
     for r in base.values():
@@ -166,13 +183,13 @@ def main(a, ssrs=()):
 
 
 if __name__ == '__main__':
-    arg = sys.argv[1:]
-    extra = []
-    if '--ssrs' in arg:
-        i = arg.index('--ssrs')
-        arg, extra = arg[:i], arg[i + 1:]
-        if not extra:
+    arg, extra = sys.argv[1:], {'--ssrs': [], '--bi': []}
+    onde = [i for i, a in enumerate(arg) if a in extra]
+    for i, j in zip(onde, onde[1:] + [len(arg)]):
+        extra[arg[i]] = arg[i + 1:j]
+        if j == i + 1:
             sys.exit(__doc__)
+    arg = arg[:onde[0]] if onde else arg
     if len(arg) not in (3, 4):
         sys.exit(__doc__)
-    main(arg, extra)
+    main(arg, extra['--ssrs'], extra['--bi'])

@@ -40,4 +40,8 @@ valem por linha do arquivo: o mesmo cliente pode ter mais de um no mês. Não co
    própria e fica fora do gráfico e das comparações até fechar.
 6. Arquivo reenviado só com município/UF corrigidos: `uf_dezembro.py <antes.pkl> <depois.pkl> <entrada.html> <saida.html>` no CRIA,
    Integra e Cashback. Para se qualquer outra coluna tiver mudado.
-7. `tools/atualizar.sh`. Só na 1ª vez precisa de `--aceitar colostro,altalyte` (saem os meses de antes de 2025).
+   Perfil "Confirmar" do arquivo não vira leite nem corte: no Neonatos fica à parte, só no total (30/12/2026).
+7. Busca de clientes do Hub: `../base_clientes_hub.py <historico> <zip nov> <zip antigo> <pasta_htmls>/base_clientes_alta.csv
+   --bi <Excel do mês> [--ssrs <CSV de dezembro>]`. O histórico é o .pkl da base oficial até 30/11 (ou o Excel do Power BI completo até
+   30/11: o de 03/12 vai só até 28/11 e perde clientes).
+8. `tools/atualizar.sh`. Só na 1ª vez precisa de `--aceitar colostro,altalyte` (saem os meses de antes de 2025).
