@@ -40,4 +40,7 @@ valem por linha do arquivo: o mesmo cliente pode ter mais de um no mês. Não co
    própria e fica fora do gráfico e das comparações até fechar.
 6. Arquivo reenviado só com município/UF corrigidos: `uf_dezembro.py <antes.pkl> <depois.pkl> <entrada.html> <saida.html>` no CRIA,
    Integra e Cashback. Para se qualquer outra coluna tiver mudado.
+6b. Busca de clientes do Hub com o mesmo Excel: `../base_clientes_hub.py <PB.xlsx> <zip nov> <zip antigo> <pasta_htmls>/base_clientes_alta.csv
+   --bi <vendas-AAAA-MM-fechado.xlsx>` (sem isso a lista para na data antiga e o `entradas_hub.py` barra).
+   PERFIL "Confirmar" fica em branco no Hub e, no Neonatos, aparece à parte (nem leite nem corte).
 7. `tools/atualizar.sh`. Só na 1ª vez precisa de `--aceitar colostro,altalyte` (saem os meses de antes de 2025).
