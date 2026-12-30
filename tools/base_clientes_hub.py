@@ -22,6 +22,9 @@ Mês que não está no Power BI (dez/26 em diante, tools/ssrs/LEIA-ME.md): somar
 (VendasPorPeriodoAnalitico) com --ssrs. Vale a mesma regra dos dashs: o Power BI fica até a véspera do
 primeiro mês do CSV e o CSV entra dali em diante.
   python3 -I tools/base_clientes_hub.py POWERBI.xlsx ZIP_NOVO.zip ZIP_ANTIGO.zip SAIDA.csv --ssrs VENDAS_DEZ.csv [...]
+De 27/12/2026 em diante o mês vem no Excel do BI (colunas do BI + NOTA FISCAL e PERFIL): --bi no lugar de --ssrs.
+  python3 -I tools/base_clientes_hub.py POWERBI.xlsx ZIP_NOVO.zip ZIP_ANTIGO.zip SAIDA.csv --bi vendas-2026-12-fechado.xlsx [...]
+O Excel não traz CPF/CNPJ: cliente que só existe nele entra sem CPF. PERFIL "Confirmar" fica em branco.
 O tools/entradas_hub.py não deixa publicar se esta lista ficar mais velha que o dash Integra.
 """
 import csv
@@ -78,7 +81,18 @@ def ler_ssrs(paths):
     return pb, z
 
 
-def main(a, ssrs=()):
+def ler_bi(paths):
+    d = pd.concat([pd.read_excel(p, sheet_name=0) for p in paths], ignore_index=True)
+    d['DATA'] = pd.to_datetime(d['DATA'])
+    return d
+
+
+def juntar_perfil(a, b):
+    v = {x for p in (a, b) for x in (('Leite', 'Corte') if p == 'Ambos' else (p,)) if x}
+    return 'Ambos' if len(v) == 2 else (v.pop() if v else '')
+
+
+def main(a, ssrs=(), bi=()):
     pb_path, zip_novo = a[0], a[1]
     zip_antigo = a[2] if len(a) == 4 else None
     saida = a[-1]
@@ -93,6 +107,15 @@ def main(a, ssrs=()):
         corte = novo['DATA'].min().replace(day=1)
         pb = pd.concat([pb[pb['DATA'] < corte], novo], ignore_index=True)
         print(f"SSRS: {len(novo)} linhas de {novo['DATA'].min():%d/%m/%Y} a {novo['DATA'].max():%d/%m/%Y}; Power BI até {corte - pd.Timedelta(days=1):%d/%m/%Y}")
+    perfil_bi = {}
+    if bi:
+        novo = ler_bi(bi)
+        corte = novo['DATA'].min().replace(day=1)
+        pb = pd.concat([pb[pb['DATA'] < corte], novo[[c for c in pb.columns if c in novo.columns]]], ignore_index=True)
+        for c, p in zip(novo['CLIENTE'], novo['PERFIL'].map(limpa).str.title()):
+            if p in ('Leite', 'Corte', 'Ambos'):
+                perfil_bi[norm(c)] = juntar_perfil(perfil_bi.get(norm(c), ''), p)
+        print(f"BI: {len(novo)} linhas de {novo['DATA'].min():%d/%m/%Y} a {novo['DATA'].max():%d/%m/%Y}; Power BI até {corte - pd.Timedelta(days=1):%d/%m/%Y}")
     pb = pb.copy()
     pb['valor'] = pb['PRECO'].astype(float) * pb['QUANTIDADE'].astype(float)
     pb['k'] = pb['CLIENTE'].map(norm)
@@ -151,6 +174,9 @@ def main(a, ssrs=()):
             'ult': u['dt'].strftime('%Y-%m-%d') if pd.notna(u['dt']) else '', 'valor': float(g['v'].sum()), **extra,
         }
 
+    for k, p in perfil_bi.items():
+        base[k]['perfil'] = juntar_perfil(base[k]['perfil'], p)
+
     # sem vendedor (Fael, 26/12/2026): a coluna fica, vazia, porque o Hub espera por ela. O gerente regional continua:
     # é por ele que o Hub sugere o responsável da regional no cliente novo (hub/js/novo-cliente.js).
     for r in base.values():
@@ -167,12 +193,14 @@ def main(a, ssrs=()):
 
 if __name__ == '__main__':
     arg = sys.argv[1:]
-    extra = []
-    if '--ssrs' in arg:
-        i = arg.index('--ssrs')
+    extra, modo = [], '--bi' if '--bi' in arg else '--ssrs'
+    if '--bi' in arg and '--ssrs' in arg:
+        sys.exit('use --ssrs ou --bi, não os dois')
+    if modo in arg:
+        i = arg.index(modo)
         arg, extra = arg[:i], arg[i + 1:]
         if not extra:
             sys.exit(__doc__)
     if len(arg) not in (3, 4):
         sys.exit(__doc__)
-    main(arg, extra)
+    main(arg, **{modo[2:]: extra})

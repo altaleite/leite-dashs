@@ -29,14 +29,15 @@ else:
     PROD = {'X0092': ('Pacote 470g', .47), 'X0168': ('Balde 4,7kg', 4.7), '746834': ('SOS Beef', .235)}
     outros = b[b.GLCLASS.fillna('').str.upper().eq('NEONATOS') & ~cod.isin(PROD) & ~b.PRODUTO.str.upper().str.contains('ALTALYTE')]
 if len(outros): sys.exit(f'produto novo sem regra: {sorted(outros.PRODUTO.unique())}')
+txt = lambda v: '' if pd.isna(v) else str(v).strip()   # em branco fica em branco (nunca o texto "nan")
 num = lambda v, n: int(round(v, n)) if round(v, n) == int(round(v, n)) else round(v, n)
 def linha(r):
     prod, peso = PROD[r.cod]; q = int(r.QUANTIDADE); v = r.PRECO * r.QUANTIDADE; op = 'D' if q < 0 or v < 0 else 'V'
     x = {'op': op}
     if tipo == 'altalyte': x['operacao'] = 'DEVOLUCAO' if op == 'D' else 'VENDA'
-    uf = str(r.ESTADO)[:2]; mun = str(r.MUNICIPIO).strip()
+    uf = str(r.ESTADO)[:2]; mun = txt(r.MUNICIPIO)
     x.update(ano=r.DATA.year, mes=r.DATA.month, data=r.DATA.strftime('%Y-%m-%d'), prod=prod, fat=num(v, 2), kg=num(q * peso, 3), qtd=q,
-             cli=str(r.CLIENTE).strip(), reg=str(r.REGIONAL).strip(), dist=str(r.DISTRITAL).strip(), uf=uf, perf=r.PERFIL.upper(), nf=r.NF,
+             cli=str(r.CLIENTE).strip(), reg=txt(r.REGIONAL), dist=txt(r.DISTRITAL), uf=uf, perf=r.PERFIL.upper(), nf=r.NF,
              cidade=mun[3:] if mun[:3] == uf + ' ' else mun)
     return x
 
