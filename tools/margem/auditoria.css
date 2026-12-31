@@ -1,0 +1,26 @@
+/* Auditoria 31/12/2026 */
+.selo{font-size:11px;line-height:1.35;color:#5b6b82;margin:2px 0 8px;font-weight:500;letter-spacing:0;text-transform:none}
+.kpi>.selo,.executive-area>.selo{font-size:10.5px;margin:5px 0 0}
+.tag.parcial{display:inline-block;background:#fff4dc;color:#7a5200;border:1px solid #ecd39a;border-radius:20px;padding:0 7px;font-size:11px;font-weight:600;white-space:nowrap}
+.aviso-parcial{background:#fff9ec;border:1px solid #ecd39a;border-left:4px solid #c98a12;border-radius:9px;padding:9px 13px;margin:0 0 12px;line-height:1.5;color:#3b3320}
+.so-fechados{margin-top:5px}.so-fechados button{margin-left:6px}
+.regra{display:grid;grid-template-columns:2fr 1.3fr 1.5fr;gap:8px;margin:0 0 10px}.regra>div{background:#f5f8fc;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.45}.regra b{display:block;font-size:11px;color:#153D88;margin-bottom:2px}
+.buscatab{display:flex;gap:8px;align-items:center;margin:4px 0 8px}.buscatab input{flex:0 1 340px;min-width:0}
+.evo2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:4px 0 10px}.evo2>div{min-width:0}.evo2 h3{font-size:13px}
+.atualizado{font-size:12px;color:#5b6b82;margin:3px 0 0}
+.tabletools{flex-wrap:wrap}.mostra{white-space:normal}
+html{scroll-padding-top:112px}
+.executive-area>strong,.kpi strong{overflow-wrap:normal !important;word-break:normal !important}
+@media(min-width:1001px){
+html body.abas2 #areatiles{flex:1 0 calc(100% + 40px) !important;max-width:none !important;margin:0 -20px !important;position:static !important}
+html body.abas2 .navwrap{flex:1 0 calc(100% + 40px) !important;max-width:none !important;margin:0 -20px !important;padding:0 20px 0 14px !important;border-top:1px solid #edf1f7 !important}
+html body.abas2 .navwrap::before{display:none !important}
+html body.abas2 > header{top:144px !important}}
+@media(max-width:1000px){
+html{scroll-padding-top:12px}
+html body #areatiles#areatiles,html body .navwrap:has(#nav#nav){flex:1 0 calc(100% + 40px) !important;width:auto !important;max-width:none !important;margin:0 -20px !important;padding:5px 14px !important}
+html body .navwrap:has(#nav#nav)::before{display:none !important}
+html body #filters#filters > .filters{row-gap:8px !important}
+#filters > details.advanced{flex:1 1 100% !important;min-width:0}#filters > details.advanced > summary{white-space:normal !important;overflow-wrap:anywhere}
+.evo2,.regra{grid-template-columns:1fr}}
+@media(max-width:680px){html body .executive-area>strong,html body #out .kpi strong{font-size:15.5px !important;letter-spacing:-.02em;white-space:nowrap}.executive-areas{gap:8px !important}.executive-area{padding:10px !important}.buscatab input{flex:1}.so-fechados button{margin:6px 0 0;display:block}html body #out .fold .kpi strong{font-size:14px !important}.evo2 .trendchart{min-height:0}html body .trendchart text{font-size:20px !important}.sortmobile label{flex:1 0 100%}}

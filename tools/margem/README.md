@@ -24,6 +24,10 @@ tools/atualizar.sh /pasta-privada/leite_alta_novas_versoes /pasta-privada/chaves
 escopo na Visão geral, textos de "prévia") e sai `Leite_Alta_Margem_<AAAAMMDD>.html`. Depois, `gerar.py` cifra como
 qualquer outro dash (versão `todos`). Na primeira vez, a chave nova (`DASH_KEYS_margem`) vai para o Apps Script do login.
 
+Depois dele entra `auditoria.py` (chamado pelo próprio `ajustar.py`, com `auditoria.js` e `auditoria.css`): correções da
+auditoria de 31/12/2026 (mês parcial, selo de período e cenário, pontos percentuais, busca, radares com regra, Brasil x
+exterior, barra fixa, horário de Brasília). Só tela: fórmulas, registros e marcações não mudam.
+
 ## Base fiscal nova (exportação "Export" do sistema)
 
 ```bash
