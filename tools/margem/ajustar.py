@@ -9,6 +9,7 @@ Pente fino de 21/12/2026 (Rev7). O que este script troca, sempre por trecho exat
 - "Voltar aos Dashs Leite" abria o portal DENTRO da moldura: agora sai para a janela toda (target=_top).
 - Cabeçalho mostra o período das notas fiscais (data de corte visível, regra do Fael para todos os dashs).
 - Visão geral avisa quando os últimos dias vieram sem comissão (24/12/2026); some sozinho quando a comissão chega.
+- Correções da auditoria de 31/12/2026: auditoria.py, auditoria.js e auditoria.css.
 - Visão geral diz o escopo: não é o faturamento do departamento do Painel Executivo.
 - Rodapé e aba Fontes falavam de "prévia local" e "Revisão 6": viram o texto do portal.
 - Some a frase "O significado formal da sigla não foi fornecido".
@@ -18,6 +19,9 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # roda com python3 -I
+import auditoria  # noqa: E402
 
 
 def data_br(iso):
@@ -48,8 +52,8 @@ def aviso_comissao(D):
         return ''
     ini, fim = data_br(faltam[-1]), data_br(faltam[0])
     quando = f'notas de {fim}' if ini == fim else f'notas de {ini} a {fim}'
-    return (f' ATENÇÃO: as {quando} vieram do sistema ainda quase sem comissão. Até a próxima base fiscal, a '
-            f'margem desse período (e a do mês) aparece maior do que vai ficar.')
+    return (f'As {quando} vieram do sistema ainda quase sem comissão: a margem desse período (e a do mês) aparece '
+            f'maior do que vai ficar.')
 
 
 def ajustar(html):
@@ -72,7 +76,7 @@ def ajustar(html):
     trocar('Rentabilidade · simulação de precificação · 2025–2026',
            f'Rentabilidade · simulação de precificação · notas fiscais de {data_br(ini)} a {data_br(fim)}')
     trocar('não é lucro líquido.',
-           'não é lucro líquido.' + aviso_comissao(M['d']) + ' Escopo: notas fiscais de sêmen de leite (europeu e tropical), Neonatos e '
+           'não é lucro líquido. Escopo: notas fiscais de sêmen de leite (europeu e tropical), Neonatos e '
            'Transição e Reprodução. Não é o faturamento do departamento do Painel Executivo, que soma outras '
            'linhas e usa a base comercial. Neonatos aqui soma Colostro, SOS Beef, AltaLYTE e os materiais '
            '(sondas, mamadeiras, bicos, refratômetros, jaquetas, sacos); no Power BI o AltaLYTE e esses materiais '
@@ -102,7 +106,7 @@ def ajustar(html):
            'internos; não publicar HTML desprotegido.',
            'No portal, a lista de preços é lida do servidor a cada abertura e os parâmetros e planos de ação ficam '
            'salvos no servidor, valendo para todos os gestores.')
-    return html, fim, preco
+    return auditoria.aplicar(html, aviso_comissao(M['d'])), fim, preco
 
 
 def main():

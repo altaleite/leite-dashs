@@ -28,7 +28,7 @@ import collections
 import json
 import re
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
 from openpyxl import load_workbook
 
@@ -170,7 +170,8 @@ def main(origem, destino, arquivos):
     stats = {k: v for k, v in meta.get('stats', {}).items() if not any(a in k for a in anos)}
     for k, v in rel.items():
         stats[k] = {'linhas': v['linhas'], 'escopo': v['no escopo']}
-    meta.update({'stats': stats, 'scope': len(D2), 'asof': max(r[1] for r in D2)})
+    meta.update({'stats': stats, 'scope': len(D2), 'asof': max(r[1] for r in D2),
+                 'base_em': datetime.now(timezone.utc).isoformat(timespec='minutes')})
     meta['base'] = sum(v['linhas'] for v in stats.values())
     meta['excluded'] = meta['base'] - len(D2)
     M['d'] = D2
