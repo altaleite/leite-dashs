@@ -350,7 +350,7 @@ def so_da_carteira(t, nome, corte, anos):
     - a data de corte continua a da base inteira, mesmo que a última venda da carteira seja de antes;
     - cartões e tabelas pré-desenhados (com os números de todos) são esvaziados;
     - SO_CARTEIRA avisa as camadas do portal (notas-dados.js)."""
-    for nm in ('EMP_TOTAL', 'EMP_LEITE_DEP', 'EMP_SEM_LEITE', 'EMP_SEM_LEITE_DOSES'):
+    for nm in ('EMP_TOTAL', 'EMP_LEITE_DEP', 'EMP_SEM_LEITE', 'EMP_SEM_LEITE_DOSES', 'EMP_MANUAL_MES'):
         r = _find_literal(t, nm)
         if r:
             t = _replace(t, r[0], r[1], '{}')

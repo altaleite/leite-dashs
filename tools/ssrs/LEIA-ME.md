@@ -35,6 +35,8 @@ valem por linha do arquivo: o mesmo cliente pode ter mais de um no mês. Não co
 3. `so_2025.py <entrada.html> <saida.html>` no Painel, CRIA, Integra e Cashback.
 4. `../painel/painel_colyte.py` e depois `../painel/painel_dezembro.py <base.pkl> <painel.html> <saida.html> AAAA-MM`: quadro do
    mês em andamento, realizado ao lado do forecast. Some sozinho quando o mês fecha.
+   Assinaturas do mês (Cow Watch, MyDC, Dairy Comp, informadas à mão): `--assinaturas <json>` no painel_dezembro.py e
+   `assinaturas_mes.py <json> <entrada.html> <saida.html>` no CRIA, Integra e Cashback. O json fica fora do repositório.
 5. `neonatos_base_unica.py <neonatos_no_ar.html> <colostro.html> <altalyte.html> <saida.html> AAAA-MM`: Neonatos com as mesmas
    vendas dos dashs Colostro e AltaLYTE (substitui o `neonatos_vendas.py`). ASBIA não muda; o mês parcial aparece numa linha
    própria e fica fora do gráfico e das comparações até fechar.
